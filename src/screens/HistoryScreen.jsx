@@ -22,7 +22,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
   const who = (id) => data.people.find((p) => p.id === id);
-  const tagList = (tags) => (tags || []).map((x) => t(`tag.${x}`)).join(', ');
+  const balanceText = (b) => (b == null ? null : t(`balance.${balanceKey(b)}`));
 
   const groups = useMemo(() => {
     const dayKey = (ts) => new Date(ts).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -67,7 +67,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
                     <span className="shot-meta">
                       {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, formatRatio(s.yield / s.dose), `${s.time} s`, t('history.dayN', { n: s.daysSinceRoast ?? '–' })])}
                     </span>
-                    {s.tags?.length > 0 && <span className="shot-tags">{tagList(s.tags)}</span>}
+                    {s.balance != null && <span className="shot-tags">{balanceText(s.balance)}</span>}
                     {!s.rating && <span className="open-chip">{t('open.chip')}</span>}
                   </span>
                 </button>
@@ -105,7 +105,6 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
             {(() => { const c = costPerShot((beans[open.beanId]?.batches || []).find((b) => b.id === open.batchId) || currentBatch(beans[open.beanId]), open.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd>{c.toFixed(2)} {data.currency}</dd></>) : null; })()}
             <dt>{t('detail.rating')}</dt><dd>{open.rating ? `${open.rating} / 10` : t('open.chip')}</dd>
             {open.balance != null && (<><dt>{t('balance.title')}</dt><dd>{t(`balance.${balanceKey(open.balance)}`)}</dd></>)}
-            <dt>{t('detail.taste')}</dt><dd>{open.tags?.length ? tagList(open.tags) : '–'}</dd>
             {open.note && (<><dt>{t('detail.note')}</dt><dd>{open.note}</dd></>)}
           </dl>
         )}

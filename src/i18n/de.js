@@ -173,6 +173,7 @@ export default {
   'balance.p1': 'Etwas bitter',
   'balance.p2': 'Bitter',
   'check.titleNumbers': 'Bitte kurz prüfen',
+  'check.balanceLow': 'Der Regler steht auf „ausgewogen“, die Note ist aber nur {rating}/10. Fehlt etwas anderes, zum Beispiel Körper oder Süsse?',
   'check.balanceTag': 'Der Regler steht auf „{side}“, du hast aber „{tag}“ gewählt.',
   'check.balanceHigh': 'Der Regler steht auf „{side}“, aber du hast {rating}/10 vergeben.',
   'check.yieldBelowDose': 'Der Ertrag ({out} g) ist kleiner als die Dosis ({dose} g).',

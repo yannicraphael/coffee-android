@@ -8,23 +8,22 @@ import BalanceSlider from './BalanceSlider.jsx';
 import CheckPanel from './CheckPanel.jsx';
 import InfoLink from './InfoLink.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { TASTE_TAGS } from '../data/model.js';
 import { checkShot, dialInAdvice } from '../data/coffee.js';
 
 export default function RateSheet({ shot, data, previous, onClose, onSave, onPlan, goTo }) {
   const { t } = useI18n();
-  const [form, setForm] = useState({ rating: null, balance: null, tags: [], note: '' });
+  const [form, setForm] = useState({ rating: null, balance: null, note: '' });
   const [issues, setIssues] = useState(null);
 
   useEffect(() => {
-    if (shot) setForm({ rating: shot.rating ?? null, balance: shot.balance ?? null, tags: shot.tags || [], note: shot.note || '' });
+    if (shot) setForm({ rating: shot.rating ?? null, balance: shot.balance ?? null, note: shot.note || '' });
     setIssues(null);
   }, [shot?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (key) => (value) => { setIssues(null); setForm((f) => ({ ...f, [key]: value })); };
   const machine = shot && data.devices.find((d) => d.id === shot.machineId);
   const tempRange = machine?.params?.temperature || null;
-  const tips = shot ? dialInAdvice({ tags: form.tags, balance: form.balance, time: shot.time, dose: shot.dose, out: shot.yield, recipe: data.recipe, temperature: shot.temperature, tempRange }) : [];
+  const tips = shot ? dialInAdvice({ balance: form.balance, time: shot.time, dose: shot.dose, out: shot.yield, recipe: data.recipe, temperature: shot.temperature, tempRange }) : [];
   const actionable = tips.find((x) => x.action);
 
   const save = () => {
@@ -48,8 +47,6 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
           <BalanceSlider value={form.balance} onChange={set('balance')} />
           <div className="field-label">{t('shot.rating')}</div>
           <RatingPicker value={form.rating} onChange={set('rating')} />
-          <div className="field-label">{t('shot.taste')}</div>
-          <Chips multiple label={t('shot.taste')} value={form.tags} onChange={set('tags')} options={TASTE_TAGS.map((id) => ({ id, label: t(`tag.${id}`) }))} />
           {tips.length > 0 && (
             <aside className="advice" aria-live="polite">
               <div className="advice-head">{t('shot.nextShot')} <span className="tag-rule">{t('common.ruleOfThumb')}</span></div>

@@ -14,7 +14,7 @@ import RateSheet from '../components/RateSheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { DRINKS, MILK_DRINKS, MILK_TYPES, TASTE_TAGS } from '../data/model.js';
+import { DRINKS, MILK_DRINKS, MILK_TYPES } from '../data/model.js';
 import { buildPlan } from '../data/plan.js';
 import { batchesOf, checkShot, dialInAdvice, formatRatio, ratio, tempLabel, timeStatus } from '../data/coffee.js';
 
@@ -47,7 +47,6 @@ function templateFor(data, beanId, prefs) {
     milkMl: lastMilk?.milkMl ?? 140,
     rating: null,
     balance: null,
-    tags: [],
     note: '',
     template: last,
     plan,
@@ -86,7 +85,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     if (firstNext.current) { firstNext.current = false; return; }
     if (editShot || !prefs?.next) return;
     setForm((f) => (f.beanId === prefs.next.beanId
-      ? { ...templateFor(data, f.beanId, prefs), rating: f.rating, balance: f.balance, tags: f.tags, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }
+      ? { ...templateFor(data, f.beanId, prefs), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }
       : f));
   }, [nextKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -96,7 +95,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   };
   const chooseBean = (id) => {
     if (editShot) return set('beanId')(id);
-    setForm((f) => ({ ...templateFor(data, id, prefs), rating: f.rating, balance: f.balance, tags: f.tags, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
+    setForm((f) => ({ ...templateFor(data, id, prefs), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
 
   const unrated = useMemo(
@@ -123,8 +122,8 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const tempRange = machine?.params?.temperature;
   const r = ratio(form.dose, form.yield);
   const ts = timeStatus(form.time, data.recipe);
-  const adviceFor = (f) => dialInAdvice({ tags: f.tags, balance: f.balance, time: f.time, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange });
-  const tips = form.tags.length || form.balance != null ? adviceFor(form) : [];
+  const adviceFor = (f) => dialInAdvice({ balance: f.balance, time: f.time, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange });
+  const tips = form.balance != null ? adviceFor(form) : [];
   const inYieldRange = form.yield >= data.recipe.yieldMin && form.yield <= data.recipe.yieldMax;
   const isMilk = MILK_DRINKS.includes(form.drink);
   const timed = form.dosing === 'timed';
@@ -155,7 +154,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     if (!editShot) {
       setRateOpen(false);
-      setForm((f) => ({ ...f, rating: null, balance: null, tags: [], note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
+      setForm((f) => ({ ...f, rating: null, balance: null, note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
     }
   };
 
@@ -184,7 +183,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
   const resetPlan = () => {
     updatePrefs({ next: null });
-    setForm((f) => ({ ...templateFor(data, f.beanId, { ...prefs, next: null }), rating: f.rating, balance: f.balance, tags: f.tags, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
+    setForm((f) => ({ ...templateFor(data, f.beanId, { ...prefs, next: null }), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
 
   const prep = [form.wdt && 'wdt', form.leveler && 'leveler'].filter(Boolean);
@@ -288,9 +287,6 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
             <BalanceSlider value={form.balance} onChange={set('balance')} />
             <div className="field-label">{t('shot.rating')}</div>
             <RatingPicker value={form.rating} onChange={set('rating')} />
-            <div className="field-label">{t('shot.taste')}</div>
-            <Chips multiple label={t('shot.taste')} value={form.tags} onChange={set('tags')}
-              options={TASTE_TAGS.map((id) => ({ id, label: t(`tag.${id}`) }))} />
           </div>
         )}
       </section>

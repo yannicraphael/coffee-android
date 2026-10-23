@@ -4,9 +4,8 @@ import { parseDate, toIso } from './coffee.js';
 
 export const SCHEMA_VERSION = 6;
 
-// Gespeichert werden nur die IDs, die Anzeige kommt aus i18n (drink.<id>, tag.<id>).
+// Gespeichert werden nur die IDs, die Anzeige kommt aus i18n (drink.<id>).
 export const DRINKS = ['espresso', 'flatwhite', 'cappuccino', 'cortado', 'latte', 'other'];
-export const TASTE_TAGS = ['sauer', 'bitter', 'adstringierend', 'duenn', 'flach', 'ausgewogen', 'suess', 'koerper', 'fruchtig', 'schokoladig', 'nussig'];
 
 // Getränke mit Milch: hier werden Milchart und Menge erfasst.
 export const MILK_DRINKS = ['flatwhite', 'cappuccino', 'cortado', 'latte'];
@@ -144,7 +143,7 @@ export function demoData(t, today = new Date()) {
     return {
       id: `demo_shot_${i}`, beanId, batchId: bean.batches[0].id, authorId: i % 3 === 2 ? 'p_pg' : 'p_yz', createdAt, updatedAt: createdAt, daysSinceRoast: days,
       grinderId: 'dev_sgp', machineId: 'dev_bt', basketId: 'dev_nc',
-      drink, grind, dose, yield: out, time, temperature: temp, rating, tags, note: '', demo: true,
+      drink, grind, dose, yield: out, time, temperature: temp, rating, balance: tags.includes('sauer') ? -1 : tags.includes('bitter') ? 1 : 0, note: '', demo: true,
     };
   });
   // Ein Bezug ohne Bewertung, damit die zweistufige Erfassung ("später bewerten") sichtbar ist.
@@ -152,7 +151,7 @@ export function demoData(t, today = new Date()) {
   shots.push({
     id: 'demo_shot_open', beanId: 'demo_bean_b', batchId: 'demo_batch_b', authorId: 'p_yz', createdAt, updatedAt: createdAt, daysSinceRoast: 9,
     grinderId: 'dev_sgp', machineId: 'dev_bt', basketId: 'dev_nc',
-    drink: 'espresso', grind: 13, dose: 18, yield: 42, time: 26, temperature: 2, rating: null, balance: null, tags: [], note: '', demo: true,
+    drink: 'espresso', grind: 13, dose: 18, yield: 42, time: 26, temperature: 2, rating: null, balance: null, note: '', demo: true,
   });
   return { beans, shots };
 }

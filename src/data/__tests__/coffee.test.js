@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, freshness, plausibility, ratio, timeStatus } from '../coffee.js';
+import { applyAction, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, freshness, ratio, timeStatus } from '../coffee.js';
 
 const recipe = { dose: 18, yieldMin: 36, yieldMax: 45, time: 25, timeTolerance: 4 };
 
@@ -54,8 +54,8 @@ describe('Dial-in mit Regler', () => {
   it('ausgewogen: keine Änderung nötig', () => {
     expect(dialInAdvice({ ...base, balance: 0, time: 25 })[0].key).toBe('advice.good');
   });
-  it('ohne Regler gelten die Tags wie bisher', () => {
-    expect(dialInAdvice({ ...base, tags: ['sauer'], time: 20 })[0].key).toBe('advice.sourFast');
+  it('ohne Regler gibt es nur Hinweise zu Zeit und Verhältnis', () => {
+    expect(dialInAdvice({ ...base, time: 20 })[0].key).toBe('advice.timeFast');
   });
 });
 
@@ -77,19 +77,11 @@ describe('Hinweis übernehmen', () => {
 describe('Plausibilitätsprüfung', () => {
   const shot = { dose: 18, yield: 40, time: 26, grind: 14 };
   const types = (s, ctx = { recipe }) => checkShot({ ...shot, ...s }, ctx).map((i) => i.type);
-  it('gute Note mit negativem Tag', () => {
-    expect(types({ rating: 8, tags: ['sauer'] })).toContain('highNeg');
-    expect(plausibility({ rating: 8, tags: ['sauer'] }).type).toBe('highNeg');
-  });
-  it('schlechte Note mit nur positiven Tags', () => {
-    expect(types({ rating: 3, tags: ['suess'] })).toContain('lowPos');
-  });
-  it('Regler widerspricht dem Tag', () => {
-    expect(types({ balance: -1, tags: ['bitter'] })).toContain('balanceTag');
-    expect(types({ balance: 2, tags: ['sauer'] })).toContain('balanceTag');
-  });
   it('sehr sauer, aber Note 9', () => {
     expect(types({ balance: -2, rating: 9 })).toContain('balanceHigh');
+  });
+  it('ausgewogen, aber Note 3', () => {
+    expect(types({ balance: 0, rating: 3 })).toContain('balanceLow');
   });
   it('erkennt Tippfehler bei Ertrag, Dosis und Zeit', () => {
     expect(types({ yield: 4 })).toContain('yieldBelowDose');
@@ -102,10 +94,10 @@ describe('Plausibilitätsprüfung', () => {
     expect(types({ grind: 15 }, { recipe, previous: { grind: 14 } })).not.toContain('grindJump');
   });
   it('ein normaler Bezug ist unauffällig', () => {
-    expect(types({ rating: 8, tags: ['ausgewogen'], balance: 0 })).toEqual([]);
+    expect(types({ rating: 8, balance: 0 })).toEqual([]);
   });
   it('ohne Bewertung wird keine Note geprüft', () => {
-    expect(types({ rating: null, tags: ['sauer'] })).toEqual([]);
+    expect(types({ rating: null, balance: -2 })).toEqual([]);
   });
 });
 

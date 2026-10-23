@@ -173,6 +173,7 @@ export default {
   'balance.p1': 'Slightly bitter',
   'balance.p2': 'Bitter',
   'check.titleNumbers': 'Quick check',
+  'check.balanceLow': 'The slider says "balanced", but the score is only {rating}/10. Is something else missing, such as body or sweetness?',
   'check.balanceTag': 'The slider is on "{side}", but you chose "{tag}".',
   'check.balanceHigh': 'The slider is on "{side}", but you gave {rating}/10.',
   'check.yieldBelowDose': 'The yield ({out} g) is smaller than the dose ({dose} g).',

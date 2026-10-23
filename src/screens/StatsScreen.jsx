@@ -6,6 +6,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { formatRatio, tempLabel } from '../data/coffee.js';
 import { joinParts } from '../data/format.js';
+import { balanceKey } from '../components/BalanceSlider.jsx';
 
 function best(shots, n = 3) {
   return [...shots].sort((a, b) => (b.rating || 0) - (a.rating || 0) || b.createdAt - a.createdAt).slice(0, n);
@@ -55,7 +56,7 @@ export default function StatsScreen({ data, goTo }) {
                 <span className="shot-title">{joinParts([t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}</span>
                 <span className="shot-meta">
                   {joinParts([formatRatio(s.yield / s.dose), t('history.dayN', { n: s.daysSinceRoast }), tempLabel(s.temperature, t), t(`drink.${s.drink}`)])}
-                  {s.tags?.length ? ` · ${s.tags.map((x) => t(`tag.${x}`)).join(', ')}` : ''}
+                  {s.balance != null ? ` · ${t(`balance.${balanceKey(s.balance)}`)}` : ''}
                 </span>
               </span>
             </li>
