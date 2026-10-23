@@ -16,7 +16,7 @@ function newDevice(kind) {
   return { kind, name: '', note: '' };
 }
 
-export default function MoreScreen({ data, actions, persistent, me, setMe }) {
+export default function MoreScreen({ data, actions, persistent, me, setMe, goTo }) {
   const toast = useToast();
   const { t, lang, setLang, locale } = useI18n();
   const kindLabel = (k) => t(`kind.${k}`);
@@ -84,6 +84,12 @@ export default function MoreScreen({ data, actions, persistent, me, setMe }) {
         <p className="muted small">{t('more.profileHint')}</p>
         <Chips label={t('more.profile')} value={me} onChange={(id) => { setMe(id); toast(t('toast.profile', { name: data.people.find((p) => p.id === id)?.name })); }}
           options={data.people.map((p) => ({ id: p.id, label: `${p.name} (${p.initials})` }))} />
+      </section>
+
+      <section className="card">
+        <h2 className="card-title">{t('more.knowledge')}</h2>
+        <p className="muted small">{t('more.knowledgeHint')}</p>
+        <button type="button" className="btn" onClick={() => goTo('knowledge')}>{t('more.knowledgeOpen')}</button>
       </section>
 
       <section className="card">

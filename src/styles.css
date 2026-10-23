@@ -714,3 +714,51 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 
 .filter-bar .chip.person { min-width: 48px; padding: 0 14px; letter-spacing: 0.04em; font-weight: 700; }
 .filter-sep { flex: none; width: 1px; align-self: stretch; margin: 8px 4px; background: var(--line); }
+
+/* Wissen */
+.topbar-btn { margin-left: auto; flex: none; background: transparent; color: var(--muted); }
+.topbar-btn.on { background: var(--accent-soft); color: var(--accent); }
+.badge.warn-badge + .topbar-btn { margin-left: 0; }
+.knowledge { gap: 14px; }
+.k-back { padding-left: 0; min-height: 48px; }
+.k-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--crema-ink); margin: 0; }
+.k-title { font-family: var(--font-display); font-size: 26px; line-height: 1.15; margin: 0; }
+.k-lead { font-size: 17px; color: var(--muted); margin: 0; }
+.k-search { width: 100%; min-height: 48px; }
+.k-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.k-chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.k-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.k-card { width: 100%; text-align: left; display: grid; gap: 4px; padding: 14px 16px; min-height: 48px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--lift); }
+.k-card:active { transform: scale(0.99); }
+.k-card-title { font-family: var(--font-display); font-weight: 700; font-size: 18px; line-height: 1.2; }
+.k-card-lead { color: var(--muted); font-size: 15px; }
+.k-card-meta { font-size: 12px; font-weight: 700; color: var(--crema-ink); letter-spacing: 0.04em; }
+.k-h { font-family: var(--font-display); font-size: 19px; margin: 10px 0 0; }
+.k-p { margin: 0; line-height: 1.55; }
+.k-ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
+.k-note { border-radius: var(--radius); padding: 12px 14px 12px 16px; border-left: 4px solid var(--line); background: var(--surface); box-shadow: var(--lift); }
+.k-note p { margin: 4px 0 0; line-height: 1.5; }
+.k-note-label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.k-fact { border-left-color: var(--good); } .k-fact .k-note-label { color: var(--good); }
+.k-rule { border-left-color: var(--crema); } .k-rule .k-note-label { color: var(--crema-ink); }
+.k-tip { border-left-color: var(--accent); } .k-tip .k-note-label { color: var(--accent); }
+.k-device { border-left-color: var(--bean); background: var(--crema-soft); } .k-device .k-note-label { color: var(--crema-ink); }
+.k-warn { border-left-color: var(--bad); } .k-warn .k-note-label { color: var(--bad); }
+.k-chip.k-fact { color: var(--good); border-color: var(--good); }
+.k-chip.k-rule { color: var(--crema-ink); border-color: var(--crema); }
+.k-chip.k-tip { color: var(--accent); border-color: var(--accent); }
+.k-chip.k-device { color: var(--crema-ink); border-color: var(--bean); background: var(--crema-soft); }
+.k-rows { display: grid; gap: 8px; }
+.k-row { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 10px 14px; box-shadow: var(--lift); }
+.k-row-title { font-weight: 800; }
+.k-row dl { margin: 6px 0 0; display: grid; gap: 4px; }
+.k-row dl > div { display: grid; grid-template-columns: minmax(84px, 34%) 1fr; gap: 10px; font-size: 15px; line-height: 1.4; }
+.k-row dt { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding-top: 2px; }
+.k-row dd { margin: 0; }
+.k-glossary { margin: 0; display: grid; gap: 10px; }
+.k-glossary dt { font-weight: 800; }
+.k-glossary dd { margin: 2px 0 0; color: var(--muted); }
+.k-next { text-align: left; display: grid; gap: 2px; padding: 14px 16px; min-height: 56px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--accent-soft); }
+.k-next-label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.k-next-title { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.k-source { margin-top: 6px; }

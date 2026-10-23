@@ -153,4 +153,13 @@ export default {
   'csv.days': 'Days since roast', 'csv.drink': 'Drink', 'csv.grinder': 'Grinder', 'csv.grind': 'Grind', 'csv.machine': 'Machine',
   'csv.temp': 'Temperature', 'csv.dose': 'Dose (g)', 'csv.yield': 'Yield (g)', 'csv.ratio': 'Ratio', 'csv.shotTime': 'Time (s)',
   'csv.rating': 'Rating', 'csv.tags': 'Tags', 'csv.note': 'Note',
+  'title.knowledge': 'Knowledge', 'knowledge.title': 'Knowledge',
+  'knowledge.intro': 'Coffee from bean to cup. Numbers are guidelines; the boxes show what is established and what is a rule of thumb.',
+  'knowledge.legend': 'Meaning of the boxes', 'knowledge.search': 'Search (e.g. pressure, milk, sour)',
+  'knowledge.none': 'Nothing found. Try another term.',
+  'knowledge.minutes': '{n} min read', 'knowledge.chapter': 'Chapter {n} of {total}',
+  'knowledge.next': 'Next up', 'knowledge.glossary': 'Glossary', 'knowledge.glossaryLead': 'Terms from A to Z, briefly explained.',
+  'knowledge.glossaryHits': '{n} matching terms', 'knowledge.terms': '{n} terms',
+  'knowledge.source': 'General expert knowledge, guideline values. Equipment data from Sage product pages (as of 2026-10-23).',
+  'knowledge.open': 'Open knowledge', 'more.knowledge': 'Knowledge', 'more.knowledgeHint': 'Read up on coffee from bean to brew: bean, roast, water, grinder, pressure, milk and more.', 'more.knowledgeOpen': 'Open knowledge',
 };

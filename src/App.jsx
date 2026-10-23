@@ -11,6 +11,7 @@ import HistoryScreen from './screens/HistoryScreen.jsx';
 import BeansScreen from './screens/BeansScreen.jsx';
 import StatsScreen from './screens/StatsScreen.jsx';
 import MoreScreen from './screens/MoreScreen.jsx';
+import KnowledgeScreen from './screens/KnowledgeScreen.jsx';
 import WhoAmI from './components/WhoAmI.jsx';
 
 const icon = (d) => (
@@ -60,6 +61,7 @@ function AppBody({ data, persistent, actions, me, setMe }) {
   backRef.current = () => {
     if (closeTopLayer()) return true;
     if (editShot) { setEditShot(null); return true; }
+    if (tab === 'knowledge') { goTo('more'); return true; }
     if (tab !== 'shot') { goTo('shot'); return true; }
     return false;
   };
@@ -86,6 +88,10 @@ function AppBody({ data, persistent, actions, me, setMe }) {
             <h1 className="screen-title">{editShot ? t('title.editShot') : t(`title.${tab}`)}</h1>
           </div>
           {!persistent && <span className="badge warn-badge">{t('badge.notSaved')}</span>}
+          <button type="button" className={`icon-btn topbar-btn ${tab === 'knowledge' ? 'on' : ''}`} aria-label={t('knowledge.open')}
+            aria-pressed={tab === 'knowledge'} onClick={() => goTo(tab === 'knowledge' ? 'more' : 'knowledge')}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /><path d="M9 8h6" /></svg>
+          </button>
         </div>
       </header>
 
@@ -97,12 +103,13 @@ function AppBody({ data, persistent, actions, me, setMe }) {
         {tab === 'history' && <HistoryScreen {...screenProps} onEdit={(s) => { setEditShot(s); setTab('shot'); window.scrollTo(0, 0); }} />}
         {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}
         {tab === 'stats' && <StatsScreen {...screenProps} />}
+        {tab === 'knowledge' && <KnowledgeScreen />}
         {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} setMe={setMe} />}
       </main>
 
       <nav className="tabbar" aria-label={t('nav.label')}>
         {TABS.map((tb) => (
-          <button key={tb.id} type="button" className={`tab ${tab === tb.id ? 'on' : ''}`} aria-current={tab === tb.id ? 'page' : undefined}
+          <button key={tb.id} type="button" className={`tab ${(tab === tb.id || (tab === 'knowledge' && tb.id === 'more')) ? 'on' : ''}`} aria-current={tab === tb.id ? 'page' : undefined}
             onClick={() => goTo(tb.id)}>
             {tb.icon}
             <span>{t(`tab.${tb.id}`)}</span>

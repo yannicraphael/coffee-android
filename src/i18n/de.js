@@ -153,4 +153,13 @@ export default {
   'csv.days': 'Tage seit Röstung', 'csv.drink': 'Getränk', 'csv.grinder': 'Mühle', 'csv.grind': 'Mahlgrad', 'csv.machine': 'Maschine',
   'csv.temp': 'Temperatur', 'csv.dose': 'Dosis (g)', 'csv.yield': 'Ertrag (g)', 'csv.ratio': 'Ratio', 'csv.shotTime': 'Zeit (s)',
   'csv.rating': 'Bewertung', 'csv.tags': 'Tags', 'csv.note': 'Notiz',
+  'title.knowledge': 'Wissen', 'knowledge.title': 'Wissen',
+  'knowledge.intro': 'Kaffee von der Bohne bis zur Tasse. Zahlen sind Richtwerte, die Kästen zeigen, was gesichert ist und was Faustregel.',
+  'knowledge.legend': 'Bedeutung der Kästen', 'knowledge.search': 'Suchen (z. B. Druck, Milch, sauer)',
+  'knowledge.none': 'Nichts gefunden. Versuch einen anderen Begriff.',
+  'knowledge.minutes': '{n} Min. Lesezeit', 'knowledge.chapter': 'Kapitel {n} von {total}',
+  'knowledge.next': 'Weiter mit', 'knowledge.glossary': 'Glossar', 'knowledge.glossaryLead': 'Begriffe von A bis Z kurz erklärt.',
+  'knowledge.glossaryHits': '{n} passende Begriffe', 'knowledge.terms': '{n} Begriffe',
+  'knowledge.source': 'Allgemeines Fachwissen, Richtwerte. Gerätedaten nach Sage-Produktseiten (Stand 2026-10-23).',
+  'knowledge.open': 'Wissen öffnen', 'more.knowledge': 'Wissen', 'more.knowledgeHint': 'Kaffee von der Bohne bis zur Brühung nachlesen: Bohne, Röstung, Wasser, Mühle, Druck, Milch und mehr.', 'more.knowledgeOpen': 'Wissen öffnen',
 };
