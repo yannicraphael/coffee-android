@@ -1,0 +1,93 @@
+// Grundgerüst: Kopfzeile, Bildschirme und Tab-Leiste unten (Daumenzone).
+import { useCallback, useState } from 'react';
+import BeanIcon from './components/BeanIcon.jsx';
+import { ToastProvider } from './components/Toast.jsx';
+import { useBarista } from './data/useBarista.js';
+import { I18nProvider, useI18n } from './i18n/i18n.jsx';
+import ShotScreen from './screens/ShotScreen.jsx';
+import HistoryScreen from './screens/HistoryScreen.jsx';
+import BeansScreen from './screens/BeansScreen.jsx';
+import StatsScreen from './screens/StatsScreen.jsx';
+import MoreScreen from './screens/MoreScreen.jsx';
+import WhoAmI from './components/WhoAmI.jsx';
+
+const icon = (d) => (
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+);
+
+const TABS = [
+  { id: 'shot', icon: icon(<><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" /><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" /><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3" /></>) },
+  { id: 'history', icon: icon(<><path d="M4 6h16M4 12h16M4 18h10" /></>) },
+  { id: 'beans', icon: icon(<><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(-30 12 12)" /><path d="M14.5 4.5c-3 3 1 6-2 9s-1 4-2.5 6" /></>) },
+  { id: 'stats', icon: icon(<><path d="M4 20V4M4 20h16" /><circle cx="9" cy="14" r="1.6" /><circle cx="13" cy="10" r="1.6" /><circle cx="18" cy="7" r="1.6" /></>) },
+  { id: 'more', icon: icon(<><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></>) },
+];
+
+export default function App() {
+  const { data, persistent, actions, lang, setLang, me, setMe } = useBarista();
+  if (!data || !lang) {
+    return (
+      <div className="splash">
+        <BeanIcon size={64} className="brand-icon" />
+      </div>
+    );
+  }
+  return (
+    <I18nProvider lang={lang} setLang={setLang}>
+      {me ? <AppBody data={data} persistent={persistent} actions={actions} me={me} setMe={setMe} /> : <WhoAmI people={data.people} onPick={setMe} />}
+    </I18nProvider>
+  );
+}
+
+function AppBody({ data, persistent, actions, me, setMe }) {
+  const { t } = useI18n();
+  const [tab, setTab] = useState('shot');
+  const [intent, setIntent] = useState(null);
+  const [editShot, setEditShot] = useState(null);
+
+  const goTo = useCallback((id, opts = null) => {
+    setTab(id);
+    setIntent(opts);
+    setEditShot(null);
+    window.scrollTo(0, 0);
+  }, []);
+  const clearIntent = useCallback(() => setIntent(null), []);
+
+  const screenProps = { data, actions, goTo, me };
+
+  return (
+    <ToastProvider>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <BeanIcon size={30} className="brand-icon" />
+          <div className="brand">
+            <span className="brand-name">Barista</span>
+            <h1 className="screen-title">{editShot ? t('title.editShot') : t(`title.${tab}`)}</h1>
+          </div>
+          {!persistent && <span className="badge warn-badge">{t('badge.notSaved')}</span>}
+        </div>
+      </header>
+
+      <main className={`screen screen-${tab}`}>
+        {tab === 'shot' && (
+          <ShotScreen key={editShot?.id || 'new'} {...screenProps} editShot={editShot}
+            onDone={() => { setEditShot(null); setTab('history'); }} />
+        )}
+        {tab === 'history' && <HistoryScreen {...screenProps} onEdit={(s) => { setEditShot(s); setTab('shot'); window.scrollTo(0, 0); }} />}
+        {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}
+        {tab === 'stats' && <StatsScreen {...screenProps} />}
+        {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} setMe={setMe} />}
+      </main>
+
+      <nav className="tabbar" aria-label={t('nav.label')}>
+        {TABS.map((tb) => (
+          <button key={tb.id} type="button" className={`tab ${tab === tb.id ? 'on' : ''}`} aria-current={tab === tb.id ? 'page' : undefined}
+            onClick={() => goTo(tb.id)}>
+            {tb.icon}
+            <span>{t(`tab.${tb.id}`)}</span>
+          </button>
+        ))}
+      </nav>
+    </ToastProvider>
+  );
+}

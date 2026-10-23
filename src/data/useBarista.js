@@ -1,0 +1,156 @@
+// Zentraler App-Zustand. Lädt beim Start über die Speicherschicht und speichert nach jeder Änderung.
+// updatedAt an jedem Eintrag bereitet die spätere Synchronisation vor (neuere Änderung gewinnt).
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { storage } from '../storage/storage.js';
+import { currentBatch, daysSince } from './coffee.js';
+import { demoData, emptyData, uid } from './model.js';
+import { defaultLang, makeT } from '../i18n/i18n.jsx';
+
+export function useBarista() {
+  const [data, setData] = useState(null);
+  const [persistent, setPersistent] = useState(true);
+  const [prefs, setPrefs] = useState(null); // Einstellungen dieses Handys: Sprache, wer ich bin
+  const loaded = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([storage.load(), storage.loadPrefs()]).then(([{ data: loadedData }, prefs]) => {
+      if (cancelled) return;
+      const l = prefs.lang === 'de' || prefs.lang === 'en' ? prefs.lang : defaultLang();
+      const d = loadedData || emptyData(makeT(l));
+      loaded.current = true;
+      setPersistent(storage.persistent);
+      setPrefs({ lang: l, me: d.people.some((p) => p.id === prefs.me) ? prefs.me : null });
+      setData(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loaded.current || !data) return;
+    storage.save(data).then((ok) => setPersistent(ok && storage.persistent));
+  }, [data]);
+
+  const update = useCallback((fn) => setData((prev) => fn(prev)), []);
+
+  // Sprache und Profil sind Einstellungen dieses Handys und werden getrennt von den Daten gespeichert.
+  const updatePrefs = useCallback((patch) => {
+    setPrefs((p) => {
+      const next = { ...p, ...patch };
+      storage.savePrefs(next);
+      return next;
+    });
+  }, []);
+  const setLang = useCallback((l) => updatePrefs({ lang: l }), [updatePrefs]);
+  const setMe = useCallback((id) => updatePrefs({ me: id }), [updatePrefs]);
+
+  const actions = {
+    saveShot(shot) {
+      update((d) => {
+        const bean = d.beans.find((b) => b.id === shot.beanId);
+        const batch = bean?.batches?.find((b) => b.id === shot.batchId) || currentBatch(bean);
+        const full = {
+          ...shot,
+          id: shot.id || uid('shot'),
+          createdAt: shot.createdAt || Date.now(),
+          updatedAt: Date.now(),
+        };
+        full.batchId = batch?.id ?? null;
+        full.daysSinceRoast = batch ? daysSince(batch.roastDate, full.createdAt) : null;
+        const exists = d.shots.some((s) => s.id === full.id);
+        return {
+          ...d,
+          lastBeanId: full.beanId,
+          shots: exists ? d.shots.map((s) => (s.id === full.id ? full : s)) : [...d.shots, full],
+        };
+      });
+    },
+    deleteShot(id) {
+      update((d) => ({ ...d, shots: d.shots.filter((s) => s.id !== id) }));
+    },
+    // Bohne speichern. bean.batches ersetzt die Röstungen; die Tage seit Röstung aller
+    // Bezüge dieser Bohne werden anhand ihrer Röstung neu berechnet.
+    saveBean(bean) {
+      const id = bean.id || uid('bean');
+      update((d) => {
+        const prev = d.beans.find((b) => b.id === id);
+        const batches = (bean.batches || prev?.batches || []).map((b) => ({ createdAt: Date.now(), ...b }));
+        const full = { archived: false, createdAt: Date.now(), ...prev, ...bean, id, batches, updatedAt: Date.now() };
+        const beans = prev ? d.beans.map((b) => (b.id === id ? full : b)) : [...d.beans, full];
+        const shots = d.shots.map((s) => {
+          if (s.beanId !== id) return s;
+          const batch = batches.find((b) => b.id === s.batchId) || currentBatch(full);
+          return { ...s, batchId: batch?.id ?? null, daysSinceRoast: batch ? daysSince(batch.roastDate, s.createdAt) : null };
+        });
+        return { ...d, beans, shots, lastBeanId: prev ? d.lastBeanId : id };
+      });
+      return id;
+    },
+    // Neue Röstung (Packung) zu einer vorhandenen Bohne. Gleiches Röstdatum wird nicht doppelt angelegt.
+    addBatch(beanId, roastDate, batchId = uid('batch')) {
+      update((d) => ({
+        ...d,
+        lastBeanId: beanId,
+        beans: d.beans.map((b) => {
+          if (b.id !== beanId || (b.batches || []).some((x) => x.roastDate === roastDate)) return b;
+          return { ...b, archived: false, batches: [...(b.batches || []), { id: batchId, roastDate, createdAt: Date.now() }], updatedAt: Date.now() };
+        }),
+      }));
+    },
+    setBeanArchived(id, archived) {
+      update((d) => ({ ...d, beans: d.beans.map((b) => (b.id === id ? { ...b, archived, updatedAt: Date.now() } : b)) }));
+    },
+    deleteBean(id) {
+      update((d) => ({
+        ...d,
+        beans: d.beans.filter((b) => b.id !== id),
+        shots: d.shots.filter((s) => s.beanId !== id),
+        lastBeanId: d.lastBeanId === id ? null : d.lastBeanId,
+      }));
+    },
+    saveDevice(device) {
+      const id = device.id || uid('dev');
+      update((d) => {
+        const exists = d.devices.some((x) => x.id === id);
+        const full = { retired: false, ...device, id, updatedAt: Date.now() };
+        return { ...d, devices: exists ? d.devices.map((x) => (x.id === id ? full : x)) : [...d.devices, full] };
+      });
+      return id;
+    },
+    setActiveDevice(kind, id) {
+      update((d) => ({ ...d, active: { ...d.active, [kind]: id } }));
+    },
+    setRecipe(recipe) {
+      update((d) => ({ ...d, recipe: { ...d.recipe, ...recipe } }));
+    },
+    replaceAll(newData) {
+      setData(newData);
+    },
+    loadDemo(t) {
+      update((d) => {
+        const demo = demoData(t);
+        return {
+          ...d,
+          beans: [...d.beans.filter((b) => !b.demo), ...demo.beans],
+          shots: [...d.shots.filter((s) => !s.demo), ...demo.shots],
+          lastBeanId: demo.beans[0].id,
+        };
+      });
+    },
+    removeDemo() {
+      update((d) => ({
+        ...d,
+        beans: d.beans.filter((b) => !b.demo),
+        shots: d.shots.filter((s) => !s.demo),
+        lastBeanId: d.beans.find((b) => b.id === d.lastBeanId)?.demo ? null : d.lastBeanId,
+      }));
+    },
+    resetAll(t) {
+      setData(emptyData(t));
+    },
+  };
+
+  return { data, persistent, actions, lang: prefs?.lang, me: prefs?.me, setLang, setMe };
+}

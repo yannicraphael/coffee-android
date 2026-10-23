@@ -1,0 +1,8 @@
+{
+  "appId": "ch.yannic.barista",
+  "appName": "Barista",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
