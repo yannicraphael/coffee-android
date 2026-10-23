@@ -5,6 +5,7 @@ import { storage } from '../storage/storage.js';
 import { currentBatch, daysSince } from './coffee.js';
 import { demoData, emptyData, uid } from './model.js';
 import { defaultLang, makeT } from '../i18n/i18n.jsx';
+import { mergeRemote, trackChanges } from '../sync/merge.js';
 
 export function useBarista() {
   const [data, setData] = useState(null);
@@ -33,7 +34,7 @@ export function useBarista() {
     storage.save(data).then((ok) => setPersistent(ok && storage.persistent));
   }, [data]);
 
-  const update = useCallback((fn) => setData((prev) => fn(prev)), []);
+  const update = useCallback((fn) => setData((prev) => trackChanges(prev, fn(prev))), []);
 
   // Sprache und Profil sind Einstellungen dieses Handys und werden getrennt von den Daten gespeichert.
   const updatePrefs = useCallback((patch) => {
@@ -134,6 +135,10 @@ export function useBarista() {
     },
     setRecipe(recipe) {
       update((d) => ({ ...d, recipe: { ...d.recipe, ...recipe } }));
+    },
+    // Sync: Änderungen vom anderen Handy einspielen (neuere gewinnt, siehe sync/merge.js).
+    applyRemote(remote) {
+      setData((prev) => mergeRemote(prev, remote));
     },
     replaceAll(newData) {
       setData(newData);

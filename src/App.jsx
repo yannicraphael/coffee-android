@@ -16,6 +16,7 @@ import WhoAmI from './components/WhoAmI.jsx';
 import OnboardingSheet from './components/OnboardingSheet.jsx';
 import BackupReminder, { backupDue } from './components/BackupReminder.jsx';
 import { daysSince } from './data/coffee.js';
+import { useSync } from './sync/useSync.js';
 
 const icon = (d) => (
   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -31,6 +32,7 @@ const TABS = [
 
 export default function App() {
   const { data, persistent, actions, prefs, updatePrefs, lang, setLang, me, setMe } = useBarista();
+  const sync = useSync({ data, prefs, updatePrefs, applyRemote: actions.applyRemote });
   if (!data || !lang) {
     return (
       <div className="splash">
@@ -40,12 +42,12 @@ export default function App() {
   }
   return (
     <I18nProvider lang={lang} setLang={setLang}>
-      {me ? <AppBody data={data} persistent={persistent} actions={actions} me={me} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /> : <WhoAmI people={data.people} onPick={setMe} />}
+      {me ? <AppBody sync={sync} data={data} persistent={persistent} actions={actions} me={me} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /> : <WhoAmI people={data.people} onPick={setMe} />}
     </I18nProvider>
   );
 }
 
-function AppBody({ data, persistent, actions, me, setMe, prefs, updatePrefs }) {
+function AppBody({ sync, data, persistent, actions, me, setMe, prefs, updatePrefs }) {
   const { t } = useI18n();
   const [tab, setTab] = useState('shot');
   const [intent, setIntent] = useState(null);
@@ -88,7 +90,7 @@ function AppBody({ data, persistent, actions, me, setMe, prefs, updatePrefs }) {
     return () => { keepScreenAwake(false); };
   }, [tab]);
 
-  const screenProps = { data, actions, goTo, me, prefs, updatePrefs };
+  const screenProps = { data, actions, goTo, me, prefs, updatePrefs, sync };
   const keepShot = tab === 'shot' || (tab === 'knowledge' && intent?.from === 'shot');
 
   return (

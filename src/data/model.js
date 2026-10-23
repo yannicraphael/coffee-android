@@ -2,7 +2,7 @@
 // schemaVersion erlaubt spätere Änderungen am Modell, ohne alte Daten zu verlieren (siehe migrate).
 import { parseDate, toIso } from './coffee.js';
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 // Gespeichert werden nur die IDs, die Anzeige kommt aus i18n (drink.<id>, tag.<id>).
 export const DRINKS = ['espresso', 'flatwhite', 'cappuccino', 'cortado', 'latte', 'other'];
@@ -69,6 +69,9 @@ export function emptyData(t) {
     people: defaultPeople(),
     shots: [],
     lastBeanId: null,
+    // Sync: Löschmarker und Zeitstempel der gemeinsamen Einstellungen (siehe sync/merge.js).
+    tombstones: { beans: {}, shots: {}, devices: {} },
+    metaUpdatedAt: 0,
   };
 }
 
@@ -85,6 +88,7 @@ export function migrate(input) {
     active: { ...base.active, ...(input.active || {}) },
     recipe: { ...base.recipe, ...(input.recipe || {}) },
     people: Array.isArray(input.people) && input.people.length ? input.people : base.people,
+    tombstones: { ...base.tombstones, ...(input.tombstones || {}) },
   };
   data.shots = data.shots.map((s) => (OLD_DRINKS[s.drink] ? { ...s, drink: OLD_DRINKS[s.drink] } : s));
   // Version 1/2: Röstdatum direkt an der Bohne. Neu: Bohne hat Röstungen (batches), Bezüge verweisen per batchId.

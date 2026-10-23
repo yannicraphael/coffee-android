@@ -15,6 +15,7 @@ import { emptyData, migrate } from '../data/model.js';
 
 const KEY = 'barista.data';
 const PREFS_KEY = 'barista.prefs';
+const SYNC_KEY = 'barista.sync';
 
 function defaultAdapter() {
   const local = createLocalStorageAdapter();
@@ -50,6 +51,22 @@ export function createStorage(adapter = defaultAdapter()) {
         return raw ? JSON.parse(raw) : {};
       } catch {
         return {};
+      }
+    },
+    // Sync-Stand dieses Handys: was ist schon auf dem Server (pushed), bis wann wurde gelesen (seen).
+    async loadSync() {
+      try {
+        const raw = await adapter.getItem(SYNC_KEY);
+        return raw ? JSON.parse(raw) : { pushed: {}, seen: {} };
+      } catch {
+        return { pushed: {}, seen: {} };
+      }
+    },
+    async saveSync(state) {
+      try {
+        return await adapter.setItem(SYNC_KEY, JSON.stringify(state));
+      } catch {
+        return false;
       }
     },
     async savePrefs(prefs) {

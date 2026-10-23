@@ -7,6 +7,7 @@ import { useToast } from '../components/Toast.jsx';
 import { useI18n, LANGUAGES, makeT } from '../i18n/i18n.jsx';
 import { CURRENCIES } from '../data/model.js';
 import { daysSince, toIso } from '../data/coffee.js';
+import SyncSection from '../components/SyncSection.jsx';
 import { backupFileName, parseBackupJson, toBackupJson, toShotsCsv } from '../data/exportImport.js';
 import { copyText, readFileAsText, saveFile } from '../platform/files.js';
 
@@ -18,7 +19,7 @@ function newDevice(kind) {
   return { kind, name: '', note: '' };
 }
 
-export default function MoreScreen({ data, actions, persistent, me, setMe, goTo, prefs, updatePrefs, onIntro }) {
+export default function MoreScreen({ data, actions, persistent, me, setMe, goTo, prefs, updatePrefs, onIntro, sync }) {
   const toast = useToast();
   const { t, lang, setLang, locale } = useI18n();
   const kindLabel = (k) => t(`kind.${k}`);
@@ -144,6 +145,8 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo,
         <Chips label={t('more.currency')} value={data.currency || 'CHF'} onChange={actions.setCurrency} options={CURRENCIES.map((c) => ({ id: c, label: c }))} />
         <p className="muted small">{t('more.timeWindow', { a: data.recipe.time - data.recipe.timeTolerance, b: data.recipe.time + data.recipe.timeTolerance })}</p>
       </section>
+
+      <SyncSection sync={sync} />
 
       <section className="card">
         <h2 className="card-title">{t('more.backup')}</h2>

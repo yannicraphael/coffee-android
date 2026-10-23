@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => ({
   plugins: mode === 'single' ? [react(), viteSingleFile()] : [react()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    // Im Claude-Artefakt (Modus single) gibt es keinen Sync: Firebase bleibt dort draussen.
+    __SYNC__: JSON.stringify(mode !== 'single'),
     __BUILD__: JSON.stringify(process.env.VERSION_CODE || 'dev'),
   },
   test: { environment: 'node', include: ['src/**/*.test.js'] },
