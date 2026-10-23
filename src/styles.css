@@ -828,3 +828,8 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .roast-pick { color: var(--roast-off); background: transparent; border-color: var(--line); }
 .roast-pick.on { color: var(--bean); background: color-mix(in srgb, var(--bean) 10%, transparent); border-color: color-mix(in srgb, var(--bean) 40%, var(--line)); }
 .roast-pick.cur { border-color: var(--bean); box-shadow: 0 0 0 2px var(--bean) inset; }
+
+/* Zahlenfelder: antippen und eintippen, sieht aus wie eine Zahl */
+.stepper-value { display: flex; align-items: baseline; justify-content: center; }
+.stepper-value .stepper-input { width: auto; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; font: inherit; letter-spacing: inherit; text-align: center; color: inherit; }
+.stepper-value .stepper-input:focus { outline: none; background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); border: 0; }

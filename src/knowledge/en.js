@@ -113,7 +113,7 @@ export const knowledgeEn = {
           'Whole beans keep longer than ground coffee, which is clearly weaker after minutes',
           'Freezing works: freeze in airtight portions, thaw only once, open the bag only when it is at room temperature',
         ]],
-        ['device', 'In the app you see the days since roast for every bean and a freshness hint. You like to buy beans that are already about 30 days old. That is still fine for espresso, and grind settings usually drift slightly coarser with age.'],
+        ['device', 'In the app you see the days since roast for every bean and a freshness hint.'],
         ['tip', 'Buy small amounts (250 g) from one roast and note the roast date. The chart "grind vs. days since roast" will then show your own pattern.'],
       ],
     },

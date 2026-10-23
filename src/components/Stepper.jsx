@@ -1,5 +1,5 @@
-// Zahleneingabe ohne Tastatur. Gedrückt halten zählt schnell weiter.
-import { useEffect, useRef } from 'react';
+// Zahleneingabe mit + und − (gedrückt halten zählt schnell weiter) oder per Tastatur: auf die Zahl tippen und eintippen.
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 
 function decimalsOf(step) {
@@ -13,6 +13,7 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
   const valueRef = useRef(value);
   valueRef.current = value;
   const digits = decimalsOf(step);
+  const [draft, setDraft] = useState(null); // Text während der Eingabe per Tastatur
 
   const clamp = (v) => Math.min(max, Math.max(min, Number(v.toFixed(digits))));
   const bump = (dir) => onChange(clamp((Number(valueRef.current) || 0) + dir * step));
@@ -33,6 +34,13 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
   useEffect(() => stop, []);
 
   const shown = format ? format(value) : Number(value).toFixed(digits);
+  const commit = () => {
+    if (draft === null) return;
+    const n = parseFloat(String(draft).replace(',', '.').replace('−', '-'));
+    if (Number.isFinite(n)) onChange(clamp(n));
+    setDraft(null);
+  };
+  const text = draft ?? shown;
   return (
     <div className="stepper" role="group" aria-labelledby={`${id}-label`}>
       <div className="stepper-label" id={`${id}-label`}>{label}</div>
@@ -42,9 +50,14 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(-1)} onContextMenu={(e) => e.preventDefault()}>
           −
         </button>
-        <output className="stepper-value" id={id} aria-live="polite">
-          {shown}{unit && <span className="unit">{unit}</span>}
-        </output>
+        <div className="stepper-value">
+          <input id={id} className="stepper-input" type="text" inputMode={min < 0 ? 'text' : 'decimal'} enterKeyHint="done" autoComplete="off"
+            aria-labelledby={`${id}-label`} value={text} style={{ width: `${Math.max(2, String(text).length) + 0.6}ch` }}
+            onFocus={(e) => { const el = e.target; requestAnimationFrame(() => el.select()); }}
+            onChange={(e) => setDraft(e.target.value)} onBlur={commit}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') { setDraft(null); e.currentTarget.blur(); } }} />
+          {unit && <span className="unit">{unit}</span>}
+        </div>
         <button type="button" className="step-btn" aria-label={t('stepper.inc', { label })} disabled={value >= max}
           onPointerDown={start(1)} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(1)} onContextMenu={(e) => e.preventDefault()}>

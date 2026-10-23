@@ -114,7 +114,7 @@ export const knowledgeDe = {
           'Ganze Bohnen halten länger als gemahlener Kaffee, gemahlen ist nach Minuten deutlich schwächer',
           'Einfrieren geht: in Portionen luftdicht einfrieren, nur einmal auftauen, Beutel erst öffnen wenn er Zimmertemperatur hat',
         ]],
-        ['device', 'In der App siehst du pro Bohne die Tage seit der Röstung und einen Frischehinweis. Du kaufst gern Bohnen, die schon etwa 30 Tage alt sind. Das ist für Espresso noch gut, die Mahlgrade wandern mit dem Alter meist leicht gröber.'],
+        ['device', 'In der App siehst du pro Bohne die Tage seit der Röstung und einen Frischehinweis.'],
         ['tip', 'Kaufe kleine Mengen (250 g) von einer Röstung und notiere das Röstdatum. Die Auswertung „Mahlgrad nach Tagen seit Röstung“ zeigt dir dann dein Muster.'],
       ],
     },
