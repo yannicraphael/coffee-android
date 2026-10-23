@@ -11,12 +11,16 @@ import BatchSheet from '../components/BatchSheet.jsx';
 import CheckPanel from '../components/CheckPanel.jsx';
 import InfoLink from '../components/InfoLink.jsx';
 import RateSheet from '../components/RateSheet.jsx';
+import StartSuggestion from '../components/StartSuggestion.jsx';
+import ChangeLine from '../components/ChangeLine.jsx';
+import TipList from '../components/TipList.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { DRINKS, MILK_DRINKS, MILK_TYPES } from '../data/model.js';
 import { buildPlan } from '../data/plan.js';
-import { batchesOf, checkShot, dialInAdvice, formatRatio, ratio, tempLabel, timeStatus } from '../data/coffee.js';
+import { batchesOf, checkShot, dialInAdvice, formatRatio, ratio, tempLabel } from '../data/coffee.js';
+import { suggestStart } from '../data/profile.js';
 
 const FALLBACK_GRIND = 15; // Annahme für den allerersten Bezug ohne Vorlage
 
@@ -29,7 +33,8 @@ function templateFor(data, beanId, prefs) {
   const anyLast = lastShotOf(data.shots);
   const lastMilk = data.shots.filter((s) => s.milkType).sort((a, b) => b.createdAt - a.createdAt)[0];
   const r = data.recipe;
-  const plan = prefs?.next?.beanId === beanId ? prefs.next : null;
+  // Pläne aus älteren Versionen (Hinweise mit Zeit als Messwert) werden nicht mehr angezeigt.
+  const plan = prefs?.next?.beanId === beanId && !String(prefs.next.tipKey).startsWith('advice.bal.') ? prefs.next : null;
   return {
     beanId,
     batchId: null, // null = aktuelle (jüngste) Röstung der Bohne
@@ -37,7 +42,7 @@ function templateFor(data, beanId, prefs) {
     grind: plan?.grind ?? last?.grind ?? anyLast?.grind ?? FALLBACK_GRIND,
     dose: last?.dose ?? r.dose,
     yield: plan?.yield ?? last?.yield ?? Math.round((r.yieldMin + r.yieldMax) / 2),
-    time: last?.time ?? r.time,
+    time: plan?.time ?? last?.time ?? r.time,
     temperature: plan?.temperature ?? last?.temperature ?? 0,
     dosing: prefs?.dosing || 'single',
     grindTime: last?.grindTime ?? 8,
@@ -72,6 +77,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const [issues, setIssues] = useState(null); // offene Plausibilitätsfragen
   const [batchOpen, setBatchOpen] = useState(false);
   const [rating, setRating] = useState(null); // Bezug, der gerade nachträglich bewertet wird
+  const [dismissed, setDismissed] = useState({}); // Startvorschläge, die du abgelehnt hast (nur bis zum Neustart)
 
   // Neue Bohne wurde angelegt, Formular hat noch keine: übernehmen.
   useEffect(() => {
@@ -121,13 +127,22 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const grind = grinder?.grind || { type: 'stepped', min: 1, max: 60, step: 1 };
   const tempRange = machine?.params?.temperature;
   const r = ratio(form.dose, form.yield);
-  const ts = timeStatus(form.time, data.recipe);
+  const flow = form.time ? form.yield / form.time : null;
   const adviceFor = (f) => dialInAdvice({ balance: f.balance, time: f.time, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange });
   const tips = form.balance != null ? adviceFor(form) : [];
   const inYieldRange = form.yield >= data.recipe.yieldMin && form.yield <= data.recipe.yieldMax;
   const isMilk = MILK_DRINKS.includes(form.drink);
   const timed = form.dosing === 'timed';
   const previous = lastShotOf(data.shots.filter((s) => s.id !== editShot?.id), form.beanId);
+  const suggestion = !editShot && bean && !form.plan && !dismissed[bean.id]
+    ? suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe })
+    : null;
+  const suggestionNew = suggestion && ['grind', 'temperature', 'time'].some((k) => suggestion.values[k] != null && Number(suggestion.values[k]) !== Number(form[k]));
+  const applySuggestion = () => {
+    const v = suggestion.values;
+    setForm((f) => ({ ...f, ...Object.fromEntries(['grind', 'temperature', 'time', 'dose', 'yield'].filter((k) => v[k] != null).map((k) => [k, v[k]])) }));
+    setDismissed((d) => ({ ...d, [bean.id]: true }));
+  };
   const unratedOther = unrated.filter((s) => s.id !== editShot?.id);
 
   const doSave = () => {
@@ -165,7 +180,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   };
 
   const fix = () => {
-    const rateIssue = issues?.some((i) => ['highNeg', 'lowPos', 'balanceTag', 'balanceHigh'].includes(i.type));
+    const rateIssue = issues?.some((i) => ['balanceHigh', 'balanceLow'].includes(i.type));
     setIssues(null);
     if (rateIssue) {
       setRateOpen(true);
@@ -222,6 +237,10 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         </aside>
       )}
 
+      {suggestionNew && (
+        <StartSuggestion suggestion={suggestion} bean={bean} batch={batch} onApply={applySuggestion} onDismiss={() => setDismissed((d) => ({ ...d, [bean.id]: true }))} />
+      )}
+
       <section className="field">
         <Chips scroll label={t('shot.drink')} value={form.drink} onChange={set('drink')} options={DRINKS.map((d) => ({ id: d, label: t(`drink.${d}`) }))} />
       </section>
@@ -245,19 +264,20 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       </section>
 
       <div className={`ratio-line ${inYieldRange ? '' : 'off'}`}>
-        <span>{t('shot.ratio')} <strong>{formatRatio(r)}</strong></span>
+        <span>{t('shot.ratio')} <strong>{formatRatio(r)}</strong>{flow ? <> · {t('shot.flow', { v: flow.toLocaleString(locale, { maximumFractionDigits: 1 }) })}</> : null}</span>
         <span className="muted">{t('shot.recipe', { dose: data.recipe.dose, min: data.recipe.yieldMin, max: data.recipe.yieldMax })}</span>
       </div>
 
       <section className={tempRange ? 'pair' : 'field'}>
-        <Stepper id="time" label={t('shot.time')} value={form.time} onChange={set('time')} step={1} min={5} max={90} unit="s"
-          hint={ts === 'fast' ? t('shot.fast') : ts === 'slow' ? t('shot.slow') : ts === 'ok' ? t('shot.inWindow') : ''} />
+        <Stepper id="time" label={t('shot.time')} value={form.time} onChange={set('time')} step={1} min={5} max={90} unit="s" />
         {tempRange && (
           <Stepper id="temp" label={t('shot.temp')} value={form.temperature} onChange={set('temperature')} step={1}
             min={tempRange.min} max={tempRange.max} format={(n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')}
             hint={tempLabel(form.temperature, t)} />
         )}
       </section>
+
+      <ChangeLine prev={previous} cur={form} />
 
       <section className="field">
         <div className="field-label">{t('prep.title')} <InfoLink goTo={goTo} chapter="espresso" label={t('knowledge.why')} /></div>
@@ -294,7 +314,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       {tips.length > 0 && (
         <aside className="advice" aria-live="polite">
           <div className="advice-head">{t('shot.nextShot')} <span className="tag-rule">{t('common.ruleOfThumb')}</span></div>
-          <ul>{tips.map((tip) => <li key={tip.key}>{t(tip.key, tip.vars)}</li>)}</ul>
+          <TipList tips={tips} />
           {!editShot && tips.find((x) => x.action) && form.rating && (
             <button type="button" className="btn" onClick={() => { rememberPlan({ ...form }, tips.find((x) => x.action)); toast(t('toast.planSaved')); }}>{t('plan.apply')}</button>
           )}

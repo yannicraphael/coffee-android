@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
 import FreshnessBadge from './FreshnessBadge.jsx';
-import { currentBatch, daysSince, freshness } from '../data/coffee.js';
+import { currentBatch, daysSince, freshness, roastGroup } from '../data/coffee.js';
 import { useI18n } from '../i18n/i18n.jsx';
 
 export default function BeanPicker({ beans, value, batch, note, onChange, onNewBean, onNewBatch, lastUse, at }) {
@@ -11,7 +11,7 @@ export default function BeanPicker({ beans, value, batch, note, onChange, onNewB
   const [open, setOpen] = useState(false);
   const bean = beans.find((b) => b.id === value);
   const days = batch ? daysSince(batch.roastDate, at) : null;
-  const level = freshness(days);
+  const level = freshness(days, roastGroup(bean?.roastLevel));
 
   return (
     <>

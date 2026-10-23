@@ -2,10 +2,10 @@
 // und den Hinweis für den nächsten Bezug sehen und übernehmen.
 import { useEffect, useState } from 'react';
 import Sheet from './Sheet.jsx';
-import Chips from './Chips.jsx';
 import RatingPicker from './RatingPicker.jsx';
 import BalanceSlider from './BalanceSlider.jsx';
 import CheckPanel from './CheckPanel.jsx';
+import TipList from './TipList.jsx';
 import InfoLink from './InfoLink.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { checkShot, dialInAdvice } from '../data/coffee.js';
@@ -50,7 +50,7 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
           {tips.length > 0 && (
             <aside className="advice" aria-live="polite">
               <div className="advice-head">{t('shot.nextShot')} <span className="tag-rule">{t('common.ruleOfThumb')}</span></div>
-              <ul>{tips.map((tip) => <li key={tip.key}>{t(tip.key, tip.vars)}</li>)}</ul>
+              <TipList tips={tips} />
               <InfoLink goTo={goTo} chapter="troubleshooting" />
             </aside>
           )}

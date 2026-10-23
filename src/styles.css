@@ -797,3 +797,23 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .who .form { width: 100%; max-width: 360px; align-items: stretch; text-align: left; gap: 14px; }
 .who .form .field { align-items: stretch; }
 .who .form input { width: 100%; box-sizing: border-box; }
+
+/* Runde 3: Röstgrad-Skala, Hinweise mit "Warum?", Startvorschlag, Änderungen, Bohnenprofil */
+.roast-beans { display: inline-flex; gap: 2px; vertical-align: middle; color: var(--line); }
+.roast-beans .roast-bean.on { color: var(--accent); }
+.bean-card .roast-beans { margin-top: 2px; }
+.roast-scale { display: flex; gap: 6px; }
+.roast-pick { flex: 1; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card, transparent); color: var(--line); }
+.roast-pick.on { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.roast-pick.cur { box-shadow: 0 0 0 2px var(--accent) inset; }
+.roast-scale-label { margin-top: 6px; }
+.tip-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.tip-list li { line-height: 1.4; }
+.why { margin-top: 2px; }
+.why summary { cursor: pointer; color: var(--accent); font-size: 14px; min-height: 28px; display: inline-flex; align-items: center; }
+.why p { margin: 4px 0 0; color: var(--muted, inherit); font-size: 14px; line-height: 1.45; }
+.advice.start { border-color: var(--accent); }
+.advice.start p { margin: 0 0 6px; }
+.change-line { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
+.bean-profile h3 { margin: 0 0 6px; }
+.bean-profile p { margin: 0 0 6px; }

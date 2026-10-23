@@ -6,8 +6,9 @@ import RateSheet from '../components/RateSheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { formatRatio, costPerShot, currentBatch, freshness, tempLabel } from '../data/coffee.js';
+import { formatRatio, costPerShot, currentBatch, freshness, roastGroup, tempLabel } from '../data/coffee.js';
 import { balanceKey } from '../components/BalanceSlider.jsx';
+import ChangeLine from '../components/ChangeLine.jsx';
 import { buildPlan } from '../data/plan.js';
 import { joinParts } from '../data/format.js';
 
@@ -47,7 +48,8 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
   const open = data.shots.find((s) => s.id === openId);
   const close = () => { setOpenId(null); setConfirmDelete(false); };
   const usedBeans = data.beans.filter((b) => data.shots.some((s) => s.beanId === b.id));
-  const openLevel = open ? freshness(open.daysSinceRoast) : null;
+  const openLevel = open ? freshness(open.daysSinceRoast, roastGroup(beans[open.beanId]?.roastLevel)) : null;
+  const openPrev = open ? data.shots.filter((s) => s.beanId === open.beanId && s.createdAt < open.createdAt).sort((a, b) => b.createdAt - a.createdAt)[0] || null : null;
 
   return (
     <div className="stack">
@@ -108,6 +110,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
             {open.note && (<><dt>{t('detail.note')}</dt><dd>{open.note}</dd></>)}
           </dl>
         )}
+        {open && openPrev && <ChangeLine mode="detail" prev={openPrev} cur={open} title={t('change.detail')} />}
       </Sheet>
 
       <RateSheet shot={data.shots.find((s) => s.id === rateId) || null} data={data} previous={null} goTo={goTo} onClose={() => setRateId(null)}

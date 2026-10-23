@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, freshness, ratio, timeStatus } from '../coffee.js';
+import { applyAction, changedLevers, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, flowStatus, freshness, ratio, roastGroup, timeStatus } from '../coffee.js';
 
 const recipe = { dose: 18, yieldMin: 36, yieldMax: 45, time: 25, timeTolerance: 4 };
 
@@ -12,6 +12,15 @@ describe('Frische', () => {
     expect(freshness(60)).toBe('old');
     expect(freshness(-1)).toBe('future');
     expect(freshness(null)).toBeNull();
+  });
+  it('hellere Röstungen brauchen mehr Ruhe, dunkle altern schneller', () => {
+    expect(freshness(9, 'light')).toBe('resting');
+    expect(freshness(9, 'medium')).toBe('sweet');
+    expect(freshness(20, 'dark')).toBe('aging');
+    expect(roastGroup(1)).toBe('light');
+    expect(roastGroup(3)).toBe('medium');
+    expect(roastGroup(5)).toBe('dark');
+    expect(roastGroup(null)).toBe('medium');
   });
   it('rechnet Tage seit Röstung ohne Zeitzonenfehler', () => {
     const at = new Date(2026, 9, 23, 23, 30).getTime();
@@ -32,30 +41,52 @@ describe('Zeit und Verhältnis', () => {
   });
 });
 
-describe('Dial-in mit Regler', () => {
-  const base = { dose: 18, out: 38, recipe, temperature: 0, tempRange: { min: -4, max: 4 } };
-  it('sauer und schnell: feiner mahlen', () => {
-    const [tip] = dialInAdvice({ ...base, balance: -1, time: 20 });
-    expect(tip.key).toBe('advice.bal.sourFast');
+describe('Dial-in mit Regler (Zeit ist der Hebel, Ertrag der Messwert)', () => {
+  const base = { dose: 18, out: 40, recipe, temperature: 0, tempRange: { min: -4, max: 4 } };
+  it('sauer und viel Ertrag: feiner mahlen', () => {
+    const [tip] = dialInAdvice({ ...base, balance: -1, out: 50 });
+    expect(tip.key).toBe('advice.sourHigh');
     expect(tip.action).toEqual({ grind: { dir: 'finer', steps: 1 } });
   });
   it('sehr sauer: zwei Stufen', () => {
-    const [tip] = dialInAdvice({ ...base, balance: -2, time: 20 });
-    expect(tip.action.grind.steps).toBe(2);
+    expect(dialInAdvice({ ...base, balance: -2, out: 50 })[0].action.grind.steps).toBe(2);
   });
-  it('bitter und langsam: gröber', () => {
-    const [tip] = dialInAdvice({ ...base, balance: 1, time: 31 });
+  it('bitter und wenig Ertrag: gröber', () => {
+    const [tip] = dialInAdvice({ ...base, balance: 1, out: 30 });
+    expect(tip.key).toBe('advice.bitterLow');
     expect(tip.action).toEqual({ grind: { dir: 'coarser', steps: 1 } });
   });
-  it('sauer bei normaler Zeit: wärmer, am Anschlag stattdessen mehr Ausbeute', () => {
-    expect(dialInAdvice({ ...base, balance: -1, time: 25 })[0].action).toEqual({ temperature: 1 });
-    expect(dialInAdvice({ ...base, balance: -1, time: 25, temperature: 4 })[0].action).toEqual({ yield: 3 });
+  it('sauer bei normalem Ertrag: wärmer, am Anschlag stattdessen länger', () => {
+    expect(dialInAdvice({ ...base, balance: -1 })[0].action).toEqual({ temperature: 1 });
+    expect(dialInAdvice({ ...base, balance: -1, temperature: 4 })[0].action).toEqual({ time: 2 });
   });
-  it('ausgewogen: keine Änderung nötig', () => {
-    expect(dialInAdvice({ ...base, balance: 0, time: 25 })[0].key).toBe('advice.good');
+  it('bitter bei normalem Ertrag: kühler, am Anschlag stattdessen kürzer', () => {
+    expect(dialInAdvice({ ...base, balance: 1 })[0].action).toEqual({ temperature: -1 });
+    expect(dialInAdvice({ ...base, balance: 1, temperature: -4 })[0].action).toEqual({ time: -2 });
   });
-  it('ohne Regler gibt es nur Hinweise zu Zeit und Verhältnis', () => {
-    expect(dialInAdvice({ ...base, time: 20 })[0].key).toBe('advice.timeFast');
+  it('sauer, aber Wasser staut: Zubereitung prüfen statt Mahlgrad ändern', () => {
+    const [tip] = dialInAdvice({ ...base, balance: -1, out: 30 });
+    expect(tip.key).toBe('advice.sourLow');
+    expect(tip.action).toBeUndefined();
+  });
+  it('ausgewogen: nichts ändern, ausser der Ertrag liegt ausserhalb des Rezepts (dann Zeit)', () => {
+    expect(dialInAdvice({ ...base, balance: 0 })[0].key).toBe('advice.good');
+    expect(dialInAdvice({ ...base, balance: 0, out: 50 })[0].action).toEqual({ time: -2 });
+    expect(dialInAdvice({ ...base, balance: 0, out: 30 })[0].action).toEqual({ time: 2 });
+  });
+  it('ohne Regler keine Hinweise', () => {
+    expect(dialInAdvice({ ...base })).toEqual([]);
+  });
+  it('flowStatus skaliert mit der Dosis', () => {
+    expect(flowStatus(20, 44, recipe)).toBe('ok');
+    expect(flowStatus(18, 50, recipe)).toBe('high');
+  });
+});
+
+describe('Änderungen gegenüber dem letzten Bezug', () => {
+  it('nennt nur Stellgrössen, die sich geändert haben', () => {
+    const ch = changedLevers({ grind: 12, temperature: 0, time: 25, dose: 18, yield: 40 }, { grind: 11, temperature: 1, time: 25, dose: 18, yield: 44, wdt: true });
+    expect(ch.map((c) => c.key)).toEqual(['grind', 'temperature', 'wdt']);
   });
 });
 

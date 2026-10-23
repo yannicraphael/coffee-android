@@ -10,8 +10,10 @@ import Chips from '../components/Chips.jsx';
 import InfoLink from '../components/InfoLink.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { batchesOf, costPerShot, currentBatch, daysSince, findSameBean, freshness, parseDate, todayIso } from '../data/coffee.js';
-import { PROCESSES, ROAST_LEVELS, uid } from '../data/model.js';
+import { batchesOf, costPerShot, currentBatch, daysSince, findSameBean, freshness, parseDate, roastGroup, todayIso } from '../data/coffee.js';
+import { PROCESSES, uid } from '../data/model.js';
+import RoastScale, { RoastBeans } from '../components/RoastScale.jsx';
+import BeanProfile from '../components/BeanProfile.jsx';
 
 const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
 
@@ -73,7 +75,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
 
   const card = (b) => {
     const cur = currentBatch(b);
-    const level = cur ? freshness(daysSince(cur.roastDate)) : null;
+    const level = cur ? freshness(daysSince(cur.roastDate), roastGroup(b.roastLevel)) : null;
     const n = (b.batches || []).length;
     const cost = costPerShot(cur, data.recipe.dose);
     return (
@@ -81,7 +83,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
         <button type="button" className="bean-card" onClick={() => openEdit(b)}>
           <span className="bean-top">
             <span className="bean-name">{b.name}</span>
-            <FreshnessBadge roastDate={cur?.roastDate} />
+            <FreshnessBadge roastDate={cur?.roastDate} roastLevel={b.roastLevel} />
           </span>
           <span className="bean-meta">
             {[
@@ -92,6 +94,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
               cost != null && t('beans.cost', { cost: cost.toFixed(2), cur: data.currency }),
             ].filter(Boolean).join(' · ')}
           </span>
+          {b.roastLevel && <RoastBeans level={b.roastLevel} />}
           {!b.archived && level && <span className="bean-hint">{t(`fresh.${level}.text`)}</span>}
         </button>
       </li>
@@ -100,7 +103,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
 
   const firstDate = editing?.batches?.[0]?.roastDate;
   const previewDays = firstDate ? daysSince(firstDate) : null;
-  const previewLevel = freshness(previewDays);
+  const previewLevel = freshness(previewDays, roastGroup(editing?.roastLevel));
 
   return (
     <div className="stack">
@@ -207,10 +210,11 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
                 <Chips label={t('beans.process')} value={editing.process} onChange={(v) => setEditing({ ...editing, process: editing.process === v ? null : v })}
                   options={PROCESSES.map((p) => ({ id: p, label: t(`process.${p}`) }))} />
                 <div className="field-label">{t('beans.roastLevel')}</div>
-                <Chips label={t('beans.roastLevel')} value={editing.roastLevel} onChange={(v) => setEditing({ ...editing, roastLevel: editing.roastLevel === v ? null : v })}
-                  options={ROAST_LEVELS.map((p) => ({ id: p, label: t(`roastLevel.${p}`) }))} />
+                <RoastScale value={editing.roastLevel} onChange={(v) => setEditing({ ...editing, roastLevel: v })} />
               </div>
             )}
+
+            {editing.id && <BeanProfile bean={editing} data={data} />}
 
             <label htmlFor="bean-note">{t('beans.note')}</label>
             <textarea id="bean-note" rows={2} value={editing.note} placeholder={t('beans.notePh')}

@@ -11,7 +11,9 @@ export const DRINKS = ['espresso', 'flatwhite', 'cappuccino', 'cortado', 'latte'
 export const MILK_DRINKS = ['flatwhite', 'cappuccino', 'cortado', 'latte'];
 export const MILK_TYPES = ['whole', 'lowfat', 'oat', 'soy', 'almond', 'other'];
 export const PROCESSES = ['washed', 'natural', 'honey', 'other'];
-export const ROAST_LEVELS = ['light', 'medium', 'dark'];
+// Röstgrad wie auf Packungen: 1 (hell) bis 5 (dunkel). Ältere Daten hatten hell/mittel/dunkel.
+export const ROAST_LEVELS = [1, 2, 3, 4, 5];
+const OLD_ROAST = { light: 2, medium: 3, dark: 4 };
 export const CURRENCIES = ['CHF', 'EUR'];
 
 // Version 1 hat das Getränk als deutschen Text gespeichert.
@@ -90,6 +92,7 @@ export function migrate(input) {
     tombstones: { ...base.tombstones, ...(input.tombstones || {}) },
   };
   data.shots = data.shots.map((s) => (OLD_DRINKS[s.drink] ? { ...s, drink: OLD_DRINKS[s.drink] } : s));
+  data.beans = data.beans.map((b) => (OLD_ROAST[b.roastLevel] ? { ...b, roastLevel: OLD_ROAST[b.roastLevel] } : b));
   // Version 1/2: Röstdatum direkt an der Bohne. Neu: Bohne hat Röstungen (batches), Bezüge verweisen per batchId.
   data.beans = data.beans.map((b) => {
     if (Array.isArray(b.batches)) return b;

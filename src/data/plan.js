@@ -4,7 +4,7 @@ import { applyAction } from './coffee.js';
 export function buildPlan(shot, tip, data) {
   const grinder = data.devices.find((d) => d.id === shot.grinderId) || data.devices.find((d) => d.id === data.active.grinder);
   const machine = data.devices.find((d) => d.id === shot.machineId) || data.devices.find((d) => d.id === data.active.machine);
-  const values = applyAction(tip.action, { grind: shot.grind, temperature: shot.temperature, yield: shot.yield }, {
+  const values = applyAction(tip.action, { grind: shot.grind, temperature: shot.temperature, time: shot.time, yield: shot.yield }, {
     grind: grinder?.grind,
     tempRange: machine?.params?.temperature,
     finerIsLower: grinder?.grind?.finerIsLower !== false,

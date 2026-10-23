@@ -45,16 +45,25 @@ export function daysSince(isoDate, at = Date.now()) {
   return Math.round((today - start) / DAY);
 }
 
-// Frische-Stufe für Espresso. Die Tagesgrenzen sind Erfahrungswerte für mittlere
-// Röstungen (typisch für Espresso-Blends), keine Messwerte. Hellere Röstungen brauchen oft länger.
-// Texte: fresh.<level>.label / .short / .text
-export function freshness(days) {
+// Röstgrad wie auf Packungen: Skala 1 (hell) bis 5 (dunkel). Für die Logik zählt die Gruppe.
+export function roastGroup(level) {
+  const n = Number(level);
+  if (!n) return 'medium';
+  return n <= 2 ? 'light' : n >= 4 ? 'dark' : 'medium';
+}
+
+// Frische-Stufe für Espresso. Die Tagesgrenzen sind Erfahrungswerte (Faustregeln), keine Messwerte:
+// hellere Röstungen gasen länger aus und brauchen mehr Ruhe, dunkle altern schneller.
+// Grenzen je Gruppe: [bis young, bis resting, bis sweet, bis aging]. Texte: fresh.<level>.label / .short / .text
+const FRESH_LIMITS = { light: [7, 12, 35, 50], medium: [4, 6, 21, 35], dark: [3, 4, 17, 28] };
+export function freshness(days, group = 'medium') {
   if (days == null || Number.isNaN(days)) return null;
   if (days < 0) return 'future';
-  if (days <= 4) return 'young';
-  if (days <= 6) return 'resting';
-  if (days <= 21) return 'sweet';
-  if (days <= 35) return 'aging';
+  const [young, resting, sweet, aging] = FRESH_LIMITS[group] || FRESH_LIMITS.medium;
+  if (days <= young) return 'young';
+  if (days <= resting) return 'resting';
+  if (days <= sweet) return 'sweet';
+  if (days <= aging) return 'aging';
   return 'old';
 }
 
@@ -84,40 +93,41 @@ export function timeStatus(time, recipe) {
 // Regler "sauer bis bitter": -2 sehr sauer, -1 leicht sauer, 0 ausgewogen, 1 leicht bitter, 2 sehr bitter.
 export const BALANCE_LEVELS = [-2, -1, 0, 1, 2];
 
-// Dial-in-Faustregeln: Regler (sauer bis bitter) + Zeit -> Richtung für den nächsten Bezug.
+// Dial-in-Faustregeln: Regler (sauer bis bitter) + Ertrag -> Richtung für den nächsten Bezug.
+// Wichtig für diesen Aufbau: An der Barista Touch wird die Zeit eingestellt, der Ertrag ergibt sich. Die Zeit ist
+// also der Hebel, der Ertrag (im Verhältnis zur Dosis) der Messwert für den Fluss. Viel Ertrag in der gleichen
+// Zeit = schneller Fluss (Regel: feiner mahlen), wenig Ertrag = Wasser staut (Regel: gröber mahlen).
 // Logik nach gängiger Extraktionslehre (sauer = eher unterextrahiert, bitter = eher überextrahiert).
 // Bei Blends mit Robusta-Anteil oder dunkler Röstung kann Bitterkeit auch von der Bohne kommen.
 // Rückgabe: Liste von { key, vars, action? } für t(). action sagt, was sich für den nächsten Bezug ändert:
-//   { grind: { dir: 'finer' | 'coarser', steps } } | { temperature: +1 | -1 } | { yield: +3 | -3 }
-export function dialInAdvice({ balance = null, time, dose, out, recipe, temperature = 0, tempRange = null }) {
-  const ts = timeStatus(time, recipe);
+//   { grind: { dir: 'finer' | 'coarser', steps } } | { temperature: ±1 } | { time: ±2 } | { yield: ±3 }
+export function flowStatus(dose, out, recipe) {
   const r = ratio(dose, out);
-  const tips = [];
-  const add = (key, vars, action) => tips.push(action ? { key, vars, action } : { key, vars });
+  if (!r || !recipe?.dose) return 'ok';
+  if (r < recipe.yieldMin / recipe.dose) return 'low';
+  if (r > recipe.yieldMax / recipe.dose) return 'high';
+  return 'ok';
+}
+
+export function dialInAdvice({ balance = null, dose, out, recipe, temperature = 0, tempRange = null }) {
+  if (balance === null || balance === undefined) return [];
+  const flow = flowStatus(dose, out, recipe);
   const canTemp = (d) => !tempRange || (d > 0 ? temperature < tempRange.max : temperature > tempRange.min);
-  const warmer = () => (canTemp(1) ? { temperature: 1 } : { yield: 3 });
-  const cooler = () => (canTemp(-1) ? { temperature: -1 } : { yield: -3 });
-  const hasBalance = balance !== null && balance !== undefined;
-
-  if (hasBalance && balance !== 0) {
-    const steps = Math.abs(balance) >= 2 ? 2 : 1;
-    if (balance < 0) {
-      if (ts === 'fast') add('advice.bal.sourFast', { n: steps }, { grind: { dir: 'finer', steps } });
-      else if (ts === 'slow') add('advice.bal.sourSlow');
-      else add(canTemp(1) ? 'advice.bal.sourOkTemp' : 'advice.bal.sourOkYield', undefined, warmer());
-    } else if (ts === 'slow') add('advice.bal.bitterSlow', { n: steps }, { grind: { dir: 'coarser', steps } });
-    else if (ts === 'fast') add('advice.bal.bitterFast', undefined, cooler());
-    else add(canTemp(-1) ? 'advice.bal.bitterOkTemp' : 'advice.bal.bitterOkYield', undefined, cooler());
-  } else if (hasBalance) {
-    add('advice.good');
+  const steps = Math.abs(balance) >= 2 ? 2 : 1;
+  const tip = (key, action, vars) => [{ key, ...(vars ? { vars } : {}), ...(action ? { action } : {}) }];
+  if (balance < 0) {
+    if (flow === 'high') return tip('advice.sourHigh', { grind: { dir: 'finer', steps } }, { n: steps });
+    if (flow === 'low') return tip('advice.sourLow');
+    return canTemp(1) ? tip('advice.sourOkTemp', { temperature: 1 }) : tip('advice.sourOkTime', { time: 2 });
   }
-
-  if (!tips.length) {
-    if (ts === 'fast') add('advice.timeFast', { s: recipe.time - recipe.timeTolerance });
-    if (ts === 'slow') add('advice.timeSlow', { s: recipe.time + recipe.timeTolerance });
+  if (balance > 0) {
+    if (flow === 'low') return tip('advice.bitterLow', { grind: { dir: 'coarser', steps } }, { n: steps });
+    if (flow === 'high' && canTemp(-1)) return tip('advice.bitterHigh', { temperature: -1 });
+    return canTemp(-1) ? tip('advice.bitterOkTemp', { temperature: -1 }) : tip('advice.bitterOkTime', { time: -2 });
   }
-  if (r && (r < 1.7 || r > 3.0) && !tips.length) add('advice.ratio', { ratio: formatRatio(r) });
-  return tips;
+  if (flow === 'high') return tip('advice.yieldHigh', { time: -2 });
+  if (flow === 'low') return tip('advice.yieldLow', { time: 2 });
+  return tip('advice.good');
 }
 
 // Wendet die Aktion eines Hinweises auf Werte an. finerIsLower: bei der Smart Grinder Pro ist eine kleinere Zahl feiner.
@@ -134,6 +144,7 @@ export function applyAction(action, values, { grind, tempRange, finerIsLower = t
     const next = (values.temperature || 0) + action.temperature;
     out.temperature = Math.min(tempRange?.max ?? 4, Math.max(tempRange?.min ?? -4, next));
   }
+  if (action.time) out.time = Math.max(5, Number(values.time || 0) + action.time);
   if (action.yield) out.yield = Math.max(5, Number((Number(values.yield) + action.yield).toFixed(1)));
   return out;
 }
@@ -167,4 +178,19 @@ export function costPerShot(batch, dose) {
   const grams = Number(batch?.grams);
   if (!price || !grams || !dose) return null;
   return (price / grams) * dose;
+}
+
+// Was wurde gegenüber dem vorigen Bezug geändert? Nur die Stellgrössen, nicht das Ergebnis.
+// Eine Variable pro Bezug ist die wichtigste Dial-in-Regel: nur dann weiss man, was gewirkt hat.
+export const LEVERS = ['grind', 'temperature', 'time', 'dose', 'wdt', 'leveler'];
+export function changedLevers(prev, cur) {
+  if (!prev || !cur) return [];
+  const out = [];
+  for (const key of LEVERS) {
+    const a = prev[key] ?? (key === 'wdt' || key === 'leveler' ? false : null);
+    const b = cur[key] ?? (key === 'wdt' || key === 'leveler' ? false : null);
+    if (a === null || b === null) continue;
+    if (typeof a === 'boolean' ? a !== Boolean(b) : Number(a) !== Number(b)) out.push({ key, from: a, to: b });
+  }
+  return out;
 }
