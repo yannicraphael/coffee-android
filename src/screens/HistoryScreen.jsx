@@ -2,19 +2,23 @@
 import { useMemo, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import Sheet from '../components/Sheet.jsx';
+import RateSheet from '../components/RateSheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { formatRatio, freshness, tempLabel } from '../data/coffee.js';
+import { formatRatio, costPerShot, currentBatch, freshness, tempLabel } from '../data/coffee.js';
+import { balanceKey } from '../components/BalanceSlider.jsx';
+import { buildPlan } from '../data/plan.js';
 import { joinParts } from '../data/format.js';
 
-export default function HistoryScreen({ data, actions, onEdit, goTo }) {
+export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, updatePrefs }) {
   const toast = useToast();
   const { t, locale } = useI18n();
   const [filter, setFilter] = useState('all');
   const [person, setPerson] = useState('all');
   const [openId, setOpenId] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [rateId, setRateId] = useState(null);
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
   const who = (id) => data.people.find((p) => p.id === id);
@@ -56,7 +60,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo }) {
             {g.shots.map((s) => (
               <li key={s.id}>
                 <button type="button" className="shot-row" onClick={() => setOpenId(s.id)}>
-                  <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)}`}>{s.rating || '–'}</span>
+                  <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)} ${s.rating ? '' : 'open'}`}>{s.rating || '?'}</span>
                   <span className="shot-main">
                     {who(s.authorId) && data.people.length > 1 && <span className="who-tag" title={who(s.authorId).name}>{who(s.authorId).initials}</span>}
                     <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}</span>
@@ -64,6 +68,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo }) {
                       {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, formatRatio(s.yield / s.dose), `${s.time} s`, t('history.dayN', { n: s.daysSinceRoast ?? '–' })])}
                     </span>
                     {s.tags?.length > 0 && <span className="shot-tags">{tagList(s.tags)}</span>}
+                    {!s.rating && <span className="open-chip">{t('open.chip')}</span>}
                   </span>
                 </button>
               </li>
@@ -79,7 +84,8 @@ export default function HistoryScreen({ data, actions, onEdit, goTo }) {
         ) : (
           <>
             <button type="button" className="btn danger-outline" onClick={() => setConfirmDelete(true)}>{t('common.delete')}</button>
-            <button type="button" className="btn primary" onClick={() => { close(); onEdit(open); }}>{t('common.edit')}</button>
+            {!open.rating && <button type="button" className="btn primary" onClick={() => { setRateId(open.id); close(); }}>{t('open.rate')}</button>}
+            <button type="button" className={`btn ${open.rating ? 'primary' : ''}`} onClick={() => { close(); onEdit(open); }}>{t('common.edit')}</button>
           </>
         ))}>
         {open && (
@@ -93,12 +99,26 @@ export default function HistoryScreen({ data, actions, onEdit, goTo }) {
             <dt>{t('detail.machine')}</dt><dd>{devices[open.machineId]?.name || '–'}, {t('detail.tempN', { t: tempLabel(open.temperature, t) })}</dd>
             <dt>{t('detail.doseYield')}</dt><dd>{open.dose} g → {open.yield} g ({formatRatio(open.yield / open.dose)})</dd>
             <dt>{t('detail.time')}</dt><dd>{open.time} s</dd>
-            <dt>{t('detail.rating')}</dt><dd>{open.rating} / 10</dd>
+            {open.dosing === 'timed' && open.grindTime != null && (<><dt>{t('detail.grindTime')}</dt><dd>{Number(open.grindTime).toFixed(1)} s</dd></>)}
+            {(open.wdt != null || open.leveler != null) && (<><dt>{t('detail.prep')}</dt><dd>{[open.wdt && t('prep.wdt'), open.leveler && t('prep.leveler')].filter(Boolean).join(', ') || t('detail.none')}</dd></>)}
+            {open.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${open.milkType}`)}{open.milkMl ? `, ${open.milkMl} ml` : ''}</dd></>)}
+            {(() => { const c = costPerShot((beans[open.beanId]?.batches || []).find((b) => b.id === open.batchId) || currentBatch(beans[open.beanId]), open.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd>{c.toFixed(2)} {data.currency}</dd></>) : null; })()}
+            <dt>{t('detail.rating')}</dt><dd>{open.rating ? `${open.rating} / 10` : t('open.chip')}</dd>
+            {open.balance != null && (<><dt>{t('balance.title')}</dt><dd>{t(`balance.${balanceKey(open.balance)}`)}</dd></>)}
             <dt>{t('detail.taste')}</dt><dd>{open.tags?.length ? tagList(open.tags) : '–'}</dd>
             {open.note && (<><dt>{t('detail.note')}</dt><dd>{open.note}</dd></>)}
           </dl>
         )}
       </Sheet>
+
+      <RateSheet shot={data.shots.find((s) => s.id === rateId) || null} data={data} previous={null} goTo={goTo} onClose={() => setRateId(null)}
+        onSave={(patch, tip) => {
+          const shot = data.shots.find((s) => s.id === rateId);
+          actions.rateShot(rateId, patch);
+          if (tip && shot) updatePrefs({ next: buildPlan(shot, tip, data) });
+          toast(t('toast.rated'), { detail: tip ? t('toast.planSaved') : undefined });
+          setRateId(null);
+        }} />
     </div>
   );
 }

@@ -5,6 +5,9 @@ name: Android Release-APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -29,7 +32,10 @@ jobs:
             if [ -z "${!v}" ]; then echo "Secret fehlt ($v)"; exit 1; fi
           done
       - run: npm ci
+      - run: npm test
       - run: npm run build
+        env:
+          VERSION_CODE: ${{ github.run_number }}
       - run: npx cap sync android
       - name: Keystore aus Secret wiederherstellen
         env:
@@ -48,3 +54,11 @@ jobs:
         with:
           name: barista-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+      - name: GitHub Release mit APK anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk barista.apk
+          gh release create "v${{ github.run_number }}" barista.apk \
+            --title "Barista Build ${{ github.run_number }}" \
+            --notes "Signierte APK, Build ${{ github.run_number }}. Als Update ueber die bestehende App installieren."

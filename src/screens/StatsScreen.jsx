@@ -29,7 +29,7 @@ export default function StatsScreen({ data, goTo }) {
   }
 
   const current = beansWithShots.some((b) => b.id === beanId) ? beanId : beansWithShots[0].id;
-  const shots = data.shots.filter((s) => s.beanId === current && (person === 'all' || s.authorId === person));
+  const shots = data.shots.filter((s) => s.beanId === current && s.rating && (person === 'all' || s.authorId === person));
   const top = best(shots);
   const avg = shots.length ? shots.reduce((a, s) => a + (s.rating || 0), 0) / shots.length : 0;
 

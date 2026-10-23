@@ -5,6 +5,8 @@ import Sheet from '../components/Sheet.jsx';
 import Stepper from '../components/Stepper.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n, LANGUAGES, makeT } from '../i18n/i18n.jsx';
+import { CURRENCIES } from '../data/model.js';
+import { daysSince, toIso } from '../data/coffee.js';
 import { backupFileName, parseBackupJson, toBackupJson, toShotsCsv } from '../data/exportImport.js';
 import { copyText, readFileAsText, saveFile } from '../platform/files.js';
 
@@ -16,7 +18,7 @@ function newDevice(kind) {
   return { kind, name: '', note: '' };
 }
 
-export default function MoreScreen({ data, actions, persistent, me, setMe, goTo }) {
+export default function MoreScreen({ data, actions, persistent, me, setMe, goTo, prefs, updatePrefs, onIntro }) {
   const toast = useToast();
   const { t, lang, setLang, locale } = useI18n();
   const kindLabel = (k) => t(`kind.${k}`);
@@ -32,6 +34,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo 
   const openExport = (type) => {
     const content = type === 'json' ? toBackupJson(data) : toShotsCsv(data, t, locale);
     setExportView({
+      type,
       title: t(type === 'json' ? 'more.exportJson' : 'more.exportCsv'),
       fileName: backupFileName(type),
       mime: type === 'json' ? 'application/json' : 'text/csv;charset=utf-8',
@@ -40,8 +43,10 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo 
   };
 
   const copyExport = async () => {
-    if (await copyText(exportView.content)) toast(t('toast.copied'));
-    else {
+    if (await copyText(exportView.content)) {
+      toast(t('toast.copied'));
+      if (exportView.type === 'json') updatePrefs({ lastBackupAt: Date.now() });
+    } else {
       textRef.current?.select();
       toast(t('toast.copyManual'), { tone: 'warn' });
     }
@@ -135,12 +140,15 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo 
           <Stepper id="r-ymin" label={t('more.yieldFrom')} value={data.recipe.yieldMin} onChange={(v) => actions.setRecipe({ yieldMin: Math.min(v, data.recipe.yieldMax) })} step={1} min={10} max={100} unit="g" />
           <Stepper id="r-ymax" label={t('more.yieldTo')} value={data.recipe.yieldMax} onChange={(v) => actions.setRecipe({ yieldMax: Math.max(v, data.recipe.yieldMin) })} step={1} min={10} max={120} unit="g" />
         </div>
+        <div className="field-label">{t('more.currency')}</div>
+        <Chips label={t('more.currency')} value={data.currency || 'CHF'} onChange={actions.setCurrency} options={CURRENCIES.map((c) => ({ id: c, label: c }))} />
         <p className="muted small">{t('more.timeWindow', { a: data.recipe.time - data.recipe.timeTolerance, b: data.recipe.time + data.recipe.timeTolerance })}</p>
       </section>
 
       <section className="card">
         <h2 className="card-title">{t('more.backup')}</h2>
         <p className="muted small">{t('more.backupHint')}</p>
+        <p className="muted small">{prefs.lastBackupAt ? t('backup.last', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.neverShort')}</p>
         <div className="row-actions wrap">
           <button type="button" className="btn primary" onClick={() => openExport('json')}>{t('more.makeBackup')}</button>
           <button type="button" className="btn" onClick={() => openExport('csv')}>{t('more.csv')}</button>
@@ -165,7 +173,12 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo 
         </div>
       </section>
 
-      <p className="muted small center">{t('more.version')}</p>
+      <section className="card">
+        <h2 className="card-title">{t('intro.title')}</h2>
+        <button type="button" className="btn" onClick={onIntro}>{t('intro.again')}</button>
+      </section>
+
+      <p className="muted small center">{t('more.version')} · {__APP_VERSION__} · Build {__BUILD__}</p>
 
       {/* Gerät anlegen/bearbeiten */}
       <Sheet open={Boolean(device)} title={device?.id ? t('more.editDevice') : t('more.newDevice', { kind: device ? kindLabel(device.kind) : '' })} onClose={() => setDevice(null)}
@@ -222,7 +235,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo 
           <>
             <p className="muted small">{t('more.fileHint', { name: exportView.fileName })}</p>
             <textarea ref={textRef} className="code" readOnly rows={10} value={exportView.content} aria-label={t('more.exportAria')} />
-            <button type="button" className="btn" onClick={async () => { const ok = await saveFile(exportView.fileName, exportView.content, exportView.mime); toast(t(ok ? 'toast.downloadStarted' : 'toast.downloadFailed'), { tone: ok ? 'ok' : 'warn' }); }}>
+            <button type="button" className="btn" onClick={async () => { const ok = await saveFile(exportView.fileName, exportView.content, exportView.mime); if (ok && exportView.type === 'json') updatePrefs({ lastBackupAt: Date.now() }); toast(t(ok ? 'toast.downloadStarted' : 'toast.downloadFailed'), { tone: ok ? 'ok' : 'warn' }); }}>
               {t('more.saveFile')}
             </button>
           </>

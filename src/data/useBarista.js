@@ -20,7 +20,7 @@ export function useBarista() {
       const d = loadedData || emptyData(makeT(l));
       loaded.current = true;
       setPersistent(storage.persistent);
-      setPrefs({ lang: l, me: d.people.some((p) => p.id === prefs.me) ? prefs.me : null });
+      setPrefs({ ...prefs, lang: l, me: d.people.some((p) => p.id === prefs.me) ? prefs.me : null });
       setData(d);
     });
     return () => {
@@ -67,6 +67,16 @@ export function useBarista() {
         };
       });
     },
+    // Nachträgliche Bewertung (zweiter Schritt der Erfassung): Note, Regler, Tags, Notiz.
+    rateShot(id, rating) {
+      update((d) => ({
+        ...d,
+        shots: d.shots.map((s) => (s.id === id ? { ...s, ...rating, ratedAt: Date.now(), updatedAt: Date.now() } : s)),
+      }));
+    },
+    setCurrency(currency) {
+      update((d) => ({ ...d, currency }));
+    },
     deleteShot(id) {
       update((d) => ({ ...d, shots: d.shots.filter((s) => s.id !== id) }));
     },
@@ -89,13 +99,13 @@ export function useBarista() {
       return id;
     },
     // Neue Röstung (Packung) zu einer vorhandenen Bohne. Gleiches Röstdatum wird nicht doppelt angelegt.
-    addBatch(beanId, roastDate, batchId = uid('batch')) {
+    addBatch(beanId, roastDate, batchId = uid('batch'), extra = {}) {
       update((d) => ({
         ...d,
         lastBeanId: beanId,
         beans: d.beans.map((b) => {
           if (b.id !== beanId || (b.batches || []).some((x) => x.roastDate === roastDate)) return b;
-          return { ...b, archived: false, batches: [...(b.batches || []), { id: batchId, roastDate, createdAt: Date.now() }], updatedAt: Date.now() };
+          return { ...b, archived: false, batches: [...(b.batches || []), { id: batchId, roastDate, createdAt: Date.now(), ...(extra.price ? { price: extra.price } : {}), ...(extra.grams ? { grams: extra.grams } : {}) }], updatedAt: Date.now() };
         }),
       }));
     },
@@ -152,5 +162,5 @@ export function useBarista() {
     },
   };
 
-  return { data, persistent, actions, lang: prefs?.lang, me: prefs?.me, setLang, setMe };
+  return { data, persistent, actions, prefs, updatePrefs, lang: prefs?.lang, me: prefs?.me, setLang, setMe };
 }

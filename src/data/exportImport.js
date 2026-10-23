@@ -29,7 +29,7 @@ export function toShotsCsv(data, t, locale) {
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
   const num = (n, digits = 1) => (n == null || n === '' ? '' : Number(n).toFixed(digits).replace('.', ','));
-  const header = ['date', 'time', 'by', 'bean', 'roaster', 'roastDate', 'days', 'drink', 'grinder', 'grind', 'machine', 'temp', 'dose', 'yield', 'ratio', 'shotTime', 'rating', 'tags', 'note'].map((k) => t(`csv.${k}`));
+  const header = ['date', 'time', 'by', 'bean', 'roaster', 'roastDate', 'days', 'drink', 'grinder', 'grind', 'machine', 'temp', 'dose', 'yield', 'ratio', 'shotTime', 'grindTime', 'wdt', 'leveler', 'milk', 'balance', 'rating', 'tags', 'note'].map((k) => t(`csv.${k}`));
   const rows = [...data.shots]
     .sort((a, b) => a.createdAt - b.createdAt)
     .map((s) => {
@@ -43,7 +43,9 @@ export function toShotsCsv(data, t, locale) {
         bean.name, bean.roaster, batch?.roastDate, s.daysSinceRoast, t(`drink.${s.drink}`),
         devices[s.grinderId]?.name, num(s.grind, Number.isInteger(s.grind) ? 0 : 1),
         devices[s.machineId]?.name, tempLabel(s.temperature, t),
-        num(s.dose), num(s.yield), formatRatio(s.yield / s.dose), s.time, s.rating,
+        num(s.dose), num(s.yield), formatRatio(s.yield / s.dose), s.time,
+        s.dosing === 'timed' ? num(s.grindTime) : '', s.wdt == null ? '' : t(s.wdt ? 'csv.yes' : 'csv.no'), s.leveler == null ? '' : t(s.leveler ? 'csv.yes' : 'csv.no'),
+        s.milkType ? `${t(`milk.${s.milkType}`)}${s.milkMl ? ` ${s.milkMl} ml` : ''}` : '', s.balance == null ? '' : s.balance, s.rating,
         (s.tags || []).map((x) => t(`tag.${x}`)).join(', '), s.note,
       ];
     });

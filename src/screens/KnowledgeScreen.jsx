@@ -45,7 +45,7 @@ function Block({ block, labels }) {
   );
 }
 
-export default function KnowledgeScreen({ initialId = null }) {
+export default function KnowledgeScreen({ initialId = null, fromLink = false, onBack }) {
   const { t, lang } = useI18n();
   const K = lang === 'en' ? knowledgeEn : knowledgeDe;
   const [openId, setOpenId] = useState(initialId);
@@ -55,8 +55,12 @@ export default function KnowledgeScreen({ initialId = null }) {
   useEffect(() => {
     if (!openId) return undefined;
     window.scrollTo(0, 0);
-    return pushLayer(() => setOpenId(null));
-  }, [openId]);
+    return pushLayer(() => (fromLink && openId === initialId ? onBack() : setOpenId(null)));
+  }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Kam man über einen Verweis aus der App, führt "Zurück" dorthin. Sonst zur Kapitelliste.
+  const back = () => (fromLink && openId === initialId ? onBack() : setOpenId(null));
+  const backLabel = fromLink && openId === initialId ? t('common.back') : t('knowledge.title');
 
   const q = norm(query.trim());
   const texts = useMemo(() => K.chapters.map((c) => [c, chapterText(c)]), [K]);
@@ -67,7 +71,7 @@ export default function KnowledgeScreen({ initialId = null }) {
   if (openId === 'glossary') {
     return (
       <div className="stack knowledge">
-        <button type="button" className="btn ghost k-back" onClick={() => setOpenId(null)}>← {t('knowledge.title')}</button>
+        <button type="button" className="btn ghost k-back" onClick={back}>← {backLabel}</button>
         <h2 className="k-title">{t('knowledge.glossary')}</h2>
         <p className="muted">{t('knowledge.glossaryLead')}</p>
         <dl className="k-glossary">
@@ -84,7 +88,7 @@ export default function KnowledgeScreen({ initialId = null }) {
     const next = K.chapters[index + 1];
     return (
       <article className="stack knowledge">
-        <button type="button" className="btn ghost k-back" onClick={() => setOpenId(null)}>← {t('knowledge.title')}</button>
+        <button type="button" className="btn ghost k-back" onClick={back}>← {backLabel}</button>
         <p className="k-kicker">{t('knowledge.chapter', { n: index + 1, total: K.chapters.length })} · {t('knowledge.minutes', { n: chapter.minutes })}</p>
         <h2 className="k-title">{chapter.title}</h2>
         <p className="k-lead">{chapter.lead}</p>

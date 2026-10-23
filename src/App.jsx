@@ -13,6 +13,9 @@ import StatsScreen from './screens/StatsScreen.jsx';
 import MoreScreen from './screens/MoreScreen.jsx';
 import KnowledgeScreen from './screens/KnowledgeScreen.jsx';
 import WhoAmI from './components/WhoAmI.jsx';
+import OnboardingSheet from './components/OnboardingSheet.jsx';
+import BackupReminder, { backupDue } from './components/BackupReminder.jsx';
+import { daysSince } from './data/coffee.js';
 
 const icon = (d) => (
   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -27,7 +30,7 @@ const TABS = [
 ];
 
 export default function App() {
-  const { data, persistent, actions, lang, setLang, me, setMe } = useBarista();
+  const { data, persistent, actions, prefs, updatePrefs, lang, setLang, me, setMe } = useBarista();
   if (!data || !lang) {
     return (
       <div className="splash">
@@ -37,23 +40,32 @@ export default function App() {
   }
   return (
     <I18nProvider lang={lang} setLang={setLang}>
-      {me ? <AppBody data={data} persistent={persistent} actions={actions} me={me} setMe={setMe} /> : <WhoAmI people={data.people} onPick={setMe} />}
+      {me ? <AppBody data={data} persistent={persistent} actions={actions} me={me} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /> : <WhoAmI people={data.people} onPick={setMe} />}
     </I18nProvider>
   );
 }
 
-function AppBody({ data, persistent, actions, me, setMe }) {
+function AppBody({ data, persistent, actions, me, setMe, prefs, updatePrefs }) {
   const { t } = useI18n();
   const [tab, setTab] = useState('shot');
   const [intent, setIntent] = useState(null);
   const [editShot, setEditShot] = useState(null);
+  const [introOpen, setIntroOpen] = useState(!prefs.onboarded);
 
+  // Wissen öffnen ändert nichts am angefangenen Bezug: Formular und Bearbeiten bleiben erhalten (siehe keepShot).
   const goTo = useCallback((id, opts = null) => {
+    if (id === 'knowledge') {
+      setIntent({ chapter: opts?.chapter || null, from: tab === 'knowledge' ? intent?.from || 'more' : tab });
+      setTab('knowledge');
+      window.scrollTo(0, 0);
+      return;
+    }
     setTab(id);
     setIntent(opts);
     setEditShot(null);
     window.scrollTo(0, 0);
-  }, []);
+  }, [tab, intent]);
+  const leaveKnowledge = () => { setTab(intent?.from || 'more'); setIntent(null); window.scrollTo(0, 0); };
   const clearIntent = useCallback(() => setIntent(null), []);
 
   // Zurücktaste: erst offene Sheets schliessen, dann Bearbeiten beenden, dann zum Bezug-Tab, zuletzt App verlassen.
@@ -61,7 +73,7 @@ function AppBody({ data, persistent, actions, me, setMe }) {
   backRef.current = () => {
     if (closeTopLayer()) return true;
     if (editShot) { setEditShot(null); return true; }
-    if (tab === 'knowledge') { goTo('more'); return true; }
+    if (tab === 'knowledge') { leaveKnowledge(); return true; }
     if (tab !== 'shot') { goTo('shot'); return true; }
     return false;
   };
@@ -76,7 +88,8 @@ function AppBody({ data, persistent, actions, me, setMe }) {
     return () => { keepScreenAwake(false); };
   }, [tab]);
 
-  const screenProps = { data, actions, goTo, me };
+  const screenProps = { data, actions, goTo, me, prefs, updatePrefs };
+  const keepShot = tab === 'shot' || (tab === 'knowledge' && intent?.from === 'shot');
 
   return (
     <ToastProvider>
@@ -89,23 +102,28 @@ function AppBody({ data, persistent, actions, me, setMe }) {
           </div>
           {!persistent && <span className="badge warn-badge">{t('badge.notSaved')}</span>}
           <button type="button" className={`icon-btn topbar-btn ${tab === 'knowledge' ? 'on' : ''}`} aria-label={t('knowledge.open')}
-            aria-pressed={tab === 'knowledge'} onClick={() => goTo(tab === 'knowledge' ? 'more' : 'knowledge')}>
+            aria-pressed={tab === 'knowledge'} onClick={() => (tab === 'knowledge' ? leaveKnowledge() : goTo('knowledge'))}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /><path d="M9 8h6" /></svg>
           </button>
         </div>
       </header>
 
       <main className={`screen screen-${tab}`}>
-        {tab === 'shot' && (
-          <ShotScreen key={editShot?.id || 'new'} {...screenProps} editShot={editShot}
-            onDone={() => { setEditShot(null); setTab('history'); }} />
+        {tab === 'shot' && !editShot && backupDue(prefs, data.shots.length) && <BackupReminder prefs={prefs} updatePrefs={updatePrefs} goTo={goTo} />}
+        {keepShot && (
+          <div hidden={tab !== 'shot'}>
+            <ShotScreen key={editShot?.id || 'new'} {...screenProps} editShot={editShot}
+              onDone={() => { setEditShot(null); setTab('history'); }} />
+          </div>
         )}
         {tab === 'history' && <HistoryScreen {...screenProps} onEdit={(s) => { setEditShot(s); setTab('shot'); window.scrollTo(0, 0); }} />}
         {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}
         {tab === 'stats' && <StatsScreen {...screenProps} />}
-        {tab === 'knowledge' && <KnowledgeScreen />}
-        {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} setMe={setMe} />}
+        {tab === 'knowledge' && <KnowledgeScreen key={intent?.chapter || 'list'} initialId={intent?.chapter || null} fromLink={Boolean(intent?.chapter)} onBack={leaveKnowledge} />}
+        {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} setMe={setMe} onIntro={() => setIntroOpen(true)} />}
       </main>
+
+      <OnboardingSheet open={introOpen} onClose={() => { setIntroOpen(false); if (!prefs.onboarded) updatePrefs({ onboarded: true }); }} />
 
       <nav className="tabbar" aria-label={t('nav.label')}>
         {TABS.map((tb) => (

@@ -1,16 +1,22 @@
 // Bezug erfassen (oder bearbeiten). Ziel: unter 20 Sekunden, einhändig.
-// Werte kommen aus dem letzten Bezug derselben Bohne; Zahlen nur über Stepper.
+// Zweistufig: erst Bezug speichern, nach dem Probieren bewerten (die Bewertung hier ist optional).
+// Werte kommen aus dem letzten Bezug derselben Bohne oder aus dem übernommenen Hinweis; Zahlen nur über Stepper.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Stepper from '../components/Stepper.jsx';
 import Chips from '../components/Chips.jsx';
 import RatingPicker from '../components/RatingPicker.jsx';
+import BalanceSlider from '../components/BalanceSlider.jsx';
 import BeanPicker from '../components/BeanPicker.jsx';
 import BatchSheet from '../components/BatchSheet.jsx';
+import CheckPanel from '../components/CheckPanel.jsx';
+import InfoLink from '../components/InfoLink.jsx';
+import RateSheet from '../components/RateSheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { DRINKS, TASTE_TAGS } from '../data/model.js';
-import { batchesOf, dialInAdvice, formatRatio, plausibility, ratio, tempLabel, timeStatus } from '../data/coffee.js';
+import { DRINKS, MILK_DRINKS, MILK_TYPES, TASTE_TAGS } from '../data/model.js';
+import { buildPlan } from '../data/plan.js';
+import { batchesOf, checkShot, dialInAdvice, formatRatio, ratio, tempLabel, timeStatus } from '../data/coffee.js';
 
 const FALLBACK_GRIND = 15; // Annahme für den allerersten Bezug ohne Vorlage
 
@@ -18,27 +24,37 @@ function lastShotOf(shots, beanId) {
   return shots.filter((s) => !beanId || s.beanId === beanId).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
 }
 
-function templateFor(data, beanId) {
+function templateFor(data, beanId, prefs) {
   const last = lastShotOf(data.shots, beanId);
   const anyLast = lastShotOf(data.shots);
+  const lastMilk = data.shots.filter((s) => s.milkType).sort((a, b) => b.createdAt - a.createdAt)[0];
   const r = data.recipe;
+  const plan = prefs?.next?.beanId === beanId ? prefs.next : null;
   return {
     beanId,
     batchId: null, // null = aktuelle (jüngste) Röstung der Bohne
     drink: last?.drink || anyLast?.drink || 'espresso',
-    grind: last?.grind ?? anyLast?.grind ?? FALLBACK_GRIND,
+    grind: plan?.grind ?? last?.grind ?? anyLast?.grind ?? FALLBACK_GRIND,
     dose: last?.dose ?? r.dose,
-    yield: last?.yield ?? Math.round((r.yieldMin + r.yieldMax) / 2),
+    yield: plan?.yield ?? last?.yield ?? Math.round((r.yieldMin + r.yieldMax) / 2),
     time: last?.time ?? r.time,
-    temperature: last?.temperature ?? 0,
+    temperature: plan?.temperature ?? last?.temperature ?? 0,
+    dosing: prefs?.dosing || 'single',
+    grindTime: last?.grindTime ?? 8,
+    wdt: prefs?.wdt ?? false,
+    leveler: prefs?.leveler ?? false,
+    milkType: lastMilk?.milkType || 'whole',
+    milkMl: lastMilk?.milkMl ?? 140,
     rating: null,
+    balance: null,
     tags: [],
     note: '',
     template: last,
+    plan,
   };
 }
 
-export default function ShotScreen({ data, actions, me, editShot, onDone, goTo }) {
+export default function ShotScreen({ data, actions, me, prefs, updatePrefs, editShot, onDone, goTo }) {
   const toast = useToast();
   const { t, locale } = useI18n();
   const ratingRef = useRef(null);
@@ -49,24 +65,44 @@ export default function ShotScreen({ data, actions, me, editShot, onDone, goTo }
   [data.beans, data.shots, editShot]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startBean = editShot?.beanId || (activeBeans.some((b) => b.id === data.lastBeanId) ? data.lastBeanId : activeBeans[0]?.id) || null;
-  const [form, setForm] = useState(() => (editShot ? { ...editShot, template: null } : templateFor(data, startBean)));
+  const [form, setForm] = useState(() => (editShot
+    ? { dosing: 'single', grindTime: 8, wdt: false, leveler: false, milkType: 'whole', milkMl: 140, balance: null, ...editShot, rating: editShot.rating ?? null, template: null, plan: null }
+    : templateFor(data, startBean, prefs)));
   const [noteOpen, setNoteOpen] = useState(Boolean(editShot?.note));
-  const [check, setCheck] = useState(null); // offene Plausibilitätsfrage
+  const [rateOpen, setRateOpen] = useState(Boolean(editShot && (editShot.rating || editShot.balance != null)));
+  const [issues, setIssues] = useState(null); // offene Plausibilitätsfragen
   const [batchOpen, setBatchOpen] = useState(false);
+  const [rating, setRating] = useState(null); // Bezug, der gerade nachträglich bewertet wird
 
   // Neue Bohne wurde angelegt, Formular hat noch keine: übernehmen.
   useEffect(() => {
-    if (!form.beanId && startBean) setForm(templateFor(data, startBean));
+    if (!form.beanId && startBean) setForm(templateFor(data, startBean, prefs));
   }, [startBean]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Hinweis wurde im Verlauf übernommen, während dieses Formular offen blieb.
+  const nextKey = prefs?.next ? JSON.stringify(prefs.next) : '';
+  const firstNext = useRef(true);
+  useEffect(() => {
+    if (firstNext.current) { firstNext.current = false; return; }
+    if (editShot || !prefs?.next) return;
+    setForm((f) => (f.beanId === prefs.next.beanId
+      ? { ...templateFor(data, f.beanId, prefs), rating: f.rating, balance: f.balance, tags: f.tags, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }
+      : f));
+  }, [nextKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const set = (key) => (value) => {
-    setCheck(null);
+    setIssues(null);
     setForm((f) => ({ ...f, [key]: value }));
   };
   const chooseBean = (id) => {
     if (editShot) return set('beanId')(id);
-    setForm((f) => ({ ...templateFor(data, id), rating: f.rating, tags: f.tags, note: f.note }));
+    setForm((f) => ({ ...templateFor(data, id, prefs), rating: f.rating, balance: f.balance, tags: f.tags, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
+
+  const unrated = useMemo(
+    () => data.shots.filter((s) => !s.rating && s.authorId === me).sort((a, b) => b.createdAt - a.createdAt),
+    [data.shots, me],
+  );
 
   if (!activeBeans.length) {
     return (
@@ -87,12 +123,18 @@ export default function ShotScreen({ data, actions, me, editShot, onDone, goTo }
   const tempRange = machine?.params?.temperature;
   const r = ratio(form.dose, form.yield);
   const ts = timeStatus(form.time, data.recipe);
-  const adviceFor = (f) => dialInAdvice({ tags: f.tags, time: f.time, dose: f.dose, out: f.yield, recipe: data.recipe });
-  const tips = form.tags.length ? adviceFor(form) : [];
+  const adviceFor = (f) => dialInAdvice({ tags: f.tags, balance: f.balance, time: f.time, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange });
+  const tips = form.tags.length || form.balance != null ? adviceFor(form) : [];
   const inYieldRange = form.yield >= data.recipe.yieldMin && form.yield <= data.recipe.yieldMax;
+  const isMilk = MILK_DRINKS.includes(form.drink);
+  const timed = form.dosing === 'timed';
+  const previous = lastShotOf(data.shots.filter((s) => s.id !== editShot?.id), form.beanId);
+  const unratedOther = unrated.filter((s) => s.id !== editShot?.id);
 
   const doSave = () => {
-    const { template, ...shot } = form;
+    const { template, plan, ...shot } = form;
+    if (!isMilk) { delete shot.milkType; delete shot.milkMl; }
+    if (!timed) delete shot.grindTime;
     actions.saveShot({
       ...shot,
       grinderId: editShot?.grinderId || data.active.grinder,
@@ -101,36 +143,62 @@ export default function ShotScreen({ data, actions, me, editShot, onDone, goTo }
       authorId: editShot?.authorId || me,
       basketId: editShot?.basketId || data.active.basket,
     });
-    const advice = adviceFor(form);
-    toast(t(editShot ? 'toast.shotUpdated' : 'toast.shotSaved'), {
+    updatePrefs({ dosing: form.dosing, wdt: form.wdt, leveler: form.leveler, ...(prefs?.next?.beanId === form.beanId && !editShot ? { next: null } : {}) });
+    const advice = form.rating ? adviceFor(form) : [];
+    toast(t(editShot ? 'toast.shotUpdated' : form.rating ? 'toast.shotSaved' : 'toast.shotSavedOpen'), {
       detail: advice[0] ? t('toast.advice', { tip: t(advice[0].key, advice[0].vars) }) : undefined,
     });
-    setCheck(null);
+    setIssues(null);
     setNoteOpen(false);
     try { navigator.vibrate?.(20); } catch { /* nicht überall verfügbar */ }
     if (editShot) onDone?.();
     else window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (!editShot) setForm((f) => ({ ...f, rating: null, tags: [], note: '', template: { ...shot, createdAt: Date.now() } }));
+    if (!editShot) {
+      setRateOpen(false);
+      setForm((f) => ({ ...f, rating: null, balance: null, tags: [], note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
+    }
   };
 
   const save = () => {
-    if (!form.rating) {
-      toast(t('toast.pickRating'), { tone: 'warn' });
-      ratingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    const issue = plausibility(form);
-    if (issue) setCheck(issue);
+    const found = checkShot(form, { recipe: data.recipe, previous });
+    if (found.length) setIssues(found);
     else doSave();
   };
 
   const fix = () => {
-    setCheck(null);
-    ratingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const rateIssue = issues?.some((i) => ['highNeg', 'lowPos', 'balanceTag', 'balanceHigh'].includes(i.type));
+    setIssues(null);
+    if (rateIssue) {
+      setRateOpen(true);
+      setTimeout(() => ratingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    }
   };
+
+  const saveRating = (patch, tip) => {
+    actions.rateShot(rating.id, patch);
+    if (tip) rememberPlan(rating, tip);
+    toast(t('toast.rated'), { detail: tip ? t('toast.planSaved') : undefined });
+    setRating(null);
+  };
+  const rememberPlan = (shot, tip) => updatePrefs({ next: buildPlan(shot, tip, data) });
+
+  const resetPlan = () => {
+    updatePrefs({ next: null });
+    setForm((f) => ({ ...templateFor(data, f.beanId, { ...prefs, next: null }), rating: f.rating, balance: f.balance, tags: f.tags, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
+  };
+
+  const prep = [form.wdt && 'wdt', form.leveler && 'leveler'].filter(Boolean);
+  const plan = !editShot ? form.plan : null;
 
   return (
     <div className="shot-form">
+      {!editShot && unratedOther.length > 0 && (
+        <aside className="open-rating" role="status">
+          <span>{t('open.text', { n: unratedOther.length })}</span>
+          <button type="button" className="btn" onClick={() => setRating(unratedOther[0])}>{t('open.rate')}</button>
+        </aside>
+      )}
+
       <section className="field">
         <BeanPicker beans={activeBeans} value={form.beanId} batch={batch} onChange={chooseBean} lastUse={lastUse}
           at={editShot?.createdAt} onNewBean={() => goTo('beans', { newBean: true })}
@@ -138,13 +206,22 @@ export default function ShotScreen({ data, actions, me, editShot, onDone, goTo }
           note={!editShot && form.template
             ? `${t('shot.template', { date: new Date(form.template.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) })}${form.template.rating ? t('shot.templateRating', { n: form.template.rating }) : ''}`
             : null} />
-        <BatchSheet open={batchOpen} beanName={bean?.name} onClose={() => setBatchOpen(false)}
-          onAdd={(date) => {
-            actions.addBatch(bean.id, date);
+        <InfoLink goTo={goTo} chapter="roast" label={t('knowledge.freshMore')} />
+        <BatchSheet open={batchOpen} beanName={bean?.name} currency={data.currency} onClose={() => setBatchOpen(false)}
+          onAdd={(date, extra) => {
+            actions.addBatch(bean.id, date, undefined, extra);
             setBatchOpen(false);
             toast(t('toast.batchAdded'));
           }} />
       </section>
+
+      {plan && (
+        <aside className="advice plan" aria-live="polite">
+          <div className="advice-head">{t('plan.title')}</div>
+          <p>{t(plan.tipKey, plan.tipVars)}</p>
+          <button type="button" className="link-btn" onClick={resetPlan}>{t('plan.reset')}</button>
+        </aside>
+      )}
 
       <section className="field">
         <Chips scroll label={t('shot.drink')} value={form.drink} onChange={set('drink')} options={DRINKS.map((d) => ({ id: d, label: t(`drink.${d}`) }))} />
@@ -153,6 +230,14 @@ export default function ShotScreen({ data, actions, me, editShot, onDone, goTo }
       <section className="field grind-field">
         <Stepper id="grind" label={`${t('shot.grind')} · ${grinder?.name || t('shot.grinderFallback')}`} value={form.grind} onChange={set('grind')}
           step={grind.step || 1} min={grind.min ?? 0} max={grind.max ?? 100} />
+        <div className="dosing-row">
+          <Chips label={t('dosing.label')} value={form.dosing} onChange={set('dosing')}
+            options={[{ id: 'single', label: t('dosing.single') }, { id: 'timed', label: t('dosing.timed') }]} />
+          <InfoLink goTo={goTo} chapter="grinding" />
+        </div>
+        {timed && (
+          <Stepper id="grindtime" label={t('dosing.time')} value={form.grindTime} onChange={set('grindTime')} step={0.2} min={1} max={40} unit="s" />
+        )}
       </section>
 
       <section className="pair">
@@ -175,21 +260,49 @@ export default function ShotScreen({ data, actions, me, editShot, onDone, goTo }
         )}
       </section>
 
-      <section className="field" ref={ratingRef}>
-        <div className="field-label">{t('shot.rating')}</div>
-        <RatingPicker value={form.rating} onChange={set('rating')} />
+      <section className="field">
+        <div className="field-label">{t('prep.title')} <InfoLink goTo={goTo} chapter="espresso" label={t('knowledge.why')} /></div>
+        <Chips multiple label={t('prep.title')} value={prep} onChange={(v) => { setIssues(null); setForm((f) => ({ ...f, wdt: v.includes('wdt'), leveler: v.includes('leveler') })); }}
+          options={[{ id: 'wdt', label: t('prep.wdt') }, { id: 'leveler', label: t('prep.leveler') }]} />
       </section>
 
-      <section className="field">
-        <div className="field-label">{t('shot.taste')}</div>
-        <Chips multiple label={t('shot.taste')} value={form.tags} onChange={set('tags')}
-          options={TASTE_TAGS.map((id) => ({ id, label: t(`tag.${id}`) }))} />
+      {isMilk && (
+        <section className="field">
+          <div className="field-label">{t('milk.title')} <InfoLink goTo={goTo} chapter="milk" label={t('knowledge.why')} /></div>
+          <Chips scroll label={t('milk.title')} value={form.milkType} onChange={set('milkType')} options={MILK_TYPES.map((m) => ({ id: m, label: t(`milk.${m}`) }))} />
+          <Stepper id="milkml" label={t('milk.amount')} value={form.milkMl} onChange={set('milkMl')} step={10} min={20} max={400} unit="ml" />
+        </section>
+      )}
+
+      <section className="field" ref={ratingRef}>
+        <button type="button" className="rate-toggle" aria-expanded={rateOpen} onClick={() => setRateOpen((v) => !v)}>
+          <span>
+            <strong>{t('shot.rating')}</strong>
+            <span className="muted small">{form.rating ? ` · ${form.rating}/10` : ` · ${t('rate.later')}`}</span>
+          </span>
+          <span aria-hidden="true">{rateOpen ? '▴' : '▾'}</span>
+        </button>
+        {rateOpen && (
+          <div className="rate-body">
+            <div className="field-label">{t('balance.title')} <InfoLink goTo={goTo} chapter="troubleshooting" label={t('knowledge.why')} /></div>
+            <BalanceSlider value={form.balance} onChange={set('balance')} />
+            <div className="field-label">{t('shot.rating')}</div>
+            <RatingPicker value={form.rating} onChange={set('rating')} />
+            <div className="field-label">{t('shot.taste')}</div>
+            <Chips multiple label={t('shot.taste')} value={form.tags} onChange={set('tags')}
+              options={TASTE_TAGS.map((id) => ({ id, label: t(`tag.${id}`) }))} />
+          </div>
+        )}
       </section>
 
       {tips.length > 0 && (
         <aside className="advice" aria-live="polite">
           <div className="advice-head">{t('shot.nextShot')} <span className="tag-rule">{t('common.ruleOfThumb')}</span></div>
           <ul>{tips.map((tip) => <li key={tip.key}>{t(tip.key, tip.vars)}</li>)}</ul>
+          {!editShot && tips.find((x) => x.action) && form.rating && (
+            <button type="button" className="btn" onClick={() => { rememberPlan({ ...form }, tips.find((x) => x.action)); toast(t('toast.planSaved')); }}>{t('plan.apply')}</button>
+          )}
+          <InfoLink goTo={goTo} chapter="troubleshooting" />
         </aside>
       )}
 
@@ -204,32 +317,20 @@ export default function ShotScreen({ data, actions, me, editShot, onDone, goTo }
         )}
       </section>
 
-      <div className={`save-bar ${check ? 'checking' : ''}`}>
-        {check ? (
-          <div className="check-panel" role="alertdialog" aria-labelledby="check-title" aria-describedby="check-text">
-            <div className="check-text">
-              <strong id="check-title">{t('shot.check.title')}</strong>
-              <span id="check-text">
-                {t(check.type === 'highNeg' ? 'shot.check.highNeg' : 'shot.check.lowPos', {
-                  tags: check.tags.map((x) => t(`tag.${x}`)).join(', '),
-                  rating: form.rating,
-                })}
-              </span>
-            </div>
-            <div className="check-actions">
-              <button type="button" className="btn" onClick={fix}>{t('shot.check.fix')}</button>
-              <button type="button" className="btn primary" onClick={doSave}>{t('shot.check.ok')}</button>
-            </div>
-          </div>
+      <div className={`save-bar ${issues ? 'checking' : ''}`}>
+        {issues ? (
+          <CheckPanel issues={issues} rating={form.rating} onFix={fix} onOk={doSave} />
         ) : (
           <>
             {editShot && <button type="button" className="btn" onClick={onDone}>{t('common.cancel')}</button>}
-            <button type="button" className={`btn primary big ${form.rating ? '' : 'pending'}`} onClick={save}>
-              {form.rating ? t(editShot ? 'shot.saveEdit' : 'shot.saveNew') : t('shot.ratingMissing')}
+            <button type="button" className="btn primary big" onClick={save}>
+              {editShot ? t('shot.saveEdit') : t('shot.saveNew')}
             </button>
           </>
         )}
       </div>
+
+      <RateSheet shot={rating} data={data} previous={null} goTo={goTo} onClose={() => setRating(null)} onSave={saveRating} />
     </div>
   );
 }

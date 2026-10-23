@@ -762,3 +762,33 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .k-next-label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .k-next-title { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
 .k-source { margin-top: 6px; }
+
+/* Runde 2: Bewertung später, Regler, Zubereitung, Hinweise */
+.balance { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.bal { min-height: 56px; padding: 6px 2px; display: grid; justify-items: center; align-content: center; gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; }
+.bal-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+.bal-m2 .bal-dot, .bal-m1 .bal-dot { background: var(--warn); } .bal-z .bal-dot { background: var(--good); } .bal-p1 .bal-dot, .bal-p2 .bal-dot { background: var(--bean); }
+.bal.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bal.on .bal-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+.rate-toggle { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.rate-body { display: grid; gap: 10px; padding-top: 12px; }
+.open-rating { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: var(--radius); background: var(--warn-soft); color: var(--fg); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
+.open-rating.backup { flex-wrap: wrap; }
+.open-chip { align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 2px 8px; }
+.score.open { background: var(--surface-2); color: var(--muted); }
+.info-link { background: transparent; border: 0; color: var(--accent); font-weight: 700; font-size: 14px; min-height: 36px; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
+.dosing-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.advice.plan { border-color: var(--accent); background: var(--accent-soft); }
+.advice.plan p { margin: 0 0 4px; }
+.batch-extras { margin-top: 8px; }
+.check-line { display: block; }
+.intro-card { display: grid; gap: 10px; }
+.intro-h { font-family: var(--font-display); font-size: 22px; margin: 0; }
+.intro-dots { display: flex; gap: 6px; }
+.intro-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.intro-dots span.on { background: var(--accent); width: 20px; border-radius: 4px; }
+.crash { max-width: 460px; margin: 0 auto; padding: 32px 20px; display: grid; gap: 14px; }
+
+/* Drei Knöpfe im Detail-Fuss: auf schmalen Handys kleiner, nie abgeschnitten */
+.sheet-foot { gap: 8px; }
+.sheet-foot .btn { min-width: 0; padding-inline: 10px; white-space: nowrap; }

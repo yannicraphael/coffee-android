@@ -2,11 +2,18 @@
 // schemaVersion erlaubt spätere Änderungen am Modell, ohne alte Daten zu verlieren (siehe migrate).
 import { parseDate, toIso } from './coffee.js';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 // Gespeichert werden nur die IDs, die Anzeige kommt aus i18n (drink.<id>, tag.<id>).
 export const DRINKS = ['espresso', 'flatwhite', 'cappuccino', 'cortado', 'latte', 'other'];
 export const TASTE_TAGS = ['sauer', 'bitter', 'adstringierend', 'duenn', 'flach', 'ausgewogen', 'suess', 'koerper', 'fruchtig', 'schokoladig', 'nussig'];
+
+// Getränke mit Milch: hier werden Milchart und Menge erfasst.
+export const MILK_DRINKS = ['flatwhite', 'cappuccino', 'cortado', 'latte'];
+export const MILK_TYPES = ['whole', 'lowfat', 'oat', 'soy', 'almond', 'other'];
+export const PROCESSES = ['washed', 'natural', 'honey', 'other'];
+export const ROAST_LEVELS = ['light', 'medium', 'dark'];
+export const CURRENCIES = ['CHF', 'EUR'];
 
 // Version 1 hat das Getränk als deutschen Text gespeichert.
 const OLD_DRINKS = { Espresso: 'espresso', 'Flat White': 'flatwhite', Cappuccino: 'cappuccino', Cortado: 'cortado', Latte: 'latte', Andere: 'other' };
@@ -21,7 +28,7 @@ export function defaultDevices(t) {
       id: 'dev_sgp',
       kind: 'grinder',
       name: 'Sage Smart Grinder Pro',
-      grind: { type: 'stepped', min: 1, max: 60, step: 1 },
+      grind: { type: 'stepped', min: 1, max: 60, step: 1, finerIsLower: true },
       note: t ? t('device.sgpNote') : '',
       retired: false,
     },
@@ -58,6 +65,7 @@ export function emptyData(t) {
     devices: defaultDevices(t),
     active: { grinder: 'dev_sgp', machine: 'dev_bt', basket: 'dev_nc' },
     recipe: defaultRecipe(),
+    currency: 'CHF',
     people: defaultPeople(),
     shots: [],
     lastBeanId: null,
@@ -134,6 +142,13 @@ export function demoData(t, today = new Date()) {
       grinderId: 'dev_sgp', machineId: 'dev_bt', basketId: 'dev_nc',
       drink, grind, dose, yield: out, time, temperature: temp, rating, tags, note: '', demo: true,
     };
+  });
+  // Ein Bezug ohne Bewertung, damit die zweistufige Erfassung ("später bewerten") sichtbar ist.
+  const createdAt = today.getTime() - 3600000;
+  shots.push({
+    id: 'demo_shot_open', beanId: 'demo_bean_b', batchId: 'demo_batch_b', authorId: 'p_yz', createdAt, updatedAt: createdAt, daysSinceRoast: 9,
+    grinderId: 'dev_sgp', machineId: 'dev_bt', basketId: 'dev_nc',
+    drink: 'espresso', grind: 13, dose: 18, yield: 42, time: 26, temperature: 2, rating: null, balance: null, tags: [], note: '', demo: true,
   });
   return { beans, shots };
 }

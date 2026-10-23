@@ -81,25 +81,45 @@ export function timeStatus(time, recipe) {
   return 'ok';
 }
 
+// Regler "sauer bis bitter": -2 sehr sauer, -1 leicht sauer, 0 ausgewogen, 1 leicht bitter, 2 sehr bitter.
+export const BALANCE_LEVELS = [-2, -1, 0, 1, 2];
+
 // Dial-in-Faustregeln: Geschmack + Zeit -> Richtung für den nächsten Bezug.
 // Logik nach gängiger Extraktionslehre (sauer = eher unterextrahiert, bitter/adstringierend = eher
 // überextrahiert). Bei Blends mit Robusta-Anteil oder dunkler Röstung kann Bitterkeit auch von der Bohne kommen.
-// Rückgabe: Liste von { key, vars } für t().
-export function dialInAdvice({ tags = [], time, dose, out, recipe }) {
+// Mit Regler (balance) wird die Richtung direkt abgeleitet, sonst aus den Geschmacks-Tags.
+// Rückgabe: Liste von { key, vars, action? } für t(). action sagt, was sich für den nächsten Bezug ändert:
+//   { grind: { dir: 'finer' | 'coarser', steps } } | { temperature: +1 | -1 } | { yield: +3 | -3 }
+export function dialInAdvice({ tags = [], balance = null, time, dose, out, recipe, temperature = 0, tempRange = null }) {
   const has = (id) => tags.includes(id);
   const ts = timeStatus(time, recipe);
   const r = ratio(dose, out);
   const tips = [];
-  const add = (key, vars) => tips.push({ key, vars });
+  const add = (key, vars, action) => tips.push(action ? { key, vars, action } : { key, vars });
+  const canTemp = (d) => !tempRange || (d > 0 ? temperature < tempRange.max : temperature > tempRange.min);
+  const warmer = () => (canTemp(1) ? { temperature: 1 } : { yield: 3 });
+  const cooler = () => (canTemp(-1) ? { temperature: -1 } : { yield: -3 });
+  const hasBalance = balance !== null && balance !== undefined;
 
-  if (has('sauer') && has('bitter')) add('advice.channeling');
-  else if (has('sauer')) add(ts === 'fast' ? 'advice.sourFast' : ts === 'slow' ? 'advice.sourSlow' : 'advice.sourOk');
-  else if (has('bitter') || has('adstringierend')) add(ts === 'slow' ? 'advice.bitterSlow' : ts === 'fast' ? 'advice.bitterFast' : 'advice.bitterOk');
+  if (hasBalance && balance !== 0) {
+    const steps = Math.abs(balance) >= 2 ? 2 : 1;
+    if (balance < 0) {
+      if (ts === 'fast') add('advice.bal.sourFast', { n: steps }, { grind: { dir: 'finer', steps } });
+      else if (ts === 'slow') add('advice.bal.sourSlow');
+      else add(canTemp(1) ? 'advice.bal.sourOkTemp' : 'advice.bal.sourOkYield', undefined, warmer());
+    } else if (ts === 'slow') add('advice.bal.bitterSlow', { n: steps }, { grind: { dir: 'coarser', steps } });
+    else if (ts === 'fast') add('advice.bal.bitterFast', undefined, cooler());
+    else add(canTemp(-1) ? 'advice.bal.bitterOkTemp' : 'advice.bal.bitterOkYield', undefined, cooler());
+  } else if (!hasBalance) {
+    if (has('sauer') && has('bitter')) add('advice.channeling');
+    else if (has('sauer')) add(ts === 'fast' ? 'advice.sourFast' : ts === 'slow' ? 'advice.sourSlow' : 'advice.sourOk');
+    else if (has('bitter') || has('adstringierend')) add(ts === 'slow' ? 'advice.bitterSlow' : ts === 'fast' ? 'advice.bitterFast' : 'advice.bitterOk');
+  }
 
   if (has('duenn')) add('advice.thin');
-  if (has('flach') && !has('bitter') && !has('sauer')) add('advice.flat');
+  if (has('flach') && !has('bitter') && !has('sauer') && !(hasBalance && balance !== 0)) add('advice.flat');
 
-  const good = tags.some((x) => POSITIVE_TAGS.includes(x));
+  const good = tags.some((x) => POSITIVE_TAGS.includes(x)) || (hasBalance && balance === 0);
   if (!tips.length && good) add('advice.good');
 
   if (!tips.length) {
@@ -110,16 +130,67 @@ export function dialInAdvice({ tags = [], time, dose, out, recipe }) {
   return tips;
 }
 
-// Plausibilitätsprüfung: Geschmacks-Tags und Note widersprechen sich.
-// Gute Note (ab 7) mit Fehler-Tag oder schwache Note (bis 4) mit nur positiven Tags.
+// Wendet die Aktion eines Hinweises auf Werte an. finerIsLower: bei der Smart Grinder Pro ist eine kleinere Zahl feiner.
+export function applyAction(action, values, { grind, tempRange, finerIsLower = true } = {}) {
+  if (!action) return {};
+  const out = {};
+  if (action.grind) {
+    const sign = (action.grind.dir === 'finer') === finerIsLower ? -1 : 1;
+    const step = grind?.step || 1;
+    const next = Number(values.grind) + sign * action.grind.steps * step;
+    out.grind = Math.min(grind?.max ?? 100, Math.max(grind?.min ?? 0, next));
+  }
+  if (action.temperature) {
+    const next = (values.temperature || 0) + action.temperature;
+    out.temperature = Math.min(tempRange?.max ?? 4, Math.max(tempRange?.min ?? -4, next));
+  }
+  if (action.yield) out.yield = Math.max(5, Number((Number(values.yield) + action.yield).toFixed(1)));
+  return out;
+}
+
+// Plausibilitätsprüfung: Geschmack, Note und Zahlen widersprechen sich oder sehen nach Tippfehler aus.
 export const NEGATIVE_TAGS = ['sauer', 'bitter', 'adstringierend', 'duenn', 'flach'];
 export const POSITIVE_TAGS = ['ausgewogen', 'suess', 'koerper'];
 
-export function plausibility({ rating, tags = [] }) {
-  if (!rating) return null;
-  const neg = tags.filter((x) => NEGATIVE_TAGS.includes(x));
-  const pos = tags.filter((x) => POSITIVE_TAGS.includes(x));
-  if (rating >= 7 && neg.length) return { type: 'highNeg', tags: neg };
-  if (rating <= 4 && pos.length && !neg.length) return { type: 'lowPos', tags: pos };
-  return null;
+// Liefert eine Liste von Auffälligkeiten { type, ...vars }. Nur Hinweise, nie ein Speicherverbot.
+export function checkShot(shot, { recipe, previous = null } = {}) {
+  const issues = [];
+  const tags = shot.tags || [];
+  const { rating, balance } = shot;
+  if (rating) {
+    const neg = tags.filter((x) => NEGATIVE_TAGS.includes(x));
+    const pos = tags.filter((x) => POSITIVE_TAGS.includes(x));
+    if (rating >= 7 && neg.length) issues.push({ type: 'highNeg', tags: neg });
+    else if (rating <= 4 && pos.length && !neg.length) issues.push({ type: 'lowPos', tags: pos });
+    if (balance != null && Math.abs(balance) === 2 && rating >= 8) issues.push({ type: 'balanceHigh', balance });
+  }
+  if (balance != null) {
+    if (balance <= -1 && (tags.includes('bitter') || tags.includes('adstringierend'))) issues.push({ type: 'balanceTag', balance, tag: tags.includes('bitter') ? 'bitter' : 'adstringierend' });
+    if (balance >= 1 && tags.includes('sauer')) issues.push({ type: 'balanceTag', balance, tag: 'sauer' });
+  }
+  const dose = Number(shot.dose);
+  const out = Number(shot.yield);
+  const r = ratio(dose, out);
+  if (dose && out && out < dose) issues.push({ type: 'yieldBelowDose', dose, out });
+  else if (r && (r < 1 || r > 4.5)) issues.push({ type: 'ratioOdd', ratio: formatRatio(r) });
+  if (recipe?.dose && dose && Math.abs(dose - recipe.dose) / recipe.dose > 0.25) issues.push({ type: 'doseOdd', dose, usual: recipe.dose });
+  const time = Number(shot.time);
+  if (time && (time < 12 || time > 60)) issues.push({ type: 'timeOdd', time });
+  if (previous && previous.grind != null && Math.abs(Number(shot.grind) - Number(previous.grind)) > 6) {
+    issues.push({ type: 'grindJump', from: previous.grind, to: shot.grind, n: Math.abs(Number(shot.grind) - Number(previous.grind)) });
+  }
+  return issues;
+}
+
+// Ältere Schreibweise: nur Tag gegen Note.
+export function plausibility(shot) {
+  return checkShot(shot).find((i) => i.type === 'highNeg' || i.type === 'lowPos') || null;
+}
+
+// Kosten pro Bezug aus Packungspreis und Packungsgrösse der Röstung. null, wenn eine Angabe fehlt.
+export function costPerShot(batch, dose) {
+  const price = Number(batch?.price);
+  const grams = Number(batch?.grams);
+  if (!price || !grams || !dose) return null;
+  return (price / grams) * dose;
 }

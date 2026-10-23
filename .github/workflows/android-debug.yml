@@ -21,6 +21,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - name: Android-Projekt anlegen (nur beim ersten Mal)
         run: |

@@ -2,19 +2,26 @@
 // Der Unterbau (adapter) ist austauschbar und muss nur zwei asynchrone Funktionen haben:
 //   getItem(key) -> string | null
 //   setItem(key, value) -> true (dauerhaft gespeichert) | false (nur im Arbeitsspeicher)
-// Im Artefakt/Browser: localStorageAdapter. In der APK (Phase 4): ein Capacitor-Adapter
+// Im Artefakt/Browser: localStorageAdapter. In der APK: Capacitor Preferences (preferencesAdapter)
 // mit derselben Form, die Oberfläche bleibt unverändert.
 //
 // Zwei getrennte Einträge: "data" (Bohnen, Bezüge, Geräte; wird später synchronisiert)
 // und "prefs" (Einstellungen nur für dieses Handy, z. B. die Sprache).
 
 import { createLocalStorageAdapter } from './localStorageAdapter.js';
+import { createPreferencesAdapter } from './preferencesAdapter.js';
+import { isNative } from '../platform/native.js';
 import { emptyData, migrate } from '../data/model.js';
 
 const KEY = 'barista.data';
 const PREFS_KEY = 'barista.prefs';
 
-export function createStorage(adapter = createLocalStorageAdapter()) {
+function defaultAdapter() {
+  const local = createLocalStorageAdapter();
+  return isNative ? createPreferencesAdapter(local) : local;
+}
+
+export function createStorage(adapter = defaultAdapter()) {
   return {
     get persistent() {
       return adapter.persistent !== false;

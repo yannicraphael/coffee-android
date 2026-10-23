@@ -5,12 +5,15 @@ import Sheet from '../components/Sheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import FreshnessBadge from '../components/FreshnessBadge.jsx';
 import DateField from '../components/DateField.jsx';
+import BatchExtras from '../components/BatchExtras.jsx';
+import Chips from '../components/Chips.jsx';
+import InfoLink from '../components/InfoLink.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { batchesOf, currentBatch, daysSince, findSameBean, freshness, parseDate, todayIso } from '../data/coffee.js';
-import { uid } from '../data/model.js';
+import { batchesOf, costPerShot, currentBatch, daysSince, findSameBean, freshness, parseDate, todayIso } from '../data/coffee.js';
+import { PROCESSES, ROAST_LEVELS, uid } from '../data/model.js';
 
-const blank = () => ({ name: '', roaster: '', note: '', batches: [{ id: uid('batch'), roastDate: '' }] });
+const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
 
 export default function BeansScreen({ data, actions, intent, clearIntent, goTo }) {
   const toast = useToast();
@@ -20,6 +23,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
   const [showArchived, setShowArchived] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showBasis, setShowBasis] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
     if (intent?.newBean) {
@@ -35,7 +39,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
   const count = (id) => data.shots.filter((s) => s.beanId === id).length;
   const countBatch = (id) => data.shots.filter((s) => s.batchId === id).length;
 
-  const close = () => { setEditing(null); setConfirmDelete(false); setIgnoreDupe(false); };
+  const close = () => { setEditing(null); setConfirmDelete(false); setIgnoreDupe(false); setDetailsOpen(false); };
   const openEdit = (b) => { setEditing({ ...b, batches: batchesOf(b).map((x) => ({ ...x })) }); setIgnoreDupe(false); };
   const batchesValid = editing && editing.batches.length > 0 && editing.batches.every((b) => b.roastDate);
   const valid = editing && editing.name.trim() && batchesValid;
@@ -60,6 +64,8 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
     if (isNew) goTo('shot');
   };
 
+  const setBatchExtra = (id) => (extra) =>
+    setEditing((cur) => ({ ...cur, batches: cur.batches.map((b) => (b.id === id ? { ...b, price: extra.price || undefined, grams: extra.grams || undefined } : b)) }));
   const setBatchDate = (id) => (iso) =>
     setEditing((cur) => ({ ...cur, batches: cur.batches.map((b) => (b.id === id ? { ...b, roastDate: iso } : b)) }));
   const addBatchRow = () => setEditing((cur) => ({ ...cur, batches: [{ id: uid('batch'), roastDate: '' }, ...cur.batches] }));
@@ -69,6 +75,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
     const cur = currentBatch(b);
     const level = cur ? freshness(daysSince(cur.roastDate)) : null;
     const n = (b.batches || []).length;
+    const cost = costPerShot(cur, data.recipe.dose);
     return (
       <li key={b.id}>
         <button type="button" className="bean-card" onClick={() => openEdit(b)}>
@@ -82,6 +89,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
               cur && t('beans.roasted', { date: parseDate(cur.roastDate).toLocaleDateString(locale) }),
               n > 1 && t('beans.roastsCount', { n }),
               t('beans.shots', { n: count(b.id) }),
+              cost != null && t('beans.cost', { cost: cost.toFixed(2), cur: data.currency }),
             ].filter(Boolean).join(' · ')}
           </span>
           {!b.archived && level && <span className="bean-hint">{t(`fresh.${level}.text`)}</span>}
@@ -108,6 +116,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
         <button type="button" className="link-btn" aria-expanded={showBasis} onClick={() => setShowBasis((v) => !v)}>
           {t('beans.basis')} {showBasis ? '▴' : '▾'}
         </button>
+        <InfoLink goTo={goTo} chapter="roast" label={t('knowledge.freshMore')} />
         {showBasis && (
           <div className="info-text">
             <p>{t('fresh.basisKnown')}</p>
@@ -164,6 +173,9 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
             {editing.batches.map((b, i) => (
               <div key={b.id} className="batch-edit">
                 <DateField id={`bean-date-${b.id}`} value={b.roastDate} max={todayIso()} onChange={setBatchDate(b.id)} showToday={!b.roastDate || i === 0} />
+                {i === 0 && (
+                  <BatchExtras id={`bean-extra-${b.id}`} price={b.price} grams={b.grams} currency={data.currency} onChange={setBatchExtra(b.id)} />
+                )}
                 {b.roastDate && editing.id && (
                   <div className="batch-meta">
                     <span>{t('common.days', { n: daysSince(b.roastDate) })} · {t('beans.batchHasShots', { n: countBatch(b.id) })}</span>
@@ -178,6 +190,25 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
               <div className={`fresh-line fresh-${previewLevel}`}>
                 <span className="badge-dot" aria-hidden="true" />
                 <span><strong>{t('common.days', { n: previewDays })}</strong> · {t(`fresh.${previewLevel}.label`)}. {t(`fresh.${previewLevel}.text`)}</span>
+              </div>
+            )}
+
+            <button type="button" className="rate-toggle" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((v) => !v)}>
+              <span><strong>{t('beans.details')}</strong><span className="muted small"> · {t('common.optional')}</span></span>
+              <span aria-hidden="true">{detailsOpen ? '▴' : '▾'}</span>
+            </button>
+            {detailsOpen && (
+              <div className="rate-body">
+                <label htmlFor="bean-origin">{t('beans.origin')}</label>
+                <input id="bean-origin" value={editing.origin || ''} autoComplete="off" placeholder={t('beans.originPh')} onChange={(e) => setEditing({ ...editing, origin: e.target.value })} />
+                <label htmlFor="bean-variety">{t('beans.variety')}</label>
+                <input id="bean-variety" value={editing.variety || ''} autoComplete="off" placeholder={t('beans.varietyPh')} onChange={(e) => setEditing({ ...editing, variety: e.target.value })} />
+                <div className="field-label">{t('beans.process')} <InfoLink goTo={goTo} chapter="beans" label={t('knowledge.why')} /></div>
+                <Chips label={t('beans.process')} value={editing.process} onChange={(v) => setEditing({ ...editing, process: editing.process === v ? null : v })}
+                  options={PROCESSES.map((p) => ({ id: p, label: t(`process.${p}`) }))} />
+                <div className="field-label">{t('beans.roastLevel')}</div>
+                <Chips label={t('beans.roastLevel')} value={editing.roastLevel} onChange={(v) => setEditing({ ...editing, roastLevel: editing.roastLevel === v ? null : v })}
+                  options={ROAST_LEVELS.map((p) => ({ id: p, label: t(`roastLevel.${p}`) }))} />
               </div>
             )}
 
