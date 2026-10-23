@@ -32,7 +32,7 @@ export default function LoginScreen({ sync }) {
           <label htmlFor="login-pw">{t('sync.password')}</label>
           <input id="login-pw" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        {error && <p className="field-error" role="alert">{t(error)}</p>}
+        {error && <p className="field-error" role="alert">{t(error.key)} <span className="muted small">({error.code})</span></p>}
         <button type="submit" className="btn primary" disabled={busy || !email || !password}>{t('sync.login')}</button>
       </form>
     </main>

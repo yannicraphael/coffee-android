@@ -111,11 +111,11 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
   const signIn = useCallback(async (email, password) => {
     try {
       const fb = await loadFirebase();
-      await fb.login(email.trim(), password);
+      await fb.login(email.trim().toLowerCase(), password);
       updatePrefs({ syncOn: true });
       return null;
     } catch (err) {
-      return errorKey(err);
+      return { key: errorKey(err), code: err?.code || err?.message || '' };
     }
   }, [updatePrefs]);
 
