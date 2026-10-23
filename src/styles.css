@@ -817,3 +817,14 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .change-line { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
 .bean-profile h3 { margin: 0 0 6px; }
 .bean-profile p { margin: 0 0 6px; }
+
+/* Röstgrad-Bohnen: echte Bohnenform, gefüllt = Röstgrad, blass = darüber */
+:root { --roast-off: #d9c7b3; --roast-crease: #f4ece3; --roast-off-crease: #f4ece3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --roast-off: #3d332b; --roast-crease: #161210; } }
+:root[data-theme="dark"] { --roast-off: #3d332b; --roast-crease: #161210; }
+.roast-beans { color: var(--roast-off); }
+.roast-beans .roast-bean { color: var(--roast-off); }
+.roast-beans .roast-bean.on { color: var(--bean); }
+.roast-pick { color: var(--roast-off); background: transparent; border-color: var(--line); }
+.roast-pick.on { color: var(--bean); background: color-mix(in srgb, var(--bean) 10%, transparent); border-color: color-mix(in srgb, var(--bean) 40%, var(--line)); }
+.roast-pick.cur { border-color: var(--bean); box-shadow: 0 0 0 2px var(--bean) inset; }
