@@ -792,3 +792,8 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 /* Drei Knöpfe im Detail-Fuss: auf schmalen Handys kleiner, nie abgeschnitten */
 .sheet-foot { gap: 8px; }
 .sheet-foot .btn { min-width: 0; padding-inline: 10px; white-space: nowrap; }
+
+/* Anmeldung beim Start: Felder über die ganze Breite */
+.who .form { width: 100%; max-width: 360px; align-items: stretch; text-align: left; gap: 14px; }
+.who .form .field { align-items: stretch; }
+.who .form input { width: 100%; box-sizing: border-box; }

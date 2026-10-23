@@ -1,0 +1,40 @@
+// Anmeldung beim ersten Start. Danach bleibt das Konto angemeldet, bis man sich unter "Mehr" abmeldet.
+import { useState } from 'react';
+import BeanIcon from './BeanIcon.jsx';
+import { useI18n } from '../i18n/i18n.jsx';
+
+export default function LoginScreen({ sync }) {
+  const { t } = useI18n();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  const onLogin = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    const err = await sync.signIn(email, password);
+    setBusy(false);
+    setError(err);
+  };
+
+  return (
+    <main className="screen who">
+      <BeanIcon size={64} className="brand-icon" />
+      <h1 className="screen-title">{t('login.title')}</h1>
+      <p className="muted">{t('login.hint')}</p>
+      <form className="form" onSubmit={onLogin}>
+        <div className="field">
+          <label htmlFor="login-email">{t('sync.email')}</label>
+          <input id="login-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="login-pw">{t('sync.password')}</label>
+          <input id="login-pw" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        {error && <p className="field-error" role="alert">{t(error)}</p>}
+        <button type="submit" className="btn primary" disabled={busy || !email || !password}>{t('sync.login')}</button>
+      </form>
+    </main>
+  );
+}

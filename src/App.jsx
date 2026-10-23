@@ -12,6 +12,7 @@ import BeansScreen from './screens/BeansScreen.jsx';
 import StatsScreen from './screens/StatsScreen.jsx';
 import MoreScreen from './screens/MoreScreen.jsx';
 import KnowledgeScreen from './screens/KnowledgeScreen.jsx';
+import LoginScreen from './components/LoginScreen.jsx';
 import WhoAmI from './components/WhoAmI.jsx';
 import OnboardingSheet from './components/OnboardingSheet.jsx';
 import BackupReminder, { backupDue } from './components/BackupReminder.jsx';
@@ -40,9 +41,19 @@ export default function App() {
       </div>
     );
   }
+  // Mit Sync: erst anmelden (bleibt danach bestehen). Solange das gespeicherte Konto geprüft wird, Splash.
+  const waiting = sync.available && prefs.syncOn && (sync.status === 'off' || sync.status === 'connecting');
+  const needLogin = sync.available && (!prefs.syncOn || sync.status === 'signedout');
+  if (waiting) {
+    return (
+      <div className="splash">
+        <BeanIcon size={64} className="brand-icon" />
+      </div>
+    );
+  }
   return (
     <I18nProvider lang={lang} setLang={setLang}>
-      {me ? <AppBody sync={sync} data={data} persistent={persistent} actions={actions} me={me} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /> : <WhoAmI people={data.people} onPick={setMe} />}
+      {needLogin ? <LoginScreen sync={sync} /> : me ? <AppBody sync={sync} data={data} persistent={persistent} actions={actions} me={me} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /> : <WhoAmI people={data.people} onPick={setMe} />}
     </I18nProvider>
   );
 }
