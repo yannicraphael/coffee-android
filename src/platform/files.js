@@ -1,10 +1,22 @@
 // Datei speichern, plattformabhängig.
 // Browser (Vite-Entwicklung): Download über einen temporären Link.
 // Claude-Artefakt: Downloads sind dort gesperrt, darum bietet die App zusätzlich "Kopieren" an.
-// APK (Phase 4): diese Funktion wird durch @capacitor/filesystem + @capacitor/share ersetzt,
-// damit die Datei über das Android-Teilen-Menü (Drive, Mail, Dateien) gesichert werden kann.
+// APK: Datei in den Zwischenordner schreiben und über das Android-Teilen-Menü anbieten
+// (Drive, Mail, Dateien). Ein Download-Link funktioniert in der WebView nicht.
+import { isNative } from './native.js';
 
 export async function saveFile(fileName, content, mimeType) {
+  if (isNative) {
+    try {
+      const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+      const { uri } = await Filesystem.writeFile({ path: fileName, data: content, directory: Directory.Cache, encoding: Encoding.UTF8 });
+      await Share.share({ title: fileName, url: uri, dialogTitle: fileName });
+      return true;
+    } catch (e) {
+      // Abbrechen im Teilen-Menü ist kein Fehler
+      return /cancel/i.test(String(e?.message || e));
+    }
+  }
   try {
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);

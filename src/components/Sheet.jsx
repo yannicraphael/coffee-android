@@ -2,6 +2,7 @@
 // Schliessen: ✕ oben, "Abbrechen" unten, Tippen auf den dunklen Hintergrund oder Escape.
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
+import { pushLayer } from '../platform/backStack.js';
 
 export default function Sheet({ open, title, onClose, children, footer, closeLabel, hideClose = false }) {
   const { t } = useI18n();
@@ -16,11 +17,13 @@ export default function Sheet({ open, title, onClose, children, footer, closeLab
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
+    const popLayer = pushLayer(() => closeRef.current());
     ref.current?.focus({ preventScroll: true });
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
+      popLayer();
       document.body.style.overflow = prevOverflow;
     };
   }, [open]);

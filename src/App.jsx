@@ -1,5 +1,7 @@
 // Grundgerüst: Kopfzeile, Bildschirme und Tab-Leiste unten (Daumenzone).
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { closeTopLayer } from './platform/backStack.js';
+import { initNative, keepScreenAwake } from './platform/native.js';
 import BeanIcon from './components/BeanIcon.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 import { useBarista } from './data/useBarista.js';
@@ -52,6 +54,25 @@ function AppBody({ data, persistent, actions, me, setMe }) {
     window.scrollTo(0, 0);
   }, []);
   const clearIntent = useCallback(() => setIntent(null), []);
+
+  // Zurücktaste: erst offene Sheets schliessen, dann Bearbeiten beenden, dann zum Bezug-Tab, zuletzt App verlassen.
+  const backRef = useRef(null);
+  backRef.current = () => {
+    if (closeTopLayer()) return true;
+    if (editShot) { setEditShot(null); return true; }
+    if (tab !== 'shot') { goTo('shot'); return true; }
+    return false;
+  };
+  useEffect(() => {
+    let off = () => {};
+    let gone = false;
+    initNative({ onBack: () => backRef.current() }).then((fn) => { if (gone) fn(); else off = fn; });
+    return () => { gone = true; off(); };
+  }, []);
+  useEffect(() => {
+    keepScreenAwake(tab === 'shot');
+    return () => { keepScreenAwake(false); };
+  }, [tab]);
 
   const screenProps = { data, actions, goTo, me };
 
