@@ -52,7 +52,7 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
         </button>
         <div className="stepper-value">
           <input id={id} className="stepper-input" type="text" inputMode={min < 0 ? 'text' : 'decimal'} enterKeyHint="done" autoComplete="off"
-            aria-labelledby={`${id}-label`} value={text} style={{ width: `${Math.max(2, String(text).length) + 0.6}ch` }}
+            aria-labelledby={`${id}-label`} value={text} style={{ width: `${Math.max(2, String(text).length) + 0.2}ch` }}
             onFocus={(e) => { const el = e.target; requestAnimationFrame(() => el.select()); }}
             onChange={(e) => setDraft(e.target.value)} onBlur={commit}
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') { setDraft(null); e.currentTarget.blur(); } }} />

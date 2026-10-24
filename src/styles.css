@@ -270,7 +270,7 @@ p { margin: 0; }
 .stepper-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stepper-row {
   display: grid;
-  grid-template-columns: 52px 1fr 52px;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
   align-items: center;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -300,7 +300,7 @@ p { margin: 0; }
 .stepper-value .unit { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 3px; }
 .stepper-hint { font-size: 13px; color: var(--muted); min-height: 18px; }
 .grind-field .step-btn { height: 68px; }
-.grind-field .stepper-row { grid-template-columns: 76px 1fr 76px; }
+.grind-field .stepper-row { grid-template-columns: 76px minmax(0, 1fr) 76px; }
 .grind-field .stepper-value { font-size: 34px; }
 
 .ratio-line {
@@ -552,7 +552,7 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media (max-width: 360px) {
-  .stepper-row { grid-template-columns: 48px 1fr 48px; }
+  .stepper-row { grid-template-columns: 40px minmax(0, 1fr) 40px; }
   .stepper-value { font-size: 19px; }
   .tab { font-size: 12px; }
 }
@@ -835,6 +835,14 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .stepper-value .stepper-input:focus { outline: none; background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); border: 0; }
 
 /* UI-Prüfung: Eingabefeld füllt die ganze Zahlenfläche, Hinweise stapeln mit Abstand */
-.stepper-value .stepper-input { height: 100%; min-height: 44px; box-sizing: content-box; padding: 0 8px; margin: 0 -8px; }
+.stepper-value .stepper-input { height: 100%; min-height: 44px; }
 .open-rating + .open-rating { margin-top: 10px; }
 .stepper-value .stepper-input::placeholder { color: var(--muted); font-weight: 400; opacity: 0.7; }
+.stepper-value { min-width: 0; }
+.stepper-value .stepper-input { max-width: 100%; }
+.stepper-value { font-size: 20px; }
+.grind-field .stepper-value { font-size: 34px; }
+.stepper-value .unit { margin-left: 1px; }
+.card .stepper-value { font-size: 18px; }
+.card .grind-field .stepper-value { font-size: 34px; }
+.card .stepper-value .unit { font-size: 12px; }
