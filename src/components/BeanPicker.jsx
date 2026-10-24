@@ -6,7 +6,7 @@ import FreshnessBadge from './FreshnessBadge.jsx';
 import { currentBatch, daysSince, freshness, roastGroup } from '../data/coffee.js';
 import { useI18n } from '../i18n/i18n.jsx';
 
-export default function BeanPicker({ beans, value, batch, note, onChange, onNewBean, onNewBatch, lastUse, at }) {
+export default function BeanPicker({ beans, value, batch, note, info = [], onChange, onNewBean, onNewBatch, lastUse, at }) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const bean = beans.find((b) => b.id === value);
@@ -24,6 +24,7 @@ export default function BeanPicker({ beans, value, batch, note, onChange, onNewB
             <span><strong>{t('common.days', { n: days })}</strong> {t('shot.sinceRoast')} · {t(`fresh.${level}.label`)}</span>
           </span>
         )}
+        {info.map((line) => <span key={line} className="bean-current-note">{line}</span>)}
         {note && <span className="bean-current-note">{note}</span>}
       </button>
 

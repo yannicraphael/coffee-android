@@ -6,6 +6,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { formatRatio, tempLabel } from '../data/coffee.js';
 import { joinParts } from '../data/format.js';
+import Repeatability from '../components/Repeatability.jsx';
 import { balanceKey } from '../components/BalanceSlider.jsx';
 
 function best(shots, n = 3) {
@@ -63,6 +64,8 @@ export default function StatsScreen({ data, goTo }) {
           ))}
         </ol>
       </section>
+
+      <Repeatability shots={data.shots.filter((s) => s.beanId === current && (person === 'all' || s.authorId === person))} />
 
       <section className="card">
         <h2 className="card-title">{t('stats.grindTitle')}</h2>

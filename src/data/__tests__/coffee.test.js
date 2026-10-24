@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, changedLevers, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, flowStatus, freshness, ratio, roastGroup, timeStatus } from '../coffee.js';
+import { applyAction, changedLevers, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, flowStatus, freshness, ratio, roastGroup, stockLeft, sweetSpotFrom, timeStatus, toIso, yieldWindow } from '../coffee.js';
 
 const recipe = { dose: 18, yieldMin: 36, yieldMax: 45, time: 25, timeTolerance: 4 };
 
@@ -144,5 +144,36 @@ describe('Gleiche Bohne', () => {
   it('findet Namen unabhängig von Gross-/Kleinschreibung', () => {
     expect(findSameBean(beans, ' milano ', 'rast')?.id).toBe('a');
     expect(findSameBean(beans, 'Milano', 'Anderer')).toBeNull();
+  });
+});
+
+describe('Zielfenster je Getränk', () => {
+  it('skaliert mit der Dosis und kennt Ristretto und Lungo', () => {
+    expect(yieldWindow('espresso', 18, recipe)).toEqual({ min: 36, max: 45 });
+    expect(yieldWindow('espresso', 20, recipe)).toEqual({ min: 40, max: 50 });
+    expect(yieldWindow('ristretto', 18, recipe)).toEqual({ min: 18, max: 30.5 });
+    expect(yieldWindow('lungo', 18, recipe)).toEqual({ min: 54, max: 72 });
+  });
+  it('flowStatus beachtet das Getränk', () => {
+    expect(flowStatus(18, 25, recipe, 'ristretto')).toBe('ok');
+    expect(flowStatus(18, 25, recipe, 'espresso')).toBe('low');
+    expect(flowStatus(18, 60, recipe, 'lungo')).toBe('ok');
+  });
+  it('Hinweise nutzen das Fenster des Getränks', () => {
+    const adv = dialInAdvice({ balance: 0, dose: 18, out: 25, recipe, drink: 'ristretto' });
+    expect(adv[0].key).toBe('advice.good');
+  });
+});
+
+describe('Sweet Spot und Vorrat', () => {
+  it('Sweet Spot beginnt nach der Ruhezeit der Röstgruppe', () => {
+    expect(toIso(sweetSpotFrom('2026-10-01', 'medium'))).toBe('2026-10-08');
+    expect(toIso(sweetSpotFrom('2026-10-01', 'light'))).toBe('2026-10-14');
+  });
+  it('rechnet den Vorrat aus Packung minus Dosen', () => {
+    const batch = { id: 'b1', grams: 250 };
+    const shots = [{ batchId: 'b1', dose: 18 }, { batchId: 'b1', dose: 18 }, { batchId: 'x', dose: 18 }];
+    expect(stockLeft(batch, shots, 18)).toEqual({ left: 214, shots: 11, used: 36 });
+    expect(stockLeft({ id: 'b2' }, shots, 18)).toBeNull();
   });
 });

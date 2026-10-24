@@ -101,17 +101,30 @@ export const BALANCE_LEVELS = [-2, -1, 0, 1, 2];
 // Bei Blends mit Robusta-Anteil oder dunkler Röstung kann Bitterkeit auch von der Bohne kommen.
 // Rückgabe: Liste von { key, vars, action? } für t(). action sagt, was sich für den nächsten Bezug ändert:
 //   { grind: { dir: 'finer' | 'coarser', steps } } | { temperature: ±1 } | { time: ±2 } | { yield: ±3 }
-export function flowStatus(dose, out, recipe) {
-  const r = ratio(dose, out);
-  if (!r || !recipe?.dose) return 'ok';
-  if (r < recipe.yieldMin / recipe.dose) return 'low';
-  if (r > recipe.yieldMax / recipe.dose) return 'high';
+// Zielfenster für den Ertrag je Getränk (Faustregeln): Ristretto kurz, Lungo lang, alles andere wie dein Rezept.
+// Das Fenster wird mit der Dosis skaliert.
+export const DRINK_RATIOS = { ristretto: [1.0, 1.7], lungo: [3.0, 4.0] };
+export function yieldWindow(drink, dose, recipe) {
+  const d = Number(dose) || recipe?.dose || 18;
+  const r = DRINK_RATIOS[drink];
+  const round = (n) => Math.round(n * 2) / 2;
+  if (r) return { min: round(d * r[0]), max: round(d * r[1]) };
+  const base = recipe?.dose || d;
+  return { min: round((recipe.yieldMin / base) * d), max: round((recipe.yieldMax / base) * d) };
+}
+
+export function flowStatus(dose, out, recipe, drink = 'espresso') {
+  const o = Number(out);
+  if (!o || !Number(dose) || !recipe) return 'ok';
+  const w = yieldWindow(drink, dose, recipe);
+  if (o < w.min) return 'low';
+  if (o > w.max) return 'high';
   return 'ok';
 }
 
-export function dialInAdvice({ balance = null, dose, out, recipe, temperature = 0, tempRange = null }) {
+export function dialInAdvice({ balance = null, dose, out, recipe, drink = 'espresso', temperature = 0, tempRange = null }) {
   if (balance === null || balance === undefined) return [];
-  const flow = flowStatus(dose, out, recipe);
+  const flow = flowStatus(dose, out, recipe, drink);
   const canTemp = (d) => !tempRange || (d > 0 ? temperature < tempRange.max : temperature > tempRange.min);
   const steps = Math.abs(balance) >= 2 ? 2 : 1;
   const tip = (key, action, vars) => [{ key, ...(vars ? { vars } : {}), ...(action ? { action } : {}) }];
@@ -193,4 +206,21 @@ export function changedLevers(prev, cur) {
     if (typeof a === 'boolean' ? a !== Boolean(b) : Number(a) !== Number(b)) out.push({ key, from: a, to: b });
   }
   return out;
+}
+
+// Sweet Spot ab: erstes Datum nach der Ruhezeit, abhängig von der Röstgruppe (Faustregel, siehe freshness).
+export function sweetSpotFrom(roastDate, group = 'medium') {
+  const limit = (FRESH_LIMITS[group] || FRESH_LIMITS.medium)[1];
+  const d = parseDate(roastDate);
+  d.setDate(d.getDate() + limit + 1);
+  return d;
+}
+
+// Vorrat einer Packung aus Packungsgrösse minus erfasste Dosen (Schätzung, Ausschuss und Reinigung zählen nicht).
+export function stockLeft(batch, shots, dose) {
+  const grams = Number(batch?.grams);
+  if (!grams) return null;
+  const used = shots.filter((s) => s.batchId === batch.id).reduce((a, s) => a + (Number(s.dose) || 0), 0);
+  const left = Math.max(0, Math.round(grams - used));
+  return { left, shots: dose ? Math.floor(left / dose) : null, used: Math.round(used) };
 }

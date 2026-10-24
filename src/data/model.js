@@ -5,7 +5,7 @@ import { parseDate, toIso } from './coffee.js';
 export const SCHEMA_VERSION = 6;
 
 // Gespeichert werden nur die IDs, die Anzeige kommt aus i18n (drink.<id>).
-export const DRINKS = ['espresso', 'flatwhite', 'cappuccino', 'cortado', 'latte', 'other'];
+export const DRINKS = ['espresso', 'ristretto', 'lungo', 'flatwhite', 'cappuccino', 'cortado', 'latte', 'other'];
 
 // Getränke mit Milch: hier werden Milchart und Menge erfasst.
 export const MILK_DRINKS = ['flatwhite', 'cappuccino', 'cortado', 'latte'];

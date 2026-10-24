@@ -13,6 +13,7 @@ import { useI18n } from '../i18n/i18n.jsx';
 import { batchesOf, costPerShot, currentBatch, daysSince, findSameBean, freshness, parseDate, roastGroup, todayIso } from '../data/coffee.js';
 import { PROCESSES, uid } from '../data/model.js';
 import RoastScale, { RoastBeans } from '../components/RoastScale.jsx';
+import { batchInfo } from '../data/batchInfo.js';
 import BeanProfile from '../components/BeanProfile.jsx';
 
 const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
@@ -95,6 +96,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
             ].filter(Boolean).join(' · ')}
           </span>
           {b.roastLevel && <RoastBeans level={b.roastLevel} />}
+          {!b.archived && batchInfo(t, locale, b, cur, data.shots, data.recipe).map((line) => <span key={line} className="bean-hint">{line}</span>)}
           {!b.archived && level && <span className="bean-hint">{t(`fresh.${level}.text`)}</span>}
         </button>
       </li>
@@ -214,7 +216,10 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
               </div>
             )}
 
-            {editing.id && <BeanProfile bean={editing} data={data} />}
+            {editing.id && <BeanProfile bean={editing} data={data} onRecipe={(shot) => setEditing((cur) => {
+              if (!shot) { const { recipe, ...rest } = cur; return rest; }
+              return { ...cur, recipe: { grind: shot.grind, temperature: shot.temperature ?? 0, time: shot.time, dose: shot.dose, yield: shot.yield, savedAt: Date.now() } };
+            })} />}
 
             <label htmlFor="bean-note">{t('beans.note')}</label>
             <textarea id="bean-note" rows={2} value={editing.note} placeholder={t('beans.notePh')}

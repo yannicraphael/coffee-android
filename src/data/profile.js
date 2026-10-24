@@ -94,3 +94,53 @@ export function suggestStart(bean, { beans, shots, recipe }) {
   }
   return null;
 }
+
+// Alterungskurve einer Bohne: welcher Mahlgrad bei welchem Alter (Tage seit Röstung) gut war.
+// Gerade durch die guten Bezüge (kleinste Quadrate). Nur mit mindestens 4 Bezügen über mindestens 6 Tage Spanne.
+export function agingCurve(bean, shots, { finerIsLower = true } = {}) {
+  const pts = shots
+    .filter((s) => s.beanId === bean.id && s.rating >= GOOD_RATING && s.daysSinceRoast != null && s.grind != null)
+    .map((s) => ({ x: Number(s.daysSinceRoast), y: Number(s.grind) }));
+  if (pts.length < 4) return null;
+  const minX = Math.min(...pts.map((p) => p.x));
+  const maxX = Math.max(...pts.map((p) => p.x));
+  if (maxX - minX < 6) return null;
+  const mx = mean(pts.map((p) => p.x));
+  const my = mean(pts.map((p) => p.y));
+  const sxx = pts.reduce((a, p) => a + (p.x - mx) ** 2, 0);
+  if (!sxx) return null;
+  const slope = pts.reduce((a, p) => a + (p.x - mx) * (p.y - my), 0) / sxx;
+  const slope10 = round1(slope * 10);
+  const finer = (slope10 < 0) === finerIsLower; // Zahl sinkt und kleiner = feiner
+  return {
+    n: pts.length, min: minX, max: maxX, slope10,
+    dir: Math.abs(slope10) < 0.5 ? 'flat' : finer ? 'finer' : 'coarser',
+    at: (day) => round1(my + slope * (day - mx)),
+  };
+}
+
+// Wiederholbarkeit: Wie stark streut der Ertrag bei identischer Einstellung? Zeigt, ob Unterschiede von der Zubereitung kommen.
+const sd = (list) => {
+  const m = mean(list);
+  return Math.sqrt(mean(list.map((v) => (v - m) ** 2)));
+};
+export function repeatability(shots) {
+  const groups = new Map();
+  for (const s of shots) {
+    if (s.grind == null || !s.yield) continue;
+    const key = [s.drink || 'espresso', s.grind, s.temperature || 0, s.time, s.dose].join('|');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(s);
+  }
+  const same = [...groups.values()].filter((g) => g.length >= 2).sort((a, b) => b.length - a.length).slice(0, 3).map((g) => {
+    const ys = g.map((s) => Number(s.yield));
+    const ratings = g.map((s) => s.rating).filter(Boolean);
+    return {
+      n: g.length, grind: g[0].grind, temperature: g[0].temperature || 0, time: g[0].time, dose: g[0].dose, drink: g[0].drink,
+      yieldMean: round1(mean(ys)), yieldSd: round1(sd(ys)),
+      ratingMin: ratings.length ? Math.min(...ratings) : null, ratingMax: ratings.length ? Math.max(...ratings) : null,
+    };
+  });
+  const doses = shots.map((s) => Number(s.dose)).filter(Boolean);
+  return { same, doseN: doses.length, doseMean: doses.length ? round1(mean(doses)) : null, doseSd: doses.length >= 5 ? round1(sd(doses)) : null };
+}

@@ -110,6 +110,17 @@ export function useBarista() {
         }),
       }));
     },
+    // Rezept einer Bohne ("Dial-in abgeschlossen"): Einstellungen eines guten Bezugs. null entfernt es.
+    setBeanRecipe(id, shot) {
+      update((d) => ({
+        ...d,
+        beans: d.beans.map((b) => {
+          if (b.id !== id) return b;
+          if (!shot) { const { recipe, ...rest } = b; return { ...rest, updatedAt: Date.now() }; }
+          return { ...b, recipe: { grind: shot.grind, temperature: shot.temperature ?? 0, time: shot.time, dose: shot.dose, yield: shot.yield, savedAt: Date.now() }, updatedAt: Date.now() };
+        }),
+      }));
+    },
     setBeanArchived(id, archived) {
       update((d) => ({ ...d, beans: d.beans.map((b) => (b.id === id ? { ...b, archived, updatedAt: Date.now() } : b)) }));
     },

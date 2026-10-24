@@ -19,7 +19,8 @@ import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { DRINKS, MILK_DRINKS, MILK_TYPES } from '../data/model.js';
 import { buildPlan } from '../data/plan.js';
-import { batchesOf, checkShot, dialInAdvice, formatRatio, ratio, tempLabel } from '../data/coffee.js';
+import { batchesOf, checkShot, dialInAdvice, formatRatio, ratio, tempLabel, yieldWindow } from '../data/coffee.js';
+import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
 
 const FALLBACK_GRIND = 15; // Annahme für den allerersten Bezug ohne Vorlage
@@ -34,16 +35,18 @@ function templateFor(data, beanId, prefs) {
   const lastMilk = data.shots.filter((s) => s.milkType).sort((a, b) => b.createdAt - a.createdAt)[0];
   const r = data.recipe;
   // Pläne aus älteren Versionen (Hinweise mit Zeit als Messwert) werden nicht mehr angezeigt.
+  const rec = data.beans.find((b) => b.id === beanId)?.recipe || null;
   const plan = prefs?.next?.beanId === beanId && !String(prefs.next.tipKey).startsWith('advice.bal.') ? prefs.next : null;
   return {
     beanId,
     batchId: null, // null = aktuelle (jüngste) Röstung der Bohne
     drink: last?.drink || anyLast?.drink || 'espresso',
-    grind: plan?.grind ?? last?.grind ?? anyLast?.grind ?? FALLBACK_GRIND,
-    dose: last?.dose ?? r.dose,
-    yield: plan?.yield ?? last?.yield ?? Math.round((r.yieldMin + r.yieldMax) / 2),
-    time: plan?.time ?? last?.time ?? r.time,
-    temperature: plan?.temperature ?? last?.temperature ?? 0,
+    grind: plan?.grind ?? rec?.grind ?? last?.grind ?? anyLast?.grind ?? FALLBACK_GRIND,
+    dose: rec?.dose ?? last?.dose ?? r.dose,
+    yield: plan?.yield ?? rec?.yield ?? last?.yield ?? Math.round((r.yieldMin + r.yieldMax) / 2),
+    time: plan?.time ?? rec?.time ?? last?.time ?? r.time,
+    temperature: plan?.temperature ?? rec?.temperature ?? last?.temperature ?? 0,
+    fromRecipe: Boolean(rec),
     dosing: prefs?.dosing || 'single',
     grindTime: last?.grindTime ?? 8,
     wdt: prefs?.wdt ?? false,
@@ -128,13 +131,14 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const tempRange = machine?.params?.temperature;
   const r = ratio(form.dose, form.yield);
   const flow = form.time ? form.yield / form.time : null;
-  const adviceFor = (f) => dialInAdvice({ balance: f.balance, time: f.time, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange });
+  const adviceFor = (f) => dialInAdvice({ balance: f.balance, drink: f.drink, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange });
   const tips = form.balance != null ? adviceFor(form) : [];
-  const inYieldRange = form.yield >= data.recipe.yieldMin && form.yield <= data.recipe.yieldMax;
+  const win = yieldWindow(form.drink, form.dose, data.recipe);
+  const inYieldRange = form.yield >= win.min && form.yield <= win.max;
   const isMilk = MILK_DRINKS.includes(form.drink);
   const timed = form.dosing === 'timed';
   const previous = lastShotOf(data.shots.filter((s) => s.id !== editShot?.id), form.beanId);
-  const suggestion = !editShot && bean && !form.plan && !dismissed[bean.id]
+  const suggestion = !editShot && bean && !bean.recipe && !form.plan && !dismissed[bean.id]
     ? suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe })
     : null;
   const suggestionNew = suggestion && ['grind', 'temperature', 'time'].some((k) => suggestion.values[k] != null && Number(suggestion.values[k]) !== Number(form[k]));
@@ -146,7 +150,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const unratedOther = unrated.filter((s) => s.id !== editShot?.id);
 
   const doSave = () => {
-    const { template, plan, ...shot } = form;
+    const { template, plan, fromRecipe, ...shot } = form;
     if (!isMilk) { delete shot.milkType; delete shot.milkMl; }
     if (!timed) delete shot.grindTime;
     actions.saveShot({
@@ -217,7 +221,10 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         <BeanPicker beans={activeBeans} value={form.beanId} batch={batch} onChange={chooseBean} lastUse={lastUse}
           at={editShot?.createdAt} onNewBean={() => goTo('beans', { newBean: true })}
           onNewBatch={editShot ? null : () => setBatchOpen(true)}
-          note={!editShot && form.template
+          info={editShot ? [] : batchInfo(t, locale, bean, batch, data.shots, data.recipe)}
+          note={!editShot && form.fromRecipe
+            ? t('recipe.loaded')
+            : !editShot && form.template
             ? `${t('shot.template', { date: new Date(form.template.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) })}${form.template.rating ? t('shot.templateRating', { n: form.template.rating }) : ''}`
             : null} />
         <InfoLink goTo={goTo} chapter="roast" label={t('knowledge.freshMore')} />
@@ -265,7 +272,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
       <div className={`ratio-line ${inYieldRange ? '' : 'off'}`}>
         <span>{t('shot.ratio')} <strong>{formatRatio(r)}</strong>{flow ? <> · {t('shot.flow', { v: flow.toLocaleString(locale, { maximumFractionDigits: 1 }) })}</> : null}</span>
-        <span className="muted">{t('shot.recipe', { dose: data.recipe.dose, min: data.recipe.yieldMin, max: data.recipe.yieldMax })}</span>
+        <span className="muted">{t('shot.window', { drink: t(`drink.${form.drink}`), min: win.min, max: win.max })}</span>
       </div>
 
       <section className={tempRange ? 'pair' : 'field'}>

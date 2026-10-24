@@ -23,7 +23,7 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
   const set = (key) => (value) => { setIssues(null); setForm((f) => ({ ...f, [key]: value })); };
   const machine = shot && data.devices.find((d) => d.id === shot.machineId);
   const tempRange = machine?.params?.temperature || null;
-  const tips = shot ? dialInAdvice({ balance: form.balance, time: shot.time, dose: shot.dose, out: shot.yield, recipe: data.recipe, temperature: shot.temperature, tempRange }) : [];
+  const tips = shot ? dialInAdvice({ balance: form.balance, drink: shot.drink, time: shot.time, dose: shot.dose, out: shot.yield, recipe: data.recipe, temperature: shot.temperature, tempRange }) : [];
   const actionable = tips.find((x) => x.action);
 
   const save = () => {

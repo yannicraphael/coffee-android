@@ -110,6 +110,9 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
             {open.note && (<><dt>{t('detail.note')}</dt><dd>{open.note}</dd></>)}
           </dl>
         )}
+        {open && open.rating >= 7 && beans[open.beanId] && (
+          <button type="button" className="btn" onClick={() => { actions.setBeanRecipe(open.beanId, open); toast(t('recipe.saved')); }}>{t('recipe.saveFromShot')}</button>
+        )}
         {open && openPrev && <ChangeLine mode="detail" prev={openPrev} cur={open} title={t('change.detail')} />}
       </Sheet>
 

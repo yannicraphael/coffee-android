@@ -1,14 +1,18 @@
 // Profil einer Bohne aus deinen bewerteten Bezügen: bester Bezug und Tendenzen.
 import { useI18n } from '../i18n/i18n.jsx';
-import { beanProfile } from '../data/profile.js';
+import { agingCurve, beanProfile } from '../data/profile.js';
 
 const fmt = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 
-export default function BeanProfile({ bean, data }) {
+export default function BeanProfile({ bean, data, onRecipe }) {
   const { t } = useI18n();
   const grinder = data.devices.find((d) => d.id === data.active.grinder);
   const p = beanProfile(bean, data.shots, { recipe: data.recipe, finerIsLower: grinder?.grind?.finerIsLower !== false });
   const b = p.best;
+  const finerIsLower = grinder?.grind?.finerIsLower !== false;
+  const aging = agingCurve(bean, data.shots, { finerIsLower });
+  const rec = bean.recipe;
+  const sameAsBest = rec && b && rec.grind === b.grind && rec.time === b.time && (rec.temperature || 0) === (b.temperature || 0) && rec.dose === b.dose && rec.yield === b.yield;
   const tend = p.tendency;
   const lines = tend ? ['grind', 'time', 'temperature'].filter((k) => tend[k]).map((k) => t(`profile.${k}.${tend[k].dir}`, { own: k === 'temperature' ? fmt(tend[k].own) : tend[k].own, base: tend[k].base })) : [];
   return (
@@ -19,6 +23,23 @@ export default function BeanProfile({ bean, data }) {
       ) : (
         <p className="muted small">{t('profile.none')}</p>
       )}
+      {rec && (
+        <p className="small"><strong>{t('recipe.title')}:</strong> {t('recipe.line', { grind: rec.grind, temp: fmt(rec.temperature ?? 0), time: rec.time, dose: rec.dose, yield: rec.yield })}</p>
+      )}
+      {onRecipe && (
+        <div className="row-actions">
+          {b && !sameAsBest && <button type="button" className="btn" onClick={() => onRecipe(b)}>{t(rec ? 'recipe.replace' : 'recipe.save')}</button>}
+          {rec && <button type="button" className="btn" onClick={() => onRecipe(null)}>{t('recipe.remove')}</button>}
+        </div>
+      )}
+      {aging && aging.dir !== 'flat' && (
+        <p className="small">{t(`aging.${aging.dir}`, { n: Math.abs(aging.slope10) })}</p>
+      )}
+      {aging && aging.dir === 'flat' && <p className="small">{t('aging.flat')}</p>}
+      {aging && (
+        <p className="muted small">{t('aging.at', { d1: aging.min, g1: aging.at(aging.min), d2: aging.max, g2: aging.at(aging.max) })}</p>
+      )}
+      {!aging && b && <p className="muted small">{t('aging.need')}</p>}
       {tend && (
         <>
           <p className="small"><strong>{t('profile.tendency', { n: p.goodCount })}</strong></p>

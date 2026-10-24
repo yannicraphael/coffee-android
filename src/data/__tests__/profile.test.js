@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beanProfile, bestShot, similarity, suggestStart } from '../profile.js';
+import { agingCurve, beanProfile, bestShot, repeatability, similarity, suggestStart } from '../profile.js';
 
 const recipe = { dose: 18, yieldMin: 36, yieldMax: 45, time: 25 };
 let n = 0;
@@ -62,5 +62,36 @@ describe('suggestStart', () => {
   });
   it('mittlere Röstung ohne Vorbild: kein Vorschlag', () => {
     expect(suggestStart({ id: 'z', roastLevel: 3 }, { beans: [], shots: [], recipe })).toBeNull();
+  });
+});
+
+describe('agingCurve', () => {
+  const bean = { id: 'a' };
+  const mk = (days, grind) => shot('a', { daysSinceRoast: days, grind, rating: 8 });
+  it('braucht vier gute Bezüge über sechs Tage', () => {
+    expect(agingCurve(bean, [mk(5, 14), mk(8, 13)])).toBeNull();
+    expect(agingCurve(bean, [mk(5, 14), mk(6, 14), mk(7, 14), mk(8, 14)])).toBeNull();
+  });
+  it('erkennt feiner mit dem Alter und sagt einen Wert voraus', () => {
+    const c = agingCurve(bean, [mk(5, 14), mk(10, 13), mk(15, 12), mk(20, 11)], { finerIsLower: true });
+    expect(c.dir).toBe('finer');
+    expect(c.slope10).toBe(-2);
+    expect(c.at(25)).toBe(10);
+  });
+  it('kennt umgekehrte Mühlen', () => {
+    expect(agingCurve(bean, [mk(5, 14), mk(10, 13), mk(15, 12), mk(20, 11)], { finerIsLower: false }).dir).toBe('coarser');
+  });
+});
+
+describe('repeatability', () => {
+  it('findet gleiche Einstellungen und misst die Streuung', () => {
+    const s = (y, r) => shot('a', { grind: 12, time: 25, dose: 18, yield: y, rating: r });
+    const rep = repeatability([s(38, 7), s(42, 9), s(40, 8), shot('a', { grind: 10, yield: 40 })]);
+    expect(rep.same).toHaveLength(1);
+    expect(rep.same[0].n).toBe(3);
+    expect(rep.same[0].yieldMean).toBe(40);
+    expect(rep.same[0].ratingMin).toBe(7);
+    expect(rep.same[0].ratingMax).toBe(9);
+    expect(rep.same[0].yieldSd).toBe(1.6);
   });
 });
