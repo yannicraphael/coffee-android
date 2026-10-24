@@ -10,8 +10,8 @@ export function useLeverText() {
   const val = (key, v) => {
     if (typeof v === 'boolean') return t(v ? 'change.on' : 'change.off');
     if (key === 'temperature') return signed(Number(v));
-    if (key === 'time') return `${v} s`;
-    if (key === 'dose') return `${v} g`;
+    if (key === 'time') return `${v}\u00a0s`;
+    if (key === 'dose') return `${v}\u00a0g`;
     return String(v);
   };
   return (c) => `${t(`change.${c.key}`)} ${val(c.key, c.from)} → ${val(c.key, c.to)}`;

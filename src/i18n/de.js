@@ -388,6 +388,8 @@ export default {
   'repeat.none': 'Noch keine zwei Bezüge mit identischer Einstellung.',
   'repeat.line': '{n} Bezüge: Ertrag Ø {mean} g ± {sd}',
   'repeat.ratings': 'Noten {min}–{max}',
+  'repeat.rating1': 'Note {n}',
+  'repeat.lineExact': '{n} Bezüge: Ertrag immer {mean} g',
   'repeat.dose': 'Deine Dosis streut über {n} Bezüge: Ø {mean} g ± {sd} g.',
   'repeat.noisy': 'Streut der Ertrag bei gleicher Einstellung um 2 g oder mehr, liegt es meist an der Zubereitung (Verteilen, Tampen, Dosis), weniger an der Bohne.',
   'repeat.steady': 'Der Ertrag ist bei gleicher Einstellung stabil: Unterschiede im Geschmack kommen eher von der Einstellung oder der Bohne.',

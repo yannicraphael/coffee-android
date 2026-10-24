@@ -388,6 +388,8 @@ export default {
   'repeat.none': 'No two shots with identical settings yet.',
   'repeat.line': '{n} shots: yield avg {mean} g ± {sd}',
   'repeat.ratings': 'scores {min}–{max}',
+  'repeat.rating1': 'score {n}',
+  'repeat.lineExact': '{n} shots: yield always {mean} g',
   'repeat.dose': 'Your dose varies over {n} shots: avg {mean} g ± {sd} g.',
   'repeat.noisy': 'If the yield varies by 2 g or more at identical settings, it usually comes from preparation (distribution, tamping, dose), less from the bean.',
   'repeat.steady': 'Yield is stable at identical settings: taste differences more likely come from the settings or the bean.',

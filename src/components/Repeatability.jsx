@@ -19,8 +19,8 @@ export default function Repeatability({ shots }) {
         {r.same.map((g) => (
           <li key={[g.grind, g.temperature, g.time, g.dose, g.drink].join()}>
             <strong>{joinParts([t('history.grindN', { n: g.grind }), tempLabel(g.temperature, t), `${g.time} s`, `${g.dose} g`])}</strong>
-            {' · '}{t('repeat.line', { n: g.n, mean: g.yieldMean, sd: g.yieldSd })}
-            {g.ratingMin != null ? ` · ${t('repeat.ratings', { min: g.ratingMin, max: g.ratingMax })}` : ''}
+            {' · '}{t(g.yieldSd ? 'repeat.line' : 'repeat.lineExact', { n: g.n, mean: g.yieldMean, sd: g.yieldSd })}
+            {g.ratingMin != null ? ` · ${g.ratingMin === g.ratingMax ? t('repeat.rating1', { n: g.ratingMin }) : t('repeat.ratings', { min: g.ratingMin, max: g.ratingMax })}` : ''}
           </li>
         ))}
       </ul>
