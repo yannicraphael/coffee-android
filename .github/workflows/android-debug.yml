@@ -1,11 +1,15 @@
 name: Android Test-APK
 
-# Baut bei jedem Push und auf Knopfdruck eine Test-APK (debug, mit Standard-Debug-Schluessel).
-# Die signierte Release-APK kommt in Phase 5 mit Keystore aus GitHub Secrets.
+# Prüft jeden Pull Request: Tests laufen, dann wird eine Test-APK gebaut.
+# Die Test-APK hat die App-ID ch.yannic.barista.debug und heisst auf dem Handy
+# «Barista Test». Sie installiert sich NEBEN der echten App und hat eigene Daten.
 on:
-  push:
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: debug-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -23,14 +27,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Android-Projekt anlegen (nur beim ersten Mal)
-        run: |
-          if [ ! -d android ]; then npx cap add android; fi
-          npx cap sync android
-      - name: Debug-APK bauen
+      - run: npx cap sync android
+      - name: Test-APK bauen
         working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
         run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: barista-debug-apk
+          name: barista-test-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3

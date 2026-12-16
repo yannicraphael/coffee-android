@@ -12,6 +12,8 @@ Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027
 - `[VERIFY IN CODE]` Übernimmt die WebView die Android-Schriftgrösse (`textZoom`)?
 
 ## Niedrig / zu entscheiden
+- Test-APK wird bei jedem Build mit einem neuen Debug-Schlüssel signiert. Eine neue Test-APK lässt sich darum nicht über eine ältere installieren: «Barista Test» vorher deinstallieren. Falls lästig: Test-APK mit festem Schlüssel signieren (eigener PR).
+- Secret `SETUP_TOKEN` wird nicht mehr gebraucht (Workflow gelöscht). Auf GitHub unter Settings → Secrets → Actions löschen, falls noch vorhanden.
 - Nutzt Paloma die App auf Englisch? Falls nein: englisches Wissen einfrieren, nur die Oberfläche pflegen.
 - Vornamen und Kürzel stehen im Code (`model.js`), Konto-IDs in `firestore.rules`. Repo ist privat. Belassen oder auslagern?
 - Branch-Schutz für `main` ist bei privaten Repos nur mit GitHub Pro verfügbar. Bis dahin gilt: nur mergen, wenn die Prüfung grün ist (oder der rote Grund nachweislich nicht am PR liegt).

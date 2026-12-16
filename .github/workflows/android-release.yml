@@ -1,9 +1,21 @@
 name: Android Release-APK
 
-# Baut die signierte APK. Der Schluessel liegt nur in GitHub Secrets:
+# Baut die signierte APK und legt sie als GitHub Release ab.
+# Startet automatisch nach jedem Merge auf main (ausser wenn nur docs/ geändert wurde)
+# und weiterhin auf Knopfdruck. Der Schlüssel liegt nur in GitHub Secrets:
 # KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+# Build-Nummer = Laufnummer dieses Workflows (versionCode N, versionName 1.N).
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
   workflow_dispatch:
+
+# Nie zwei Releases gleichzeitig bauen; ein laufender Build wird nicht abgebrochen.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -54,11 +66,13 @@ jobs:
         with:
           name: barista-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 3
       - name: GitHub Release mit APK anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk barista.apk
           gh release create "v${{ github.run_number }}" barista.apk \
+            --target "${{ github.sha }}" \
             --title "Barista Build ${{ github.run_number }}" \
-            --notes "Signierte APK, Build ${{ github.run_number }}. Als Update ueber die bestehende App installieren."
+            --notes "Signierte APK, Version 1.${{ github.run_number }}. Als Update über die bestehende App installieren."
