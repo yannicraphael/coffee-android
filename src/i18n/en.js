@@ -125,6 +125,8 @@ export default {
   'more.exportAria': 'Exported content', 'more.copy': 'Copy', 'more.saveFile': 'Save or share as file',
   'more.importTitle': 'Restore backup',
   'more.importSummary': 'The backup contains {beans} beans and {shots} shots. It replaces all data on this device ({curBeans} beans, {curShots} shots).',
+  'more.deleteAllSync': '"Delete all data" is hidden while sync is on: it would only empty this phone, and everything would come back from the cloud.',
+  'more.importSyncHint': 'With sync: the app then reloads everything from the cloud. Anything newer there than in the backup is kept. Anything only in the backup is added and also goes to the other phone.',
   'more.replace': 'Replace data', 'more.check': 'Check', 'more.pickFile': 'Choose JSON file', 'more.paste': 'or paste backup text',
 
   'err.notJson': 'The file is not valid JSON. Was it copied completely?',
@@ -274,7 +276,7 @@ export default {
   'sync.status.error': 'Sync interrupted',
   'sync.last': 'Last synced: {when}',
   'sync.never': 'Not synced yet',
-  'sync.resetHint': '"Delete everything" only affects this phone: with sync on, the data comes back from the cloud. Deleting single shots or beans applies to both phones.',
+  'sync.resetHint': 'Deleting single shots or beans applies to both phones.',
   'sync.err.credentials': 'Email or password is wrong.',
   'sync.err.network': 'No connection. Changes will sync later.',
   'sync.err.denied': 'This account has no access to the data.',

@@ -3,6 +3,8 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **Sync-fest löschen und Backup einlesen** (Brief Schritt 3, Audit 2.2). Nach «Alles löschen» und nach dem Einlesen eines Backups vergisst das Handy seinen Sync-Stand und lädt beim nächsten Abgleich **alles** aus der Cloud, nicht nur die letzten 24 h. Gesendet wird erst, wenn alles geladen ist; so überschreibt ein älteres Backup keine neueren Einträge (neuere Änderung gewinnt). «Alle Daten löschen» ist bei eingeschaltetem Sync ausgeblendet, weil es nur dieses Handy leeren würde.
+  - Gleiches «zuerst alles laden» gilt beim allerersten Abgleich eines Handys (noch kein Sync-Stand gespeichert). Handys mit bestehendem Sync-Stand laufen unverändert weiter.
 - **Pipeline umgestellt** (Brief Schritt 2). Nach jedem Merge auf `main` baut GitHub automatisch die signierte APK und legt sie als Release ab (ausser wenn nur `docs/` geändert wurde). Version auf dem Handy = `1.<Build>` (z. B. 1.16). Die Test-APK aus Pull Requests heisst «Barista Test», hat die App-ID `ch.yannic.barista.debug` und installiert sich neben der echten App (eigene Daten, eigenes Login). `keystore-setup.yml` gelöscht, Build-Dateien in Actions nur noch 3 Tage aufbewahrt. App-ID und Schlüssel der echten App unverändert.
   - Release-Workflow lädt keine Actions-Build-Datei mehr hoch (die APK liegt im Release). Grund: Bei vollem Speicher hätte der Upload das Release blockiert. Bei der Test-APK lässt ein voller Speicher die Prüfung nicht mehr rot werden.
   - Test-APK nur noch bei Pull Requests (und auf Knopfdruck), nicht mehr bei jedem Push, damit nicht doppelt gebaut wird.

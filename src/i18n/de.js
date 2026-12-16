@@ -125,6 +125,8 @@ export default {
   'more.exportAria': 'Exportierter Inhalt', 'more.copy': 'Kopieren', 'more.saveFile': 'Als Datei speichern oder teilen',
   'more.importTitle': 'Backup einlesen',
   'more.importSummary': 'Das Backup enthält {beans} Bohnen und {shots} Bezüge. Es ersetzt alle Daten auf diesem Gerät ({curBeans} Bohnen, {curShots} Bezüge).',
+  'more.deleteAllSync': '«Alle Daten löschen» ist ausgeblendet, solange der Sync läuft: Es würde nur dieses Handy leeren, und alles käme aus der Cloud zurück.',
+  'more.importSyncHint': 'Mit Sync: Danach lädt die App alles aus der Cloud neu. Was dort neuer ist als im Backup, bleibt erhalten. Was nur im Backup steht, kommt dazu und geht auch ans andere Handy.',
   'more.replace': 'Daten ersetzen', 'more.check': 'Prüfen', 'more.pickFile': 'JSON-Datei wählen', 'more.paste': 'oder Backup-Text einfügen',
 
   'err.notJson': 'Die Datei ist kein gültiges JSON. Wurde sie vollständig kopiert?',
@@ -274,7 +276,7 @@ export default {
   'sync.status.error': 'Abgleich unterbrochen',
   'sync.last': 'Zuletzt abgeglichen: {when}',
   'sync.never': 'Noch nicht abgeglichen',
-  'sync.resetHint': '«Alles löschen» betrifft nur dieses Handy: Mit eingeschaltetem Sync kommen die Daten aus der Cloud zurück. Einzelne Bezüge oder Bohnen löschen gilt dagegen für beide Handys.',
+  'sync.resetHint': 'Einzelne Bezüge oder Bohnen löschen gilt für beide Handys.',
   'sync.err.credentials': 'E-Mail oder Passwort stimmen nicht.',
   'sync.err.network': 'Keine Verbindung. Die Änderungen werden später abgeglichen.',
   'sync.err.denied': 'Dieses Konto hat keinen Zugriff auf die Daten.',
