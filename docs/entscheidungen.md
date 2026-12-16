@@ -3,6 +3,11 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **Identität und Sync-Status** (Brief Schritt 7, Audit 2.5, 2.10).
+  - **Konto = Person:** Wer sich anmeldet, ist über sein Konto als Person bekannt (`sync/accounts.js`, `personForUid`). Die Frage «Wer bist du?» und die Profil-Karte unter Mehr gibt es nur noch ohne Anmeldung (Web-Vorschau oder «Ohne Konto weiter»). Ein unbekanntes Konto fällt auf die bisherige Wahl zurück. Ein Test prüft, dass dieselben Konto-IDs in `firestore.rules` stehen.
+  - **Sync-Punkt im Kopf:** Wolke mit Ausrufezeichen und rotem Punkt, nur wenn der letzte Kontakt zum Server über 24 h her ist **und** der Abgleich gerade klemmt (Fehler, abgemeldet oder eine Minute nach dem Start noch kein Kontakt). Wer die App zwei Tage nicht geöffnet hat, sieht beim Start also keinen Punkt. Antippen führt zu «Mehr»; dort steht «Konto und Abgleich» jetzt zuoberst, mit Hinweis.
+  - «Zuletzt abgeglichen» zählt nur noch echten Kontakt zum Server (vorher auch Daten aus dem Zwischenspeicher des Handys, also auch offline).
+  - **«Ohne Konto weiter (nur dieses Handy)»** auf dem Anmelde-Bildschirm. Unter Mehr steht dann «Anmelden». Abmelden führt wie bisher zum Anmelde-Bildschirm.
 - **Farben, Schrift, Zahlen** (Brief Schritt 6, Audit 2.6, 2.14, 2.15). Optik des Themes bleibt, nur die Bedeutungsfarben ändern sich:
   - Löschen/Fehler im hellen Modus **rostbraun** `#8c2a00` (Hintergrund `#f6e0d3`) statt Rot, damit «Endgültig löschen» nicht wie «Bezug speichern» (Kirschrot) aussieht. Lösch-Knöpfe haben zusätzlich ein **Papierkorb-Symbol**. Dunkel unverändert.
   - «Zu frisch» (noch warten) ist jetzt **gelb** (Warnfarbe) statt rot. «Alt» bleibt Fehlerfarbe.

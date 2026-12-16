@@ -957,3 +957,9 @@ button.coach-text { display: block; }
 .prep-edit { flex: none; width: 44px; text-align: center; color: var(--primary); font-size: 18px; }
 .prep-sheet { display: flex; flex-direction: column; gap: var(--sp-4); }
 @media (max-width: 339px) { .shot-form .pair { grid-template-columns: 1fr; } }
+
+/* Sync-Punkt im Kopf (Brief Schritt 7): nur sichtbar, wenn der Abgleich seit über 24 h klemmt. */
+.topbar-btn.sync-alert { position: relative; color: var(--danger); }
+.topbar-btn.sync-alert + .topbar-btn { margin-left: 0; }
+.sync-dot { position: absolute; top: 10px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--bg); }
+.who .btn-local { width: 100%; max-width: 360px; }

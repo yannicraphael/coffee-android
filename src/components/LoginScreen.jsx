@@ -1,9 +1,10 @@
-// Anmeldung beim ersten Start. Danach bleibt das Konto angemeldet, bis man sich unter "Mehr" abmeldet.
+// Anmeldung beim ersten Start. Danach bleibt das Konto angemeldet, bis man sich unter «Mehr» abmeldet.
+// «Ohne Konto weiter» startet die App nur für dieses Handy (Anmelden später unter «Mehr»).
 import { useState } from 'react';
 import BeanIcon from './BeanIcon.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 
-export default function LoginScreen({ sync }) {
+export default function LoginScreen({ sync, onLocal }) {
   const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,6 +36,8 @@ export default function LoginScreen({ sync }) {
         {error && <p className="field-error" role="alert">{t(error.key)} <span className="muted small">({error.code})</span></p>}
         <button type="submit" className="btn primary" disabled={busy || !email || !password}>{t('sync.login')}</button>
       </form>
+      <button type="button" className="btn ghost btn-local" onClick={onLocal}>{t('login.local')}</button>
+      <p className="muted small">{t('login.localHint')}</p>
     </main>
   );
 }

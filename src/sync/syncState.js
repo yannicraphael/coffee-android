@@ -35,3 +35,14 @@ export function noteRemote(sync, kind, docs) {
 export function canPush(sync, ready, kinds) {
   return !sync.fullPull || kinds.every((k) => ready.has(k));
 }
+
+// Sync-Punkt im Kopf (Audit 2.10): nur, wenn der letzte Kontakt zum Server über 24 h her ist
+// UND der Abgleich gerade klemmt (Fehler, abgemeldet oder seit dem Start nach einer Minute
+// noch kein Kontakt). Wer die App zwei Tage nicht geöffnet hat, sieht beim Start also keinen Punkt.
+export const ATTENTION_GRACE = 60000;
+export function needsAttention({ on, status, lastSync, contact, startedAt, now = Date.now() }) {
+  if (!on) return false;
+  if (now - (lastSync || 0) <= DAY) return false;
+  if (status === 'error' || status === 'signedout') return true;
+  return !contact && now - startedAt > ATTENTION_GRACE;
+}

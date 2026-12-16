@@ -20,7 +20,7 @@ function newDevice(kind) {
   return { kind, name: '', note: '' };
 }
 
-export default function MoreScreen({ data, actions, persistent, me, setMe, goTo, prefs, updatePrefs, onIntro, sync }) {
+export default function MoreScreen({ data, actions, persistent, me, setMe, account, goTo, prefs, updatePrefs, onIntro, sync }) {
   const toast = useToast();
   const { t, lang, setLang, locale } = useI18n();
   const kindLabel = (k) => t(`kind.${k}`);
@@ -88,12 +88,17 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo,
         {persistent ? t('more.persistOk', { beans: data.beans.length, shots: data.shots.length }) : t('more.persistWarn')}
       </div>
 
-      <section className="card">
-        <h2 className="card-title">{t('more.profile')}</h2>
-        <p className="muted small">{t('more.profileHint')}</p>
-        <Chips label={t('more.profile')} value={me} onChange={(id) => { setMe(id); toast(t('toast.profile', { name: data.people.find((p) => p.id === id)?.name })); }}
-          options={data.people.map((p) => ({ id: p.id, label: `${p.name} (${p.initials})` }))} />
-      </section>
+      <SyncSection sync={sync} prefs={prefs} updatePrefs={updatePrefs} person={account ? data.people.find((p) => p.id === account) : null} />
+
+      {/* Profil nur ohne Konto-Zuordnung: Mit Anmeldung ergibt sich die Person aus dem Konto (Brief Schritt 7). */}
+      {!account && (
+        <section className="card">
+          <h2 className="card-title">{t('more.profile')}</h2>
+          <p className="muted small">{t('more.profileHint')}</p>
+          <Chips label={t('more.profile')} value={me} onChange={(id) => { setMe(id); toast(t('toast.profile', { name: data.people.find((p) => p.id === id)?.name })); }}
+            options={data.people.map((p) => ({ id: p.id, label: `${p.name} (${p.initials})` }))} />
+        </section>
+      )}
 
       <section className="card">
         <h2 className="card-title">{t('more.knowledge')}</h2>
@@ -149,7 +154,6 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo,
         <p className="muted small">{t('more.timeWindow', { a: data.recipe.time - data.recipe.timeTolerance, b: data.recipe.time + data.recipe.timeTolerance })}</p>
       </section>
 
-      <SyncSection sync={sync} />
 
       <section className="card">
         <h2 className="card-title">{t('more.backup')}</h2>
