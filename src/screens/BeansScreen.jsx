@@ -26,7 +26,6 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
   const [editing, setEditing] = useState(null); // null = zu, ohne id = neu, mit id = bearbeiten
   const [ignoreDupe, setIgnoreDupe] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [showBasis, setShowBasis] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -44,7 +43,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
   const count = (id) => data.shots.filter((s) => s.beanId === id).length;
   const countBatch = (id) => data.shots.filter((s) => s.batchId === id).length;
 
-  const close = () => { setEditing(null); setConfirmDelete(false); setIgnoreDupe(false); setDetailsOpen(false); };
+  const close = () => { setEditing(null); setIgnoreDupe(false); setDetailsOpen(false); };
   const openEdit = (b) => { setEditing({ ...b, batches: batchesOf(b).map((x) => ({ ...x })) }); setIgnoreDupe(false); };
   const batchesValid = editing && editing.batches.length > 0 && editing.batches.every((b) => b.roastDate);
   const valid = editing && editing.name.trim() && batchesValid;
@@ -142,12 +141,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
       )}
 
       <Sheet open={Boolean(editing)} title={t(editing?.id ? 'beans.editTitle' : 'beans.newTitle')} onClose={close}
-        closeLabel={confirmDelete ? t('common.keep') : undefined}
-        footer={editing && (confirmDelete ? (
-          <button type="button" className="btn danger" onClick={() => { actions.deleteBean(editing.id); close(); toast(t('toast.beanDeleted')); }}>
-            <TrashIcon />{t('beans.deleteWith', { n: count(editing.id) })}
-          </button>
-        ) : dupe ? (
+        footer={editing && (dupe ? (
           <button type="button" className="btn primary big" disabled={!batchesValid} onClick={addToDupe}>
             {batchesValid ? t('beans.dupe.add', { name: dupe.name }) : t('beans.dateMissing')}
           </button>
@@ -231,7 +225,9 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
                 <button type="button" className="btn" onClick={() => { actions.setBeanArchived(editing.id, !editing.archived); close(); toast(t(editing.archived ? 'toast.beanActive' : 'toast.beanArchived')); }}>
                   {t(editing.archived ? 'beans.reactivate' : 'beans.archiveBtn')}
                 </button>
-                <button type="button" className="btn ghost danger-text" onClick={() => setConfirmDelete(true)}><TrashIcon />{t('common.delete')}</button>
+                <button type="button" className="btn ghost danger-text" onClick={() => { actions.deleteBean(editing.id); close(); }}>
+                  <TrashIcon />{count(editing.id) === 0 ? t('common.delete') : count(editing.id) === 1 ? t('beans.deleteWithOne') : t('beans.deleteWith', { n: count(editing.id) })}
+                </button>
               </div>
             )}
           </form>

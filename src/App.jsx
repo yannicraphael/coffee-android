@@ -1,9 +1,10 @@
 // Grundgerüst: Kopfzeile, Bildschirme und Tab-Leiste unten (Daumenzone).
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { closeTopLayer } from './platform/backStack.js';
 import { initNative, keepScreenAwake } from './platform/native.js';
 import BeanIcon from './components/BeanIcon.jsx';
-import { ToastProvider } from './components/Toast.jsx';
+import { ToastProvider, useToast } from './components/Toast.jsx';
+import { createPendingDelete, hidePending, UNDO_MS } from './data/pendingDelete.js';
 import { useBarista } from './data/useBarista.js';
 import { I18nProvider, useI18n } from './i18n/i18n.jsx';
 import ShotScreen from './screens/ShotScreen.jsx';
@@ -64,14 +65,49 @@ export default function App() {
   return (
     <I18nProvider lang={lang} setLang={setLang}>
       {needLogin ? <LoginScreen sync={sync} onLocal={() => updatePrefs({ syncOn: false, localOnly: true })} />
-        : who ? <AppBody sync={sync} data={data} persistent={persistent} actions={allActions} me={who} account={account} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} />
+        : who ? <ToastProvider><AppBody sync={sync} data={data} persistent={persistent} actions={allActions} me={who} account={account} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /></ToastProvider>
           : <WhoAmI people={data.people} onPick={setMe} />}
     </I18nProvider>
   );
 }
 
-function AppBody({ sync, data, persistent, actions, me, account, setMe, prefs, updatePrefs }) {
+function AppBody({ sync, data: realData, persistent, actions: realActions, me, account, setMe, prefs, updatePrefs }) {
   const { t } = useI18n();
+  const toast = useToast();
+
+  // Löschen mit Rückgängig (siehe data/pendingDelete.js): Die Bildschirme sehen die Daten ohne den
+  // vorgemerkten Eintrag, die echten Daten (und damit der Sync) ändern sich erst nach 5 s.
+  const [pending, setPending] = useState(null);
+  const latest = useRef(realActions);
+  latest.current = realActions;
+  const pd = useRef(null);
+  if (!pd.current) {
+    pd.current = createPendingDelete({
+      commit: (p) => (p.kind === 'bean' ? latest.current.deleteBean(p.id) : latest.current.deleteShot(p.id)),
+      onChange: setPending,
+    });
+  }
+  useEffect(() => {
+    const onHidden = () => { if (document.hidden) pd.current.flush(); };
+    document.addEventListener('visibilitychange', onHidden);
+    return () => { document.removeEventListener('visibilitychange', onHidden); pd.current.flush(); };
+  }, []);
+  const data = useMemo(() => hidePending(realData, pending), [realData, pending]);
+  const requestDelete = (kind, id) => {
+    const n = kind === 'bean' ? realData.shots.filter((s) => s.beanId === id).length : 0;
+    pd.current.request(kind, id);
+    const text = kind === 'shot' ? t('toast.shotDeleted')
+      : n === 0 ? t('toast.beanDeletedOnly') : t(n === 1 ? 'toast.beanDeletedOne' : 'toast.beanDeletedN', { n });
+    toast(text, { duration: UNDO_MS, action: { label: t('common.undo'), onClick: () => { if (pd.current.undo()) toast(t('toast.restored')); } } });
+  };
+  const actions = {
+    ...realActions,
+    deleteShot: (id) => requestDelete('shot', id),
+    deleteBean: (id) => requestDelete('bean', id),
+    // Alles löschen oder Backup einlesen ersetzt alle Daten: eine offene Vormerkung verfällt still.
+    resetAll: (x) => { pd.current.undo(); realActions.resetAll(x); },
+    replaceAll: (x) => { pd.current.undo(); realActions.replaceAll(x); },
+  };
   const [tab, setTab] = useState('shot');
   const [intent, setIntent] = useState(null);
   const [editShot, setEditShot] = useState(null);
@@ -105,7 +141,7 @@ function AppBody({ sync, data, persistent, actions, me, account, setMe, prefs, u
   useEffect(() => {
     let off = () => {};
     let gone = false;
-    initNative({ onBack: () => backRef.current() }).then((fn) => { if (gone) fn(); else off = fn; });
+    initNative({ onBack: () => backRef.current(), onPause: () => pd.current.flush() }).then((fn) => { if (gone) fn(); else off = fn; });
     return () => { gone = true; off(); };
   }, []);
   useEffect(() => {
@@ -117,7 +153,7 @@ function AppBody({ sync, data, persistent, actions, me, account, setMe, prefs, u
   const keepShot = tab === 'shot' || (tab === 'knowledge' && intent?.from === 'shot');
 
   return (
-    <ToastProvider>
+    <>
       <header className="topbar">
         <div className="topbar-inner">
           <BeanIcon size={26} className="brand-icon" />
@@ -162,6 +198,6 @@ function AppBody({ sync, data, persistent, actions, me, account, setMe, prefs, u
           </button>
         ))}
       </nav>
-    </ToastProvider>
+    </>
   );
 }

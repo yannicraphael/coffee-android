@@ -19,7 +19,6 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
   const [filter, setFilter] = useState('all');
   const [person, setPerson] = useState('all');
   const [openId, setOpenId] = useState(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [rateId, setRateId] = useState(null);
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
@@ -47,7 +46,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
   }
 
   const open = data.shots.find((s) => s.id === openId);
-  const close = () => { setOpenId(null); setConfirmDelete(false); };
+  const close = () => setOpenId(null);
   const usedBeans = data.beans.filter((b) => data.shots.some((s) => s.beanId === b.id));
   const openLevel = open ? freshness(open.daysSinceRoast, roastGroup(beans[open.beanId]?.roastLevel)) : null;
   const openPrev = open ? data.shots.filter((s) => s.beanId === open.beanId && s.createdAt < open.createdAt).sort((a, b) => b.createdAt - a.createdAt)[0] || null : null;
@@ -80,17 +79,15 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
         </section>
       ))}
 
-      <Sheet open={Boolean(open)} title={t('history.shot')} onClose={close} hideClose={!confirmDelete}
-        closeLabel={t('common.keep')}
-        footer={open && (confirmDelete ? (
-          <button type="button" className="btn danger" onClick={() => { actions.deleteShot(open.id); close(); toast(t('toast.shotDeleted')); }}><TrashIcon />{t('history.deleteForever')}</button>
-        ) : (
+      {/* Löschen ohne Rückfrage: die Meldung bietet 5 s «Rückgängig» (App.jsx, requestDelete). */}
+      <Sheet open={Boolean(open)} title={t('history.shot')} onClose={close} hideClose
+        footer={open && (
           <>
-            <button type="button" className="btn danger-outline" onClick={() => setConfirmDelete(true)}><TrashIcon />{t('common.delete')}</button>
+            <button type="button" className="btn danger-outline" onClick={() => { actions.deleteShot(open.id); close(); }}><TrashIcon />{t('common.delete')}</button>
             {!open.rating && <button type="button" className="btn primary" onClick={() => { setRateId(open.id); close(); }}>{t('open.rate')}</button>}
             <button type="button" className={`btn ${open.rating ? 'primary' : ''}`} onClick={() => { close(); onEdit(open); }}>{t('common.edit')}</button>
           </>
-        ))}>
+        )}>
         {open && (
           <dl className="detail">
             <dt>{t('detail.when')}</dt><dd className="num-line">{new Date(open.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</dd>

@@ -4,18 +4,21 @@ import { Capacitor } from '@capacitor/core';
 export const isNative = Capacitor.isNativePlatform();
 
 // Zurücktaste: onBack() liefert true, wenn die App die Taste selbst behandelt hat. Sonst schliesst die App.
-export async function initNative({ onBack }) {
+// onPause(): App geht in den Hintergrund (z. B. vorgemerktes Löschen jetzt ausführen).
+export async function initNative({ onBack, onPause = () => {} }) {
   if (!isNative) return () => {};
   const [{ App }, { StatusBar, Style }] = await Promise.all([import('@capacitor/app'), import('@capacitor/status-bar')]);
   const handle = await App.addListener('backButton', () => {
     if (!onBack()) App.exitApp();
   });
+  const pause = await App.addListener('pause', () => onPause());
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   const applyBars = () => StatusBar.setStyle({ style: mq.matches ? Style.Dark : Style.Light }).catch(() => {});
   applyBars();
   mq.addEventListener('change', applyBars);
   return () => {
     handle.remove();
+    pause.remove();
     mq.removeEventListener('change', applyBars);
   };
 }
