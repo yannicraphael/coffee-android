@@ -62,11 +62,6 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           VERSION_CODE: ${{ github.run_number }}
         run: ./gradlew assembleRelease
-      - uses: actions/upload-artifact@v4
-        with:
-          name: barista-release-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 3
       - name: GitHub Release mit APK anlegen
         env:
           GH_TOKEN: ${{ github.token }}

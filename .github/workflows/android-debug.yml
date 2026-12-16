@@ -33,7 +33,10 @@ jobs:
         env:
           VERSION_CODE: ${{ github.run_number }}
         run: ./gradlew assembleDebug
+      # Wenn der GitHub-Speicher für Build-Dateien voll ist, bleibt die Prüfung trotzdem grün:
+      # Tests und Build sind dann schon bestanden, nur die Test-APK fehlt zum Herunterladen.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: barista-test-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
