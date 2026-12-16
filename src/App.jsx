@@ -34,6 +34,13 @@ const TABS = [
 export default function App() {
   const { data, persistent, actions, prefs, updatePrefs, lang, setLang, me, setMe } = useBarista();
   const sync = useSync({ data, prefs, updatePrefs, applyRemote: actions.applyRemote });
+  // «Alles löschen» und Backup einlesen ersetzen alle Daten: danach den Sync neu aufsetzen,
+  // damit alles aus der Cloud zurückkommt (siehe sync/syncState.js).
+  const allActions = {
+    ...actions,
+    resetAll(t) { actions.resetAll(t); sync.restart(); },
+    replaceAll(d) { actions.replaceAll(d); sync.restart(); },
+  };
   if (!data || !lang) {
     return (
       <div className="splash">
@@ -53,7 +60,7 @@ export default function App() {
   }
   return (
     <I18nProvider lang={lang} setLang={setLang}>
-      {needLogin ? <LoginScreen sync={sync} /> : me ? <AppBody sync={sync} data={data} persistent={persistent} actions={actions} me={me} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /> : <WhoAmI people={data.people} onPick={setMe} />}
+      {needLogin ? <LoginScreen sync={sync} /> : me ? <AppBody sync={sync} data={data} persistent={persistent} actions={allActions} me={me} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /> : <WhoAmI people={data.people} onPick={setMe} />}
     </I18nProvider>
   );
 }

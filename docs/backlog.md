@@ -3,7 +3,7 @@
 Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027.md` und ist hier nicht wiederholt.
 
 ## Hoch
-- **Zwei-Handy-Test mit Paloma** (Sync): Bezug auf einem Handy, erscheint auf dem anderen; Löschen; offline erfassen und später abgleichen.
+- **Zwei-Handy-Test mit Paloma** (Sync): Bezug auf einem Handy, erscheint auf dem anderen; Löschen; offline erfassen und später abgleichen; Backup auf einem Handy einlesen und prüfen, dass nichts Neueres verschwindet (Schritt 3).
 - **Firestore-Regeln mit UID-Liste aktivieren** (`firestore.rules`, heute nur `request.auth != null`). Über die Firebase-Webkonsole einfügen, ohne CLI.
 
 ## Mittel
@@ -20,4 +20,4 @@ Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027
 - `CLAUDE.md` und `docs/ui-standards.md`, `docs/vorlagen/` ins Repo legen und Abschnitt 1 auf Barista anpassen (eigener PR).
 
 ## Bekannte Probleme
-- «Alles löschen» bei aktivem Sync lädt nur die Änderungen der letzten 24 h zurück (Audit 2.2, Brief Schritt 3).
+- Keine offenen. («Alles löschen» mit Sync ist mit Brief Schritt 3 behoben.)

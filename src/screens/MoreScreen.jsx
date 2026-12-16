@@ -29,6 +29,8 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo,
   const [importOpen, setImportOpen] = useState(false);
   const [pendingImport, setPendingImport] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  // Mit Sync würde «Alles löschen» nur dieses Handy leeren und alles käme zurück: Knopf ausblenden.
+  const syncActive = Boolean(sync?.available && prefs?.syncOn);
   const textRef = useRef(null);
   const hasDemo = data.beans.some((b) => b.demo);
 
@@ -165,7 +167,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo,
           {hasDemo
             ? <button type="button" className="btn" onClick={() => { actions.removeDemo(); toast(t('toast.demoRemoved')); }}>{t('more.removeDemo')}</button>
             : <button type="button" className="btn" onClick={() => { actions.loadDemo(t); toast(t('toast.demoLoaded')); }}>{t('more.loadDemo')}</button>}
-          {confirmReset ? (
+          {syncActive ? null : confirmReset ? (
             <>
               <button type="button" className="btn" onClick={() => setConfirmReset(false)}>{t('common.cancel')}</button>
               <button type="button" className="btn danger" onClick={() => { actions.resetAll(t); setConfirmReset(false); toast(t('toast.allDeleted')); }}>{t('more.reallyDelete')}</button>
@@ -174,6 +176,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo,
             <button type="button" className="btn ghost danger-text" onClick={() => setConfirmReset(true)}>{t('more.deleteAll')}</button>
           )}
         </div>
+        {syncActive && <p className="muted small">{t('more.deleteAllSync')}</p>}
       </section>
 
       <section className="card">
@@ -257,7 +260,10 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo,
           <button type="button" className="btn primary big" disabled={!importText.trim()} onClick={() => checkImport(importText)}>{t('more.check')}</button>
         )}>
         {pendingImport ? (
-          <p>{t('more.importSummary', { beans: pendingImport.beans.length, shots: pendingImport.shots.length, curBeans: data.beans.length, curShots: data.shots.length })}</p>
+          <>
+            <p>{t('more.importSummary', { beans: pendingImport.beans.length, shots: pendingImport.shots.length, curBeans: data.beans.length, curShots: data.shots.length })}</p>
+            {syncActive && <p className="muted small">{t('more.importSyncHint')}</p>}
+          </>
         ) : (
           <div className="form">
             <label htmlFor="import-file" className="btn block file-btn">{t('more.pickFile')}</label>

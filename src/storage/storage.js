@@ -12,6 +12,7 @@ import { createLocalStorageAdapter } from './localStorageAdapter.js';
 import { createPreferencesAdapter } from './preferencesAdapter.js';
 import { isNative } from '../platform/native.js';
 import { emptyData, migrate } from '../data/model.js';
+import { freshSync, normalizeSync } from '../sync/syncState.js';
 
 const KEY = 'barista.data';
 const PREFS_KEY = 'barista.prefs';
@@ -53,13 +54,14 @@ export function createStorage(adapter = defaultAdapter()) {
         return {};
       }
     },
-    // Sync-Stand dieses Handys: was ist schon auf dem Server (pushed), bis wann wurde gelesen (seen).
+    // Sync-Stand dieses Handys: was ist schon auf dem Server (pushed), bis wann wurde gelesen (seen),
+    // muss alles neu geladen werden (fullPull). Details in sync/syncState.js.
     async loadSync() {
       try {
         const raw = await adapter.getItem(SYNC_KEY);
-        return raw ? JSON.parse(raw) : { pushed: {}, seen: {} };
+        return raw ? normalizeSync(JSON.parse(raw)) : freshSync();
       } catch {
-        return { pushed: {}, seen: {} };
+        return freshSync();
       }
     },
     async saveSync(state) {

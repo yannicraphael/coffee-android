@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { storage } from '../storage/storage.js';
 import { KINDS, pendingPushes } from './merge.js';
-
-const DAY = 86400000; // Sicherheitsabstand für leicht abweichende Handy-Uhren
+import { canPush, freshSync, noteRemote, watchSince } from './syncState.js';
 const PUSH_TIMEOUT = 15000;
 const WATCHED = [...KINDS, 'meta'];
 
@@ -27,7 +26,8 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
   const dataRef = useRef(data);
   dataRef.current = data;
   const syncRef = useRef(null); // { pushed, seen }
-  const live = useRef({ user: false, flushing: false, again: false, timer: null });
+  const live = useRef({ user: false, flushing: false, again: false, timer: null, ready: new Set() });
+  const [gen, setGen] = useState(0); // erhöht nach «Alles löschen»/Import: Abgleich startet neu
   const apply = useRef(applyRemote);
   apply.current = applyRemote;
 
@@ -37,6 +37,8 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
   const flush = useCallback(async () => {
     const l = live.current;
     if (!l.user || !syncRef.current) return;
+    // Nach einem Neuanfang erst senden, wenn alles vom Server geladen ist (sonst überschreibt Altes Neueres).
+    if (!canPush(syncRef.current, l.ready, WATCHED)) return;
     if (l.flushing) { l.again = true; return; }
     const todo = pendingPushes(dataRef.current, syncRef.current.pushed);
     if (!todo.length) { patch({ status: 'ok', error: null }); return; }
@@ -61,12 +63,7 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
 
   // Änderungen vom Server einspielen und merken, was dort schon steht.
   const onDocs = useCallback((kind, docs) => {
-    const sync = syncRef.current;
-    for (const d of docs) {
-      const key = kind === 'meta' ? 'meta' : `${kind}/${d.id}`;
-      sync.pushed[key] = Math.max(sync.pushed[key] ?? -1, d.updatedAt || 0);
-      sync.seen[kind] = Math.max(sync.seen[kind] || 0, d.updatedAt || 0);
-    }
+    noteRemote(syncRef.current, kind, docs);
     persist();
     apply.current(kind === 'meta' ? { meta: docs[0] } : { [kind]: docs });
     const now = Date.now();
@@ -74,31 +71,43 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
     patch({ status: 'ok', error: null, lastSync: now });
   }, [patch, updatePrefs]);
 
+  // Eine Sammlung ist vollständig vom Server da. Sind es alle, ist der Neuanfang abgeschlossen.
+  const onReady = useCallback((kind) => {
+    const l = live.current;
+    l.ready.add(kind);
+    const sync = syncRef.current;
+    if (sync.fullPull && WATCHED.every((k) => l.ready.has(k))) {
+      sync.fullPull = false;
+      persist();
+      flush();
+    }
+  }, [flush]);
+
   useEffect(() => {
     if (!available || !prefs?.syncOn) { patch({ status: 'off', user: null }); return undefined; }
     let cancelled = false;
     let unsubAuth = () => {};
     let unsubs = [];
-    patch({ status: 'connecting' });
+    // Neustart nach «Alles löschen»/Import: angemeldet bleiben, kein Startbildschirm.
+    setState((st) => ({ ...st, status: st.user ? 'syncing' : 'connecting' }));
     (async () => {
-      syncRef.current = await storage.loadSync();
-      syncRef.current.pushed ||= {};
-      syncRef.current.seen ||= {};
+      if (!syncRef.current) syncRef.current = await storage.loadSync();
       const fb = await loadFirebase();
       if (cancelled) return;
       unsubAuth = fb.watchAuth((user) => {
         unsubs.forEach((u) => u());
         unsubs = [];
         live.current.user = Boolean(user);
+        live.current.ready = new Set();
         if (!user) { patch({ status: 'signedout', user: null }); return; }
         patch({ status: 'syncing', user: user.email });
-        unsubs = WATCHED.map((kind) => fb.watch(kind, Math.max(0, (syncRef.current.seen[kind] || 0) - DAY), (docs) => onDocs(kind, docs),
-          (err) => patch({ status: 'error', error: errorKey(err) })));
+        unsubs = WATCHED.map((kind) => fb.watch(kind, watchSince(syncRef.current, kind), (docs) => onDocs(kind, docs),
+          (err) => patch({ status: 'error', error: errorKey(err) }), () => onReady(kind)));
         flush();
       });
     })().catch((err) => patch({ status: 'error', error: errorKey(err) }));
     return () => { cancelled = true; unsubAuth(); unsubs.forEach((u) => u()); live.current.user = false; };
-  }, [available, prefs?.syncOn, patch, onDocs, flush]);
+  }, [available, prefs?.syncOn, gen, patch, onDocs, onReady, flush]);
 
   // Eigene Änderungen kurz sammeln und dann hochladen.
   useEffect(() => {
@@ -124,5 +133,15 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
     updatePrefs({ syncOn: false });
   }, [updatePrefs]);
 
-  return { available, ...state, signIn, signOut, syncNow: flush };
+  // Nach «Alles löschen» oder dem Einlesen eines Backups: Sync-Stand vergessen. Beim nächsten Abgleich
+  // kommt alles vom Server (neuere Änderung gewinnt), erst danach wird gesendet. Wirkt auch ohne Anmeldung.
+  const restart = useCallback(() => {
+    live.current.user = false;
+    live.current.ready = new Set();
+    syncRef.current = freshSync();
+    setGen((g) => g + 1);
+    return persist();
+  }, []);
+
+  return { available, ...state, signIn, signOut, syncNow: flush, restart };
 }

@@ -14,16 +14,24 @@ export const login = (email, password) => signInWithEmailAndPassword(auth, email
 export const logout = () => signOut(auth);
 
 // Meldet nur Dokumente, die vom Server stammen (nicht unsere eigenen, noch nicht bestätigten Schreibvorgänge).
-export function watch(kind, since, onDocs, onError) {
+// onReady kommt einmal, sobald der Stand vollständig vom Server (nicht nur aus dem Zwischenspeicher) da ist.
+export function watch(kind, since, onDocs, onError, onReady = () => {}) {
+  let ready = false;
+  const markReady = (snap) => {
+    if (!ready && !snap.metadata.fromCache) { ready = true; onReady(); }
+  };
+  const opts = { includeMetadataChanges: true };
   if (kind === 'meta') {
-    return onSnapshot(doc(db, 'meta', 'shared'), (snap) => {
+    return onSnapshot(doc(db, 'meta', 'shared'), opts, (snap) => {
       if (snap.exists() && !snap.metadata.hasPendingWrites) onDocs([snap.data()]);
+      markReady(snap);
     }, onError);
   }
   const q = query(collection(db, kind), where('updatedAt', '>', since));
-  return onSnapshot(q, (snap) => {
+  return onSnapshot(q, opts, (snap) => {
     const docs = snap.docChanges().filter((c) => c.type !== 'removed' && !c.doc.metadata.hasPendingWrites).map((c) => c.doc.data());
     if (docs.length) onDocs(docs);
+    markReady(snap);
   }, onError);
 }
 
