@@ -3,6 +3,9 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **Pipeline umgestellt** (Brief Schritt 2). Nach jedem Merge auf `main` baut GitHub automatisch die signierte APK und legt sie als Release ab (ausser wenn nur `docs/` geändert wurde). Version auf dem Handy = `1.<Build>` (z. B. 1.16). Die Test-APK aus Pull Requests heisst «Barista Test», hat die App-ID `ch.yannic.barista.debug` und installiert sich neben der echten App (eigene Daten, eigenes Login). `keystore-setup.yml` gelöscht, Build-Dateien in Actions nur noch 3 Tage aufbewahrt. App-ID und Schlüssel der echten App unverändert.
+  - Release-Workflow lädt keine Actions-Build-Datei mehr hoch (die APK liegt im Release). Grund: Bei vollem Speicher hätte der Upload das Release blockiert. Bei der Test-APK lässt ein voller Speicher die Prüfung nicht mehr rot werden.
+  - Test-APK nur noch bei Pull Requests (und auf Knopfdruck), nicht mehr bei jedem Push, damit nicht doppelt gebaut wird.
 - **Design-Tokens angelegt** (Brief Schritt 1). In `src/styles.css` gibt es jetzt semantische Namen (`--primary`, `--danger`, `--wait`, `--taste-*`, `--measure`, `--fs-*`, `--sp-1` bis `--sp-6`, `--radius-s`). Neue Stile verwenden nur noch diese Namen; die alten Grundfarben bleiben als Quelle. Aussehen unverändert (Screenshots vorher/nachher pixelgleich, hell und dunkel).
   - Zusätzlich `--wait-soft` (Hintergrund «zu frisch»), damit Schritt 6 Text und Hintergrund gemeinsam umstellen kann.
   - `--topbar-h` kommt erst mit Schritt 4, weil die Kopfzeile heute keine feste Höhe hat.

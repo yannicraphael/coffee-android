@@ -1,5 +1,8 @@
 apply plugin: 'com.android.application'
 
+// Build-Nummer kommt aus GitHub Actions (Laufnummer des Workflows). Lokal: 1.
+def buildNumber = Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+
 android {
     namespace "ch.yannic.barista"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +10,8 @@ android {
         applicationId "ch.yannic.barista"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
-        versionName "1.0"
+        versionCode buildNumber
+        versionName "1.${buildNumber}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -29,6 +32,12 @@ android {
         }
     }
     buildTypes {
+        // Test-Version: eigene App-ID, damit sie neben der echten App installiert werden kann
+        // (eigene Daten, eigenes Login). Name auf dem Handy: «Barista Test».
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
         release {
             if (System.getenv("KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
