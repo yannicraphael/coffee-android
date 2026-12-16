@@ -211,7 +211,7 @@ p { margin: 0; }
   padding-right: var(--gutter-r);
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--sp-6));
 }
-.screen-shot { padding-bottom: calc(var(--tabbar-h) + var(--savebar-h) + env(safe-area-inset-bottom, 0px) + var(--sp-5)); }
+.screen-shot, .screen-beans { padding-bottom: calc(var(--tabbar-h) + var(--savebar-h) + env(safe-area-inset-bottom, 0px) + var(--sp-5)); }
 .stack { display: flex; flex-direction: column; gap: var(--sp-4); }
 .splash { min-height: 60vh; display: grid; place-items: center; }
 
@@ -221,7 +221,7 @@ p { margin: 0; }
   left: 0; right: 0; bottom: 0;
   z-index: 25;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -770,8 +770,28 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 }
 .who-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
 
-.filter-bar .chip.person { min-width: 48px; padding: 0 14px; letter-spacing: 0.04em; font-weight: 700; }
-.filter-sep { flex: none; width: 1px; align-self: stretch; margin: var(--sp-2) var(--sp-1); background: var(--line); }
+/* Filterzeile: «Ich · Beide» links, Bohnen-Auswahl rechts (Sheet statt langer Chip-Zeile) */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.filter-bar .chips { flex: none; }
+.filter-bean { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; margin-left: auto; }
+.filter-bean-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Verlauf: Noch bewerten, Filter ohne Treffer */
+.row-go { flex: none; align-self: center; color: var(--primary); font-weight: 700; font-size: var(--fs-meta); }
+.empty.small-empty { padding: var(--sp-5) var(--sp-3); gap: var(--sp-2); }
+
+/* Bohnen-Seite */
+.page-head { display: flex; align-items: center; gap: var(--sp-1); margin: calc(-1 * var(--sp-2)) 0 calc(-1 * var(--sp-1)) calc(-1 * var(--sp-2)); }
+.page-head .icon-btn { flex: none; background: transparent; color: var(--fg); }
+.page-title { flex: 1 1 auto; min-width: 0; font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
+.page-action { flex: none; padding-inline: var(--sp-3); }
+.bean-facts { gap: var(--sp-2); }
+.bean-facts p { margin: 0; }
+.best-line { font-weight: 600; }
+.roast-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.roast-list li { padding: var(--sp-1) 0; border-bottom: 1px solid var(--line); }
+.roast-list li:last-child { border-bottom: 0; }
+.archived-note { display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; padding-top: var(--sp-3); }
 
 /* Wissen */
 .topbar-btn { margin-left: auto; flex: none; background: transparent; color: var(--muted); }
@@ -874,6 +894,8 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .advice.start p { margin: 0 0 6px; }
 .change-line { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
 .bean-profile h3 { margin: 0 0 6px; }
+.card.bean-profile { gap: var(--sp-1); }
+.card.bean-profile p { margin: 0; }
 .bean-profile p { margin: 0 0 6px; }
 
 /* Röstgrad-Bohnen: echte Bohnenform, gefüllt = Röstgrad, blass = darüber */
@@ -976,3 +998,5 @@ button.coach-text { display: block; }
 .topbar-btn.sync-alert + .topbar-btn { margin-left: 0; }
 .sync-dot { position: absolute; top: 10px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--bg); }
 .who .btn-local { width: 100%; max-width: 360px; }
+.bean-page .card-title { margin: 0; }
+.filter-bean [aria-hidden] { margin-left: 4px; }

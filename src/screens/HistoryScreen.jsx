@@ -1,4 +1,4 @@
-// Verlauf aller Bezüge, neueste zuerst, nach Tag gruppiert.
+// Verlauf aller Bezüge, neueste zuerst, nach Tag gruppiert. Oben «Noch bewerten» mit deinen offenen Bezügen.
 import { useMemo, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import Sheet from '../components/Sheet.jsx';
@@ -12,8 +12,9 @@ import ChangeLine from '../components/ChangeLine.jsx';
 import { buildPlan } from '../data/plan.js';
 import { joinParts, formatMoney } from '../data/format.js';
 import TrashIcon from '../components/TrashIcon.jsx';
+import { filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
 
-export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, updatePrefs }) {
+export default function HistoryScreen({ data, actions, onEdit, goTo, me, updatePrefs }) {
   const toast = useToast();
   const { t, locale } = useI18n();
   const [filter, setFilter] = useState('all');
@@ -27,7 +28,8 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
 
   const groups = useMemo(() => {
     const dayKey = (ts) => new Date(ts).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
-    const list = data.shots.filter((s) => (filter === 'all' || s.beanId === filter) && (person === 'all' || s.authorId === person)).sort((a, b) => b.createdAt - a.createdAt);
+    const bean = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
+    const list = filterShots(data.shots, { person, bean }).sort((a, b) => b.createdAt - a.createdAt);
     const out = [];
     for (const s of list) {
       const k = dayKey(s.createdAt);
@@ -47,14 +49,46 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
 
   const open = data.shots.find((s) => s.id === openId);
   const close = () => setOpenId(null);
-  const usedBeans = data.beans.filter((b) => data.shots.some((s) => s.beanId === b.id));
+  const usedBeans = sortBeansByUse(data.beans.filter((b) => data.shots.some((s) => s.beanId === b.id)), data.shots);
+  const beanOptions = usedBeans.map((b) => ({ id: b.id, label: b.name, meta: t('beans.shots', { n: data.shots.filter((s) => s.beanId === b.id).length }) }));
+  // Bohnen-Filter auf eine gelöschte Bohne zeigt sonst ins Leere.
+  const beanFilter = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
+  const toRate = openToRate(filterShots(data.shots, { bean: beanFilter }), me);
+  const shotLine = (s) => joinParts([`${s.dose}→${s.yield} g`, `${s.time} s`, t('history.grindN', { n: s.grind })]);
   const openLevel = open ? freshness(open.daysSinceRoast, roastGroup(beans[open.beanId]?.roastLevel)) : null;
   const openPrev = open ? data.shots.filter((s) => s.beanId === open.beanId && s.createdAt < open.createdAt).sort((a, b) => b.createdAt - a.createdAt)[0] || null : null;
 
   return (
     <div className="stack">
-      <FilterBar people={data.people} person={person} onPerson={setPerson} bean={filter} onBean={setFilter}
-        beanOptions={usedBeans.length > 1 ? [{ id: 'all', label: t('history.all') }, ...usedBeans.map((b) => ({ id: b.id, label: b.name }))] : []} />
+      <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} bean={beanFilter} onBean={setFilter} beanOptions={beanOptions} />
+
+      {toRate.length > 0 && (
+        <section className="day-group to-rate">
+          <h2 className="day-title">{t('history.toRate', { n: toRate.length })}</h2>
+          <ul className="shot-list">
+            {toRate.map((s) => (
+              <li key={s.id}>
+                <button type="button" className="shot-row" aria-label={`${t('open.rate')}: ${beans[s.beanId]?.name || t('history.deletedBean')}`} onClick={() => setRateId(s.id)}>
+                  <span className="score open">?</span>
+                  <span className="shot-main">
+                    <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}</span>
+                    <span className="shot-meta num-line">{joinParts([new Date(s.createdAt).toLocaleString(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' })])} · {shotLine(s)}</span>
+                  </span>
+                  <span className="row-go" aria-hidden="true">{t('open.rate')}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!groups.length && (
+        <div className="empty small-empty">
+          <p>{t('history.noneForFilter')}</p>
+          <button type="button" className="btn" onClick={() => { setFilter('all'); setPerson('all'); }}>{t('history.clearFilter')}</button>
+        </div>
+      )}
+
       {groups.map((g) => (
         <section key={g.key} className="day-group">
           <h2 className="day-title">{g.key}</h2>

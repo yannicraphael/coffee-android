@@ -3,6 +3,12 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **4 Tabs und Bohnen-Seite** (Brief Schritt 9, Entscheid B1, Audit 2.8, 2.16, 2.17).
+  - Der Tab «Auswertung» ist weg. Alles daraus steht auf der neuen **Bohnen-Seite** (Bohne antippen): Frische mit Sweet Spot «bis ca.», Vorrat, Rezept mit «Als Start verwenden», bestes Ergebnis und Top 3, Mahlgrad über Ruhezeit, Wiederholbarkeit, Tendenzen, Röstungen mit «+ Neue Röstung». Filter «Ich · Beide».
+  - Die Seite ist zum **Lesen**. Ändern nur über «Bearbeiten» oben rechts (Formular-Sheet, ohne Bohnenprofil). Rezept speichern, ersetzen und entfernen sitzt jetzt auf der Seite statt im Formular. Zurücktaste schliesst die Seite.
+  - «Als Start verwenden» (mit Rezept) bzw. «Bezug erfassen» (ohne) wechselt zum Bezug und lädt diese Bohne.
+  - Bohnenliste nach **letzter Nutzung** sortiert (wie die Auswahl beim Bezug), Karten nur noch Name, Frische, Rösterei, Anzahl, Kosten. «+ Neue Bohne» unten in der Daumenzone.
+  - Verlauf: Filter «Ich · Beide» statt YZ/PG-Chips, Bohnen-Auswahl als Sheet (lange Namen ganz lesbar). Oben «Noch bewerten (n)» mit deinen offenen Bezügen, Antippen öffnet direkt das Bewerten. Filter ohne Treffer zeigt «Filter aufheben».
 - **Rückgängig beim Löschen** (Brief Schritt 8, Entscheid C1, Audit 2.7).
   - Bezug und Bohne werden mit **einem Tipp** gelöscht, ohne Rückfrage. Unten erscheint 5 s lang «Bezug gelöscht · Rückgängig» bzw. «Bohne und 3 Bezüge gelöscht · Rückgängig». «Rückgängig» stellt alles wieder her.
   - Technisch wird nur **vorgemerkt** (`data/pendingDelete.js`): Die Bildschirme blenden den Eintrag aus, die gespeicherten Daten bleiben gleich. Erst nach 5 s, beim nächsten Löschen oder wenn die App in den Hintergrund geht, wird wirklich gelöscht. Erst dann sendet der Sync den Löschmarker. Wer innert 5 s «Rückgängig» tippt, hat beim anderen Handy also nie etwas ausgelöst.

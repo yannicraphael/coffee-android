@@ -65,7 +65,7 @@ function templateFor(data, beanId, prefs) {
   };
 }
 
-export default function ShotScreen({ data, actions, me, prefs, updatePrefs, editShot, onDone, goTo, sync }) {
+export default function ShotScreen({ data, actions, me, prefs, updatePrefs, editShot, onDone, goTo, sync, intent, clearIntent }) {
   const toast = useToast();
   const { t, locale } = useI18n();
   const ratingRef = useRef(null);
@@ -114,6 +114,13 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     setYieldTouched(false);
     setForm((f) => ({ ...templateFor(data, id, prefs), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
+
+  // Von der Bohnen-Seite: «Als Start verwenden» bzw. «Bezug erfassen» lädt diese Bohne mit ihrem Rezept.
+  useEffect(() => {
+    if (!intent?.useBean || editShot) return;
+    if (activeBeans.some((b) => b.id === intent.useBean)) chooseBean(intent.useBean);
+    clearIntent?.();
+  }, [intent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unratedRecent = useMemo(
     () => (editShot ? [] : recentUnrated(data.shots, me)),
