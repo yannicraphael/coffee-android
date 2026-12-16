@@ -15,8 +15,6 @@ import KnowledgeScreen from './screens/KnowledgeScreen.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
 import WhoAmI from './components/WhoAmI.jsx';
 import OnboardingSheet from './components/OnboardingSheet.jsx';
-import BackupReminder, { backupDue } from './components/BackupReminder.jsx';
-import { daysSince } from './data/coffee.js';
 import { useSync } from './sync/useSync.js';
 
 const icon = (d) => (
@@ -115,11 +113,8 @@ function AppBody({ sync, data, persistent, actions, me, setMe, prefs, updatePref
     <ToastProvider>
       <header className="topbar">
         <div className="topbar-inner">
-          <BeanIcon size={30} className="brand-icon" />
-          <div className="brand">
-            <span className="brand-name">Barista</span>
-            <h1 className="screen-title">{editShot ? t('title.editShot') : t(`title.${tab}`)}</h1>
-          </div>
+          <BeanIcon size={26} className="brand-icon" />
+          <h1 className="screen-title">{editShot ? t('title.editShot') : t(`title.${tab}`)}</h1>
           {!persistent && <span className="badge warn-badge">{t('badge.notSaved')}</span>}
           <button type="button" className={`icon-btn topbar-btn ${tab === 'knowledge' ? 'on' : ''}`} aria-label={t('knowledge.open')}
             aria-pressed={tab === 'knowledge'} onClick={() => (tab === 'knowledge' ? leaveKnowledge() : goTo('knowledge'))}>
@@ -129,7 +124,6 @@ function AppBody({ sync, data, persistent, actions, me, setMe, prefs, updatePref
       </header>
 
       <main className={`screen screen-${tab}`}>
-        {tab === 'shot' && !editShot && backupDue(prefs, data.shots.length) && <BackupReminder prefs={prefs} updatePrefs={updatePrefs} goTo={goTo} />}
         {keepShot && (
           <div hidden={tab !== 'shot'}>
             <ShotScreen key={editShot?.id || 'new'} {...screenProps} editShot={editShot}

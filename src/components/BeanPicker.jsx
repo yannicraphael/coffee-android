@@ -1,8 +1,9 @@
-// Bohnenauswahl beim Bezug: zeigt nur die aktuelle Bohne. "Wechseln" öffnet die Liste.
-// Am Gerät bleibt man meist bei derselben Bohne, darum ist der Wechsel einen Tipp entfernt.
+// Bohnenauswahl beim Bezug: eine Zeile mit der aktuellen Bohne (BeanLine). Antippen öffnet die Liste.
+// Die Details zur aktuellen Bohne (Frische, Sweet Spot, Vorrat, Vorlage) stehen oben im Sheet.
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
 import FreshnessBadge from './FreshnessBadge.jsx';
+import BeanLine from './BeanLine.jsx';
 import { currentBatch, daysSince, freshness, roastGroup } from '../data/coffee.js';
 import { useI18n } from '../i18n/i18n.jsx';
 
@@ -15,20 +16,22 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
 
   return (
     <>
-      <button type="button" className="bean-current" onClick={() => setOpen(true)} aria-haspopup="dialog">
-        <span className="bean-current-name">{bean?.name || t('shot.pickBean')}</span>
-        <span className="bean-current-action">{t('shot.changeBean')} <span aria-hidden="true">▾</span></span>
-        {bean && level && (
-          <span className={`fresh-line fresh-${level}`}>
-            <span className="badge-dot" aria-hidden="true" />
-            <span><strong>{t('common.days', { n: days })}</strong> {t('shot.sinceRoast')} · {t(`fresh.${level}.label`)}</span>
-          </span>
-        )}
-        {info.map((line) => <span key={line} className="bean-current-note">{line}</span>)}
-        {note && <span className="bean-current-note">{note}</span>}
-      </button>
+      <BeanLine bean={bean} days={days} level={level} onOpen={() => setOpen(true)} />
 
       <Sheet open={open} title={t('shot.pickBean')} onClose={() => setOpen(false)}>
+        {bean && (level || info.length > 0 || note) && (
+          <div className="bean-info">
+            <p className="bean-info-name">{bean.name}</p>
+            {level && (
+              <p className={`fresh-line fresh-${level}`}>
+                <span className="badge-dot" aria-hidden="true" />
+                <span><strong>{t('common.days', { n: days })}</strong> {t('shot.sinceRoast')} · {t(`fresh.${level}.label`)}</span>
+              </p>
+            )}
+            {info.map((line) => <p key={line} className="bean-info-note">{line}</p>)}
+            {note && <p className="bean-info-note">{note}</p>}
+          </div>
+        )}
         <ul className="pick-list" role="radiogroup" aria-label={t('shot.pickBean')}>
           {beans.map((b) => {
             const used = lastUse(b.id);

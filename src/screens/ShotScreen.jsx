@@ -11,7 +11,8 @@ import BatchSheet from '../components/BatchSheet.jsx';
 import CheckPanel from '../components/CheckPanel.jsx';
 import InfoLink from '../components/InfoLink.jsx';
 import RateSheet from '../components/RateSheet.jsx';
-import StartSuggestion from '../components/StartSuggestion.jsx';
+import CoachLine from '../components/CoachLine.jsx';
+import { startText } from '../components/startText.js';
 import ChangeLine from '../components/ChangeLine.jsx';
 import TipList from '../components/TipList.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -19,7 +20,8 @@ import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { DRINKS, MILK_DRINKS, MILK_TYPES } from '../data/model.js';
 import { buildPlan } from '../data/plan.js';
-import { batchesOf, checkShot, dialInAdvice, formatRatio, ratio, tempLabel, yieldWindow } from '../data/coffee.js';
+import { batchesOf, checkShot, daysSince, toIso, dialInAdvice, formatRatio, freshness, ratio, roastGroup, tempLabel, yieldWindow } from '../data/coffee.js';
+import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
 
@@ -61,7 +63,7 @@ function templateFor(data, beanId, prefs) {
   };
 }
 
-export default function ShotScreen({ data, actions, me, prefs, updatePrefs, editShot, onDone, goTo }) {
+export default function ShotScreen({ data, actions, me, prefs, updatePrefs, editShot, onDone, goTo, sync }) {
   const toast = useToast();
   const { t, locale } = useI18n();
   const ratingRef = useRef(null);
@@ -81,6 +83,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const [batchOpen, setBatchOpen] = useState(false);
   const [rating, setRating] = useState(null); // Bezug, der gerade nachträglich bewertet wird
   const [dismissed, setDismissed] = useState({}); // Startvorschläge, die du abgelehnt hast (nur bis zum Neustart)
+  const [coachOff, setCoachOff] = useState({ beanId: null, kinds: [] }); // mit ✕ ausgeblendet: gilt bis zum nächsten Bezug oder zur nächsten Bohne
 
   // Neue Bohne wurde angelegt, Formular hat noch keine: übernehmen.
   useEffect(() => {
@@ -107,9 +110,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     setForm((f) => ({ ...templateFor(data, id, prefs), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
 
-  const unrated = useMemo(
-    () => data.shots.filter((s) => !s.rating && s.authorId === me).sort((a, b) => b.createdAt - a.createdAt),
-    [data.shots, me],
+  const unratedRecent = useMemo(
+    () => (editShot ? [] : recentUnrated(data.shots, me)),
+    [data.shots, me, editShot],
   );
 
   if (!activeBeans.length) {
@@ -147,7 +150,48 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     setForm((f) => ({ ...f, ...Object.fromEntries(['grind', 'temperature', 'time', 'dose', 'yield'].filter((k) => v[k] != null).map((k) => [k, v[k]])) }));
     setDismissed((d) => ({ ...d, [bean.id]: true }));
   };
-  const unratedOther = unrated.filter((s) => s.id !== editShot?.id);
+
+  // Coach-Zeile: höchstens ein Hinweis (Reihenfolge in data/coach.js). Beim Bearbeiten keiner.
+  const synced = Boolean(sync?.available && prefs?.syncOn && sync?.user);
+  const freshDays = batch ? daysSince(batch.roastDate) : null;
+  const coach = editShot ? null : pickCoach({
+    plan: form.plan,
+    suggestion: suggestionNew ? suggestion : null,
+    freshLevel: freshness(freshDays, roastGroup(bean?.roastLevel)),
+    unratedRecent,
+    backupDue: backupDue(prefs, data.shots.length, { synced }),
+    dismissed: coachOff.beanId === form.beanId ? coachOff.kinds : [],
+  });
+  const hideCoach = (kind) => setCoachOff((c) => ({ beanId: form.beanId, kinds: [...(c.beanId === form.beanId ? c.kinds : []), kind] }));
+  const coachItem = !coach ? null : coach.kind === 'plan' ? {
+    kind: 'plan',
+    text: t('coach.plan', { tip: t(coach.plan.tipKey, coach.plan.tipVars) }),
+    actions: [{ label: t('plan.reset'), onClick: () => resetPlan() }],
+  } : coach.kind === 'start' ? {
+    kind: 'start',
+    ...startText(t, locale, coach.suggestion, batch),
+    actions: [
+      { label: t('start.apply'), onClick: applySuggestion, primary: true },
+      { label: t('start.dismiss'), onClick: () => setDismissed((d) => ({ ...d, [bean.id]: true })) },
+    ],
+  } : coach.kind === 'fresh' ? {
+    kind: 'fresh',
+    text: t(`coach.fresh.${coach.level}`),
+    detail: t(`fresh.${coach.level}.text`),
+  } : coach.kind === 'rate' ? {
+    kind: 'rate',
+    text: t('open.text', { n: coach.shots.length }),
+    actions: [{ label: t('open.rate'), onClick: () => setRating(coach.shots[0]) }],
+  } : {
+    kind: 'backup',
+    text: synced
+      ? (prefs.lastBackupAt ? t('backup.synced.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.synced.never'))
+      : (prefs.lastBackupAt ? t('backup.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.never')),
+    actions: [
+      { label: t('backup.later'), onClick: () => updatePrefs({ backupSnooze: backupSnoozeUntil({ synced }) }) },
+      { label: t('backup.now'), onClick: () => goTo('more'), primary: true },
+    ],
+  };
 
   const doSave = () => {
     const { template, plan, fromRecipe, ...shot } = form;
@@ -173,6 +217,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     if (!editShot) {
       setRateOpen(false);
+      setCoachOff({ beanId: null, kinds: [] });
       setForm((f) => ({ ...f, rating: null, balance: null, note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
     }
   };
@@ -206,17 +251,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   };
 
   const prep = [form.wdt && 'wdt', form.leveler && 'leveler'].filter(Boolean);
-  const plan = !editShot ? form.plan : null;
 
   return (
     <div className="shot-form">
-      {!editShot && unratedOther.length > 0 && (
-        <aside className="open-rating" role="status">
-          <span>{t('open.text', { n: unratedOther.length })}</span>
-          <button type="button" className="btn" onClick={() => setRating(unratedOther[0])}>{t('open.rate')}</button>
-        </aside>
-      )}
-
       <section className="field">
         <BeanPicker beans={activeBeans} value={form.beanId} batch={batch} onChange={chooseBean} lastUse={lastUse}
           at={editShot?.createdAt} onNewBean={() => goTo('beans', { newBean: true })}
@@ -227,7 +264,6 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
             : !editShot && form.template
             ? `${t('shot.template', { date: new Date(form.template.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) })}${form.template.rating ? t('shot.templateRating', { n: form.template.rating }) : ''}`
             : null} />
-        <InfoLink goTo={goTo} chapter="roast" label={t('knowledge.freshMore')} />
         <BatchSheet open={batchOpen} beanName={bean?.name} currency={data.currency} onClose={() => setBatchOpen(false)}
           onAdd={(date, extra) => {
             actions.addBatch(bean.id, date, undefined, extra);
@@ -236,17 +272,8 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
           }} />
       </section>
 
-      {plan && (
-        <aside className="advice plan" aria-live="polite">
-          <div className="advice-head">{t('plan.title')}</div>
-          <p>{t(plan.tipKey, plan.tipVars)}</p>
-          <button type="button" className="link-btn" onClick={resetPlan}>{t('plan.reset')}</button>
-        </aside>
-      )}
-
-      {suggestionNew && (
-        <StartSuggestion suggestion={suggestion} bean={bean} batch={batch} onApply={applySuggestion} onDismiss={() => setDismissed((d) => ({ ...d, [bean.id]: true }))} />
-      )}
+      <CoachLine key={coachItem ? `${coachItem.kind}-${form.beanId}` : 'none'} item={coachItem}
+        onDismiss={coachItem && ['plan', 'fresh', 'rate'].includes(coachItem.kind) ? () => hideCoach(coachItem.kind) : null} />
 
       <section className="field">
         <Chips scroll label={t('shot.drink')} value={form.drink} onChange={set('drink')} options={DRINKS.map((d) => ({ id: d, label: t(`drink.${d}`) }))} />
@@ -258,7 +285,6 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         <div className="dosing-row">
           <Chips label={t('dosing.label')} value={form.dosing} onChange={set('dosing')}
             options={[{ id: 'single', label: t('dosing.single') }, { id: 'timed', label: t('dosing.timed') }]} />
-          <InfoLink goTo={goTo} chapter="grinding" />
         </div>
         {timed && (
           <Stepper id="grindtime" label={t('dosing.time')} value={form.grindTime} onChange={set('grindTime')} step={0.2} min={1} max={40} unit="s" />
@@ -287,14 +313,14 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       <ChangeLine prev={previous} cur={form} />
 
       <section className="field">
-        <div className="field-label">{t('prep.title')} <InfoLink goTo={goTo} chapter="espresso" label={t('knowledge.why')} /></div>
+        <div className="field-label">{t('prep.title')}</div>
         <Chips multiple label={t('prep.title')} value={prep} onChange={(v) => { setIssues(null); setForm((f) => ({ ...f, wdt: v.includes('wdt'), leveler: v.includes('leveler') })); }}
           options={[{ id: 'wdt', label: t('prep.wdt') }, { id: 'leveler', label: t('prep.leveler') }]} />
       </section>
 
       {isMilk && (
         <section className="field">
-          <div className="field-label">{t('milk.title')} <InfoLink goTo={goTo} chapter="milk" label={t('knowledge.why')} /></div>
+          <div className="field-label">{t('milk.title')}</div>
           <Chips scroll label={t('milk.title')} value={form.milkType} onChange={set('milkType')} options={MILK_TYPES.map((m) => ({ id: m, label: t(`milk.${m}`) }))} />
           <Stepper id="milkml" label={t('milk.amount')} value={form.milkMl} onChange={set('milkMl')} step={10} min={20} max={400} unit="ml" />
         </section>

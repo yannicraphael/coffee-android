@@ -1,0 +1,52 @@
+// Coach-Zeile auf dem Bezug-Bildschirm: Es erscheint immer nur der wichtigste Hinweis.
+// Reine Funktionen ohne Oberfläche (Texte macht ShotScreen), darum gut testbar.
+
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+
+// Reihenfolge = Priorität (Brief 3.1): Plan, Startvorschlag, Frische-Warnung, offene Bewertung, Backup.
+export const COACH_ORDER = ['plan', 'start', 'fresh', 'rate', 'backup'];
+
+// Offene Bewertungen zeigt der Bezug-Bildschirm nur 24 Stunden lang, danach nur noch der Verlauf.
+export const RATE_WINDOW_MS = DAY;
+
+// Backup-Erinnerung: ohne Sync alle 14 Tage, mit Sync nur noch alle 60 Tage als zusätzliche Sicherung.
+export const BACKUP_MIN_SHOTS = 5; // vorher gibt es noch nichts Wertvolles zu sichern
+export const BACKUP_EVERY_DAYS = 14;
+export const BACKUP_EVERY_DAYS_SYNCED = 60;
+
+export function backupDue(prefs, shotCount, { now = Date.now(), synced = false } = {}) {
+  if (shotCount < BACKUP_MIN_SHOTS) return false;
+  if (prefs?.backupSnooze && prefs.backupSnooze > now) return false;
+  if (!prefs?.lastBackupAt) return true;
+  return now - prefs.lastBackupAt > (synced ? BACKUP_EVERY_DAYS_SYNCED : BACKUP_EVERY_DAYS) * DAY;
+}
+
+// «Später» schiebt die Erinnerung auf: ohne Sync 7 Tage, mit Sync 30 Tage.
+export function backupSnoozeUntil({ now = Date.now(), synced = false } = {}) {
+  return now + (synced ? 30 : 7) * DAY;
+}
+
+// Eigene, noch nicht bewertete Bezüge der letzten 24 Stunden, neuester zuerst.
+export function recentUnrated(shots, me, { now = Date.now(), exceptId = null } = {}) {
+  return (shots || [])
+    .filter((s) => !s.rating && s.authorId === me && s.id !== exceptId && now - s.createdAt < RATE_WINDOW_MS)
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+// Wählt den einen Hinweis. dismissed = Liste der Arten, die du mit ✕ ausgeblendet hast.
+// Ergebnis: { kind, ... } oder null.
+export function pickCoach({ plan = null, suggestion = null, freshLevel = null, unratedRecent = [], backupDue: due = false, dismissed = [] } = {}) {
+  const off = new Set(dismissed);
+  const items = {
+    plan: plan ? { kind: 'plan', plan } : null,
+    start: suggestion ? { kind: 'start', suggestion } : null,
+    fresh: freshLevel === 'young' || freshLevel === 'old' ? { kind: 'fresh', level: freshLevel } : null,
+    rate: unratedRecent?.length ? { kind: 'rate', shots: unratedRecent } : null,
+    backup: due ? { kind: 'backup' } : null,
+  };
+  for (const kind of COACH_ORDER) {
+    if (items[kind] && !off.has(kind)) return items[kind];
+  }
+  return null;
+}
