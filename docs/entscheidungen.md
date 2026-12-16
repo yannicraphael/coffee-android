@@ -3,6 +3,14 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **Bezug-Kopf entschlackt** (Brief Schritt 4, Audit 2.1, 2.4, 2.9). Auf dem Bezug-Bildschirm steht oben nur noch die Bohne als eine Zeile und **höchstens ein Hinweis** (Coach-Zeile). Reihenfolge: übernommener Plan, Startvorschlag, Frische-Warnung (nur «sehr frisch» und «alt»), offene Bewertung, Backup. ✕ blendet einen Hinweis bis zum nächsten Bezug oder zur nächsten Bohne aus. Kopfzeile einzeilig (52 px, ohne «Barista»-Schriftzug), Speichern-Leiste 64 px.
+  - Offene Bewertungen erscheinen auf dem Bezug-Bildschirm nur noch 24 Stunden lang, danach nur im Verlauf.
+  - Backup-Erinnerung mit Sync nur noch alle 60 Tage («zusätzliche Sicherung»), «Später» schiebt sie dann um 30 Tage (ohne Sync wie bisher 14 bzw. 7 Tage).
+  - Details zur Bohne (Frische ausgeschrieben, Sweet Spot ab, Vorrat, Vorlage) stehen jetzt oben im Sheet «Bohne wählen». Auf schmalen Handys (unter 400 px) steht statt «Wechseln» nur ▾, damit Name und Frische Platz haben.
+  - Wissen-Links auf dem Bezug-Bildschirm nur noch beim Regler sauer–bitter und in der Hinweisbox «Nächster Bezug». Der Rest ist über das Buch oben rechts erreichbar.
+  - Startvorschlag: kurze Zeile, Erklärung beim Antippen; Knöpfe «Übernehmen» und «Nein danke» (statt ✕). Backup: «Später» und «Jetzt sichern» (statt ✕).
+  - Umsetzung: `pickCoach` (in `data/coach.js`) wählt nur die Art des Hinweises; die Texte baut `ShotScreen`. So bleibt die Logik ohne Übersetzungen testbar.
+  - Texte: Einstieg ohne Tags, Hinweise richten sich nach dem Ertrag, Sync statt «bis der Sync läuft»; Titel «Mehr» statt «Geräte & Backup»; «2 Bezüge warten» statt «2 Bezug wartet».
 - **Sync-fest löschen und Backup einlesen** (Brief Schritt 3, Audit 2.2). Nach «Alles löschen» und nach dem Einlesen eines Backups vergisst das Handy seinen Sync-Stand und lädt beim nächsten Abgleich **alles** aus der Cloud, nicht nur die letzten 24 h. Gesendet wird erst, wenn alles geladen ist; so überschreibt ein älteres Backup keine neueren Einträge (neuere Änderung gewinnt). «Alle Daten löschen» ist bei eingeschaltetem Sync ausgeblendet, weil es nur dieses Handy leeren würde.
   - Gleiches «zuerst alles laden» gilt beim allerersten Abgleich eines Handys (noch kein Sync-Stand gespeichert). Handys mit bestehendem Sync-Stand laufen unverändert weiter.
 - **Pipeline umgestellt** (Brief Schritt 2). Nach jedem Merge auf `main` baut GitHub automatisch die signierte APK und legt sie als Release ab (ausser wenn nur `docs/` geändert wurde). Version auf dem Handy = `1.<Build>` (z. B. 1.16). Die Test-APK aus Pull Requests heisst «Barista Test», hat die App-ID `ch.yannic.barista.debug` und installiert sich neben der echten App (eigene Daten, eigenes Login). `keystore-setup.yml` gelöscht, Build-Dateien in Actions nur noch 3 Tage aufbewahrt. App-ID und Schlüssel der echten App unverändert.

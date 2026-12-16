@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated, RATE_WINDOW_MS } from '../coach.js';
+
+const DAY = 86400000;
+const NOW = new Date('2026-12-16T09:00:00Z').getTime();
+
+describe('pickCoach', () => {
+  const all = {
+    plan: { beanId: 'b1', tipKey: 'advice.yieldHigh' },
+    suggestion: { kind: 'own', values: { grind: 13 } },
+    freshLevel: 'young',
+    unratedRecent: [{ id: 's1' }],
+    backupDue: true,
+  };
+
+  it('zeigt nichts, wenn es nichts zu sagen gibt', () => {
+    expect(pickCoach({})).toBeNull();
+    expect(pickCoach()).toBeNull();
+  });
+
+  it('hält die Reihenfolge Plan, Start, Frische, Bewertung, Backup ein', () => {
+    expect(pickCoach(all).kind).toBe('plan');
+    expect(pickCoach({ ...all, plan: null }).kind).toBe('start');
+    expect(pickCoach({ ...all, plan: null, suggestion: null }).kind).toBe('fresh');
+    expect(pickCoach({ ...all, plan: null, suggestion: null, freshLevel: 'sweet' }).kind).toBe('rate');
+    expect(pickCoach({ backupDue: true, unratedRecent: [] }).kind).toBe('backup');
+  });
+
+  it('warnt bei der Frische nur bei «zu frisch» und «alt»', () => {
+    for (const level of ['resting', 'sweet', 'aging', 'future', null]) expect(pickCoach({ freshLevel: level })).toBeNull();
+    expect(pickCoach({ freshLevel: 'old' })).toEqual({ kind: 'fresh', level: 'old' });
+  });
+
+  it('überspringt ausgeblendete Hinweise und zeigt den nächsten', () => {
+    expect(pickCoach({ ...all, dismissed: ['plan'] }).kind).toBe('start');
+    expect(pickCoach({ ...all, dismissed: ['plan', 'start', 'fresh', 'rate'] }).kind).toBe('backup');
+    expect(pickCoach({ ...all, dismissed: ['plan', 'start', 'fresh', 'rate', 'backup'] })).toBeNull();
+  });
+
+  it('gibt die Daten zum Hinweis mit', () => {
+    expect(pickCoach({ plan: all.plan }).plan).toBe(all.plan);
+    expect(pickCoach({ unratedRecent: all.unratedRecent }).shots).toBe(all.unratedRecent);
+  });
+});
+
+describe('recentUnrated', () => {
+  const shots = [
+    { id: 'a', authorId: 'p_yz', createdAt: NOW - 2 * 3600000 },
+    { id: 'b', authorId: 'p_yz', createdAt: NOW - RATE_WINDOW_MS - 1 },
+    { id: 'c', authorId: 'p_yz', createdAt: NOW - 3600000, rating: 7 },
+    { id: 'd', authorId: 'p_pg', createdAt: NOW - 600000 },
+    { id: 'e', authorId: 'p_yz', createdAt: NOW - 600000 },
+  ];
+
+  it('nimmt nur eigene, unbewertete Bezüge der letzten 24 h, neuester zuerst', () => {
+    expect(recentUnrated(shots, 'p_yz', { now: NOW }).map((s) => s.id)).toEqual(['e', 'a']);
+  });
+
+  it('lässt den gerade bearbeiteten Bezug weg', () => {
+    expect(recentUnrated(shots, 'p_yz', { now: NOW, exceptId: 'e' }).map((s) => s.id)).toEqual(['a']);
+  });
+
+  it('kommt mit fehlender Liste zurecht', () => {
+    expect(recentUnrated(undefined, 'p_yz', { now: NOW })).toEqual([]);
+  });
+});
+
+describe('backupDue', () => {
+  it('erinnert erst ab 5 Bezügen', () => {
+    expect(backupDue({}, 4, { now: NOW })).toBe(false);
+    expect(backupDue({}, 5, { now: NOW })).toBe(true);
+  });
+
+  it('ohne Sync nach 14 Tagen', () => {
+    expect(backupDue({ lastBackupAt: NOW - 13 * DAY }, 10, { now: NOW })).toBe(false);
+    expect(backupDue({ lastBackupAt: NOW - 15 * DAY }, 10, { now: NOW })).toBe(true);
+  });
+
+  it('mit Sync erst nach 60 Tagen', () => {
+    expect(backupDue({ lastBackupAt: NOW - 30 * DAY }, 10, { now: NOW, synced: true })).toBe(false);
+    expect(backupDue({ lastBackupAt: NOW - 61 * DAY }, 10, { now: NOW, synced: true })).toBe(true);
+  });
+
+  it('respektiert «Später»', () => {
+    expect(backupDue({ backupSnooze: NOW + DAY }, 10, { now: NOW })).toBe(false);
+    expect(backupSnoozeUntil({ now: NOW })).toBe(NOW + 7 * DAY);
+    expect(backupSnoozeUntil({ now: NOW, synced: true })).toBe(NOW + 30 * DAY);
+  });
+});

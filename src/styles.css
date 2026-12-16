@@ -44,7 +44,8 @@
   --font: 'DM Sans', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Bricolage Grotesque', 'DM Sans', Roboto, system-ui, sans-serif;
   --tabbar-h: 60px;
-  --savebar-h: 76px;
+  --savebar-h: 64px;
+  --topbar-h: 52px;
   --radius: 14px;
   --gutter-l: max(16px, env(safe-area-inset-left, 0px));
   --gutter-r: max(16px, env(safe-area-inset-right, 0px));
@@ -876,3 +877,50 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .card .stepper-value { font-size: 18px; }
 .card .grind-field .stepper-value { font-size: 34px; }
 .card .stepper-value .unit { font-size: 12px; }
+
+/* Brief Schritt 4: Bezug-Kopf entschlacken */
+/* Kopf einzeilig, 52 px */
+.topbar-inner { min-height: var(--topbar-h); padding-block: 0; gap: var(--sp-2); }
+.topbar .screen-title { flex: 1; min-width: 0; font-size: 20px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Speichern-Leiste 64 px */
+.save-bar { padding-block: 6px; }
+.save-bar .btn.big { min-height: 52px; }
+.save-bar .btn { padding-inline: 14px; white-space: nowrap; min-width: 0; }
+
+/* Bohne als eine Zeile */
+.bean-line {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: var(--sp-2);
+  padding: 0 var(--sp-3) 0 14px; border-radius: var(--radius); text-align: left;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--lift); color: var(--fg);
+}
+.bean-line-name { flex: 0 1 auto; min-width: 5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.bean-line-meta { flex: 0 1 auto; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--fs-meta); white-space: nowrap; }
+.bean-line-days { flex: none; }
+.bean-line-level { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bean-line-meta .badge-dot { width: 8px; height: 8px; margin-top: 0; }
+.bean-line-action { margin-left: auto; flex: none; color: var(--primary); font-weight: 700; white-space: nowrap; }
+/* Schmale Handys: «Wechseln» als ▾, damit Name und Frische Platz haben */
+@media (max-width: 399px) { .bean-line-change { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 300px) { .bean-line-meta { display: none; } }
+
+/* Details zur aktuellen Bohne oben im Sheet «Bohne wählen» */
+.bean-info { display: grid; gap: var(--sp-1); padding: var(--sp-3) 14px; margin-bottom: var(--sp-3); border-radius: var(--radius); background: var(--surface-2); }
+.bean-info-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }
+.bean-info-note { font-size: var(--fs-meta); color: var(--muted); }
+
+/* Coach-Zeile: höchstens ein Hinweis */
+.coach {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) 14px; border-radius: var(--radius);
+  background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); color: var(--fg);
+}
+.coach-plan, .coach-start { background: var(--accent-soft); border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+.coach-row { flex: 1 1 180px; min-width: 0; display: flex; align-items: center; gap: var(--sp-1); }
+.coach-text { flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; padding: var(--sp-1) 0; border: 0; background: none; color: inherit; font-size: var(--fs-meta); line-height: 1.35; text-align: left; }
+button.coach-text { display: block; }
+.coach-more { color: var(--primary); }
+.coach-x { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 16px; }
+.coach-detail { flex-basis: 100%; display: grid; gap: var(--sp-1); padding: 0 var(--sp-2) var(--sp-2) 0; font-size: var(--fs-meta); color: var(--muted); line-height: 1.45; }
+.coach-actions { flex: 0 0 auto; margin-left: auto; display: flex; gap: var(--sp-2); padding-right: var(--sp-1); }
+.coach-actions .btn { min-height: 44px; padding: 0 14px; }

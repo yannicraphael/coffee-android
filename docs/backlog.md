@@ -7,6 +7,7 @@ Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027
 - **Firestore-Regeln mit UID-Liste aktivieren** (`firestore.rules`, heute nur `request.auth != null`). Über die Firebase-Webkonsole einfügen, ohne CLI.
 
 ## Mittel
+- **Abnahme Bezug-Bildschirm (Brief 3.1) erst nach Schritt 5 ganz erfüllt:** Nach Schritt 4 sind bei 360 × 740 ohne Hinweis Mahlgrad, Dosis, Zeit und Temperatur sichtbar; mit Coach-Zeile liegen Zeit und Temperatur noch knapp unter der Speichern-Leiste. Schritt 5 (neue Feldreihenfolge, Getränk/Dosierung als eine Zeile) holt sie hoch.
 - Test mit TalkBack und grosser Systemschrift (offen seit Runde 2).
 - Offline-Start nach Login am Gerät prüfen (Flugmodus, App neu starten).
 - `[VERIFY IN CODE]` Übernimmt die WebView die Android-Schriftgrösse (`textZoom`)?
