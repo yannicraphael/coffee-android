@@ -68,6 +68,7 @@
   --taste-ok: var(--good);           /* Regler ausgewogen */
   --taste-bitter: var(--bean);       /* Regler bitter (dunkel neutral #8a7868, damit es nicht wie «ausgewählt» aussieht) */
   --measure: var(--warn);            /* Rahmen «Messwert noch offen» (seit Schritt 5) */
+  --toast-action: #f2bf82;          /* Knopf «Rückgängig» auf der dunklen Meldung (seit Schritt 8) */
 
   --fs-body: 16px;   /* Fliesstext */
   --fs-meta: 14px;   /* Metazeilen (Verlauf, Bohnenkarte) */
@@ -112,6 +113,7 @@
     --bad: #ff8f86;
     --bad-soft: #3f2623;
     --taste-bitter: #8a7868;
+    --toast-action: #84500f;
     --shadow: 0 8px 28px rgb(0 0 0 / 0.55);
     --lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 6px 16px rgb(0 0 0 / 0.3);
     color-scheme: dark;
@@ -140,6 +142,7 @@
   --bad: #ff8f86;
   --bad-soft: #3f2623;
   --taste-bitter: #8a7868;
+  --toast-action: #84500f;
   --shadow: 0 8px 28px rgb(0 0 0 / 0.55);
   --lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 6px 16px rgb(0 0 0 / 0.3);
   color-scheme: dark;
@@ -580,6 +583,15 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
 .toast.tone-ok .toast-text::before { content: "✓  "; color: var(--good-soft); }
 .toast.tone-warn { background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
 .toast-detail { font-size: var(--fs-meta); margin-top: var(--sp-1); opacity: 0.9; }
+/* Meldung mit Knopf (Rückgängig): Text links, Knopf rechts, Tippfläche 48 px */
+.toast.has-action { display: flex; align-items: center; gap: var(--sp-2); padding-block: var(--sp-1); padding-right: var(--sp-1); }
+.toast-body { flex: 1; min-width: 0; padding-block: var(--sp-2); }
+.toast-action {
+  flex: none; min-height: 48px; min-width: 48px; padding: 0 var(--sp-3);
+  background: none; border: 0; border-radius: var(--radius-s);
+  color: var(--toast-action); font: inherit; font-weight: 700; cursor: pointer;
+}
+.toast-action:active { background: rgb(128 128 128 / 0.18); }
 
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -691,6 +703,7 @@ textarea:focus, input:not([type="file"]):focus { outline: none; border-color: va
 .sheet-head { padding-block: 6px 0; }
 .toast-zone { pointer-events: none; }
 .toast { pointer-events: none; }
+.toast .toast-action { pointer-events: auto; }
 .shot-title, .shot-meta { overflow-wrap: break-word; }
 
 /* Theme "Crema": Schrift, Tiefe, Kaffee-Charakter */

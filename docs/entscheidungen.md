@@ -3,6 +3,11 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **Rückgängig beim Löschen** (Brief Schritt 8, Entscheid C1, Audit 2.7).
+  - Bezug und Bohne werden mit **einem Tipp** gelöscht, ohne Rückfrage. Unten erscheint 5 s lang «Bezug gelöscht · Rückgängig» bzw. «Bohne und 3 Bezüge gelöscht · Rückgängig». «Rückgängig» stellt alles wieder her.
+  - Technisch wird nur **vorgemerkt** (`data/pendingDelete.js`): Die Bildschirme blenden den Eintrag aus, die gespeicherten Daten bleiben gleich. Erst nach 5 s, beim nächsten Löschen oder wenn die App in den Hintergrund geht, wird wirklich gelöscht. Erst dann sendet der Sync den Löschmarker. Wer innert 5 s «Rückgängig» tippt, hat beim anderen Handy also nie etwas ausgelöst.
+  - Der Lösch-Knopf der Bohne zeigt die Anzahl («Mit 3 Bezügen löschen»), damit vor dem Tippen klar ist, was mitgeht.
+  - «Alle Daten löschen» behält die Bestätigung (dort gibt es kein Rückgängig).
 - **Identität und Sync-Status** (Brief Schritt 7, Audit 2.5, 2.10).
   - **Konto = Person:** Wer sich anmeldet, ist über sein Konto als Person bekannt (`sync/accounts.js`, `personForUid`). Die Frage «Wer bist du?» und die Profil-Karte unter Mehr gibt es nur noch ohne Anmeldung (Web-Vorschau oder «Ohne Konto weiter»). Ein unbekanntes Konto fällt auf die bisherige Wahl zurück. Ein Test prüft, dass dieselben Konto-IDs in `firestore.rules` stehen.
   - **Sync-Punkt im Kopf:** Wolke mit Ausrufezeichen und rotem Punkt, nur wenn der letzte Kontakt zum Server über 24 h her ist **und** der Abgleich gerade klemmt (Fehler, abgemeldet oder eine Minute nach dem Start noch kein Kontakt). Wer die App zwei Tage nicht geöffnet hat, sieht beim Start also keinen Punkt. Antippen führt zu «Mehr»; dort steht «Konto und Abgleich» jetzt zuoberst, mit Hinweis.
