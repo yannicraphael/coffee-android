@@ -16,6 +16,7 @@ import LoginScreen from './components/LoginScreen.jsx';
 import WhoAmI from './components/WhoAmI.jsx';
 import OnboardingSheet from './components/OnboardingSheet.jsx';
 import { useSync } from './sync/useSync.js';
+import { personForUid } from './sync/accounts.js';
 
 const icon = (d) => (
   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -47,8 +48,12 @@ export default function App() {
     );
   }
   // Mit Sync: erst anmelden (bleibt danach bestehen). Solange das gespeicherte Konto geprüft wird, Splash.
+  // «Ohne Konto weiter» (prefs.localOnly) überspringt das Anmelden; unter «Mehr» geht es später.
   const waiting = sync.available && prefs.syncOn && (sync.status === 'off' || sync.status === 'connecting');
-  const needLogin = sync.available && (!prefs.syncOn || sync.status === 'signedout');
+  const needLogin = sync.available && !prefs.localOnly && (!prefs.syncOn || sync.status === 'signedout');
+  // Angemeldet: Die Person ergibt sich aus dem Konto (keine Frage «Wer bist du?»). Sonst wie bisher pro Handy gewählt.
+  const account = sync.available && prefs.syncOn ? personForUid(sync.uid) : null;
+  const who = account || me;
   if (waiting) {
     return (
       <div className="splash">
@@ -58,12 +63,14 @@ export default function App() {
   }
   return (
     <I18nProvider lang={lang} setLang={setLang}>
-      {needLogin ? <LoginScreen sync={sync} /> : me ? <AppBody sync={sync} data={data} persistent={persistent} actions={allActions} me={me} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /> : <WhoAmI people={data.people} onPick={setMe} />}
+      {needLogin ? <LoginScreen sync={sync} onLocal={() => updatePrefs({ syncOn: false, localOnly: true })} />
+        : who ? <AppBody sync={sync} data={data} persistent={persistent} actions={allActions} me={who} account={account} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} />
+          : <WhoAmI people={data.people} onPick={setMe} />}
     </I18nProvider>
   );
 }
 
-function AppBody({ sync, data, persistent, actions, me, setMe, prefs, updatePrefs }) {
+function AppBody({ sync, data, persistent, actions, me, account, setMe, prefs, updatePrefs }) {
   const { t } = useI18n();
   const [tab, setTab] = useState('shot');
   const [intent, setIntent] = useState(null);
@@ -116,6 +123,13 @@ function AppBody({ sync, data, persistent, actions, me, setMe, prefs, updatePref
           <BeanIcon size={26} className="brand-icon" />
           <h1 className="screen-title">{editShot ? t('title.editShot') : t(`title.${tab}`)}</h1>
           {!persistent && <span className="badge warn-badge">{t('badge.notSaved')}</span>}
+          {sync.attention && (
+            <button type="button" className="icon-btn topbar-btn sync-alert" aria-label={t('sync.attention')} title={t('sync.attention')}
+              onClick={() => goTo('more')}>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z" /><path d="M12 9.5v3.5M12 15.6v.01" /></svg>
+              <span className="sync-dot" aria-hidden="true" />
+            </button>
+          )}
           <button type="button" className={`icon-btn topbar-btn ${tab === 'knowledge' ? 'on' : ''}`} aria-label={t('knowledge.open')}
             aria-pressed={tab === 'knowledge'} onClick={() => (tab === 'knowledge' ? leaveKnowledge() : goTo('knowledge'))}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /><path d="M9 8h6" /></svg>
@@ -134,7 +148,7 @@ function AppBody({ sync, data, persistent, actions, me, setMe, prefs, updatePref
         {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}
         {tab === 'stats' && <StatsScreen {...screenProps} />}
         {tab === 'knowledge' && <KnowledgeScreen key={intent?.chapter || 'list'} initialId={intent?.chapter || null} fromLink={Boolean(intent?.chapter)} onBack={leaveKnowledge} />}
-        {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} setMe={setMe} onIntro={() => setIntroOpen(true)} />}
+        {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} setMe={setMe} account={account} onIntro={() => setIntroOpen(true)} />}
       </main>
 
       <OnboardingSheet open={introOpen} onClose={() => { setIntroOpen(false); if (!prefs.onboarded) updatePrefs({ onboarded: true }); }} />

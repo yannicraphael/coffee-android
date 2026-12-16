@@ -14,6 +14,7 @@ export const login = (email, password) => signInWithEmailAndPassword(auth, email
 export const logout = () => signOut(auth);
 
 // Meldet nur Dokumente, die vom Server stammen (nicht unsere eigenen, noch nicht bestätigten Schreibvorgänge).
+// onDocs(docs, fromCache): fromCache = nur aus dem Zwischenspeicher des Handys, nicht vom Server.
 // onReady kommt einmal, sobald der Stand vollständig vom Server (nicht nur aus dem Zwischenspeicher) da ist.
 export function watch(kind, since, onDocs, onError, onReady = () => {}) {
   let ready = false;
@@ -23,14 +24,14 @@ export function watch(kind, since, onDocs, onError, onReady = () => {}) {
   const opts = { includeMetadataChanges: true };
   if (kind === 'meta') {
     return onSnapshot(doc(db, 'meta', 'shared'), opts, (snap) => {
-      if (snap.exists() && !snap.metadata.hasPendingWrites) onDocs([snap.data()]);
+      if (snap.exists() && !snap.metadata.hasPendingWrites) onDocs([snap.data()], snap.metadata.fromCache);
       markReady(snap);
     }, onError);
   }
   const q = query(collection(db, kind), where('updatedAt', '>', since));
   return onSnapshot(q, opts, (snap) => {
     const docs = snap.docChanges().filter((c) => c.type !== 'removed' && !c.doc.metadata.hasPendingWrites).map((c) => c.doc.data());
-    if (docs.length) onDocs(docs);
+    if (docs.length) onDocs(docs, snap.metadata.fromCache);
     markReady(snap);
   }, onError);
 }

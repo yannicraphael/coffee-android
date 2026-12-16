@@ -3,13 +3,14 @@
 Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027.md` und ist hier nicht wiederholt.
 
 ## Hoch
+- **Konto-Zuordnung am Handy prüfen** (Schritt 7): In «Mehr» muss bei Yannic «Kürzel YZ (Yannic)» stehen, bei Paloma «PG (Paloma)». Die Zuordnung der zwei Konto-IDs in `sync/accounts.js` ist aus der Reihenfolge in `firestore.rules` übernommen. Stimmt sie nicht, die zwei Zeilen tauschen.
 - **Zwei-Handy-Test mit Paloma** (Sync): Bezug auf einem Handy, erscheint auf dem anderen; Löschen; offline erfassen und später abgleichen; Backup auf einem Handy einlesen und prüfen, dass nichts Neueres verschwindet (Schritt 3).
 - **Firestore-Regeln mit UID-Liste aktivieren** (`firestore.rules`, heute nur `request.auth != null`). Über die Firebase-Webkonsole einfügen, ohne CLI.
 
 ## Mittel
 - Test mit TalkBack und grosser Systemschrift (offen seit Runde 2). Seit Schritt 6 ist nichts mehr unter 12 px; Test am Samsung von Paloma mit Schriftgrösse «Gross» steht noch aus.
 - Rostbraun für Löschen (hell) am Gerät beurteilen (Brief: `[ASSUMPTION]`). Falls zu nah am Kirschrot: dunkler oder oranger machen.
-- Offline-Start nach Login am Gerät prüfen (Flugmodus, App neu starten).
+- Offline-Start nach Login am Gerät prüfen (Flugmodus, App neu starten). Seit Schritt 7 gibt es zusätzlich «Ohne Konto weiter», falls ein neues Handy ohne Netz startet.
 - `[VERIFY IN CODE]` Übernimmt die WebView die Android-Schriftgrösse (`textZoom`)?
 
 ## Niedrig / zu entscheiden

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { storage } from '../storage/storage.js';
 import { KINDS, pendingPushes } from './merge.js';
-import { canPush, freshSync, noteRemote, watchSince } from './syncState.js';
+import { canPush, freshSync, needsAttention, noteRemote, watchSince } from './syncState.js';
 const PUSH_TIMEOUT = 15000;
 const WATCHED = [...KINDS, 'meta'];
 
@@ -22,7 +22,9 @@ export function errorKey(err) {
 
 export function useSync({ data, prefs, updatePrefs, applyRemote }) {
   const available = typeof __SYNC__ !== 'undefined' && __SYNC__;
-  const [state, setState] = useState({ status: 'off', user: null, error: null, lastSync: prefs?.lastSync || 0 });
+  const [state, setState] = useState({ status: 'off', user: null, uid: null, error: null, lastSync: prefs?.lastSync || 0, contact: false });
+  const startedAt = useRef(Date.now());
+  const [, setTick] = useState(0); // für den Sync-Punkt: regelmässig neu prüfen
   const dataRef = useRef(data);
   dataRef.current = data;
   const syncRef = useRef(null); // { pushed, seen }
@@ -33,6 +35,12 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
 
   const patch = useCallback((p) => setState((s) => ({ ...s, ...p })), []);
   const persist = () => storage.saveSync(syncRef.current);
+  // Bestätigter Kontakt zum Server (nicht nur Zwischenspeicher): «Zuletzt abgeglichen» nachführen.
+  const contact = useCallback(() => {
+    const now = Date.now();
+    updatePrefs({ lastSync: now });
+    patch({ lastSync: now, contact: true });
+  }, [patch, updatePrefs]);
 
   const flush = useCallback(async () => {
     const l = live.current;
@@ -57,34 +65,34 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
     persist();
     l.flushing = false;
     if (failed) patch({ status: 'error', error: errorKey(failed) });
-    else { const now = Date.now(); updatePrefs({ lastSync: now }); patch({ status: 'ok', error: null, lastSync: now }); }
+    else { patch({ status: 'ok', error: null }); contact(); }
     if (l.again) { l.again = false; flush(); }
-  }, [patch, updatePrefs]);
+  }, [patch, contact]);
 
   // Änderungen vom Server einspielen und merken, was dort schon steht.
-  const onDocs = useCallback((kind, docs) => {
+  const onDocs = useCallback((kind, docs, fromCache) => {
     noteRemote(syncRef.current, kind, docs);
     persist();
     apply.current(kind === 'meta' ? { meta: docs[0] } : { [kind]: docs });
-    const now = Date.now();
-    updatePrefs({ lastSync: now });
-    patch({ status: 'ok', error: null, lastSync: now });
-  }, [patch, updatePrefs]);
+    patch({ status: 'ok', error: null });
+    if (!fromCache) contact();
+  }, [patch, contact]);
 
   // Eine Sammlung ist vollständig vom Server da. Sind es alle, ist der Neuanfang abgeschlossen.
   const onReady = useCallback((kind) => {
     const l = live.current;
     l.ready.add(kind);
+    contact();
     const sync = syncRef.current;
     if (sync.fullPull && WATCHED.every((k) => l.ready.has(k))) {
       sync.fullPull = false;
       persist();
       flush();
     }
-  }, [flush]);
+  }, [flush, contact]);
 
   useEffect(() => {
-    if (!available || !prefs?.syncOn) { patch({ status: 'off', user: null }); return undefined; }
+    if (!available || !prefs?.syncOn) { patch({ status: 'off', user: null, uid: null }); return undefined; }
     let cancelled = false;
     let unsubAuth = () => {};
     let unsubs = [];
@@ -99,9 +107,9 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
         unsubs = [];
         live.current.user = Boolean(user);
         live.current.ready = new Set();
-        if (!user) { patch({ status: 'signedout', user: null }); return; }
-        patch({ status: 'syncing', user: user.email });
-        unsubs = WATCHED.map((kind) => fb.watch(kind, watchSince(syncRef.current, kind), (docs) => onDocs(kind, docs),
+        if (!user) { patch({ status: 'signedout', user: null, uid: null }); return; }
+        patch({ status: 'syncing', user: user.email, uid: user.uid });
+        unsubs = WATCHED.map((kind) => fb.watch(kind, watchSince(syncRef.current, kind), (docs, fromCache) => onDocs(kind, docs, fromCache),
           (err) => patch({ status: 'error', error: errorKey(err) }), () => onReady(kind)));
         flush();
       });
@@ -121,7 +129,7 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
     try {
       const fb = await loadFirebase();
       await fb.login(email.trim().toLowerCase(), password);
-      updatePrefs({ syncOn: true });
+      updatePrefs({ syncOn: true, localOnly: false });
       return null;
     } catch (err) {
       return { key: errorKey(err), code: err?.code || err?.message || '' };
@@ -143,5 +151,19 @@ export function useSync({ data, prefs, updatePrefs, applyRemote }) {
     return persist();
   }, []);
 
-  return { available, ...state, signIn, signOut, syncNow: flush, restart };
+  // Sync-Punkt: einmal kurz nach Ablauf der Schonfrist und danach jede Minute neu prüfen.
+  useEffect(() => {
+    if (!available || !prefs?.syncOn) return undefined;
+    const id = setInterval(() => setTick((n) => n + 1), 60000);
+    const first = setTimeout(() => setTick((n) => n + 1), 61000);
+    return () => { clearInterval(id); clearTimeout(first); };
+  }, [available, prefs?.syncOn]);
+  // prefs sind beim allerersten Aufruf noch nicht geladen: gespeicherten Stand hier nachziehen.
+  const lastSync = Math.max(state.lastSync || 0, prefs?.lastSync || 0);
+  const attention = needsAttention({
+    on: available && Boolean(prefs?.syncOn), status: state.status, lastSync,
+    contact: state.contact, startedAt: startedAt.current,
+  });
+
+  return { available, ...state, lastSync, attention, signIn, signOut, syncNow: flush, restart };
 }
