@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, changedLevers, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, flowStatus, freshness, ratio, roastGroup, stockLeft, sweetSpotFrom, timeStatus, toIso, yieldWindow } from '../coffee.js';
+import { applyAction, changedLevers, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, flowStatus, freshness, ratio, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil, timeStatus, toIso, yieldWindow } from '../coffee.js';
 
 const recipe = { dose: 18, yieldMin: 36, yieldMax: 45, time: 25, timeTolerance: 4 };
 
@@ -178,6 +178,10 @@ describe('Sweet Spot und Vorrat', () => {
   it('Sweet Spot beginnt nach der Ruhezeit der Röstgruppe', () => {
     expect(toIso(sweetSpotFrom('2026-10-01', 'medium'))).toBe('2026-10-08');
     expect(toIso(sweetSpotFrom('2026-10-01', 'light'))).toBe('2026-10-14');
+  });
+  it('Sweet Spot endet am letzten Tag des Fensters (Tag 21 bei mittlerer Röstung)', () => {
+    expect(toIso(sweetSpotUntil('2026-10-01', 'medium'))).toBe('2026-10-22');
+    expect(toIso(sweetSpotUntil('2026-10-01', 'dark'))).toBe('2026-10-18');
   });
   it('rechnet den Vorrat aus Packung minus Dosen', () => {
     const batch = { id: 'b1', grams: 250 };

@@ -1,5 +1,6 @@
 // Bohnen verwalten. Eine Bohne (Produkt, z. B. "Milano" von Rast) hat mehrere Röstungen mit je eigenem
 // Röstdatum. Das Röstdatum ist Pflicht, weil es Frische-Hinweis und Auswertung steuert.
+// Liste nach letzter Nutzung. Antippen öffnet die Bohnen-Seite (Lesen), dort «Bearbeiten» öffnet das Formular.
 import { useEffect, useState } from 'react';
 import Sheet from '../components/Sheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -10,24 +11,26 @@ import Chips from '../components/Chips.jsx';
 import InfoLink from '../components/InfoLink.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { batchesOf, costPerShot, currentBatch, daysSince, findSameBean, freshness, parseDate, roastGroup, todayIso } from '../data/coffee.js';
+import { batchesOf, costPerShot, currentBatch, daysSince, findSameBean, freshness, roastGroup, todayIso } from '../data/coffee.js';
 import { PROCESSES, uid } from '../data/model.js';
-import RoastScale, { RoastBeans } from '../components/RoastScale.jsx';
-import { batchInfo } from '../data/batchInfo.js';
-import BeanProfile from '../components/BeanProfile.jsx';
+import RoastScale from '../components/RoastScale.jsx';
+import { sortBeansByUse } from '../data/beanStats.js';
+import BeanDetailScreen from './BeanDetailScreen.jsx';
 import TrashIcon from '../components/TrashIcon.jsx';
 import { formatMoney } from '../data/format.js';
 
 const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
 
-export default function BeansScreen({ data, actions, intent, clearIntent, goTo }) {
+export default function BeansScreen({ data, actions, intent, clearIntent, goTo, me }) {
   const toast = useToast();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [editing, setEditing] = useState(null); // null = zu, ohne id = neu, mit id = bearbeiten
   const [ignoreDupe, setIgnoreDupe] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [showBasis, setShowBasis] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [pageId, setPageId] = useState(null); // offene Bohnen-Seite
+  const pageBean = pageId ? data.beans.find((b) => b.id === pageId) || null : null;
 
   useEffect(() => {
     if (intent?.newBean) {
@@ -37,9 +40,14 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
     }
   }, [intent, clearIntent]);
 
-  const byRoast = (a, b) => String(currentBatch(b)?.roastDate).localeCompare(String(currentBatch(a)?.roastDate));
-  const active = data.beans.filter((b) => !b.archived).sort(byRoast);
-  const archived = data.beans.filter((b) => b.archived);
+  // Gelöschte Bohne (auch vorgemerkt mit Rückgängig): Seite schliessen.
+  useEffect(() => {
+    if (pageId && !pageBean) setPageId(null);
+  }, [pageId, pageBean]);
+
+  const sorted = sortBeansByUse(data.beans, data.shots);
+  const active = sorted.filter((b) => !b.archived);
+  const archived = sorted.filter((b) => b.archived);
   const count = (id) => data.shots.filter((s) => s.beanId === id).length;
   const countBatch = (id) => data.shots.filter((s) => s.batchId === id).length;
 
@@ -77,12 +85,10 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
 
   const card = (b) => {
     const cur = currentBatch(b);
-    const level = cur ? freshness(daysSince(cur.roastDate), roastGroup(b.roastLevel)) : null;
-    const n = (b.batches || []).length;
     const cost = costPerShot(cur, data.recipe.dose);
     return (
       <li key={b.id}>
-        <button type="button" className="bean-card" onClick={() => openEdit(b)}>
+        <button type="button" className="bean-card" onClick={() => setPageId(b.id)}>
           <span className="bean-top">
             <span className="bean-name">{b.name}</span>
             <FreshnessBadge roastDate={cur?.roastDate} roastLevel={b.roastLevel} />
@@ -90,15 +96,10 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
           <span className="bean-meta">
             {[
               b.roaster,
-              cur && t('beans.roasted', { date: parseDate(cur.roastDate).toLocaleDateString(locale) }),
-              n > 1 && t('beans.roastsCount', { n }),
               t('beans.shots', { n: count(b.id) }),
               cost != null && t('beans.cost', { money: formatMoney(cost, data.currency) }),
             ].filter(Boolean).join(' · ')}
           </span>
-          {b.roastLevel && <RoastBeans level={b.roastLevel} />}
-          {!b.archived && batchInfo(t, locale, b, cur, data.shots, data.recipe).map((line) => <span key={line} className="bean-hint">{line}</span>)}
-          {!b.archived && level && <span className="bean-hint">{t(`fresh.${level}.text`)}</span>}
         </button>
       </li>
     );
@@ -108,38 +109,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
   const previewDays = firstDate ? daysSince(firstDate) : null;
   const previewLevel = freshness(previewDays, roastGroup(editing?.roastLevel));
 
-  return (
-    <div className="stack">
-      <button type="button" className="btn primary block" onClick={() => { setEditing(blank()); setIgnoreDupe(false); }}>{t('beans.new')}</button>
-
-      {!active.length ? (
-        <EmptyState title={t('beans.empty.title')} text={t('beans.empty.text')} />
-      ) : (
-        <ul className="bean-list">{active.map(card)}</ul>
-      )}
-
-      <section className="info-box">
-        <button type="button" className="link-btn" aria-expanded={showBasis} onClick={() => setShowBasis((v) => !v)}>
-          {t('beans.basis')} {showBasis ? '▴' : '▾'}
-        </button>
-        <InfoLink goTo={goTo} chapter="roast" label={t('knowledge.freshMore')} />
-        {showBasis && (
-          <div className="info-text">
-            <p>{t('fresh.basisKnown')}</p>
-            <p>{t('fresh.basisRule')}</p>
-          </div>
-        )}
-      </section>
-
-      {archived.length > 0 && (
-        <section className="stack">
-          <button type="button" className="btn ghost" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)}>
-            {t('beans.archive', { n: archived.length })} {showArchived ? '▴' : '▾'}
-          </button>
-          {showArchived && <ul className="bean-list archived">{archived.map(card)}</ul>}
-        </section>
-      )}
-
+  const sheet = (
       <Sheet open={Boolean(editing)} title={t(editing?.id ? 'beans.editTitle' : 'beans.newTitle')} onClose={close}
         footer={editing && (dupe ? (
           <button type="button" className="btn primary big" disabled={!batchesValid} onClick={addToDupe}>
@@ -212,10 +182,6 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
               </div>
             )}
 
-            {editing.id && <BeanProfile bean={editing} data={data} onRecipe={(shot) => setEditing((cur) => {
-              if (!shot) { const { recipe, ...rest } = cur; return rest; }
-              return { ...cur, recipe: { grind: shot.grind, temperature: shot.temperature ?? 0, time: shot.time, dose: shot.dose, yield: shot.yield, savedAt: Date.now() } };
-            })} />}
 
             <label htmlFor="bean-note">{t('beans.note')}</label>
             <textarea id="bean-note" rows={2} value={editing.note} placeholder={t('beans.notePh')}
@@ -233,6 +199,54 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
           </form>
         )}
       </Sheet>
+  );
+
+  if (pageBean) {
+    return (
+      <>
+        <BeanDetailScreen bean={pageBean} data={data} actions={actions} me={me} goTo={goTo}
+          onEdit={() => openEdit(pageBean)} onBack={() => { setPageId(null); window.scrollTo(0, 0); }} />
+        {sheet}
+      </>
+    );
+  }
+
+  return (
+    <div className="stack">
+      {!active.length ? (
+        <EmptyState title={t('beans.empty.title')} text={t('beans.empty.text')} />
+      ) : (
+        <ul className="bean-list">{active.map(card)}</ul>
+      )}
+
+      <section className="info-box">
+        <button type="button" className="link-btn" aria-expanded={showBasis} onClick={() => setShowBasis((v) => !v)}>
+          {t('beans.basis')} {showBasis ? '▴' : '▾'}
+        </button>
+        <InfoLink goTo={goTo} chapter="roast" label={t('knowledge.freshMore')} />
+        {showBasis && (
+          <div className="info-text">
+            <p>{t('fresh.basisKnown')}</p>
+            <p>{t('fresh.basisRule')}</p>
+          </div>
+        )}
+      </section>
+
+      {archived.length > 0 && (
+        <section className="stack">
+          <button type="button" className="btn ghost" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)}>
+            {t('beans.archive', { n: archived.length })} {showArchived ? '▴' : '▾'}
+          </button>
+          {showArchived && <ul className="bean-list archived">{archived.map(card)}</ul>}
+        </section>
+      )}
+
+      {sheet}
+
+      {/* Hauptaktion unten in der Daumenzone, wie «Speichern» beim Bezug. */}
+      <div className="save-bar">
+        <button type="button" className="btn primary big block" onClick={() => { setEditing(blank()); setIgnoreDupe(false); }}>{t('beans.new')}</button>
+      </div>
     </div>
   );
 }

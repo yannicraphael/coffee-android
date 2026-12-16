@@ -219,6 +219,14 @@ export function sweetSpotFrom(roastDate, group = 'medium') {
   return d;
 }
 
+// Sweet Spot bis: letzter Tag des Fensters «sweet» (Faustregel, siehe freshness).
+export function sweetSpotUntil(roastDate, group = 'medium') {
+  const limit = (FRESH_LIMITS[group] || FRESH_LIMITS.medium)[2];
+  const d = parseDate(roastDate);
+  d.setDate(d.getDate() + limit);
+  return d;
+}
+
 // Vorrat einer Packung aus Packungsgrösse minus erfasste Dosen (Schätzung, Ausschuss und Reinigung zählen nicht).
 export function stockLeft(batch, shots, dose) {
   const grams = Number(batch?.grams);
