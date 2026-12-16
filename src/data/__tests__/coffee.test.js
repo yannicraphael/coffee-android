@@ -130,6 +130,15 @@ describe('Plausibilitätsprüfung', () => {
   it('ohne Bewertung wird keine Note geprüft', () => {
     expect(types({ rating: null, balance: -2 })).toEqual([]);
   });
+  it('Ertrag unberührt: Hinweis zuoberst, mit dem Wert', () => {
+    const found = checkShot({ ...shot, time: 5 }, { recipe, yieldTouched: false });
+    expect(found[0]).toEqual({ type: 'yieldUntouched', out: 40 });
+    expect(found.map((i) => i.type)).toContain('timeOdd');
+  });
+  it('Ertrag berührt oder nicht angegeben: kein Hinweis', () => {
+    expect(types({}, { recipe, yieldTouched: true })).toEqual([]);
+    expect(types({}, { recipe })).toEqual([]);
+  });
 });
 
 describe('Kosten', () => {

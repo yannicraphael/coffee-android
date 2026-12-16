@@ -164,9 +164,12 @@ export function applyAction(action, values, { grind, tempRange, finerIsLower = t
 
 // Plausibilitätsprüfung: Regler, Note und Zahlen widersprechen sich oder sehen nach Tippfehler aus.
 // Liefert eine Liste von Auffälligkeiten { type, ...vars }. Nur Hinweise, nie ein Speicherverbot.
-export function checkShot(shot, { recipe, previous = null } = {}) {
+// yieldTouched=false: Ertrag stammt noch aus der Vorlage (nicht gewogen). Steht zuoberst, weil er am häufigsten vergessen geht.
+// undefined (z. B. beim nachträglichen Bewerten): keine Prüfung des Ertrags.
+export function checkShot(shot, { recipe, previous = null, yieldTouched } = {}) {
   const issues = [];
   const { rating, balance } = shot;
+  if (yieldTouched === false && shot.yield != null) issues.push({ type: 'yieldUntouched', out: Number(shot.yield) });
   if (rating && balance != null) {
     if (Math.abs(balance) === 2 && rating >= 8) issues.push({ type: 'balanceHigh', balance });
     else if (balance === 0 && rating <= 4) issues.push({ type: 'balanceLow', rating });
