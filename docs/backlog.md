@@ -1,0 +1,21 @@
+# Backlog
+
+Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027.md` und ist hier nicht wiederholt.
+
+## Hoch
+- **Zwei-Handy-Test mit Paloma** (Sync): Bezug auf einem Handy, erscheint auf dem anderen; Löschen; offline erfassen und später abgleichen.
+- **Firestore-Regeln mit UID-Liste aktivieren** (`firestore.rules`, heute nur `request.auth != null`). Über die Firebase-Webkonsole einfügen, ohne CLI.
+
+## Mittel
+- Test mit TalkBack und grosser Systemschrift (offen seit Runde 2).
+- Offline-Start nach Login am Gerät prüfen (Flugmodus, App neu starten).
+- `[VERIFY IN CODE]` Übernimmt die WebView die Android-Schriftgrösse (`textZoom`)?
+
+## Niedrig / zu entscheiden
+- Nutzt Paloma die App auf Englisch? Falls nein: englisches Wissen einfrieren, nur die Oberfläche pflegen.
+- Vornamen und Kürzel stehen im Code (`model.js`), Konto-IDs in `firestore.rules`. Repo ist privat. Belassen oder auslagern?
+- Branch-Schutz für `main` ist bei privaten Repos nur mit GitHub Pro verfügbar. Bis dahin gilt: nur mergen, wenn die Prüfung grün ist (oder der rote Grund nachweislich nicht am PR liegt).
+- `CLAUDE.md` und `docs/ui-standards.md`, `docs/vorlagen/` ins Repo legen und Abschnitt 1 auf Barista anpassen (eigener PR).
+
+## Bekannte Probleme
+- «Alles löschen» bei aktivem Sync lädt nur die Änderungen der letzten 24 h zurück (Audit 2.2, Brief Schritt 3).
