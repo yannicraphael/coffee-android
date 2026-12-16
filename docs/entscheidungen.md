@@ -1,0 +1,26 @@
+# Entscheidungen
+
+Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
+
+## 2026-12-16
+- **Technik bleibt React + Capacitor** (Audit Entscheid A1). Ein Neubau in Kotlin/Compose brächte keinen sichtbaren Nutzen und kostet Wochen. Die Compose-Vorgaben der Vorlagen werden sinngemäss auf React/CSS übertragen.
+- **4 Tabs, Auswertung in der Bohnen-Seite** (B1). Alles zu einer Bohne an einem Ort, ein Tab weniger.
+- **Rückgängig statt Bestätigung beim Löschen** (C1). Ersetzt den Entscheid vom 2026-10-23. Grund: Mit dem Sync wirkt Löschen auf beide Handys, Rückgängig ist schneller und verzeiht mehr.
+- **Übrige Empfehlungen aus `docs/audit-2026-12.md` freigegeben.** Umsetzung nach `docs/brief-ux-2027.md`.
+- Alte GitHub-Build-Artefakte gelöscht (Speicher voll). APKs liegen weiterhin unter Releases.
+
+## 2026-10-24
+- Zielfenster je Getränk (Ristretto, Lungo), Rezept pro Bohne, Alterungskurve, Vorrat und Sweet Spot, Wiederholbarkeit. Wasser/Härte bewusst nicht.
+
+## 2026-10-23
+- **Bewertung:** Note 1–10, Regler sauer–bitter, Freitext. Geschmacks-Tags gestrichen (der Regler reicht).
+- **Lernen mit der App:** keine Spiele, keine Testfragen. Die App führt, aber nicht dominant. Startvorschlag aus eigenem besten Bezug, ähnlicher Bohne oder Faustregel.
+- **Hinweise richten sich nach dem Ertrag:** An der Barista Touch ist die Zeit der Hebel, der Ertrag der Messwert.
+- **Röstgrad 1–5** wie auf Packungen. Röstdatum ist Pflicht, mit Frische-Hinweis.
+- **Sync:** Firebase (Firestore europe-west6, Login mit E-Mail/Passwort, Registrierung gesperrt). Geteilt: Bohnen, Bezüge, Mühle, Maschine. Kürzel YZ (Yannic) und PG (Paloma).
+- **Bewusst nicht:** Stoppuhr (Maschine läuft über die Zeit), Android-Shortcuts, Wartung.
+- Zweistufig erfassen (erst speichern, später bewerten); Hinweis für den nächsten Bezug übernehmen.
+- Zubereitung: immer Doppelsieb und Tampen; erfasst werden nur WDT und Leveler. Standard Einzeldosis.
+- Sprache Deutsch und Englisch, pro Handy.
+- Theme: hell Latte + Kirschrot, dunkel Espresso-Graphit + Karamell als einziger Akzent.
+- Signierte Release-APK über GitHub Actions, Keystore nur in GitHub Secrets.
