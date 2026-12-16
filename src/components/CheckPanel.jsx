@@ -11,7 +11,7 @@ export default function CheckPanel({ issues, rating, onFix, onOk }) {
       default: return t(`check.${i.type}`, i);
     }
   };
-  const title = issues.every((i) => ['yieldBelowDose', 'ratioOdd', 'doseOdd', 'timeOdd', 'grindJump'].includes(i.type)) ? t('check.titleNumbers') : t('shot.check.title');
+  const title = issues.every((i) => ['yieldUntouched', 'yieldBelowDose', 'ratioOdd', 'doseOdd', 'timeOdd', 'grindJump'].includes(i.type)) ? t('check.titleNumbers') : t('shot.check.title');
   return (
     <div className="check-panel" role="alertdialog" aria-labelledby="check-title" aria-describedby="check-text">
       <div className="check-text">

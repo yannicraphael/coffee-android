@@ -1,9 +1,10 @@
 // Bezug erfassen (oder bearbeiten). Ziel: unter 20 Sekunden, einhändig.
 // Zweistufig: erst Bezug speichern, nach dem Probieren bewerten (die Bewertung hier ist optional).
 // Werte kommen aus dem letzten Bezug derselben Bohne oder aus dem übernommenen Hinweis; Zahlen nur über Stepper.
+// Reihenfolge wie an der Maschine: Vorher (Mahlgrad, Dosis, Temperatur, Zeit), Nachher (Ertrag = Messwert), Bewertung.
+// Der Ertrag ist vorbelegt, gilt aber erst als gewogen, wenn du ihn berührst (yieldTouched).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Stepper from '../components/Stepper.jsx';
-import Chips from '../components/Chips.jsx';
 import RatingPicker from '../components/RatingPicker.jsx';
 import BalanceSlider from '../components/BalanceSlider.jsx';
 import BeanPicker from '../components/BeanPicker.jsx';
@@ -12,13 +13,14 @@ import CheckPanel from '../components/CheckPanel.jsx';
 import InfoLink from '../components/InfoLink.jsx';
 import RateSheet from '../components/RateSheet.jsx';
 import CoachLine from '../components/CoachLine.jsx';
+import PrepSummary from '../components/PrepSummary.jsx';
 import { startText } from '../components/startText.js';
 import ChangeLine from '../components/ChangeLine.jsx';
 import TipList from '../components/TipList.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { DRINKS, MILK_DRINKS, MILK_TYPES } from '../data/model.js';
+import { MILK_DRINKS } from '../data/model.js';
 import { buildPlan } from '../data/plan.js';
 import { batchesOf, checkShot, daysSince, toIso, dialInAdvice, formatRatio, freshness, ratio, roastGroup, tempLabel, yieldWindow } from '../data/coffee.js';
 import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated } from '../data/coach.js';
@@ -80,6 +82,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const [noteOpen, setNoteOpen] = useState(Boolean(editShot?.note));
   const [rateOpen, setRateOpen] = useState(Boolean(editShot && (editShot.rating || editShot.balance != null)));
   const [issues, setIssues] = useState(null); // offene Plausibilitätsfragen
+  const [yieldTouched, setYieldTouched] = useState(Boolean(editShot)); // beim Bearbeiten ist der Ertrag schon gewogen
   const [batchOpen, setBatchOpen] = useState(false);
   const [rating, setRating] = useState(null); // Bezug, der gerade nachträglich bewertet wird
   const [dismissed, setDismissed] = useState({}); // Startvorschläge, die du abgelehnt hast (nur bis zum Neustart)
@@ -87,7 +90,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
   // Neue Bohne wurde angelegt, Formular hat noch keine: übernehmen.
   useEffect(() => {
-    if (!form.beanId && startBean) setForm(templateFor(data, startBean, prefs));
+    if (!form.beanId && startBean) { setForm(templateFor(data, startBean, prefs)); setYieldTouched(false); }
   }, [startBean]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hinweis wurde im Verlauf übernommen, während dieses Formular offen blieb.
@@ -96,6 +99,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   useEffect(() => {
     if (firstNext.current) { firstNext.current = false; return; }
     if (editShot || !prefs?.next) return;
+    if (form.beanId === prefs.next.beanId) setYieldTouched(false);
     setForm((f) => (f.beanId === prefs.next.beanId
       ? { ...templateFor(data, f.beanId, prefs), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }
       : f));
@@ -107,6 +111,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   };
   const chooseBean = (id) => {
     if (editShot) return set('beanId')(id);
+    setYieldTouched(false);
     setForm((f) => ({ ...templateFor(data, id, prefs), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
 
@@ -217,21 +222,28 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     if (!editShot) {
       setRateOpen(false);
+      setYieldTouched(false);
       setCoachOff({ beanId: null, kinds: [] });
       setForm((f) => ({ ...f, rating: null, balance: null, note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
     }
   };
 
   const save = () => {
-    const found = checkShot(form, { recipe: data.recipe, previous });
+    const found = checkShot(form, { recipe: data.recipe, previous, yieldTouched });
     if (found.length) setIssues(found);
     else doSave();
   };
 
   const fix = () => {
     const rateIssue = issues?.some((i) => ['balanceHigh', 'balanceLow'].includes(i.type));
+    const yieldIssue = issues?.some((i) => i.type === 'yieldUntouched');
     setIssues(null);
-    if (rateIssue) {
+    if (yieldIssue) {
+      // Direkt ins Ertragsfeld: Tastatur geht auf, Wert ist markiert, zwei Ziffern genügen.
+      const el = document.getElementById('yield');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus({ preventScroll: true });
+    } else if (rateIssue) {
       setRateOpen(true);
       setTimeout(() => ratingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
     }
@@ -247,10 +259,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
   const resetPlan = () => {
     updatePrefs({ next: null });
+    setYieldTouched(false);
     setForm((f) => ({ ...templateFor(data, f.beanId, { ...prefs, next: null }), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
-
-  const prep = [form.wdt && 'wdt', form.leveler && 'leveler'].filter(Boolean);
 
   return (
     <div className="shot-form">
@@ -275,34 +286,19 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       <CoachLine key={coachItem ? `${coachItem.kind}-${form.beanId}` : 'none'} item={coachItem}
         onDismiss={coachItem && ['plan', 'fresh', 'rate'].includes(coachItem.kind) ? () => hideCoach(coachItem.kind) : null} />
 
-      <section className="field">
-        <Chips scroll label={t('shot.drink')} value={form.drink} onChange={set('drink')} options={DRINKS.map((d) => ({ id: d, label: t(`drink.${d}`) }))} />
-      </section>
+      <PrepSummary form={form} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
 
-      <section className="field grind-field">
+      <div className="phase-label field-label" id="phase-before">{t('shot.before')}</div>
+      <section className="field grind-field" aria-labelledby="phase-before">
         <Stepper id="grind" label={`${t('shot.grind')} · ${grinder?.name || t('shot.grinderFallback')}`} value={form.grind} onChange={set('grind')}
           step={grind.step || 1} min={grind.min ?? 0} max={grind.max ?? 100} />
-        <div className="dosing-row">
-          <Chips label={t('dosing.label')} value={form.dosing} onChange={set('dosing')}
-            options={[{ id: 'single', label: t('dosing.single') }, { id: 'timed', label: t('dosing.timed') }]} />
-        </div>
         {timed && (
           <Stepper id="grindtime" label={t('dosing.time')} value={form.grindTime} onChange={set('grindTime')} step={0.2} min={1} max={40} unit="s" />
         )}
       </section>
 
-      <section className="pair">
-        <Stepper id="dose" label={t('shot.dose')} value={form.dose} onChange={set('dose')} step={0.1} min={5} max={30} unit="g" />
-        <Stepper id="yield" label={t('shot.yield')} value={form.yield} onChange={set('yield')} step={0.5} min={5} max={120} unit="g" />
-      </section>
-
-      <div className={`ratio-line ${inYieldRange ? '' : 'off'}`}>
-        <span>{t('shot.ratio')} <strong>{formatRatio(r)}</strong>{flow ? <> · {t('shot.flow', { v: flow.toLocaleString(locale, { maximumFractionDigits: 1 }) })}</> : null}</span>
-        <span className="muted">{t('shot.window', { drink: t(`drink.${form.drink}`), min: win.min, max: win.max })}</span>
-      </div>
-
       <section className={tempRange ? 'pair' : 'field'}>
-        <Stepper id="time" label={t('shot.time')} value={form.time} onChange={set('time')} step={1} min={5} max={90} unit="s" />
+        <Stepper id="dose" label={t('shot.dose')} value={form.dose} onChange={set('dose')} step={0.1} min={5} max={30} unit="g" />
         {tempRange && (
           <Stepper id="temp" label={t('shot.temp')} value={form.temperature} onChange={set('temperature')} step={1}
             min={tempRange.min} max={tempRange.max} format={(n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')}
@@ -310,21 +306,22 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         )}
       </section>
 
-      <ChangeLine prev={previous} cur={form} />
-
       <section className="field">
-        <div className="field-label">{t('prep.title')}</div>
-        <Chips multiple label={t('prep.title')} value={prep} onChange={(v) => { setIssues(null); setForm((f) => ({ ...f, wdt: v.includes('wdt'), leveler: v.includes('leveler') })); }}
-          options={[{ id: 'wdt', label: t('prep.wdt') }, { id: 'leveler', label: t('prep.leveler') }]} />
+        <Stepper id="time" label={t('shot.time')} value={form.time} onChange={set('time')} step={1} min={5} max={90} unit="s" />
       </section>
 
-      {isMilk && (
-        <section className="field">
-          <div className="field-label">{t('milk.title')}</div>
-          <Chips scroll label={t('milk.title')} value={form.milkType} onChange={set('milkType')} options={MILK_TYPES.map((m) => ({ id: m, label: t(`milk.${m}`) }))} />
-          <Stepper id="milkml" label={t('milk.amount')} value={form.milkMl} onChange={set('milkMl')} step={10} min={20} max={400} unit="ml" />
-        </section>
-      )}
+      <ChangeLine prev={previous} cur={form} />
+
+      <div className="phase-label field-label" id="phase-after">{t('shot.after')}</div>
+      <section className="field" aria-labelledby="phase-after">
+        <Stepper id="yield" label={t('shot.yield')} value={form.yield} onChange={set('yield')} step={0.5} min={5} max={120} unit="g"
+          measure touched={yieldTouched} onTouch={() => setYieldTouched(true)}
+          hint={yieldTouched ? null : t('shot.notWeighed')} />
+        <div className={`ratio-line ${inYieldRange ? '' : 'off'}`}>
+          <span>{t('shot.ratio')} <strong>{formatRatio(r)}</strong>{flow ? <> · {t('shot.flow', { v: flow.toLocaleString(locale, { maximumFractionDigits: 1 }) })}</> : null}</span>
+          <span className="muted">{t('shot.window', { drink: t(`drink.${form.drink}`), min: win.min, max: win.max })}</span>
+        </div>
+      </section>
 
       <section className="field" ref={ratingRef}>
         <button type="button" className="rate-toggle" aria-expanded={rateOpen} onClick={() => setRateOpen((v) => !v)}>

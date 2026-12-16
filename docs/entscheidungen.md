@@ -3,6 +3,12 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **Bezug: Vorher/Nachher und Ertrag als Messwert** (Brief Schritt 5, Audit 2.3, 2.11). Reihenfolge jetzt wie an der Maschine: **Vorher** (Mahlgrad, Dosis + Temperatur, Zeit), **Nachher** (Ertrag, darunter Ratio und Fluss), dann Bewertung und Notiz. Der vorbelegte Ertrag hat einen farbigen Rahmen und «noch nicht gewogen», bis du ihn mit Plus/Minus oder per Tastatur berührst. Ist er beim Speichern unberührt, fragt die Prüfung «Ertrag unverändert 40 g – stimmt das?». «Stimmt so» speichert, «Korrigieren» springt ins Ertragsfeld (Tastatur geht auf).
+  - Beim Bearbeiten eines alten Bezugs gilt der Ertrag als gewogen (kein Rahmen, keine Frage). Nachträgliches Bewerten prüft den Ertrag nicht.
+  - Getränk, Dosierung der Mühle, WDT/Leveler und Milch stehen als **eine Zeile** («Espresso · Einzeldosis · WDT ✎»). Antippen öffnet ein Sheet mit allen Auswahlen.
+  - Abweichung vom Brief: Die **Mahlzeit** (Dosierung «Nach Zeit») bleibt im Vorher-Block unter dem Mahlgrad statt im Sheet, weil sie bei jedem Bezug eingestellt wird.
+  - Damit Mahlgrad, Dosis, Temperatur und Zeit bei 360 × 740 auch mit dem grössten Hinweis (Startvorschlag) ohne Scrollen sichtbar sind: Abstand im Formular 12 px (vorher 14), Plus/Minus im Bezug 52 px hoch (Mahlgrad 56 px), beides über der Mindestgrösse von 48 px.
+  - Rahmenfarbe `--measure` = `--warn` (vorher nur vorbereitet). Unter 340 px Breite stehen die Paare einspaltig.
 - **Bezug-Kopf entschlackt** (Brief Schritt 4, Audit 2.1, 2.4, 2.9). Auf dem Bezug-Bildschirm steht oben nur noch die Bohne als eine Zeile und **höchstens ein Hinweis** (Coach-Zeile). Reihenfolge: übernommener Plan, Startvorschlag, Frische-Warnung (nur «sehr frisch» und «alt»), offene Bewertung, Backup. ✕ blendet einen Hinweis bis zum nächsten Bezug oder zur nächsten Bohne aus. Kopfzeile einzeilig (52 px, ohne «Barista»-Schriftzug), Speichern-Leiste 64 px.
   - Offene Bewertungen erscheinen auf dem Bezug-Bildschirm nur noch 24 Stunden lang, danach nur im Verlauf.
   - Backup-Erinnerung mit Sync nur noch alle 60 Tage («zusätzliche Sicherung»), «Später» schiebt sie dann um 30 Tage (ohne Sync wie bisher 14 bzw. 7 Tage).
