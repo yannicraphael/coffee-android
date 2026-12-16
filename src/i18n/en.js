@@ -223,7 +223,7 @@ export default {
   'beans.varietyPh': 'e.g. Heirloom',
   'beans.process': 'Processing',
   'beans.roastLevel': 'Roast level',
-  'beans.cost': 'about {cost} {cur} per shot',
+  'beans.cost': 'about {money} per shot',
   'process.washed': 'Washed',
   'process.natural': 'Natural',
   'process.honey': 'Honey',

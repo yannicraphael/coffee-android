@@ -10,7 +10,8 @@ import { formatRatio, costPerShot, currentBatch, freshness, roastGroup, tempLabe
 import { balanceKey } from '../components/BalanceSlider.jsx';
 import ChangeLine from '../components/ChangeLine.jsx';
 import { buildPlan } from '../data/plan.js';
-import { joinParts } from '../data/format.js';
+import { joinParts, formatMoney } from '../data/format.js';
+import TrashIcon from '../components/TrashIcon.jsx';
 
 export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, updatePrefs }) {
   const toast = useToast();
@@ -66,7 +67,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
                   <span className="shot-main">
                     {who(s.authorId) && data.people.length > 1 && <span className="who-tag" title={who(s.authorId).name}>{who(s.authorId).initials}</span>}
                     <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}</span>
-                    <span className="shot-meta">
+                    <span className="shot-meta num-line">
                       {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, formatRatio(s.yield / s.dose), `${s.time} s`, t('history.dayN', { n: s.daysSinceRoast ?? '–' })])}
                     </span>
                     {s.balance != null && <span className="shot-tags">{balanceText(s.balance)}</span>}
@@ -82,30 +83,30 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, prefs, upda
       <Sheet open={Boolean(open)} title={t('history.shot')} onClose={close} hideClose={!confirmDelete}
         closeLabel={t('common.keep')}
         footer={open && (confirmDelete ? (
-          <button type="button" className="btn danger" onClick={() => { actions.deleteShot(open.id); close(); toast(t('toast.shotDeleted')); }}>{t('history.deleteForever')}</button>
+          <button type="button" className="btn danger" onClick={() => { actions.deleteShot(open.id); close(); toast(t('toast.shotDeleted')); }}><TrashIcon />{t('history.deleteForever')}</button>
         ) : (
           <>
-            <button type="button" className="btn danger-outline" onClick={() => setConfirmDelete(true)}>{t('common.delete')}</button>
+            <button type="button" className="btn danger-outline" onClick={() => setConfirmDelete(true)}><TrashIcon />{t('common.delete')}</button>
             {!open.rating && <button type="button" className="btn primary" onClick={() => { setRateId(open.id); close(); }}>{t('open.rate')}</button>}
             <button type="button" className={`btn ${open.rating ? 'primary' : ''}`} onClick={() => { close(); onEdit(open); }}>{t('common.edit')}</button>
           </>
         ))}>
         {open && (
           <dl className="detail">
-            <dt>{t('detail.when')}</dt><dd>{new Date(open.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
+            <dt>{t('detail.when')}</dt><dd className="num-line">{new Date(open.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
             {who(open.authorId) && (<><dt>{t('detail.by')}</dt><dd>{who(open.authorId).name} ({who(open.authorId).initials})</dd></>)}
             <dt>{t('detail.bean')}</dt><dd>{beans[open.beanId]?.name || '–'}</dd>
-            <dt>{t('detail.sinceRoast')}</dt><dd>{open.daysSinceRoast ?? '–'}{openLevel ? ` (${t(`fresh.${openLevel}.label`)})` : ''}</dd>
+            <dt>{t('detail.sinceRoast')}</dt><dd className="num-line">{open.daysSinceRoast ?? '–'}{openLevel ? ` (${t(`fresh.${openLevel}.label`)})` : ''}</dd>
             <dt>{t('detail.drink')}</dt><dd>{t(`drink.${open.drink}`)}</dd>
             <dt>{t('detail.grinder')}</dt><dd>{devices[open.grinderId]?.name || '–'}, {t('detail.grindN', { n: open.grind })}</dd>
             <dt>{t('detail.machine')}</dt><dd>{devices[open.machineId]?.name || '–'}, {t('detail.tempN', { t: tempLabel(open.temperature, t) })}</dd>
-            <dt>{t('detail.doseYield')}</dt><dd>{open.dose} g → {open.yield} g ({formatRatio(open.yield / open.dose)})</dd>
-            <dt>{t('detail.time')}</dt><dd>{open.time} s</dd>
-            {open.dosing === 'timed' && open.grindTime != null && (<><dt>{t('detail.grindTime')}</dt><dd>{Number(open.grindTime).toFixed(1)} s</dd></>)}
+            <dt>{t('detail.doseYield')}</dt><dd className="num">{open.dose} g → {open.yield} g ({formatRatio(open.yield / open.dose)})</dd>
+            <dt>{t('detail.time')}</dt><dd className="num">{open.time} s</dd>
+            {open.dosing === 'timed' && open.grindTime != null && (<><dt>{t('detail.grindTime')}</dt><dd className="num">{Number(open.grindTime).toFixed(1)} s</dd></>)}
             {(open.wdt != null || open.leveler != null) && (<><dt>{t('detail.prep')}</dt><dd>{[open.wdt && t('prep.wdt'), open.leveler && t('prep.leveler')].filter(Boolean).join(', ') || t('detail.none')}</dd></>)}
             {open.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${open.milkType}`)}{open.milkMl ? `, ${open.milkMl} ml` : ''}</dd></>)}
-            {(() => { const c = costPerShot((beans[open.beanId]?.batches || []).find((b) => b.id === open.batchId) || currentBatch(beans[open.beanId]), open.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd>{c.toFixed(2)} {data.currency}</dd></>) : null; })()}
-            <dt>{t('detail.rating')}</dt><dd>{open.rating ? `${open.rating} / 10` : t('open.chip')}</dd>
+            {(() => { const c = costPerShot((beans[open.beanId]?.batches || []).find((b) => b.id === open.batchId) || currentBatch(beans[open.beanId]), open.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd className="num">{formatMoney(c, data.currency)}</dd></>) : null; })()}
+            <dt>{t('detail.rating')}</dt><dd className={open.rating ? 'num' : undefined}>{open.rating ? `${open.rating} / 10` : t('open.chip')}</dd>
             {open.balance != null && (<><dt>{t('balance.title')}</dt><dd>{t(`balance.${balanceKey(open.balance)}`)}</dd></>)}
             {open.note && (<><dt>{t('detail.note')}</dt><dd>{open.note}</dd></>)}
           </dl>

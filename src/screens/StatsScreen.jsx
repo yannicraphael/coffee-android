@@ -54,8 +54,8 @@ export default function StatsScreen({ data, goTo }) {
             <li key={s.id} className={i === 0 ? 'first' : ''}>
               <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)}`}>{s.rating}</span>
               <span className="shot-main">
-                <span className="shot-title">{joinParts([t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}</span>
-                <span className="shot-meta">
+                <span className="shot-title num-line">{joinParts([t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}</span>
+                <span className="shot-meta num-line">
                   {joinParts([formatRatio(s.yield / s.dose), t('history.dayN', { n: s.daysSinceRoast }), tempLabel(s.temperature, t), t(`drink.${s.drink}`)])}
                   {s.balance != null ? ` · ${t(`balance.${balanceKey(s.balance)}`)}` : ''}
                 </span>

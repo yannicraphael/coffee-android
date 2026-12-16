@@ -40,7 +40,7 @@ export const knowledgeDe = {
           'Temperatur',
         ]],
         ['rule', 'Ändere beim Einstellen immer nur eine Sache und notiere sie. Genau dafür ist das Erfassen in der Barista-App da.'],
-        ['fact', 'Geschmack ist keine Frage von „richtig“ oder „falsch“. Die Zahlen in diesem Wissensbereich führen dich in die Nähe eines guten Ergebnisses. Das letzte Stück entscheidet dein Gaumen.'],
+        ['fact', 'Geschmack ist keine Frage von «richtig» oder «falsch». Die Zahlen in diesem Wissensbereich führen dich in die Nähe eines guten Ergebnisses. Das letzte Stück entscheidet dein Gaumen.'],
       ],
     },
     {
@@ -93,7 +93,7 @@ export const knowledgeDe = {
       minutes: 5,
       blocks: [
         ['h', 'Was beim Rösten passiert'],
-        ['p', 'Grüne Bohnen schmecken grasig. Beim Rösten bräunen sie, verlieren Wasser (etwa 12 bis 20 Prozent Gewicht) und bilden Aromen. Die Bohne knackt zweimal: Beim ersten „Crack“ (um die 195 °C) beginnt die helle bis mittlere Röstung, beim zweiten (um die 225 °C) wird es dunkel.'],
+        ['p', 'Grüne Bohnen schmecken grasig. Beim Rösten bräunen sie, verlieren Wasser (etwa 12 bis 20 Prozent Gewicht) und bilden Aromen. Die Bohne knackt zweimal: Beim ersten «Crack» (um die 195 °C) beginnt die helle bis mittlere Röstung, beim zweiten (um die 225 °C) wird es dunkel.'],
         ['table', {
           head: ['Grad', 'Geschmack', 'Eignung'],
           rows: [
@@ -115,7 +115,7 @@ export const knowledgeDe = {
           'Einfrieren geht: in Portionen luftdicht einfrieren, nur einmal auftauen, Beutel erst öffnen wenn er Zimmertemperatur hat',
         ]],
         ['device', 'In der App siehst du pro Bohne die Tage seit der Röstung und einen Frischehinweis.'],
-        ['tip', 'Kaufe kleine Mengen (250 g) von einer Röstung und notiere das Röstdatum. Die Auswertung „Mahlgrad nach Tagen seit Röstung“ zeigt dir dann dein Muster.'],
+        ['tip', 'Kaufe kleine Mengen (250 g) von einer Röstung und notiere das Röstdatum. Die Auswertung «Mahlgrad nach Tagen seit Röstung» zeigt dir dann dein Muster.'],
       ],
     },
     {
@@ -137,7 +137,7 @@ export const knowledgeDe = {
         ['tip', 'Frag deinen Wasserversorger nach der Härte oder miss mit einem Teststreifen. Viele Leitungswässer sind für Espresso zu hart. Gefilterte Wässer mit Härtemessung sind meist besser als stilles Mineralwasser.'],
         ['device', 'Die Sage-Maschine meldet, wann entkalkt werden muss. Ein passender Wasserfilter im Tank verlängert diese Abstände. Folge der Anleitung beim Härteeinstellen.'],
         ['warn', 'Destilliertes oder Umkehrosmose-Wasser ohne Aufhärtung ergibt schlechten Kaffee und kann bei manchen Maschinen die Sensoren verwirren.'],
-        ['rule', 'Wenn der Kaffee trotz gutem Dial-in „leer“ oder sauer bleibt, lohnt ein Test mit einem anderen Wasser. Das ist oft der unterschätzte Hebel.'],
+        ['rule', 'Wenn der Kaffee trotz gutem Dial-in «leer» oder sauer bleibt, lohnt ein Test mit einem anderen Wasser. Das ist oft der unterschätzte Hebel.'],
       ],
     },
     {
@@ -348,7 +348,7 @@ export const knowledgeDe = {
       blocks: [
         ['p', 'Um besser einzustellen, hilft eine Sprache für das, was du schmeckst. Probiere bewusst, nicht nebenbei.'],
         ['ul', [
-          'Säure: lebendig, frisch wie Zitrus oder Beeren. Gute Säure ist erwünscht, sie ist nicht „sauer“.',
+          'Säure: lebendig, frisch wie Zitrus oder Beeren. Gute Säure ist erwünscht, sie ist nicht «sauer».',
           'Sauer: scharf, spitz, unreif, mit Beigeschmack nach Essig oder Salz. Das ist ein Zeichen für Unterextraktion.',
           'Süsse: rund, Karamell, Honig, Zucker. Der Kern eines guten Shots.',
           'Bitterkeit: ein bisschen ist normal und schön (Schokolade). Zu viel ist trocken, aschig.',
@@ -363,8 +363,8 @@ export const knowledgeDe = {
           'Immer dasselbe Gefäss und dieselbe Menge',
           'Aufschreiben: eine Note von 1 bis 10 und passende Tags',
         ]],
-        ['device', 'Die App prüft, ob Note und Tags zusammenpassen, z. B. wenn du „sauer“ wählst und eine hohe Note gibst. Das soll dich nur erinnern, es hindert dich nicht.'],
-        ['tip', 'Das „Coffee Taster’s Flavor Wheel“ der SCA hilft bei der Wortsuche: von der Mitte (z. B. fruchtig) zum Aussenrand (Blaubeere, Zitrone).'],
+        ['device', 'Die App prüft, ob Note und Tags zusammenpassen, z. B. wenn du «sauer» wählst und eine hohe Note gibst. Das soll dich nur erinnern, es hindert dich nicht.'],
+        ['tip', 'Das «Coffee Taster’s Flavor Wheel» der SCA hilft bei der Wortsuche: von der Mitte (z. B. fruchtig) zum Aussenrand (Blaubeere, Zitrone).'],
       ],
     },
     {

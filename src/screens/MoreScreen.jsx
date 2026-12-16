@@ -10,6 +10,7 @@ import { daysSince, toIso } from '../data/coffee.js';
 import SyncSection from '../components/SyncSection.jsx';
 import { backupFileName, parseBackupJson, toBackupJson, toShotsCsv } from '../data/exportImport.js';
 import { copyText, readFileAsText, saveFile } from '../platform/files.js';
+import TrashIcon from '../components/TrashIcon.jsx';
 
 const KINDS = ['grinder', 'machine', 'basket'];
 
@@ -170,10 +171,10 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, goTo,
           {syncActive ? null : confirmReset ? (
             <>
               <button type="button" className="btn" onClick={() => setConfirmReset(false)}>{t('common.cancel')}</button>
-              <button type="button" className="btn danger" onClick={() => { actions.resetAll(t); setConfirmReset(false); toast(t('toast.allDeleted')); }}>{t('more.reallyDelete')}</button>
+              <button type="button" className="btn danger" onClick={() => { actions.resetAll(t); setConfirmReset(false); toast(t('toast.allDeleted')); }}><TrashIcon />{t('more.reallyDelete')}</button>
             </>
           ) : (
-            <button type="button" className="btn ghost danger-text" onClick={() => setConfirmReset(true)}>{t('more.deleteAll')}</button>
+            <button type="button" className="btn ghost danger-text" onClick={() => setConfirmReset(true)}><TrashIcon />{t('more.deleteAll')}</button>
           )}
         </div>
         {syncActive && <p className="muted small">{t('more.deleteAllSync')}</p>}
