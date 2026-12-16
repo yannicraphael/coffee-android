@@ -1,5 +1,6 @@
-// Zweiter Schritt der Erfassung: Bezug nach dem Probieren bewerten (Regler, Note, Tags, Notiz)
+// Zweiter Schritt der Erfassung: Bezug nach dem Probieren bewerten (Regler, Note, Notiz)
 // und den Hinweis für den nächsten Bezug sehen und übernehmen.
+// Speichern geht, sobald Regler ODER Note gesetzt ist (Audit 2.13): fürs Einstellen zählt der Regler mehr als die Note.
 import { useEffect, useState } from 'react';
 import Sheet from './Sheet.jsx';
 import RatingPicker from './RatingPicker.jsx';
@@ -8,7 +9,7 @@ import CheckPanel from './CheckPanel.jsx';
 import TipList from './TipList.jsx';
 import InfoLink from './InfoLink.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { checkShot, dialInAdvice } from '../data/coffee.js';
+import { checkShot, dialInAdvice, isRated } from '../data/coffee.js';
 
 export default function RateSheet({ shot, data, previous, onClose, onSave, onPlan, goTo }) {
   const { t } = useI18n();
@@ -26,8 +27,9 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
   const tips = shot ? dialInAdvice({ balance: form.balance, drink: shot.drink, time: shot.time, dose: shot.dose, out: shot.yield, recipe: data.recipe, temperature: shot.temperature, tempRange }) : [];
   const actionable = tips.find((x) => x.action);
 
+  const ready = isRated(form);
   const save = () => {
-    if (!form.rating) return;
+    if (!ready) return;
     const found = checkShot({ ...shot, ...form }, { recipe: data.recipe, previous }).filter((i) => ['highNeg', 'lowPos', 'balanceTag', 'balanceHigh'].includes(i.type));
     if (found.length && !issues) return setIssues(found);
     onSave(form, actionable);
@@ -36,13 +38,13 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
   return (
     <Sheet open={Boolean(shot)} title={t('rate.title')} onClose={onClose}
       footer={issues ? null : (
-        <button type="button" className={`btn primary big ${form.rating ? '' : 'pending'}`} disabled={!form.rating} onClick={save}>
-          {form.rating ? t('rate.save') : t('shot.ratingMissing')}
+        <button type="button" className={`btn primary big ${ready ? '' : 'pending'}`} disabled={!ready} onClick={save}>
+          {ready ? t('rate.save') : t('rate.missing')}
         </button>
       )}>
       {shot && (
         <div className="form">
-          <p className="muted small">{t('rate.hint')}</p>
+          <p className="muted small">{t('rate.hint')} {t('rate.needOne')}</p>
           <div className="field-label">{t('balance.title')} <InfoLink goTo={goTo} chapter="troubleshooting" label={t('knowledge.why')} /></div>
           <BalanceSlider value={form.balance} onChange={set('balance')} />
           <div className="field-label">{t('shot.rating')}</div>

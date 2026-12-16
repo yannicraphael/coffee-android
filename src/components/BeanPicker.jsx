@@ -13,13 +13,14 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
   const bean = beans.find((b) => b.id === value);
   const days = batch ? daysSince(batch.roastDate, at) : null;
   const level = freshness(days, roastGroup(bean?.roastLevel));
+  const unknown = Boolean(batch) && !batch.roastDate; // Röstdatum unbekannt
 
   return (
     <>
-      <BeanLine bean={bean} days={days} level={level} onOpen={() => setOpen(true)} />
+      <BeanLine bean={bean} days={days} level={level} unknown={unknown} onOpen={() => setOpen(true)} />
 
       <Sheet open={open} title={t('shot.pickBean')} onClose={() => setOpen(false)}>
-        {bean && (level || info.length > 0 || note) && (
+        {bean && (level || unknown || info.length > 0 || note) && (
           <div className="bean-info">
             <p className="bean-info-name">{bean.name}</p>
             {level && (
@@ -28,6 +29,7 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
                 <span><strong>{t('common.days', { n: days })}</strong> {t('shot.sinceRoast')} · {t(`fresh.${level}.label`)}</span>
               </p>
             )}
+            {unknown && <p className="bean-info-note">{t('bean.roastUnknown')}</p>}
             {info.map((line) => <p key={line} className="bean-info-note">{line}</p>)}
             {note && <p className="bean-info-note">{note}</p>}
           </div>

@@ -18,7 +18,7 @@ export function prepParts(form, t) {
   return parts;
 }
 
-export default function PrepSummary({ form, onChange }) {
+export default function PrepSummary({ form, onChange, idPrefix = '' }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const isMilk = MILK_DRINKS.includes(form.drink);
@@ -44,7 +44,7 @@ export default function PrepSummary({ form, onChange }) {
               <div className="field-label">{t('milk.title')}</div>
               <Chips label={t('milk.title')} value={form.milkType} onChange={(milkType) => onChange({ milkType })}
                 options={MILK_TYPES.map((m) => ({ id: m, label: t(`milk.${m}`) }))} />
-              <Stepper id="milkml" label={t('milk.amount')} value={form.milkMl} onChange={(milkMl) => onChange({ milkMl })} step={10} min={20} max={400} unit="ml" />
+              <Stepper id={`${idPrefix}milkml`} label={t('milk.amount')} value={form.milkMl} onChange={(milkMl) => onChange({ milkMl })} step={10} min={20} max={400} unit="ml" />
             </div>
           )}
           <div className="field">

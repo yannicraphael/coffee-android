@@ -1,5 +1,5 @@
 // Bohnen-Seite, Bohnenliste und Verlauf: reine Hilfsfunktionen (ohne Oberfläche, mit Tests).
-import { currentBatch } from './coffee.js';
+import { batchesOf, currentBatch, isRated } from './coffee.js';
 
 // Zeitpunkt des letzten Bezugs einer Bohne (0 = noch nie).
 export function lastUse(shots, beanId) {
@@ -26,14 +26,13 @@ export function topShots(shots, n = 3) {
   return shots.filter((s) => s.rating).sort((a, b) => b.rating - a.rating || b.createdAt - a.createdAt).slice(0, n);
 }
 
-// Eigene, noch nicht bewertete Bezüge für «Noch bewerten», neueste zuerst.
+// Eigene, noch nicht bewertete Bezüge (weder Note noch Regler) für «Noch bewerten», neueste zuerst.
 export function openToRate(shots, me) {
-  return shots.filter((s) => !s.rating && s.authorId === me).sort((a, b) => b.createdAt - a.createdAt);
+  return shots.filter((s) => !isRated(s) && s.authorId === me).sort((a, b) => b.createdAt - a.createdAt);
 }
 
 // Röstungen einer Bohne mit Anzahl Bezüge, jüngste zuerst.
 export function roastsWithCounts(bean, shots) {
-  return [...(bean?.batches || [])]
-    .sort((a, b) => String(b.roastDate).localeCompare(String(a.roastDate)))
+  return batchesOf(bean)
     .map((b) => ({ ...b, shots: shots.filter((s) => s.batchId === b.id).length }));
 }

@@ -3,6 +3,12 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **Bewerten und Röstdatum** (Brief Schritt 10, Audit 2.12, 2.13, Röstdatum «unbekannt»).
+  - **Bewerten mit Regler oder Note:** «Bewertung speichern» geht, sobald der Regler sauer–bitter **oder** die Note gesetzt ist. Ein Bezug nur mit Regler gilt als bewertet (nicht mehr unter «Noch bewerten»), im Verlauf steht statt der Note «–». Ohne Regler gibt es wie bisher keinen Hinweis für den nächsten Bezug.
+  - **Formular bleibt beim Tab-Wechsel:** Das Bezug-Formular bleibt geladen, auch beim Wechsel zu Verlauf, Bohnen und Mehr. Ein angefangenes **Bearbeiten** bleibt ebenfalls offen, bis du speicherst oder abbrichst; das neue Formular wartet daneben. Darum keine Rückfrage beim Verlassen nötig. Nur «Als Start verwenden» und eine neu angelegte Bohne laden ausdrücklich eine Bohne ins neue Formular.
+  - **Röstdatum «unbekannt»:** Pflicht bleibt, aber neben dem Datum gibt es den Schalter «Röstdatum unbekannt» (Formular und «+ Neue Röstung»). Dann: kein Frische-Hinweis, beim Bezug «ohne Datum», Bezüge nicht in der Mahlgrad-Kurve. Eine Röstung ohne Datum zählt nach dem Tag, an dem sie erfasst wurde.
+  - **Schema 7:** Röstung ohne Datum = `roastDate: null`. Die Migration ändert bestehende Daten nicht (Test: kompletter Schema-6-Stand bleibt gleich); nur leere Daten werden zu `null`, und eine Bohne ganz ohne Röstung bekommt eine Röstung «unbekannt».
+  - **Beide Handys gleichzeitig aktualisieren.** Ein alter Build zeigt eine Röstung ohne Datum als «Invalid Date» und verlangt beim Bearbeiten ein Datum. Abstürzen sollte er nicht.
 - **4 Tabs und Bohnen-Seite** (Brief Schritt 9, Entscheid B1, Audit 2.8, 2.16, 2.17).
   - Der Tab «Auswertung» ist weg. Alles daraus steht auf der neuen **Bohnen-Seite** (Bohne antippen): Frische mit Sweet Spot «bis ca.», Vorrat, Rezept mit «Als Start verwenden», bestes Ergebnis und Top 3, Mahlgrad über Ruhezeit, Wiederholbarkeit, Tendenzen, Röstungen mit «+ Neue Röstung». Filter «Ich · Beide».
   - Die Seite ist zum **Lesen**. Ändern nur über «Bearbeiten» oben rechts (Formular-Sheet, ohne Bohnenprofil). Rezept speichern, ersetzen und entfernen sitzt jetzt auf der Seite statt im Formular. Zurücktaste schliesst die Seite.

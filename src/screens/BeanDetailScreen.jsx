@@ -36,6 +36,8 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const own = useMemo(() => data.shots.filter((s) => s.beanId === bean.id), [data.shots, bean.id]);
   const shots = filterShots(own, { person });
   const rated = shots.filter((s) => s.rating);
+  // Mahlgrad-Kurve: nur Bezüge mit bekanntem Röstdatum (ohne Datum keine Tage seit Röstung).
+  const charted = rated.filter((s) => s.daysSinceRoast != null);
   const top = topShots(shots);
   const best = bestShot(own); // fürs Rezept zählen alle Bezüge, unabhängig vom Filter
   const rec = bean.recipe;
@@ -71,6 +73,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
             <span className="num-line">{joinParts([t('common.days', { n: days }), t(`fresh.${level}.label`), freshExtra])}</span>
           </p>
         )}
+        {cur && !cur.roastDate && !bean.archived && <p className="muted">{t('bean.roastUnknown')}</p>}
         <p className="num-line">{joinParts([stock && t('stock.lineLeft', { left: stock.left }), t('beans.shots', { n: own.length })])}</p>
         {(bean.roaster || bean.origin || bean.process) && (
           <p className="muted small">{joinParts([bean.roaster, bean.origin, bean.process && t(`process.${bean.process}`)])}</p>
@@ -141,7 +144,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
 
           <section className="card">
             <h3 className="card-title">{t('bean.grindTitle')}</h3>
-            {rated.length >= 2 ? <GrindChart shots={rated} /> : <p className="muted">{t('bean.needTwo')}</p>}
+            {charted.length >= 2 ? <GrindChart shots={charted} /> : <p className="muted">{t(rated.length >= 2 ? 'bean.chartNoDate' : 'bean.needTwo')}</p>}
             <p className="rule-note"><span className="tag-rule">{t('common.ruleOfThumb')}</span> {t('bean.rule')}</p>
           </section>
 
@@ -156,7 +159,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         <ul className="roast-list">
           {roasts.map((r) => (
             <li key={r.id} className="num-line">
-              {joinParts([parseDate(r.roastDate).toLocaleDateString(locale), t('beans.shots', { n: r.shots }), r.id === cur?.id && t('bean.current')])}
+              {joinParts([r.roastDate ? parseDate(r.roastDate).toLocaleDateString(locale) : t('bean.roastUnknown'), t('beans.shots', { n: r.shots }), r.id === cur?.id && t('bean.current')])}
             </li>
           ))}
         </ul>

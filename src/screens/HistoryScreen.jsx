@@ -6,7 +6,7 @@ import RateSheet from '../components/RateSheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { formatRatio, costPerShot, currentBatch, freshness, roastGroup, tempLabel } from '../data/coffee.js';
+import { formatRatio, costPerShot, currentBatch, freshness, isRated, roastGroup, tempLabel } from '../data/coffee.js';
 import { balanceKey } from '../components/BalanceSlider.jsx';
 import ChangeLine from '../components/ChangeLine.jsx';
 import { buildPlan } from '../data/plan.js';
@@ -96,7 +96,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
             {g.shots.map((s) => (
               <li key={s.id}>
                 <button type="button" className="shot-row" onClick={() => setOpenId(s.id)}>
-                  <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)} ${s.rating ? '' : 'open'}`}>{s.rating || '?'}</span>
+                  <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)} ${isRated(s) ? '' : 'open'}`}>{s.rating || (isRated(s) ? '–' : '?')}</span>
                   <span className="shot-main">
                     {who(s.authorId) && data.people.length > 1 && <span className="who-tag" title={who(s.authorId).name}>{who(s.authorId).initials}</span>}
                     <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}</span>
@@ -104,7 +104,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
                       {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, formatRatio(s.yield / s.dose), `${s.time} s`, t('history.dayN', { n: s.daysSinceRoast ?? '–' })])}
                     </span>
                     {s.balance != null && <span className="shot-tags">{balanceText(s.balance)}</span>}
-                    {!s.rating && <span className="open-chip">{t('open.chip')}</span>}
+                    {!isRated(s) && <span className="open-chip">{t('open.chip')}</span>}
                   </span>
                 </button>
               </li>
@@ -118,8 +118,8 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
         footer={open && (
           <>
             <button type="button" className="btn danger-outline" onClick={() => { actions.deleteShot(open.id); close(); }}><TrashIcon />{t('common.delete')}</button>
-            {!open.rating && <button type="button" className="btn primary" onClick={() => { setRateId(open.id); close(); }}>{t('open.rate')}</button>}
-            <button type="button" className={`btn ${open.rating ? 'primary' : ''}`} onClick={() => { close(); onEdit(open); }}>{t('common.edit')}</button>
+            {!isRated(open) && <button type="button" className="btn primary" onClick={() => { setRateId(open.id); close(); }}>{t('open.rate')}</button>}
+            <button type="button" className={`btn ${isRated(open) ? 'primary' : ''}`} onClick={() => { close(); onEdit(open); }}>{t('common.edit')}</button>
           </>
         )}>
         {open && (
@@ -137,7 +137,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
             {(open.wdt != null || open.leveler != null) && (<><dt>{t('detail.prep')}</dt><dd>{[open.wdt && t('prep.wdt'), open.leveler && t('prep.leveler')].filter(Boolean).join(', ') || t('detail.none')}</dd></>)}
             {open.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${open.milkType}`)}{open.milkMl ? `, ${open.milkMl} ml` : ''}</dd></>)}
             {(() => { const c = costPerShot((beans[open.beanId]?.batches || []).find((b) => b.id === open.batchId) || currentBatch(beans[open.beanId]), open.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd className="num">{formatMoney(c, data.currency)}</dd></>) : null; })()}
-            <dt>{t('detail.rating')}</dt><dd className={open.rating ? 'num' : undefined}>{open.rating ? `${open.rating} / 10` : t('open.chip')}</dd>
+            <dt>{t('detail.rating')}</dt><dd className={open.rating ? 'num' : undefined}>{open.rating ? `${open.rating} / 10` : isRated(open) ? t('detail.noScore') : t('open.chip')}</dd>
             {open.balance != null && (<><dt>{t('balance.title')}</dt><dd>{t(`balance.${balanceKey(open.balance)}`)}</dd></>)}
             {open.note && (<><dt>{t('detail.note')}</dt><dd>{open.note}</dd></>)}
           </dl>

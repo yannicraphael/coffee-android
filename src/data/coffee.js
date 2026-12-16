@@ -18,9 +18,22 @@ export function todayIso() {
 }
 
 // Eine Bohne (Produkt, z. B. "Milano" von Rast) hat mehrere Röstungen (Packungen) mit je eigenem Röstdatum.
-// Aktuell ist die Röstung mit dem jüngsten Röstdatum.
+// Aktuell ist die Röstung mit dem jüngsten Röstdatum. Röstdatum unbekannt (roastDate null, Schema 7):
+// dann zählt der Tag, an dem die Röstung erfasst wurde.
+const batchKey = (b) => b?.roastDate || (b?.createdAt ? toIso(new Date(b.createdAt)) : '');
 export function batchesOf(bean) {
-  return [...(bean?.batches || [])].sort((a, b) => String(b.roastDate).localeCompare(String(a.roastDate)));
+  return [...(bean?.batches || [])].sort((a, b) => batchKey(b).localeCompare(batchKey(a)) || (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+// Röstdatum bekannt? Ohne Datum gibt es keinen Frische-Hinweis und keinen Punkt in der Mahlgrad-Kurve.
+export function roastKnown(batch) {
+  return Boolean(batch?.roastDate);
+}
+
+// Bewertet ist ein Bezug, sobald Note ODER Regler (sauer bis bitter) gesetzt ist.
+// Der Regler allein genügt, weil nur er den Hinweis für den nächsten Bezug auslöst.
+export function isRated(shot) {
+  return Boolean(shot) && (Boolean(shot.rating) || (shot.balance != null && shot.balance !== ''));
 }
 
 export function currentBatch(bean) {

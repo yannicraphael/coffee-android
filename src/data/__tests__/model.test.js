@@ -33,6 +33,57 @@ describe('migrate', () => {
   });
 });
 
+describe('Schema 7: Röstdatum «unbekannt»', () => {
+  // Ein vollständiger Datenstand aus Schema 6, wie er heute auf den Handys liegt.
+  const schema6 = () => {
+    const demo = demoData(t, new Date(2026, 11, 16));
+    return {
+      ...emptyData(t),
+      schemaVersion: 6,
+      beans: demo.beans.map((b, i) => ({ ...b, demo: false, roastLevel: 3, origin: 'Brasilien', process: 'natural', recipe: i ? { grind: 13, temperature: 2, time: 27, dose: 18, yield: 43, savedAt: 7 } : undefined, batches: b.batches.map((x) => ({ ...x, price: 18.5, grams: 250 })) })),
+      shots: demo.shots.map((s) => ({ ...s, demo: false, dosing: 'single', wdt: true, leveler: false, ratedAt: 9, extraFeld: 'bleibt' })),
+      recipe: { dose: 18.5, yieldMin: 37, yieldMax: 46, time: 26, timeTolerance: 3 },
+      currency: 'EUR',
+      lastBeanId: 'demo_bean_b',
+      tombstones: { beans: { alt: 5 }, shots: { weg: 6 }, devices: {} },
+      metaUpdatedAt: 1234,
+      unbekannt: { x: 1 },
+    };
+  };
+
+  it('Daten aus Schema 6 bleiben vollständig und unverändert', () => {
+    const before = schema6();
+    const after = migrate(JSON.parse(JSON.stringify(before)));
+    expect(SCHEMA_VERSION).toBe(7);
+    expect(after.schemaVersion).toBe(7);
+    const { schemaVersion: _a, ...restAfter } = after;
+    const { schemaVersion: _b, ...restBefore } = JSON.parse(JSON.stringify(before));
+    expect(restAfter).toEqual(restBefore);
+  });
+
+  it('ist wiederholbar (zweimal migrieren ändert nichts mehr)', () => {
+    const once = migrate(schema6());
+    expect(migrate(JSON.parse(JSON.stringify(once)))).toEqual(once);
+  });
+
+  it('macht leere Röstdaten zu «unbekannt» und entfernt deren Tage seit Röstung', () => {
+    const d = migrate({
+      schemaVersion: 6,
+      beans: [{ id: 'b', name: 'Geschenk', batches: [{ id: 'x', roastDate: '', createdAt: 1 }] }],
+      shots: [{ id: 's', beanId: 'b', batchId: 'x', daysSinceRoast: 12, grind: 14, rating: 8 }],
+    });
+    expect(d.beans[0].batches[0].roastDate).toBeNull();
+    expect(d.shots[0].daysSinceRoast).toBeNull();
+    expect(d.shots[0]).toMatchObject({ grind: 14, rating: 8, batchId: 'x' });
+  });
+
+  it('gibt einer Bohne ohne Röstung eine Röstung mit unbekanntem Datum', () => {
+    const d = migrate({ beans: [{ id: 'b1', name: 'Alt', createdAt: 3 }], shots: [{ id: 's1', beanId: 'b1' }] });
+    expect(d.beans[0].batches).toEqual([{ id: 'batch_b1', roastDate: null, createdAt: 3 }]);
+    expect(d.shots[0].batchId).toBe('batch_b1');
+  });
+});
+
 describe('Beispieldaten', () => {
   it('enthalten bewertete und einen unbewerteten Bezug', () => {
     const { shots } = demoData(t);

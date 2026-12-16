@@ -1,6 +1,7 @@
 // Datum eintippen (TT.MM.JJJJ, nur Ziffern nötig, Trennzeichen setzt das Feld selbst)
 // oder über den Kalender-Knopf wählen. Gibt das Datum als ISO-Text (JJJJ-MM-TT) zurück,
 // solange es unvollständig oder ungültig ist einen leeren Text.
+// Mit onUnknown (nur Röstdatum): Schalter «Datum unbekannt». Dann ist das Feld ausgeblendet und unknown = true.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 import { toIso } from '../data/coffee.js';
@@ -33,7 +34,7 @@ function textToIso(text) {
   return toIso(date);
 }
 
-export default function DateField({ id, value, onChange, max, showToday = true }) {
+export default function DateField({ id, value, onChange, max, showToday = true, unknown = false, onUnknown = null }) {
   const { t, lang } = useI18n();
   const sep = sepFor(lang);
   const inputRef = useRef(null);
@@ -86,6 +87,21 @@ export default function DateField({ id, value, onChange, max, showToday = true }
 
   const complete = text.replace(/\D/g, '').length >= 8;
   const invalid = (touched || complete) && text && !textToIso(text);
+  const unknownSwitch = onUnknown && (
+    <button type="button" role="switch" aria-checked={unknown} className={`date-unknown ${unknown ? 'on' : ''}`}
+      onClick={() => { setTouched(false); onUnknown(!unknown); }}>
+      <span className="date-unknown-box" aria-hidden="true">{unknown ? '✓' : ''}</span>
+      <span>{t('date.unknown')}</span>
+    </button>
+  );
+  if (unknown) {
+    return (
+      <div className="date-field">
+        {unknownSwitch}
+        <p className="muted small date-unknown-note">{t('date.unknownNote')}</p>
+      </div>
+    );
+  }
   return (
     <div className="date-field">
       <div className="date-row">
@@ -108,6 +124,7 @@ export default function DateField({ id, value, onChange, max, showToday = true }
         </label>
       </div>
       {invalid && <div className="field-error">{t('date.invalid')}</div>}
+      {unknownSwitch}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 // Bohnen verwalten. Eine Bohne (Produkt, z. B. "Milano" von Rast) hat mehrere Röstungen mit je eigenem
-// Röstdatum. Das Röstdatum ist Pflicht, weil es Frische-Hinweis und Auswertung steuert.
+// Röstdatum. Das Röstdatum ist Pflicht, weil es Frische-Hinweis und Auswertung steuert, ausser man wählt
+// ausdrücklich «Datum unbekannt» (roastUnknown im Formular, roastDate null in den Daten).
 // Liste nach letzter Nutzung. Antippen öffnet die Bohnen-Seite (Lesen), dort «Bearbeiten» öffnet das Formular.
 import { useEffect, useState } from 'react';
 import Sheet from '../components/Sheet.jsx';
@@ -52,34 +53,39 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const countBatch = (id) => data.shots.filter((s) => s.batchId === id).length;
 
   const close = () => { setEditing(null); setIgnoreDupe(false); setDetailsOpen(false); };
-  const openEdit = (b) => { setEditing({ ...b, batches: batchesOf(b).map((x) => ({ ...x })) }); setIgnoreDupe(false); };
-  const batchesValid = editing && editing.batches.length > 0 && editing.batches.every((b) => b.roastDate);
+  const openEdit = (b) => { setEditing({ ...b, batches: batchesOf(b).map((x) => ({ ...x, roastUnknown: !x.roastDate })) }); setIgnoreDupe(false); };
+  // Formular → Daten: «unbekannt» wird zu roastDate null, das Hilfsfeld roastUnknown fällt weg.
+  const cleanBatch = ({ roastUnknown, ...x }) => ({ ...x, roastDate: roastUnknown ? null : x.roastDate });
+  const batchesValid = editing && editing.batches.length > 0 && editing.batches.every((b) => b.roastDate || b.roastUnknown);
   const valid = editing && editing.name.trim() && batchesValid;
 
   // Beim Anlegen: gibt es die Bohne schon, wird statt einer Doppelten eine neue Röstung angeboten.
   const dupe = editing && !editing.id && !ignoreDupe ? findSameBean(data.beans, editing.name, editing.roaster) : null;
 
   const addToDupe = () => {
-    actions.addBatch(dupe.id, editing.batches[0].roastDate);
+    actions.addBatch(dupe.id, cleanBatch(editing.batches[0]).roastDate);
     toast(t('toast.batchAdded'));
     close();
-    goTo('shot');
+    goTo('shot', { useBean: dupe.id });
   };
 
   const save = () => {
     if (!valid) return;
     if (dupe) return;
     const isNew = !editing.id;
-    actions.saveBean({ ...editing, name: editing.name.trim(), roaster: editing.roaster.trim() });
+    const id = actions.saveBean({ ...editing, name: editing.name.trim(), roaster: editing.roaster.trim(), batches: editing.batches.map(cleanBatch) });
     toast(t(isNew ? 'toast.beanAdded' : 'toast.beanSaved'));
     close();
-    if (isNew) goTo('shot');
+    // Das Bezug-Formular bleibt beim Tab-Wechsel offen: die neue Bohne ausdrücklich laden.
+    if (isNew) goTo('shot', { useBean: id });
   };
 
   const setBatchExtra = (id) => (extra) =>
     setEditing((cur) => ({ ...cur, batches: cur.batches.map((b) => (b.id === id ? { ...b, price: extra.price || undefined, grams: extra.grams || undefined } : b)) }));
   const setBatchDate = (id) => (iso) =>
     setEditing((cur) => ({ ...cur, batches: cur.batches.map((b) => (b.id === id ? { ...b, roastDate: iso } : b)) }));
+  const setBatchUnknown = (id) => (on) =>
+    setEditing((cur) => ({ ...cur, batches: cur.batches.map((b) => (b.id === id ? { ...b, roastUnknown: on, roastDate: on ? null : '' } : b)) }));
   const addBatchRow = () => setEditing((cur) => ({ ...cur, batches: [{ id: uid('batch'), roastDate: '' }, ...cur.batches] }));
   const removeBatchRow = (id) => setEditing((cur) => ({ ...cur, batches: cur.batches.filter((b) => b.id !== id) }));
 
@@ -91,7 +97,9 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
         <button type="button" className="bean-card" onClick={() => setPageId(b.id)}>
           <span className="bean-top">
             <span className="bean-name">{b.name}</span>
-            <FreshnessBadge roastDate={cur?.roastDate} roastLevel={b.roastLevel} />
+            {cur && !cur.roastDate
+              ? <span className="badge badge-plain">{t('bean.noDate')}</span>
+              : <FreshnessBadge roastDate={cur?.roastDate} roastLevel={b.roastLevel} />}
           </span>
           <span className="bean-meta">
             {[
@@ -143,13 +151,14 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
             </div>
             {editing.batches.map((b, i) => (
               <div key={b.id} className="batch-edit">
-                <DateField id={`bean-date-${b.id}`} value={b.roastDate} max={todayIso()} onChange={setBatchDate(b.id)} showToday={!b.roastDate || i === 0} />
+                <DateField id={`bean-date-${b.id}`} value={b.roastDate || ''} max={todayIso()} onChange={setBatchDate(b.id)} showToday={!b.roastDate || i === 0}
+                  unknown={Boolean(b.roastUnknown)} onUnknown={setBatchUnknown(b.id)} />
                 {i === 0 && (
                   <BatchExtras id={`bean-extra-${b.id}`} price={b.price} grams={b.grams} currency={data.currency} onChange={setBatchExtra(b.id)} />
                 )}
-                {b.roastDate && editing.id && (
+                {(b.roastDate || b.roastUnknown) && editing.id && (
                   <div className="batch-meta">
-                    <span>{t('common.days', { n: daysSince(b.roastDate) })} · {t('beans.batchHasShots', { n: countBatch(b.id) })}</span>
+                    <span>{b.roastDate ? `${t('common.days', { n: daysSince(b.roastDate) })} · ` : ''}{t('beans.batchHasShots', { n: countBatch(b.id) })}</span>
                     {editing.batches.length > 1 && countBatch(b.id) === 0 && (
                       <button type="button" className="link-btn danger-text" onClick={() => removeBatchRow(b.id)}><TrashIcon />{t('beans.removeBatch')}</button>
                     )}

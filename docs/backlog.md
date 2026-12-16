@@ -7,6 +7,7 @@ Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027
 - **Zwei-Handy-Test mit Paloma** (Sync): Bezug auf einem Handy, erscheint auf dem anderen; Löschen; offline erfassen und später abgleichen; Backup auf einem Handy einlesen und prüfen, dass nichts Neueres verschwindet (Schritt 3).
 - **Rückgängig mit zwei Handys prüfen** (Schritt 8): Bezug löschen und innert 5 s «Rückgängig» tippen → beim anderen Handy darf nichts verschwinden. Ohne Rückgängig → nach ca. 6–7 s weg.
 - **Navigation am Handy durchgehen** (Schritt 9): Bohne antippen → Seite, Zurücktaste schliesst sie; «Bearbeiten», «Als Start verwenden», «+ Neue Röstung»; Verlauf mit «Noch bewerten» und Bohnen-Filter.
+- **Schritt 10 am Handy prüfen:** vorher Backup machen, dann das Update **über** die installierte Version (nicht neu installieren) und prüfen, dass alle Bohnen und Bezüge da sind. Paloma gleichzeitig aktualisieren. Testen: Bezug nur mit Regler bewerten; Formular anfangen, Tab wechseln, zurück; Bohne mit «Röstdatum unbekannt» anlegen.
 - **Firestore-Regeln mit UID-Liste aktivieren** (`firestore.rules`, heute nur `request.auth != null`). Über die Firebase-Webkonsole einfügen, ohne CLI.
 
 ## Mittel

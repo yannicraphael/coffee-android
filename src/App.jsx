@@ -111,7 +111,9 @@ function AppBody({ sync, data: realData, persistent, actions: realActions, me, a
   const [editShot, setEditShot] = useState(null);
   const [introOpen, setIntroOpen] = useState(!prefs.onboarded);
 
-  // Wissen öffnen ändert nichts am angefangenen Bezug: Formular und Bearbeiten bleiben erhalten (siehe keepShot).
+  // Tab-Wechsel ändert nichts am angefangenen Bezug (Audit 2.12): Das Formular bleibt immer geladen, nur versteckt.
+  // Auch ein angefangenes Bearbeiten bleibt offen, bis du speicherst oder abbrichst. Nur ein Sprung mit Auftrag
+  // (z. B. «Als Start verwenden» auf der Bohnen-Seite) beendet das Bearbeiten, weil er das neue Formular füllt.
   const goTo = useCallback((id, opts = null) => {
     if (id === 'knowledge') {
       setIntent({ chapter: opts?.chapter || null, from: tab === 'knowledge' ? intent?.from || 'more' : tab });
@@ -121,19 +123,23 @@ function AppBody({ sync, data: realData, persistent, actions: realActions, me, a
     }
     setTab(id);
     setIntent(opts);
-    setEditShot(null);
+    if (id === 'shot' && opts) setEditShot(null);
     window.scrollTo(0, 0);
   }, [tab, intent]);
+  // Bezug, der gerade bearbeitet wird, wurde gelöscht (hier oder auf dem anderen Handy): Bearbeiten beenden.
+  useEffect(() => {
+    if (editShot && !data.shots.some((s) => s.id === editShot.id)) setEditShot(null);
+  }, [editShot, data.shots]);
   const leaveKnowledge = () => { setTab(intent?.from || 'more'); setIntent(null); window.scrollTo(0, 0); };
   const clearIntent = useCallback(() => setIntent(null), []);
 
-  // Zurücktaste: erst offene Sheets schliessen, dann Bearbeiten beenden, dann zum Bezug-Tab, zuletzt App verlassen.
+  // Zurücktaste: erst offene Sheets schliessen, dann zum Bezug-Tab, dann Bearbeiten beenden, zuletzt App verlassen.
   const backRef = useRef(null);
   backRef.current = () => {
     if (closeTopLayer()) return true;
-    if (editShot) { setEditShot(null); return true; }
     if (tab === 'knowledge') { leaveKnowledge(); return true; }
     if (tab !== 'shot') { goTo('shot'); return true; }
+    if (editShot) { setEditShot(null); return true; }
     return false;
   };
   useEffect(() => {
@@ -148,14 +154,13 @@ function AppBody({ sync, data: realData, persistent, actions: realActions, me, a
   }, [tab]);
 
   const screenProps = { data, actions, goTo, me, prefs, updatePrefs, sync };
-  const keepShot = tab === 'shot' || (tab === 'knowledge' && intent?.from === 'shot');
 
   return (
     <>
       <header className="topbar">
         <div className="topbar-inner">
           <BeanIcon size={26} className="brand-icon" />
-          <h1 className="screen-title">{editShot ? t('title.editShot') : t(`title.${tab}`)}</h1>
+          <h1 className="screen-title">{editShot && tab === 'shot' ? t('title.editShot') : t(`title.${tab}`)}</h1>
           {!persistent && <span className="badge warn-badge">{t('badge.notSaved')}</span>}
           {sync.attention && (
             <button type="button" className="icon-btn topbar-btn sync-alert" aria-label={t('sync.attention')} title={t('sync.attention')}
@@ -172,10 +177,14 @@ function AppBody({ sync, data: realData, persistent, actions: realActions, me, a
       </header>
 
       <main className={`screen screen-${tab}`}>
-        {keepShot && (
+        {/* Neues Formular bleibt immer geladen (auch während des Bearbeitens), damit nichts verloren geht. */}
+        <div hidden={tab !== 'shot' || Boolean(editShot)}>
+          <ShotScreen key="new" {...screenProps} editShot={null} intent={tab === 'shot' && !editShot ? intent : null} clearIntent={clearIntent} />
+        </div>
+        {editShot && (
           <div hidden={tab !== 'shot'}>
-            <ShotScreen key={editShot?.id || 'new'} {...screenProps} editShot={editShot} intent={tab === 'shot' ? intent : null} clearIntent={clearIntent}
-              onDone={() => { setEditShot(null); setTab('history'); }} />
+            <ShotScreen key={editShot.id} {...screenProps} editShot={editShot} intent={null} clearIntent={clearIntent}
+              onDone={() => { setEditShot(null); setTab('history'); window.scrollTo(0, 0); }} />
           </div>
         )}
         {tab === 'history' && <HistoryScreen {...screenProps} onEdit={(s) => { setEditShot(s); setTab('shot'); window.scrollTo(0, 0); }} />}
