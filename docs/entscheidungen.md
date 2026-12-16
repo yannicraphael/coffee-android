@@ -3,6 +3,10 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **Design-Tokens angelegt** (Brief Schritt 1). In `src/styles.css` gibt es jetzt semantische Namen (`--primary`, `--danger`, `--wait`, `--taste-*`, `--measure`, `--fs-*`, `--sp-1` bis `--sp-6`, `--radius-s`). Neue Stile verwenden nur noch diese Namen; die alten Grundfarben bleiben als Quelle. Aussehen unverändert (Screenshots vorher/nachher pixelgleich, hell und dunkel).
+  - Zusätzlich `--wait-soft` (Hintergrund «zu frisch»), damit Schritt 6 Text und Hintergrund gemeinsam umstellen kann.
+  - `--topbar-h` kommt erst mit Schritt 4, weil die Kopfzeile heute keine feste Höhe hat.
+  - Korrektur zum Brief: Feldbeschriftungen sind heute schon 13 px (nicht 11 px), aber in Grossbuchstaben. Schritt 6 ändert nur noch Schreibweise und Gewicht.
 - **Technik bleibt React + Capacitor** (Audit Entscheid A1). Ein Neubau in Kotlin/Compose brächte keinen sichtbaren Nutzen und kostet Wochen. Die Compose-Vorgaben der Vorlagen werden sinngemäss auf React/CSS übertragen.
 - **4 Tabs, Auswertung in der Bohnen-Seite** (B1). Alles zu einer Bohne an einem Ort, ein Tab weniger.
 - **Rückgängig statt Bestätigung beim Löschen** (C1). Ersetzt den Entscheid vom 2026-10-23. Grund: Mit dem Sync wirkt Löschen auf beide Handys, Rückgängig ist schneller und verzeiht mehr.
