@@ -44,7 +44,7 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
                     <span className="pick-name">{b.name}</span>
                     <span className="pick-meta">
                       {b.roaster ? `${b.roaster} · ` : ''}
-                      {used ? new Date(used).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) : t('shot.noShotsYet')}
+                      {used ? <span className="num">{new Date(used).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })}</span> : t('shot.noShotsYet')}
                     </span>
                   </span>
                   <FreshnessBadge roastDate={currentBatch(b)?.roastDate} at={at} />

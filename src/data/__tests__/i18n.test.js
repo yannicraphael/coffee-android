@@ -26,6 +26,10 @@ describe('Übersetzungen', () => {
     const missing = [...used].filter((k) => !(k in de));
     expect(missing).toEqual([]);
   });
+  it('Deutsch nutzt Schweizer Anführungszeichen «…» statt „…“', () => {
+    const texts = [...Object.values(de), JSON.stringify(knowledgeDe)].join('\n');
+    expect(texts.match(/[„“]/g) || []).toEqual([]);
+  });
 });
 
 describe('Wissen', () => {

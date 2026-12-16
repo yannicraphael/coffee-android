@@ -3,6 +3,13 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-16
+- **Farben, Schrift, Zahlen** (Brief Schritt 6, Audit 2.6, 2.14, 2.15). Optik des Themes bleibt, nur die Bedeutungsfarben ändern sich:
+  - Löschen/Fehler im hellen Modus **rostbraun** `#8c2a00` (Hintergrund `#f6e0d3`) statt Rot, damit «Endgültig löschen» nicht wie «Bezug speichern» (Kirschrot) aussieht. Lösch-Knöpfe haben zusätzlich ein **Papierkorb-Symbol**. Dunkel unverändert.
+  - «Zu frisch» (noch warten) ist jetzt **gelb** (Warnfarbe) statt rot. «Alt» bleibt Fehlerfarbe.
+  - Regler «bitter» im Dunkeln **neutral** `#8a7868` statt Karamell, damit es nicht wie «ausgewählt» aussieht. Hell unverändert.
+  - Feldbeschriftungen 13 px, fett, **normal geschrieben** statt in Grossbuchstaben (auch die Tagestitel im Verlauf). Nichts mehr unter 12 px (Kürzel YZ/PG und «Faustregel» von 11 auf 12 px). Bohnenauswahl-Zeilen 14 px. Link «+ Neue Röstung» 48 px hoch.
+  - Geld in Schweizer Schreibweise: `formatMoney` → «CHF 0.54» (Verlauf, Bohnenliste). Deutsche Texte und Wissen mit «…» statt „…“ (ein Test prüft das).
+  - Abweichung vom Brief: Die Textschrift DM Sans hat **keine gleich breiten Ziffern** (auch die Vollversion nicht), `tabular-nums` wirkt dort nicht. Darum stehen Zahlen (`.num`, `.num-line`) in der Titelschrift Bricolage, die das kann und schon bei Steppern, Noten und Kennzahlen verwendet wird. Betroffen: Metazeile im Verlauf, «Beste Einstellungen», Detailwerte im Bezug-Sheet, Datum in der Bohnenauswahl.
 - **Bezug: Vorher/Nachher und Ertrag als Messwert** (Brief Schritt 5, Audit 2.3, 2.11). Reihenfolge jetzt wie an der Maschine: **Vorher** (Mahlgrad, Dosis + Temperatur, Zeit), **Nachher** (Ertrag, darunter Ratio und Fluss), dann Bewertung und Notiz. Der vorbelegte Ertrag hat einen farbigen Rahmen und «noch nicht gewogen», bis du ihn mit Plus/Minus oder per Tastatur berührst. Ist er beim Speichern unberührt, fragt die Prüfung «Ertrag unverändert 40 g – stimmt das?». «Stimmt so» speichert, «Korrigieren» springt ins Ertragsfeld (Tastatur geht auf).
   - Beim Bearbeiten eines alten Bezugs gilt der Ertrag als gewogen (kein Rahmen, keine Frage). Nachträgliches Bewerten prüft den Ertrag nicht.
   - Getränk, Dosierung der Mühle, WDT/Leveler und Milch stehen als **eine Zeile** («Espresso · Einzeldosis · WDT ✎»). Antippen öffnet ein Sheet mit allen Auswahlen.

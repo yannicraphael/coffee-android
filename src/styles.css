@@ -36,13 +36,16 @@
   --good-soft: #dcefe2;
   --warn: #8f5300;
   --warn-soft: #fbebd0;
-  --bad: #b3261e;
-  --bad-soft: #fbe2df;
+  --bad: #8c2a00;
+  --bad-soft: #f6e0d3;
   --shadow: 0 8px 28px rgb(60 35 15 / 0.18);
   --lift: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(70 40 15 / 0.08), 0 6px 16px rgb(70 40 15 / 0.06);
 
   --font: 'DM Sans', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Bricolage Grotesque', 'DM Sans', Roboto, system-ui, sans-serif;
+  /* DM Sans hat keine gleich breiten Ziffern (Funktion «tnum» fehlt in der Schrift). Bricolage hat sie.
+     Darum stehen Zahlen in Listen und Feldern in Bricolage, siehe .num. */
+  --font-num: var(--font-display);
   --tabbar-h: 60px;
   --savebar-h: 64px;
   --topbar-h: 52px;
@@ -52,17 +55,18 @@
 
   /* Design-Tokens (docs/brief-ux-2027.md, Abschnitt 2).
      Semantische Namen sagen, WOFÜR eine Farbe oder Grösse da ist. Neue Stile verwenden nur diese Namen.
-     Schritt 1: Werte entsprechen genau dem bisherigen Aussehen. Schritt 6 setzt die neuen Werte.
+     Schritt 6 hat die Bedeutungsfarben gesetzt: Löschen rostbraun statt kirschrot (hell),
+     «zu frisch» als Warten (gelb) statt Fehler, «bitter» im Dunkeln neutral statt Karamell.
      Die Farb-Tokens zeigen auf die Grundfarben oben; hell/dunkel wechselt darum automatisch mit. */
   --primary: var(--accent);          /* Hauptknopf, Auswahl */
   --on-primary: var(--accent-fg);    /* Text auf dem Hauptknopf */
-  --danger: var(--bad);              /* Löschen, Fehler (Schritt 6 hell: #8c2a00) */
-  --danger-soft: var(--bad-soft);    /* Hintergrund Fehler (Schritt 6 hell: #f6e0d3) */
-  --wait: var(--bad);                /* «noch warten», zu frisch (Schritt 6: var(--warn)) */
-  --wait-soft: var(--bad-soft);      /* Hintergrund zu frisch (Schritt 6: var(--warn-soft)) */
+  --danger: var(--bad);              /* Löschen, Fehler: hell rostbraun, klar anders als Kirschrot */
+  --danger-soft: var(--bad-soft);    /* Hintergrund Fehler */
+  --wait: var(--warn);               /* «noch warten», zu frisch: Warnung, kein Fehler */
+  --wait-soft: var(--warn-soft);     /* Hintergrund zu frisch */
   --taste-sour: var(--warn);         /* Regler sauer */
   --taste-ok: var(--good);           /* Regler ausgewogen */
-  --taste-bitter: var(--bean);       /* Regler bitter (Schritt 6 dunkel: #8a7868) */
+  --taste-bitter: var(--bean);       /* Regler bitter (dunkel neutral #8a7868, damit es nicht wie «ausgewählt» aussieht) */
   --measure: var(--warn);            /* Rahmen «Messwert noch offen» (seit Schritt 5) */
 
   --fs-body: 16px;   /* Fliesstext */
@@ -107,6 +111,7 @@
     --warn-soft: #3a3118;
     --bad: #ff8f86;
     --bad-soft: #3f2623;
+    --taste-bitter: #8a7868;
     --shadow: 0 8px 28px rgb(0 0 0 / 0.55);
     --lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 6px 16px rgb(0 0 0 / 0.3);
     color-scheme: dark;
@@ -134,6 +139,7 @@
   --warn-soft: #3a3118;
   --bad: #ff8f86;
   --bad-soft: #3f2623;
+  --taste-bitter: #8a7868;
   --shadow: 0 8px 28px rgb(0 0 0 / 0.55);
   --lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 6px 16px rgb(0 0 0 / 0.3);
   color-scheme: dark;
@@ -270,8 +276,6 @@ p { margin: 0; }
 .field-label, .stepper-label, .form label {
   font-size: var(--fs-label);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
@@ -387,7 +391,7 @@ p { margin: 0; }
 .advice-head { font-weight: 700; display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 6px; }
 .advice ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: var(--sp-1); }
 .tag-rule {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   padding: 2px var(--sp-2); border-radius: 99px; border: 1px solid var(--crema); color: var(--fg);
 }
 .rule-note { font-size: var(--fs-meta); color: var(--muted); display: flex; gap: var(--sp-2); align-items: baseline; flex-wrap: wrap; }
@@ -427,7 +431,7 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
 
 /* Listen */
 .day-group { display: flex; flex-direction: column; gap: var(--sp-2); }
-.day-title { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.day-title { font-size: var(--fs-label); font-weight: 700; color: var(--muted); }
 .shot-list, .bean-list, .best-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
 .shot-row, .bean-card {
   width: 100%;
@@ -607,7 +611,7 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
 .pick-check { width: 16px; color: var(--primary); flex: none; }
 .pick-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .pick-name { font-weight: 700; overflow-wrap: anywhere; }
-.pick-meta { font-size: 13px; color: var(--muted); }
+.pick-meta { font-size: var(--fs-meta); color: var(--muted); }
 
 /* Datumsfeld */
 .date-row { display: flex; gap: var(--sp-2); }
@@ -637,10 +641,10 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
 .batch-row .chips { flex: 1 1 100%; }
 .roasts-head { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
 .roasts-head label { margin: 0 !important; }
-.roasts-head .link-btn { padding: 0; min-height: 40px; }
+.roasts-head .link-btn { padding: 0; min-height: 48px; }
 .batch-edit { display: flex; flex-direction: column; gap: var(--sp-1); }
 .batch-meta { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-meta); color: var(--muted); }
-.batch-meta .link-btn { padding: 0; min-height: 40px; }
+.batch-meta .link-btn { padding: 0; min-height: 48px; }
 .dupe-box {
   display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3) 14px; border-radius: var(--radius);
   background: var(--warn-soft); border: 1px solid var(--warn); font-size: 15px;
@@ -680,7 +684,7 @@ textarea:focus, input:not([type="file"]):focus { outline: none; border-color: va
 .bean-current-name { font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
 .bean-current-action { color: var(--primary); font-weight: 700; display: inline; }
 .bean-current .fresh-line { grid-column: 1 / -1; }
-.bean-current-note { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+.bean-current-note { grid-column: 1 / -1; font-size: var(--fs-meta); color: var(--muted); }
 .pick-actions { display: flex; flex-direction: column; gap: var(--sp-2); }
 
 .sheet-grip { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: var(--sp-2) auto 0; flex: none; }
@@ -697,7 +701,7 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .stepper-value { font-weight: 700; letter-spacing: -0.01em; }
 .grind-field .stepper-value { font-size: 38px; line-height: 1; }
 .kpi-num, .score, .rate { font-weight: 700; }
-.field-label, .stepper-label, .form label, .day-title { font-weight: 600; letter-spacing: 0.08em; }
+.day-title { font-weight: 700; }
 .btn { font-weight: 600; }
 .btn.primary {
   background-image: linear-gradient(to bottom, color-mix(in srgb, var(--primary) 88%, #fff), var(--primary));
@@ -718,9 +722,19 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 
 .nowrap { white-space: nowrap; }
 
+/* Zahlen bündig (Brief 1.3): gleich breite Ziffern, Zahl und Einheit bleiben zusammen. */
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Zeilen mit mehreren Zahlen (Verlauf, Beste Einstellungen): gleiche Ziffern, dürfen aber zwischen den Teilen umbrechen */
+.num-line { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.ratio-line strong, .chart .tick { font-family: var(--font-num); }
+
+/* Symbol vor Lösch-Knöpfen, damit Löschen nicht nur an der Farbe erkennbar ist */
+.btn-icon { width: 18px; height: 18px; flex: none; margin-right: 6px; vertical-align: -3px; }
+.btn > .btn-icon { margin-right: 0; }
+
 /* Wer hat den Bezug gemacht: dezent */
 .who-tag {
-  align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted);
+  align-self: flex-start; font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.06em; color: var(--muted);
   border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; line-height: 1.5; background: var(--surface-2);
 }
 .shot-row .shot-main { flex: 1; position: relative; }

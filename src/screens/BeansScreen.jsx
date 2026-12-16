@@ -15,6 +15,8 @@ import { PROCESSES, uid } from '../data/model.js';
 import RoastScale, { RoastBeans } from '../components/RoastScale.jsx';
 import { batchInfo } from '../data/batchInfo.js';
 import BeanProfile from '../components/BeanProfile.jsx';
+import TrashIcon from '../components/TrashIcon.jsx';
+import { formatMoney } from '../data/format.js';
 
 const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
 
@@ -92,7 +94,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
               cur && t('beans.roasted', { date: parseDate(cur.roastDate).toLocaleDateString(locale) }),
               n > 1 && t('beans.roastsCount', { n }),
               t('beans.shots', { n: count(b.id) }),
-              cost != null && t('beans.cost', { cost: cost.toFixed(2), cur: data.currency }),
+              cost != null && t('beans.cost', { money: formatMoney(cost, data.currency) }),
             ].filter(Boolean).join(' · ')}
           </span>
           {b.roastLevel && <RoastBeans level={b.roastLevel} />}
@@ -143,7 +145,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
         closeLabel={confirmDelete ? t('common.keep') : undefined}
         footer={editing && (confirmDelete ? (
           <button type="button" className="btn danger" onClick={() => { actions.deleteBean(editing.id); close(); toast(t('toast.beanDeleted')); }}>
-            {t('beans.deleteWith', { n: count(editing.id) })}
+            <TrashIcon />{t('beans.deleteWith', { n: count(editing.id) })}
           </button>
         ) : dupe ? (
           <button type="button" className="btn primary big" disabled={!batchesValid} onClick={addToDupe}>
@@ -185,7 +187,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
                   <div className="batch-meta">
                     <span>{t('common.days', { n: daysSince(b.roastDate) })} · {t('beans.batchHasShots', { n: countBatch(b.id) })}</span>
                     {editing.batches.length > 1 && countBatch(b.id) === 0 && (
-                      <button type="button" className="link-btn danger-text" onClick={() => removeBatchRow(b.id)}>{t('beans.removeBatch')}</button>
+                      <button type="button" className="link-btn danger-text" onClick={() => removeBatchRow(b.id)}><TrashIcon />{t('beans.removeBatch')}</button>
                     )}
                   </div>
                 )}
@@ -229,7 +231,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo }
                 <button type="button" className="btn" onClick={() => { actions.setBeanArchived(editing.id, !editing.archived); close(); toast(t(editing.archived ? 'toast.beanActive' : 'toast.beanArchived')); }}>
                   {t(editing.archived ? 'beans.reactivate' : 'beans.archiveBtn')}
                 </button>
-                <button type="button" className="btn ghost danger-text" onClick={() => setConfirmDelete(true)}>{t('common.delete')}</button>
+                <button type="button" className="btn ghost danger-text" onClick={() => setConfirmDelete(true)}><TrashIcon />{t('common.delete')}</button>
               </div>
             )}
           </form>
