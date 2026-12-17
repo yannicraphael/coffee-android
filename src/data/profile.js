@@ -175,16 +175,18 @@ export function agingCurve(bean, shots, { finerIsLower = true } = {}) {
   const slope10 = round1(slope * 10);
   const finer = (slope10 < 0) === finerIsLower; // Zahl sinkt und kleiner = feiner
   return {
-    n: pts.length, min: minX, max: maxX, slope10,
+    n: pts.length, min: minX, max: maxX, slope10, slope7: round1(slope * 7),
     dir: Math.abs(slope10) < 0.5 ? 'flat' : finer ? 'finer' : 'coarser',
     at: (day) => round1(my + slope * (day - mx)),
   };
 }
 
 // Wiederholbarkeit: Wie stark streut der Ertrag bei identischer Einstellung? Zeigt, ob Unterschiede von der Zubereitung kommen.
+// Stichproben-Standardabweichung (durch n−1): bei wenigen Bezügen ehrlicher als durch n.
 const sd = (list) => {
+  if (list.length < 2) return 0;
   const m = mean(list);
-  return Math.sqrt(mean(list.map((v) => (v - m) ** 2)));
+  return Math.sqrt(list.reduce((a, v) => a + (v - m) ** 2, 0) / (list.length - 1));
 };
 export function repeatability(shots) {
   const groups = new Map();

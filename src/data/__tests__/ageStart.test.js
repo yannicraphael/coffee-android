@@ -79,8 +79,9 @@ describe('startText mit Bohnenalter', async () => {
     const b = bean('x', 20);
     const s = suggestStart(b, { beans: [b], shots: [shot('x', { grind: 14, daysSinceRoast: 8 })], recipe: {}, grind, at: NOW });
     const out = startText(t, 'de-CH', s, b.batches[0]);
-    expect(out.text).toContain('1\u00a0Stufe feiner');
+    expect(out.label).toContain('1\u00a0Stufe feiner');
     expect(out.text).toContain('Stufe 13');
+    expect(out.detail.length).toBeLessThanOrEqual(2);
     expect(out.detail.join(' ')).toContain('Stufe 13 statt 14');
     expect(out.detail[0]).toContain('Mahlgrad 14');
   });

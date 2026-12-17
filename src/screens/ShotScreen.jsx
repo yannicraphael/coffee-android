@@ -194,7 +194,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     kind: 'start',
     ...startText(t, locale, coach.suggestion, batch, data.people),
     actions: [
-      { label: t('start.apply'), onClick: applySuggestion, primary: true },
+      { label: t('start.apply'), onClick: applySuggestion, outline: true },
       { label: t('start.dismiss'), onClick: () => setDismissed((d) => ({ ...d, [bean.id]: true })) },
     ],
   } : coach.kind === 'fresh' ? {

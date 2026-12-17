@@ -2,6 +2,12 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-17 (UI-Pakete, Diagramme, Zahlen)
+- **Alle drei UI-Pakete aus `docs/audit-ui-2026-12-17.md` umgesetzt** (Entscheid Yannic: «alles umsetzen»), im selben PR wie der Startvorschlag nach Alter. Sheets: ohne Speichern nur ✕, mit Eingabe «Abbrechen · Speichern». Hinweiskarte: Werte gross, nur «Bezug speichern» ist voll gefärbt.
+- **Diagramme:** Eine Alterungskurve (`agingCurve`) für Diagramm, Text und Startvorschlag; Richtung der Mühle beachtet; Einheit «pro Woche»; Streuung als Stichprobe (n−1).
+- **Neue Seite «Zahlen»** (Verlauf → Balken-Symbol): Auswertungen aus vorhandenen Daten, kein neues Schema, nichts wird synchronisiert.
+- **Mehr:** Geräte, Standardrezept, Backup und Daten sind eingeklappt, Sprache, Vibration und Einstieg in einer Karte «Einstellungen». Die Wissen-Karte entfällt (das Buch oben rechts führt dorthin).
+
 ## 2026-12-17 (Startvorschlag nach Bohnenalter)
 - **Startvorschlag beachtet das Bohnenalter** (Entscheid Yannic nach dem Barista-Audit). War der beste Bezug bei einem anderen Alter der Bohne (Tage seit Röstung) als heute, passt der Vorschlag den **Mahlgrad** an. Ältere Bohne → feiner, frischere → gröber.
   - Gibt es für die Bohne eine eigene Mahlgrad-Kurve (Bohnen-Seite, ab 4 guten Bezügen über 6 Tage), rechnet die App damit, höchstens 7 Tage über die gemessene Spanne hinaus. Zeigt die Kurve kaum Veränderung, bleibt der Mahlgrad gleich.

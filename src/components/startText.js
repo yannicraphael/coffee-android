@@ -22,14 +22,14 @@ export function startText(t, locale, suggestion, batch, people = []) {
   }
   const then = shot?.daysSinceRoast;
   const now = batch ? daysSince(batch.roastDate) : null;
+  const dayLine = age ? t(age.steps && age.source === 'curve' ? 'start.age.curve' : age.steps ? 'start.age.rule' : 'start.age.flat', { d: age.then, n: age.now, from: age.from, to: values.grind })
+    : kind !== 'rule' && then != null && now != null && Math.abs(then - now) >= 3 ? t('start.day', { d: then, n: now }) : null;
+  // Höchstens zwei Sätze: der Bezug von damals (mit seinem eigenen Mahlgrad), dann Alter bzw. bei der Faustregel das Warum.
   const detail = [
-    // Beschreibt den Bezug von damals, also mit seinem eigenen Mahlgrad (nicht dem angepassten).
     kind === 'rule' ? t(`start.rule.${suggestion.rule}`, vars) : t(`start.${kind}`, { ...vars, grind: shot?.grind ?? values.grind }),
     person ? t('start.by', vars) : null,
-    age ? t(age.steps && age.source === 'curve' ? 'start.age.curve' : age.steps ? 'start.age.rule' : 'start.age.flat', { d: age.then, n: age.now, from: age.from, to: values.grind })
-      : kind !== 'rule' && then != null && now != null && Math.abs(then - now) >= 3 ? t('start.day', { d: then, n: now }) : null,
-    t(`start.how.${kind}`),
+    kind === 'rule' ? t('start.how.rule') : dayLine,
   ].filter(Boolean);
-  const key = person && kind === 'own' ? 'coach.start.ownBy' : `coach.start.${kind}`;
-  return { text: t(vars.shift && kind !== 'rule' ? `${key}Aged` : key, vars), detail };
+  const labelKey = `coach.startL.${person && kind === 'own' ? 'ownBy' : kind}${vars.shift && kind !== 'rule' ? 'Aged' : ''}`;
+  return { label: t(labelKey, vars), text: t(kind === 'rule' ? 'coach.startV.rule' : 'coach.startV', vars), detail };
 }

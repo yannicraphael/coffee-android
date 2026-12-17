@@ -1,7 +1,7 @@
 // Filterzeile für Verlauf und Bohnen-Seite: links «Ich · Beide» (nur wenn ihr zu zweit seid),
 // rechts optional die Bohnen-Auswahl als Knopf. Die Bohnen stehen in einem Sheet, damit lange Namen ganz lesbar bleiben.
 import { useState } from 'react';
-import Chips from './Chips.jsx';
+import Segmented from './Segmented.jsx';
 import Sheet from './Sheet.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 
@@ -16,7 +16,7 @@ export default function FilterBar({ people, me, person, onPerson, beanOptions = 
   return (
     <div className="filter-bar">
       {showPeople && (
-        <Chips label={t('filter.person')} value={person === me ? me : 'all'} onChange={onPerson}
+        <Segmented label={t('filter.person')} value={person === me ? me : 'all'} onChange={onPerson}
           options={[{ id: me, label: t('filter.me') }, { id: 'all', label: t('filter.both') }]} />
       )}
       {showBeans && (
@@ -26,7 +26,7 @@ export default function FilterBar({ people, me, person, onPerson, beanOptions = 
         </button>
       )}
       {showBeans && (
-        <Sheet open={open} title={t('filter.pickBean')} onClose={() => setOpen(false)}>
+        <Sheet open={open} title={t('filter.pickBean')} onClose={() => setOpen(false)} hideClose>
           <ul className="pick-list" role="radiogroup" aria-label={t('filter.pickBean')}>
             {options.map((o) => (
               <li key={o.id}>

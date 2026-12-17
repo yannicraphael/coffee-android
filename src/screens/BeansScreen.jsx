@@ -9,6 +9,7 @@ import FreshnessBadge from '../components/FreshnessBadge.jsx';
 import DateField from '../components/DateField.jsx';
 import BatchExtras from '../components/BatchExtras.jsx';
 import Chips from '../components/Chips.jsx';
+import Segmented from '../components/Segmented.jsx';
 import InfoLink from '../components/InfoLink.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
@@ -242,7 +243,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     <div className="stack">
       {(active.length > 0 || archived.length > 0) && rankedAny && (
         <div className="filter-bar">
-          <Chips label={t('rank.order')} value={order} onChange={setOrder}
+          <Segmented label={t('rank.order')} value={order} onChange={setOrder}
             options={[{ id: 'recent', label: t('rank.recent') }, { id: 'best', label: t('rank.best') }]} />
           {ranking && <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} />}
         </div>
@@ -271,11 +272,11 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
         <button type="button" className="link-btn" aria-expanded={showBasis} onClick={() => setShowBasis((v) => !v)}>
           {t('beans.basis')} {showBasis ? '▴' : '▾'}
         </button>
-        <InfoLink goTo={goTo} chapter="roast" label={t('knowledge.freshMore')} />
         {showBasis && (
           <div className="info-text">
             <p>{t('fresh.basisKnown')}</p>
             <p>{t('fresh.basisRule')}</p>
+            <InfoLink goTo={goTo} chapter="roast" label={t('knowledge.freshMore')} />
           </div>
         )}
       </section>}

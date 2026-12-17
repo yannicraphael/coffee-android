@@ -7,13 +7,14 @@ export default function CoachLine({ item, onDismiss }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   if (!item) return null;
-  const { kind, text, detail, actions = [] } = item;
+  const { kind, label, text, detail, actions = [] } = item;
   return (
     <div className={`coach coach-${kind}`} role="status" aria-live="polite">
       <div className="coach-row">
         {detail ? (
           <button type="button" className="coach-text" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-            {text}{'\u00a0'}<span className="coach-more" aria-hidden="true">{open ? '▴' : '▾'}</span>
+            {label && <span className="coach-label">{label}</span>}
+            <span className="coach-value">{text}{'\u00a0'}<span className="coach-more" aria-hidden="true">{open ? '▴' : '▾'}</span></span>
           </button>
         ) : (
           <p className="coach-text">{text}</p>
@@ -28,7 +29,7 @@ export default function CoachLine({ item, onDismiss }) {
       {actions.length > 0 && (
         <div className="coach-actions">
           {actions.map((a) => (
-            <button key={a.label} type="button" className={a.primary ? 'btn primary' : 'btn'} onClick={a.onClick}>{a.label}</button>
+            <button key={a.label} type="button" className={a.primary ? 'btn primary' : a.outline ? 'btn outline' : 'btn'} onClick={a.onClick}>{a.label}</button>
           ))}
         </div>
       )}

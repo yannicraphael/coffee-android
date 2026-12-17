@@ -13,18 +13,9 @@ function ticks(min, max, count = 5) {
   return out;
 }
 
-function trend(points) {
-  if (points.length < 3) return null;
-  const n = points.length;
-  const mx = points.reduce((a, p) => a + p.x, 0) / n;
-  const my = points.reduce((a, p) => a + p.y, 0) / n;
-  const sxx = points.reduce((a, p) => a + (p.x - mx) ** 2, 0);
-  if (sxx === 0) return null;
-  const slope = points.reduce((a, p) => a + (p.x - mx) * (p.y - my), 0) / sxx;
-  return { slope, at: (x) => my + slope * (x - mx) };
-}
-
-export default function GrindChart({ shots }) {
+// curve: Alterungskurve der Bohne (agingCurve in data/profile.js). Eine Quelle für Linie und Text, damit Diagramm,
+// Bohnen-Seite und Startvorschlag dasselbe sagen. Sie nutzt nur gute Bezüge (Note ab 7) und kennt die Richtung der Mühle.
+export default function GrindChart({ shots, curve = null }) {
   const { t } = useI18n();
   const pts = shots
     .filter((s) => s.daysSinceRoast != null && s.grind != null)
@@ -40,8 +31,7 @@ export default function GrindChart({ shots }) {
   y0 = Math.min(y0, yt[0]); y1 = Math.max(y1, yt[yt.length - 1]);
   const sx = (x) => L + ((x - x0) / (x1 - x0)) * (W - L - R);
   const sy = (y) => T + ((y1 - y) / (y1 - y0)) * (H - T - B);
-  const tr = trend(pts);
-  const perWeek = tr ? Math.abs(tr.slope * 7).toFixed(1) : null;
+  const perWeek = curve ? Math.abs(curve.slope7) : null;
 
   return (
     <figure className="chart">
@@ -57,8 +47,8 @@ export default function GrindChart({ shots }) {
         ))}
         <line x1={L} x2={W - R} y1={H - B} y2={H - B} className="axis" />
         <text x={(L + W - R) / 2} y={H - 4} className="axis-label" textAnchor="middle">{t('chart.x')}</text>
-        {tr && (
-          <line x1={sx(Math.min(...xs))} y1={sy(tr.at(Math.min(...xs)))} x2={sx(Math.max(...xs))} y2={sy(tr.at(Math.max(...xs)))} className="trend" />
+        {curve && (
+          <line x1={sx(curve.min)} y1={sy(curve.at(curve.min))} x2={sx(curve.max)} y2={sy(curve.at(curve.max))} className="trend" />
         )}
         {pts.map((p) => (
           <circle key={p.id} cx={sx(p.x)} cy={sy(p.y)} r={4 + p.r * 0.45}
@@ -69,7 +59,8 @@ export default function GrindChart({ shots }) {
       </svg>
       <figcaption>
         {t('chart.caption')}{' '}
-        {tr && (tr.slope < -0.02 ? t('chart.finer', { n: perWeek }) : tr.slope > 0.02 ? t('chart.coarser', { n: perWeek }) : t('chart.flat'))}
+        {curve ? (curve.dir === 'finer' ? t('chart.finer', { n: perWeek }) : curve.dir === 'coarser' ? t('chart.coarser', { n: perWeek }) : t('chart.flat')) : t('chart.needTrend')}
+        {curve && ' ' + t('aging.at', { d1: curve.min, g1: curve.at(curve.min), d2: curve.max, g2: curve.at(curve.max) })}
       </figcaption>
     </figure>
   );

@@ -92,6 +92,6 @@ describe('repeatability', () => {
     expect(rep.same[0].yieldMean).toBe(40);
     expect(rep.same[0].ratingMin).toBe(7);
     expect(rep.same[0].ratingMax).toBe(9);
-    expect(rep.same[0].yieldSd).toBe(1.6);
+    expect(rep.same[0].yieldSd).toBe(2); // Stichprobe (n−1): √(8/2)
   });
 });
