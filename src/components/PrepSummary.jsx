@@ -26,10 +26,10 @@ export default function PrepSummary({ form, onChange, idPrefix = '' }) {
   const parts = prepParts(form, t);
   return (
     <>
-      <button type="button" className="prep-summary" aria-label={`${t('prep.edit')}: ${t(`drink.${form.drink}`)}, ${parts.join(', ')}`}
-        onClick={() => setOpen(true)}>
-        <span className="prep-drink">{t(`drink.${form.drink}`)}</span>
+      <button type="button" className="prep-summary" onClick={() => setOpen(true)}>
+        <span className="prep-drink">{t(`drink.${form.drink}`)}</span>{' '}
         <span className="prep-parts">{parts.join(' · ')}</span>
+        <span className="visually-hidden">, {t('prep.edit')}</span>
         <span className="prep-edit" aria-hidden="true">✎</span>
       </button>
       <Sheet open={open} title={t('prep.sheetTitle')} onClose={() => setOpen(false)} closeLabel={t('common.done')}>

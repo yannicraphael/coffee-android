@@ -228,7 +228,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
         <ul className="bean-list">{active.map(card)}</ul>
       )}
 
-      <section className="info-box">
+      {active.length > 0 && <section className="info-box">
         <button type="button" className="link-btn" aria-expanded={showBasis} onClick={() => setShowBasis((v) => !v)}>
           {t('beans.basis')} {showBasis ? '▴' : '▾'}
         </button>
@@ -239,7 +239,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
             <p>{t('fresh.basisRule')}</p>
           </div>
         )}
-      </section>
+      </section>}
 
       {archived.length > 0 && (
         <section className="stack">
