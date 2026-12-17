@@ -6,7 +6,7 @@ import Chips from './Chips.jsx';
 import Sheet from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { DRINKS, MILK_DRINKS, MILK_TYPES } from '../data/model.js';
+import { DRINKS, MILK_DRINKS, MILK_FROTH, MILK_FROTH_DEFAULT, MILK_TEMP, MILK_TEMP_DEFAULT, MILK_TYPES } from '../data/model.js';
 
 // Teile der Zusammenfassung (ohne Getränk), z. B. ['Einzeldosis', 'WDT'] oder ['Hafer 140 ml', 'Nach Zeit'].
 export function prepParts(form, t) {
@@ -16,6 +16,11 @@ export function prepParts(form, t) {
   if (form.wdt) parts.push(t('prep.wdt'));
   if (form.leveler) parts.push(t('prep.leveler'));
   return parts;
+}
+
+// «60° · Schaum 4» (Temperatur und Schaumstufe der Maschine).
+export function milkLevels(s, t) {
+  return [s.milkTemp != null && `${s.milkTemp}°`, s.milkFroth != null && t('milk.frothN', { n: s.milkFroth })].filter(Boolean).join(' · ');
 }
 
 export default function PrepSummary({ form, onChange, idPrefix = '' }) {
@@ -45,6 +50,12 @@ export default function PrepSummary({ form, onChange, idPrefix = '' }) {
               <Chips label={t('milk.title')} value={form.milkType} onChange={(milkType) => onChange({ milkType })}
                 options={MILK_TYPES.map((m) => ({ id: m, label: t(`milk.${m}`) }))} />
               <Stepper id={`${idPrefix}milkml`} label={t('milk.amount')} value={form.milkMl} onChange={(milkMl) => onChange({ milkMl })} step={10} min={20} max={400} unit="ml" />
+              <div className="pair">
+                <Stepper id={`${idPrefix}milktemp`} label={t('milk.temp')} value={form.milkTemp ?? MILK_TEMP_DEFAULT} onChange={(milkTemp) => onChange({ milkTemp })}
+                  step={MILK_TEMP.step} min={MILK_TEMP.min} max={MILK_TEMP.max} unit="°C" />
+                <Stepper id={`${idPrefix}milkfroth`} label={t('milk.froth')} value={form.milkFroth ?? MILK_FROTH_DEFAULT} onChange={(milkFroth) => onChange({ milkFroth })}
+                  step={MILK_FROTH.step} min={MILK_FROTH.min} max={MILK_FROTH.max} />
+              </div>
             </div>
           )}
           <div className="field">

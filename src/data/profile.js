@@ -67,28 +67,36 @@ export const similarity = (a, b) => similarityDetail(a, b).score;
 
 const settings = (s) => ({ grind: s.grind, temperature: s.temperature ?? 0, time: s.time, dose: s.dose, yield: s.yield });
 
-// Startvorschlag für den nächsten Bezug einer Bohne. Rückgabe { kind, values, shot?, from?, rule? } oder null.
-//  own     : bester eigener Bezug dieser Bohne
-//  similar : bester Bezug einer ähnlichen Bohne
+// Startvorschlag für den nächsten Bezug einer Bohne. Rückgabe { kind, values, shot?, from?, rule?, by? } oder null.
+// Pro Person (me): zuerst deine eigenen Bezüge, dann die der anderen Person. by = Personen-ID, wenn der Bezug nicht von dir ist.
+//  own     : bester Bezug dieser Bohne (by gesetzt = von der anderen Person)
+//  similar : bester Bezug einer ähnlichen Bohne (zuerst deine, sonst die aller)
 //  rule    : nur Faustregel nach Röstgrad (hell: wärmer und etwas länger, dunkel: kühler und kürzer)
-export function suggestStart(bean, { beans, shots, recipe }) {
-  const own = bestShot(shots.filter((s) => s.beanId === bean.id));
-  if (own) return { kind: 'own', values: settings(own), shot: own };
+export function suggestStart(bean, { beans, shots, recipe, me = null }) {
+  const mine = me ? shots.filter((s) => s.authorId === me) : shots;
+  const by = (shot) => (me && shot.authorId && shot.authorId !== me ? shot.authorId : null);
+  const beanShots = shots.filter((s) => s.beanId === bean.id);
+  const own = bestShot(mine.filter((s) => s.beanId === bean.id)) || bestShot(beanShots);
+  if (own) return { kind: 'own', values: settings(own), shot: own, by: by(own) };
 
-  let pick = null;
-  for (const other of beans) {
-    if (other.id === bean.id || other.demo) continue;
-    const best = bestShot(shots.filter((s) => s.beanId === other.id));
-    if (!best) continue;
-    const { score, matches } = similarityDetail(bean, other);
-    if (score < 3) continue;
-    if (!pick || score > pick.score || (score === pick.score && best.rating > pick.shot.rating)) pick = { score, matches, from: other, shot: best };
-  }
-  if (pick) return { kind: 'similar', values: settings(pick.shot), shot: pick.shot, from: pick.from, score: pick.score, matches: pick.matches };
+  const similarFrom = (pool) => {
+    let pick = null;
+    for (const other of beans) {
+      if (other.id === bean.id || other.demo) continue;
+      const best = bestShot(pool.filter((s) => s.beanId === other.id));
+      if (!best) continue;
+      const { score, matches } = similarityDetail(bean, other);
+      if (score < 3) continue;
+      if (!pick || score > pick.score || (score === pick.score && best.rating > pick.shot.rating)) pick = { score, matches, from: other, shot: best };
+    }
+    return pick;
+  };
+  const pick = similarFrom(mine) || (me ? similarFrom(shots) : null);
+  if (pick) return { kind: 'similar', values: settings(pick.shot), shot: pick.shot, from: pick.from, score: pick.score, matches: pick.matches, by: by(pick.shot) };
 
   const group = bean.roastLevel ? roastGroup(bean.roastLevel) : null;
   if (group === 'light' || group === 'dark') {
-    const last = shots.slice().sort((a, b) => b.createdAt - a.createdAt)[0];
+    const last = (mine.length ? mine : shots).slice().sort((a, b) => b.createdAt - a.createdAt)[0];
     const sign = group === 'light' ? 1 : -1;
     return { kind: 'rule', rule: group, values: { grind: last?.grind ?? null, temperature: 2 * sign, time: (recipe?.time ?? 25) + 3 * sign, dose: recipe?.dose, yield: null } };
   }

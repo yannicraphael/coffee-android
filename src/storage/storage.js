@@ -17,6 +17,7 @@ import { freshSync, normalizeSync } from '../sync/syncState.js';
 const KEY = 'barista.data';
 const PREFS_KEY = 'barista.prefs';
 const SYNC_KEY = 'barista.sync';
+const SNAP_KEY = 'barista.snapshots'; // automatische Sicherungen im Handy (data/extras.js)
 
 function defaultAdapter() {
   const local = createLocalStorageAdapter();
@@ -67,6 +68,22 @@ export function createStorage(adapter = defaultAdapter()) {
     async saveSync(state) {
       try {
         return await adapter.setItem(SYNC_KEY, JSON.stringify(state));
+      } catch {
+        return false;
+      }
+    },
+    async loadSnapshots() {
+      try {
+        const raw = await adapter.getItem(SNAP_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    },
+    async saveSnapshots(list) {
+      try {
+        return await adapter.setItem(SNAP_KEY, JSON.stringify(list));
       } catch {
         return false;
       }

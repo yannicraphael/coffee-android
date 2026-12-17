@@ -11,6 +11,7 @@ import SyncSection from '../components/SyncSection.jsx';
 import { backupFileName, parseBackupJson, toBackupJson, toShotsCsv } from '../data/exportImport.js';
 import { copyText, readFileAsText, saveFile } from '../platform/files.js';
 import TrashIcon from '../components/TrashIcon.jsx';
+import { missingFrom } from '../data/extras.js';
 
 const KINDS = ['grinder', 'machine', 'basket'];
 
@@ -20,7 +21,7 @@ function newDevice(kind) {
   return { kind, name: '', note: '' };
 }
 
-export default function MoreScreen({ data, actions, persistent, me, setMe, account, goTo, prefs, updatePrefs, onIntro, sync }) {
+export default function MoreScreen({ data, actions, persistent, me, setMe, account, goTo, prefs, updatePrefs, onIntro, sync, snapshots = [] }) {
   const toast = useToast();
   const { t, lang, setLang, locale } = useI18n();
   const kindLabel = (k) => t(`kind.${k}`);
@@ -30,6 +31,8 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
   const [importOpen, setImportOpen] = useState(false);
   const [pendingImport, setPendingImport] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [snapsOpen, setSnapsOpen] = useState(false);
+  const [confirmSnap, setConfirmSnap] = useState(null); // Zeitpunkt der Sicherung, die zurückgeholt werden soll
   // Mit Sync würde «Alles löschen» nur dieses Handy leeren und alles käme zurück: Knopf ausblenden.
   const syncActive = Boolean(sync?.available && prefs?.syncOn);
   const textRef = useRef(null);
@@ -171,6 +174,8 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
           <button type="button" className="btn" onClick={() => openExport('csv')}>{t('more.csv')}</button>
           <button type="button" className="btn" onClick={() => setImportOpen(true)}>{t('more.import')}</button>
         </div>
+        <p className="muted small">{snapshots.length ? t('snap.status', { n: snapshots.length, date: new Date(snapshots[0].at).toLocaleDateString(locale) }) : t('snap.none')}</p>
+        {snapshots.length > 0 && <button type="button" className="btn" onClick={() => setSnapsOpen(true)}>{t('snap.open')}</button>}
       </section>
 
       <section className="card">
@@ -258,6 +263,33 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
             </button>
           </>
         )}
+      </Sheet>
+
+      {/* Automatische Sicherungen: Gelöschtes zurückholen (nur Fehlendes, nichts wird überschrieben) */}
+      <Sheet open={snapsOpen} title={t('snap.title')} onClose={() => { setSnapsOpen(false); setConfirmSnap(null); }} closeLabel={t('common.done')}>
+        <p className="muted small">{t('snap.hint')}</p>
+        <ul className="snap-list">
+          {snapshots.map((snap) => {
+            const miss = missingFrom(data, snap);
+            const n = miss.beans.length + miss.shots.length;
+            return (
+              <li key={snap.at} className="snap-row">
+                <span className="shot-main">
+                  <span className="shot-title">{new Date(snap.at).toLocaleString(locale, { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                  <span className="shot-meta num-line">{n ? t('snap.missing', { list: [miss.beans.length && t('snap.beans', { n: miss.beans.length }), miss.shots.length && t('snap.shots', { n: miss.shots.length })].filter(Boolean).join(', ') }) : t('snap.nothing')}</span>
+                </span>
+                {n > 0 && (confirmSnap === snap.at ? (
+                  <span className="row-actions">
+                    <button type="button" className="btn" onClick={() => setConfirmSnap(null)}>{t('common.cancel')}</button>
+                    <button type="button" className="btn primary" onClick={() => { actions.restoreSnapshot(snap); setConfirmSnap(null); setSnapsOpen(false); toast(t('snap.done', { n })); }}>{t('snap.really')}</button>
+                  </span>
+                ) : (
+                  <button type="button" className="btn" onClick={() => setConfirmSnap(snap.at)}>{t('snap.restore')}</button>
+                ))}
+              </li>
+            );
+          })}
+        </ul>
       </Sheet>
 
       {/* Import */}
