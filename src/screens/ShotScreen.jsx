@@ -3,6 +3,7 @@
 // Werte kommen aus dem letzten Bezug derselben Bohne oder aus dem übernommenen Hinweis; Zahlen nur über Stepper.
 // Reihenfolge wie an der Maschine: Vorher (Mahlgrad, Dosis, Temperatur, Zeit), Nachher (Ertrag = Messwert), Bewertung.
 // Der Ertrag ist vorbelegt, gilt aber erst als gewogen, wenn du ihn berührst (yieldTouched).
+import { haptic } from '../platform/haptics.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Stepper from '../components/Stepper.jsx';
 import RatingPicker from '../components/RatingPicker.jsx';
@@ -228,7 +229,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     });
     setIssues(null);
     setNoteOpen(false);
-    try { navigator.vibrate?.(20); } catch { /* nicht überall verfügbar */ }
+    haptic.success();
     if (editShot) onDone?.();
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     if (!editShot) {

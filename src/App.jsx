@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { closeTopLayer } from './platform/backStack.js';
 import { initNative, keepScreenAwake } from './platform/native.js';
+import { haptic, setHapticsEnabled } from './platform/haptics.js';
 import BeanIcon from './components/BeanIcon.jsx';
 import { ToastProvider, useToast } from './components/Toast.jsx';
 import { createPendingDelete, hidePending, UNDO_MS } from './data/pendingDelete.js';
@@ -96,7 +97,7 @@ function AppBody({ sync, data: realData, persistent, actions: realActions, me, a
     pd.current.request(kind, id);
     const text = kind === 'shot' ? t('toast.shotDeleted')
       : n === 0 ? t('toast.beanDeletedOnly') : t(n === 1 ? 'toast.beanDeletedOne' : 'toast.beanDeletedN', { n });
-    toast(text, { duration: UNDO_MS, action: { label: t('common.undo'), onClick: () => { if (pd.current.undo()) toast(t('toast.restored')); } } });
+    toast(text, { duration: UNDO_MS, action: { label: t('common.undo'), onClick: () => { if (pd.current.undo()) { haptic.light(); toast(t('toast.restored')); } } } });
   };
   const actions = {
     ...realActions,
@@ -106,6 +107,7 @@ function AppBody({ sync, data: realData, persistent, actions: realActions, me, a
     resetAll: (x) => { pd.current.undo(); realActions.resetAll(x); },
     replaceAll: (x) => { pd.current.undo(); realActions.replaceAll(x); },
   };
+  useEffect(() => setHapticsEnabled(prefs.haptics), [prefs.haptics]);
   const [tab, setTab] = useState('shot');
   const [intent, setIntent] = useState(null);
   const [editShot, setEditShot] = useState(null);

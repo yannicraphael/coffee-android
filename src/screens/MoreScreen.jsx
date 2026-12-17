@@ -113,6 +113,13 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
       </section>
 
       <section className="card">
+        <h2 className="card-title">{t('more.haptics')}</h2>
+        <p className="muted small">{t('more.hapticsHint')}</p>
+        <Chips label={t('more.haptics')} value={prefs.haptics === false ? 'off' : 'on'} onChange={(v) => updatePrefs({ haptics: v === 'on' })}
+          options={[{ id: 'on', label: t('more.hapticsOn') }, { id: 'off', label: t('more.hapticsOff') }]} />
+      </section>
+
+      <section className="card">
         <h2 className="card-title">{t('more.devices')}</h2>
         <p className="muted small">{t('more.devicesHint')}</p>
         {KINDS.map((k) => (

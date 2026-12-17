@@ -3,6 +3,7 @@
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
 ## 2026-12-17
+- **Haptik** (Entscheid Yannic nach `docs/audit-2026-12-nachpruefung.md`). Kurzes Vibrieren bei «Bezug speichern» und «Bewertung speichern» (Erfolg), beim Tippen auf «Rückgängig» (leicht) und wenn Plus/Minus die Grenze eines Zahlenfelds erreicht (mittel). Plugin `@capacitor/haptics`, Logik in `platform/haptics.js`. Abschaltbar unter Mehr → «Vibration» (pro Handy, Standard an). Ersetzt das bisherige `navigator.vibrate`, das in der APK ohne Berechtigung nichts tat.
 - **Feinschliff nach der Nachprüfung** (`docs/audit-2026-12-nachpruefung.md`). Plus/Minus der Zahlenfelder 48 px breit (Material-Minimum); auf Handys unter 380 px in Zweier-Reihen 44 px, in Karten und Sheets 40 px, damit Zahl und Einheit nicht abgeschnitten werden. Tippbare Karten und Zeilen werden beim Drücken kurz dunkler. Bohnenzeile beim Bezug: Name hat Vorrang, «Wechseln» steht auf Handys (unter 480 px) nur noch als ▾ (vorher unter 400 px), unter 380 px fällt das Frische-Wort weg (Tage und Farbpunkt bleiben, Warnungen kommen weiter als Hinweiszeile). Vorlese-Texte an den sichtbaren Text angeglichen.
 
 ## 2026-12-16

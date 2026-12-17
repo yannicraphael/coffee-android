@@ -1,6 +1,7 @@
 // Zweiter Schritt der Erfassung: Bezug nach dem Probieren bewerten (Regler, Note, Notiz)
 // und den Hinweis für den nächsten Bezug sehen und übernehmen.
 // Speichern geht, sobald Regler ODER Note gesetzt ist (Audit 2.13): fürs Einstellen zählt der Regler mehr als die Note.
+import { haptic } from '../platform/haptics.js';
 import { useEffect, useState } from 'react';
 import Sheet from './Sheet.jsx';
 import RatingPicker from './RatingPicker.jsx';
@@ -32,8 +33,9 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
     if (!ready) return;
     const found = checkShot({ ...shot, ...form }, { recipe: data.recipe, previous }).filter((i) => ['highNeg', 'lowPos', 'balanceTag', 'balanceHigh'].includes(i.type));
     if (found.length && !issues) return setIssues(found);
-    onSave(form, actionable);
+    done();
   };
+  const done = () => { haptic.success(); onSave(form, actionable); };
 
   return (
     <Sheet open={Boolean(shot)} title={t('rate.title')} onClose={onClose}
@@ -58,7 +60,7 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
           )}
           <label className="field-label" htmlFor="rate-note">{t('shot.note')}</label>
           <textarea id="rate-note" rows={2} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
-          {issues && <CheckPanel issues={issues} rating={form.rating} onFix={() => setIssues(null)} onOk={() => onSave(form, actionable)} />}
+          {issues && <CheckPanel issues={issues} rating={form.rating} onFix={() => setIssues(null)} onOk={done} />}
         </div>
       )}
     </Sheet>

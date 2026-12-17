@@ -113,6 +113,8 @@ export default {
   'more.persistOk': 'Data is stored on this device · {beans} beans, {shots} shots',
   'more.persistWarn': 'Saving is limited here. Your entries will be lost when you close this. Make a backup first.',
   'more.language': 'Language',
+  'more.haptics': 'Vibration', 'more.hapticsHint': 'A short buzz when saving, on “Undo” and when plus/minus hits the limit. Applies to this phone only.',
+  'more.hapticsOn': 'On', 'more.hapticsOff': 'Off',
   'more.devices': 'Gear', 'more.devicesHint': 'New shots are linked to the active gear. Older shots keep their gear, even after a switch.',
   'kind.grinder': 'Grinder', 'kind.machine': 'Machine', 'kind.basket': 'Basket',
   'more.stepped': 'Stepped', 'more.stepless': 'Stepless', 'more.grindRange': '{type} {min}–{max}, step {step}',

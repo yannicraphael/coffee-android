@@ -113,6 +113,8 @@ export default {
   'more.persistOk': 'Daten werden auf diesem Gerät gespeichert · {beans} Bohnen, {shots} Bezüge',
   'more.persistWarn': 'Speichern ist hier eingeschränkt. Deine Einträge gehen beim Schliessen verloren. Mach vorher ein Backup.',
   'more.language': 'Sprache',
+  'more.haptics': 'Vibration', 'more.hapticsHint': 'Kurzes Vibrieren beim Speichern, bei «Rückgängig» und wenn Plus/Minus an die Grenze kommt. Gilt nur für dieses Handy.',
+  'more.hapticsOn': 'An', 'more.hapticsOff': 'Aus',
   'more.devices': 'Geräte', 'more.devicesHint': 'Neue Bezüge werden mit den aktiven Geräten verknüpft. Alte Bezüge behalten ihre Geräte, auch nach einem Wechsel.',
   'kind.grinder': 'Mühle', 'kind.machine': 'Maschine', 'kind.basket': 'Sieb',
   'more.stepped': 'Gestuft', 'more.stepless': 'Stufenlos', 'more.grindRange': '{type} {min}–{max}, Schritt {step}',
