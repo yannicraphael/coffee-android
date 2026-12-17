@@ -15,7 +15,7 @@ Die App entspricht einer modernen Android-App: Navigation unten mit 4 Tabs, Haup
 | Touch-Ziele mind. 48 px | alles ausser Plus/Minus der Zahlenfelder (40 px breit) | **behoben** (48 px, in schmalen Zweier-Reihen 44 bzw. 40 px) |
 | Kontrast (WCAG AA) | axe: 0 Fehler hell und dunkel | gut |
 | Rückmeldung beim Antippen | Knöpfe ja, Karten und Zeilen (Bohne, Bezug, Auswahl) nein | **behoben** (Karte wird beim Drücken kurz dunkler) |
-| Leer-Zustände | je Tab mit Text und Aktion | gut; Bohnen-Tab ohne Bohne zeigte Frische-Erklärung | **behoben** (erst mit Bohne) |
+| Leer-Zustände | je Tab mit Text und Aktion; Bohnen-Tab ohne Bohne zeigte die Frische-Erklärung | **behoben** (erst mit Bohne) |
 | Fehler-/Ladezustände | Splash, «nicht gespeichert», Sync-Punkt | gut |
 | Vorlesen (TalkBack) | 2 Knöpfe sagten etwas anderes als sichtbar (Zubereitung, «Noch bewerten»), Hinweiszeile falsche Rolle | **behoben** |
 | Lange Namen | Bohnenzeile beim Bezug kürzte Name **und** Frische («Haus-Blend (Beisp… · wird äl…») | **behoben** (Name hat Vorrang, «Wechseln» nur noch als ▾, unter 380 px nur «24 T») |
