@@ -2,6 +2,14 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-17 (Startvorschlag nach Bohnenalter)
+- **Startvorschlag beachtet das Bohnenalter** (Entscheid Yannic nach dem Barista-Audit). War der beste Bezug bei einem anderen Alter der Bohne (Tage seit Röstung) als heute, passt der Vorschlag den **Mahlgrad** an. Ältere Bohne → feiner, frischere → gröber.
+  - Gibt es für die Bohne eine eigene Mahlgrad-Kurve (Bohnen-Seite, ab 4 guten Bezügen über 6 Tage), rechnet die App damit, höchstens 7 Tage über die gemessene Spanne hinaus. Zeigt die Kurve kaum Veränderung, bleibt der Mahlgrad gleich.
+  - Sonst Faustregel: ab 7 Tagen Unterschied 1 Stufe pro 10 Tage, höchstens 2. Insgesamt höchstens 3 Stufen, immer in den Grenzen der Mühle.
+  - Gilt für «dein bester Bezug», den der anderen Person und die ähnliche Bohne (dort immer Faustregel). Nicht für die Faustregel nach Röstgrad und nicht für ein gespeichertes Rezept der Bohne (das bleibt, wie du es gespeichert hast).
+  - Die Coach-Zeile sagt es («Dein bester Bezug, 1 Stufe feiner: Stufe 13 …»), «Wie kommt das?» erklärt Alter damals und heute. Temperatur und Zeit bleiben unverändert. Röstung ohne Datum: keine Anpassung.
+  - Logik `ageShift` in `data/profile.js`, Tests in `data/__tests__/ageStart.test.js`.
+
 ## 2026-12-17 (Erweiterungen)
 - **Alle sechs Erweiterungen aus `docs/audit-features-2026-12.md`** (Entscheid Yannic: «alle umsetzen»). Logik in `data/extras.js` (mit Tests), Startvorschlag in `data/profile.js`.
   - **A Startvorschlag pro Person:** zuerst dein bester Bezug der Bohne, dann der der anderen Person («Wie Palomas bester Bezug …»), dann ähnliche Bohne (zuerst deine Bezüge), dann Faustregel. Auch die Vorlage des Formulars (Getränk, Mahlgrad, Milch) kommt zuerst aus deinem letzten Bezug. Das gespeicherte Rezept einer Bohne gilt weiter für beide.

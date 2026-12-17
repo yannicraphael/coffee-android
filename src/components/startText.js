@@ -14,13 +14,21 @@ export function startText(t, locale, suggestion, batch, people = []) {
     person,
     why: from ? ['roast', 'origin', 'process', 'roaster', 'variety'].filter((k) => suggestion.matches?.includes(k)).map((k) => t(`start.sim.${k}`)).join(', ') : '',
   };
+  // Mahlgrad ans Bohnenalter angepasst (suggestion.age, siehe ageShift in data/profile.js)
+  const age = suggestion.age || null;
+  if (age?.steps) {
+    const k = Math.abs(age.steps);
+    vars.shift = t(`start.shift.${age.dir}.${k === 1 ? 'one' : 'many'}`, { k });
+  }
   const then = shot?.daysSinceRoast;
   const now = batch ? daysSince(batch.roastDate) : null;
   const detail = [
     kind === 'rule' ? t(`start.rule.${suggestion.rule}`, vars) : t(`start.${kind}`, vars),
     person ? t('start.by', vars) : null,
-    kind !== 'rule' && then != null && now != null && Math.abs(then - now) >= 3 ? t('start.day', { d: then, n: now }) : null,
+    age ? t(age.steps && age.source === 'curve' ? 'start.age.curve' : age.steps ? 'start.age.rule' : 'start.age.flat', { d: age.then, n: age.now, from: age.from, to: values.grind })
+      : kind !== 'rule' && then != null && now != null && Math.abs(then - now) >= 3 ? t('start.day', { d: then, n: now }) : null,
     t(`start.how.${kind}`),
   ].filter(Boolean);
-  return { text: t(person && kind === 'own' ? 'coach.start.ownBy' : `coach.start.${kind}`, vars), detail };
+  const key = person && kind === 'own' ? 'coach.start.ownBy' : `coach.start.${kind}`;
+  return { text: t(vars.shift && kind !== 'rule' ? `${key}Aged` : key, vars), detail };
 }

@@ -1,6 +1,6 @@
 // Die App lernt mit: Bohnenprofil (bester Bezug, Tendenzen) und Startvorschlag aus ähnlichen Bohnen.
 // Alles hier sind Auswertungen deiner eigenen Bezüge und Faustregeln, keine Messungen. Je mehr bewertete Bezüge, desto besser.
-import { roastGroup } from './coffee.js';
+import { currentBatch, daysSince, roastGroup } from './coffee.js';
 
 export const GOOD_RATING = 7;
 const norm = (s) => String(s || '').toLowerCase().trim();
@@ -65,6 +65,50 @@ export function similarityDetail(a, b) {
 }
 export const similarity = (a, b) => similarityDetail(a, b).score;
 
+// Bohnenalter beim Startvorschlag: Der beste Bezug war bei einem anderen Alter der Bohne (Tage seit Röstung) als heute.
+// Ältere Bohnen geben weniger Widerstand (weniger CO2), darum meist feiner mahlen; frischere eher gröber.
+//  curve   : eigene Alterungskurve der Bohne (agingCurve), wenn es sie gibt. Heute wird dabei höchstens
+//            7 Tage über die gemessene Spanne hinaus gerechnet, damit die Gerade nicht ins Blaue zeigt.
+//  Faustregel sonst: 1 Stufe pro 10 Tage Unterschied, ab 7 Tagen, höchstens 2 Stufen.
+// Rückgabe { then, now, diff, steps, source: 'curve'|'rule', dir: 'finer'|'coarser' } oder null (kein Unterschied von Belang).
+// steps ist in Stufen der Mühle (positiv = feiner), höchstens 3.
+export const AGE_MIN_DAYS = 4;
+export function ageShift(shot, nowDays, { curve = null, finerIsLower = true, grind = null } = {}) {
+  const then = shot?.daysSinceRoast;
+  if (then == null || nowDays == null || shot.grind == null) return null;
+  const diff = nowDays - Number(then);
+  if (Math.abs(diff) < AGE_MIN_DAYS) return null;
+  const step = grind?.step || 1;
+  let finer = 0; // positiv = feiner, in Stufen
+  let source = 'rule';
+  if (curve && curve.dir !== 'flat') {
+    const clamp = (d) => Math.min(curve.max + 7, Math.max(curve.min - 7, d));
+    const delta = curve.at(clamp(nowDays)) - curve.at(clamp(Number(then))); // in Mühlenzahlen
+    finer = (finerIsLower ? -delta : delta) / step;
+    source = 'curve';
+  } else if (curve && curve.dir === 'flat') {
+    finer = 0;
+    source = 'curve';
+  } else {
+    if (Math.abs(diff) < 7) return null;
+    finer = Math.sign(diff) * Math.min(2, Math.max(1, Math.round(Math.abs(diff) / 10)));
+  }
+  const steps = Math.max(-3, Math.min(3, Math.round(finer)));
+  return { then: Number(then), now: nowDays, diff, steps, source, dir: diff > 0 ? 'finer' : 'coarser', finerIsLower };
+}
+
+// Rechnet die Altersanpassung in den Mahlgrad des Vorschlags ein (in den Grenzen der Mühle).
+function withAge(suggestion, age, grind) {
+  if (!age) return { ...suggestion, age: null };
+  const step = grind?.step || 1;
+  const finerIsLower = age.finerIsLower !== false;
+  const base = Number(suggestion.values.grind);
+  let next = base + (finerIsLower ? -1 : 1) * age.steps * step;
+  next = Math.min(grind?.max ?? 100, Math.max(grind?.min ?? 0, next));
+  next = Math.round(next / step) * step;
+  return { ...suggestion, values: { ...suggestion.values, grind: Number(next.toFixed(2)) }, age: { ...age, from: base } };
+}
+
 const settings = (s) => ({ grind: s.grind, temperature: s.temperature ?? 0, time: s.time, dose: s.dose, yield: s.yield });
 
 // Startvorschlag für den nächsten Bezug einer Bohne. Rückgabe { kind, values, shot?, from?, rule?, by? } oder null.
@@ -72,12 +116,19 @@ const settings = (s) => ({ grind: s.grind, temperature: s.temperature ?? 0, time
 //  own     : bester Bezug dieser Bohne (by gesetzt = von der anderen Person)
 //  similar : bester Bezug einer ähnlichen Bohne (zuerst deine, sonst die aller)
 //  rule    : nur Faustregel nach Röstgrad (hell: wärmer und etwas länger, dunkel: kühler und kürzer)
-export function suggestStart(bean, { beans, shots, recipe, me = null }) {
+//  age     : Mahlgrad nach Bohnenalter angepasst (siehe ageShift), sonst null. values.grind ist dann schon angepasst.
+// grind: Mühlen-Einstellung { min, max, step }, finerIsLower: kleinere Zahl = feiner (Smart Grinder Pro).
+export function suggestStart(bean, { beans, shots, recipe, me = null, grind = null, finerIsLower = true, at = Date.now() }) {
   const mine = me ? shots.filter((s) => s.authorId === me) : shots;
   const by = (shot) => (me && shot.authorId && shot.authorId !== me ? shot.authorId : null);
   const beanShots = shots.filter((s) => s.beanId === bean.id);
   const own = bestShot(mine.filter((s) => s.beanId === bean.id)) || bestShot(beanShots);
-  if (own) return { kind: 'own', values: settings(own), shot: own, by: by(own) };
+  const batch = currentBatch(bean);
+  const nowDays = batch?.roastDate ? daysSince(batch.roastDate, at) : null;
+  if (own) {
+    const age = ageShift(own, nowDays, { curve: agingCurve(bean, shots, { finerIsLower }), finerIsLower, grind });
+    return withAge({ kind: 'own', values: settings(own), shot: own, by: by(own) }, age, grind);
+  }
 
   const similarFrom = (pool) => {
     let pick = null;
@@ -92,7 +143,10 @@ export function suggestStart(bean, { beans, shots, recipe, me = null }) {
     return pick;
   };
   const pick = similarFrom(mine) || (me ? similarFrom(shots) : null);
-  if (pick) return { kind: 'similar', values: settings(pick.shot), shot: pick.shot, from: pick.from, score: pick.score, matches: pick.matches, by: by(pick.shot) };
+  if (pick) {
+    const age = ageShift(pick.shot, nowDays, { finerIsLower, grind });
+    return withAge({ kind: 'similar', values: settings(pick.shot), shot: pick.shot, from: pick.from, score: pick.score, matches: pick.matches, by: by(pick.shot) }, age, grind);
+  }
 
   const group = bean.roastLevel ? roastGroup(bean.roastLevel) : null;
   if (group === 'light' || group === 'dark') {
