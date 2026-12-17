@@ -6,6 +6,7 @@ import FilterBar from '../components/FilterBar.jsx';
 import GrindChart from '../components/GrindChart.jsx';
 import Repeatability from '../components/Repeatability.jsx';
 import BeanProfile from '../components/BeanProfile.jsx';
+import { agingCurve } from '../data/profile.js';
 import BatchSheet from '../components/BatchSheet.jsx';
 import { RoastBeans } from '../components/RoastScale.jsx';
 import { balanceKey } from '../components/BalanceSlider.jsx';
@@ -13,7 +14,7 @@ import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { pushLayer } from '../platform/backStack.js';
 import { currentBatch, daysSince, formatRatio, freshness, parseDate, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil, tempLabel } from '../data/coffee.js';
-import { bestShot } from '../data/profile.js';
+import { bestShot, repeatability } from '../data/profile.js';
 import { filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
 import { joinParts } from '../data/format.js';
 import Chips from '../components/Chips.jsx';
@@ -47,6 +48,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const rec = bean.recipe;
   const sameAsBest = rec && best && rec.grind === best.grind && rec.time === best.time && (rec.temperature || 0) === (best.temperature || 0) && rec.dose === best.dose && rec.yield === best.yield;
 
+  const grinder = data.devices.find((d) => d.id === data.active.grinder);
   const cur = currentBatch(bean);
   const group = roastGroup(bean.roastLevel);
   const days = cur ? daysSince(cur.roastDate) : null;
@@ -61,6 +63,11 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const shop = shopHref(bean.shopUrl);
 
   const startShot = () => goTo('shot', { useBean: bean.id });
+  const ratedAll = own.filter((s) => s.rating);
+  const avg = ratedAll.length ? Math.round((ratedAll.reduce((a, s) => a + s.rating, 0) / ratedAll.length) * 10) / 10 : null;
+  const rep = repeatability(shots);
+  const hasRep = rep.same.length > 0 || rep.doseSd != null;
+  const curve = agingCurve(bean, shots, { finerIsLower: grinder?.grind?.finerIsLower !== false });
 
   return (
     <div className="stack bean-page">
@@ -69,18 +76,25 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <h2 className="page-title">{bean.name}</h2>
-        <button type="button" className="link-btn page-action" onClick={onEdit}>{t('common.edit')}</button>
+        <button type="button" className="icon-btn page-edit" aria-label={t('common.edit')} onClick={onEdit}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>
+        </button>
       </div>
 
       <section className="card bean-facts">
         {level && !bean.archived && (
           <p className={`fresh-line fresh-${level}`}>
             <span className="badge-dot" aria-hidden="true" />
-            <span className="num-line">{joinParts([t('common.days', { n: days }), t(`fresh.${level}.label`), freshExtra])}</span>
+            <span className="num-line">{joinParts([t(`fresh.${level}.label`), freshExtra])}</span>
           </p>
         )}
         {cur && !cur.roastDate && !bean.archived && <p className="muted">{t('bean.roastUnknown')}</p>}
-        <p className="num-line">{joinParts([stock && t('stock.lineLeft', { left: stock.left }), t('beans.shots', { n: own.length })])}</p>
+        <div className="kpis kpis-4">
+          <div className="kpi"><span className="kpi-num num">{days != null && !bean.archived ? days : '–'}</span><span className="kpi-label">{t('bean.kpi.days')}</span></div>
+          <div className={`kpi ${low ? 'kpi-warn' : ''}`}><span className="kpi-num num">{stock ? `${stock.left}\u00a0g` : '–'}</span><span className="kpi-label">{t('bean.kpi.stock')}</span></div>
+          <div className="kpi"><span className="kpi-num num">{avg ?? '–'}</span><span className="kpi-label">{t('bean.kpi.avg')}</span></div>
+          <div className="kpi"><span className="kpi-num num">{own.length}</span><span className="kpi-label">{t('bean.kpi.shots')}</span></div>
+        </div>
         {low && <p className="bean-low-line">{low.shots === 0 ? t('stock.emptyLong') : t('stock.lowLong', { n: low.shots })}</p>}
         {shop && (
           <a className={`btn ${low ? 'primary' : ''} block`} href={shop} {...(isNative ? {} : { target: '_blank' })} rel="noopener noreferrer">{t('beans.shopOpen')}</a>
@@ -90,6 +104,11 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         )}
         {bean.roastLevel && <RoastBeans level={bean.roastLevel} />}
         {bean.note && <p className="muted small">{bean.note}</p>}
+        <div className="rebuy-row">
+          <span className="rebuy-label" id={`rebuy-${bean.id}`}>{t('rebuy.title')}</span>
+          <Chips label={t('rebuy.title')} value={bean.rebuy || null} onChange={(v) => actions.setBeanField(bean.id, { rebuy: bean.rebuy === v ? null : v })}
+            options={REBUY.map((r) => ({ id: r, label: t(`rebuy.${r}`) }))} />
+        </div>
       </section>
 
       {bean.archived && (
@@ -125,7 +144,10 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         </div>
       ) : (
         <>
-          <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} />
+          <div className="eval-bar">
+            <span className="eval-label">{t('bean.eval')}</span>
+            <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} />
+          </div>
 
           <section className="card">
             <h3 className="card-title">{t('bean.best')}</h3>
@@ -154,34 +176,37 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
 
           <section className="card">
             <h3 className="card-title">{t('bean.grindTitle')}</h3>
-            {charted.length >= 2 ? <GrindChart shots={charted} /> : <p className="muted">{t(rated.length >= 2 ? 'bean.chartNoDate' : 'bean.needTwo')}</p>}
+            {charted.length >= 2 ? <GrindChart shots={charted} curve={curve} /> : <p className="muted">{t(rated.length >= 2 ? 'bean.chartNoDate' : 'bean.needTwo')}</p>}
             <p className="rule-note"><span className="tag-rule">{t('common.ruleOfThumb')}</span> {t('bean.rule')}</p>
           </section>
 
-          <Repeatability shots={shots} />
+          {hasRep && (
+            <details className="card fold">
+              <summary>{t('repeat.title')}</summary>
+              <Repeatability shots={shots} className="fold-body" hideTitle />
+            </details>
+          )}
 
-          <BeanProfile bean={bean} data={data} shots={shots} showBest={false} title={t('bean.tendency')} className="card" />
+          <details className="card fold">
+            <summary>{t('bean.tendency')}</summary>
+            <BeanProfile bean={bean} data={data} shots={shots} showBest={false} showAging={false} showGrind={false} hideTitle className="fold-body" />
+          </details>
         </>
       )}
 
-      <section className="card">
-        <h3 className="card-title">{t('rebuy.title')}</h3>
-        <Chips label={t('rebuy.title')} value={bean.rebuy || null} onChange={(v) => actions.setBeanField(bean.id, { rebuy: bean.rebuy === v ? null : v })}
-          options={REBUY.map((r) => ({ id: r, label: t(`rebuy.${r}`) }))} />
-        <p className="muted small">{t('rebuy.hint')}</p>
-      </section>
-
-      <section className="card">
-        <h3 className="card-title">{t('beans.roasts')}</h3>
-        <ul className="roast-list">
-          {roasts.map((r) => (
-            <li key={r.id} className="num-line">
-              {joinParts([r.roastDate ? parseDate(r.roastDate).toLocaleDateString(locale) : t('bean.roastUnknown'), t('beans.shots', { n: r.shots }), r.id === cur?.id && t('bean.current')])}
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="btn block" onClick={() => setBatchOpen(true)}>{t('shot.newBatch')}</button>
-      </section>
+      <details className="card fold">
+        <summary>{t('beans.roasts')} · {roasts.length}</summary>
+        <div className="fold-body">
+          <ul className="roast-list">
+            {roasts.map((r) => (
+              <li key={r.id} className="num-line">
+                {joinParts([r.roastDate ? parseDate(r.roastDate).toLocaleDateString(locale) : t('bean.roastUnknown'), t('beans.shots', { n: r.shots }), r.id === cur?.id && t('bean.current')])}
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn block" onClick={() => setBatchOpen(true)}>{t('shot.newBatch')}</button>
+        </div>
+      </details>
 
       <BatchSheet open={batchOpen} beanName={bean.name} currency={data.currency} onClose={() => setBatchOpen(false)}
         onAdd={(date, extra) => { actions.addBatch(bean.id, date, undefined, extra); setBatchOpen(false); toast(t('toast.batchAdded')); }} />

@@ -15,6 +15,7 @@ import TrashIcon from '../components/TrashIcon.jsx';
 import { milkLevels } from '../components/PrepSummary.jsx';
 import { filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
 import { monthlySummary } from '../data/extras.js';
+import InsightsScreen from './InsightsScreen.jsx';
 
 export default function HistoryScreen({ data, actions, onEdit, goTo, me, updatePrefs }) {
   const toast = useToast();
@@ -24,6 +25,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
   const [openId, setOpenId] = useState(null);
   const [rateId, setRateId] = useState(null);
   const [monthsOpen, setMonthsOpen] = useState(false);
+  const [insightsOpen, setInsightsOpen] = useState(false);
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
   const who = (id) => data.people.find((p) => p.id === id);
@@ -50,6 +52,8 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
     );
   }
 
+  if (insightsOpen) return <InsightsScreen data={data} me={me} onBack={() => setInsightsOpen(false)} />;
+
   const open = data.shots.find((s) => s.id === openId);
   const close = () => setOpenId(null);
   const usedBeans = sortBeansByUse(data.beans.filter((b) => data.shots.some((s) => s.beanId === b.id)), data.shots);
@@ -63,10 +67,17 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
 
   return (
     <div className="stack">
-      <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} bean={beanFilter} onBean={setFilter} beanOptions={beanOptions} />
-      <button type="button" className="link-btn months-link" onClick={() => setMonthsOpen(true)}>{t('month.open')}</button>
+      <div className="history-top">
+        <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} bean={beanFilter} onBean={setFilter} beanOptions={beanOptions} />
+        <button type="button" className="icon-btn months-btn" aria-label={t('ins.open')} title={t('ins.open')} onClick={() => setInsightsOpen(true)}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
+        </button>
+        <button type="button" className="icon-btn months-btn" aria-label={t('month.open')} title={t('month.open')} onClick={() => setMonthsOpen(true)}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>
+        </button>
+      </div>
 
-      <Sheet open={monthsOpen} title={t('month.title')} onClose={() => setMonthsOpen(false)} closeLabel={t('common.done')}>
+      <Sheet open={monthsOpen} title={t('month.title')} onClose={() => setMonthsOpen(false)} hideClose>
         {person !== 'all' && <p className="muted small">{t('month.onlyMe')}</p>}
         <ul className="month-list">
           {monthlySummary(data.shots, data.beans, { person }).map((m) => {
@@ -89,23 +100,11 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
       </Sheet>
 
       {toRate.length > 0 && (
-        <section className="day-group to-rate">
-          <h2 className="day-title">{t('history.toRate', { n: toRate.length })}</h2>
-          <ul className="shot-list">
-            {toRate.map((s) => (
-              <li key={s.id}>
-                <button type="button" className="shot-row" onClick={() => setRateId(s.id)}>
-                  <span className="score open" aria-hidden="true">?</span>
-                  <span className="shot-main">
-                    <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}</span>
-                    <span className="shot-meta num-line">{joinParts([new Date(s.createdAt).toLocaleString(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' })])} · {shotLine(s)}</span>
-                  </span>
-                  <span className="row-go">{t('open.rate')}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <button type="button" className="to-rate-band" onClick={() => setRateId(toRate[0].id)}>
+          <span className="open-chip-dot" aria-hidden="true" />
+          <span>{t('history.toRateBand', { n: toRate.length })}</span>
+          <span className="row-go" aria-hidden="true">›</span>
+        </button>
       )}
 
       {!groups.length && (
@@ -125,9 +124,9 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
                   <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)} ${isRated(s) ? '' : 'open'}`}>{s.rating || (isRated(s) ? '–' : '?')}</span>
                   <span className="shot-main">
                     {who(s.authorId) && data.people.length > 1 && <span className="who-tag" title={who(s.authorId).name}>{who(s.authorId).initials}</span>}
-                    <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}</span>
+                    <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}{s.daysSinceRoast != null && <span className="shot-day"> · {t('history.dayN', { n: s.daysSinceRoast })}</span>}</span>
                     <span className="shot-meta num-line">
-                      {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, formatRatio(s.yield / s.dose), `${s.time} s`, t('history.dayN', { n: s.daysSinceRoast ?? '–' })])}
+                      {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}
                     </span>
                     {s.balance != null && <span className="shot-tags">{balanceText(s.balance)}</span>}
                     {!isRated(s) && <span className="open-chip">{t('open.chip')}</span>}

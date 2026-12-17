@@ -165,7 +165,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const timed = form.dosing === 'timed';
   const previous = lastShotOf(data.shots.filter((s) => s.id !== editShot?.id), form.beanId);
   const suggestion = !editShot && bean && !bean.recipe && !form.plan && !dismissed[bean.id]
-    ? suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me })
+    ? suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me, grind, finerIsLower: grind.finerIsLower !== false })
     : null;
   const suggestionNew = suggestion && ['grind', 'temperature', 'time'].some((k) => suggestion.values[k] != null && Number(suggestion.values[k]) !== Number(form[k]));
   const applySuggestion = () => {
@@ -194,7 +194,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     kind: 'start',
     ...startText(t, locale, coach.suggestion, batch, data.people),
     actions: [
-      { label: t('start.apply'), onClick: applySuggestion, primary: true },
+      { label: t('start.apply'), onClick: applySuggestion, outline: true },
       { label: t('start.dismiss'), onClick: () => setDismissed((d) => ({ ...d, [bean.id]: true })) },
     ],
   } : coach.kind === 'fresh' ? {

@@ -37,7 +37,7 @@ export default function PrepSummary({ form, onChange, idPrefix = '' }) {
         <span className="visually-hidden">, {t('prep.edit')}</span>
         <span className="prep-edit" aria-hidden="true">✎</span>
       </button>
-      <Sheet open={open} title={t('prep.sheetTitle')} onClose={() => setOpen(false)} closeLabel={t('common.done')}>
+      <Sheet open={open} title={t('prep.sheetTitle')} onClose={() => setOpen(false)} hideClose>
         <div className="prep-sheet">
           <div className="field">
             <div className="field-label">{t('shot.drink')}</div>

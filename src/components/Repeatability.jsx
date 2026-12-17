@@ -6,14 +6,14 @@ import { joinParts } from '../data/format.js';
 
 const SPREAD_HIGH = 2; // g Ertrag-Streuung, ab der es auffällt (Faustregel)
 
-export default function Repeatability({ shots }) {
+export default function Repeatability({ shots, className = 'card', hideTitle = false }) {
   const { t } = useI18n();
   const r = repeatability(shots);
   if (!r.same.length && r.doseSd == null) return null;
   const noisy = r.same.some((g) => g.yieldSd >= SPREAD_HIGH);
   return (
-    <section className="card">
-      <h2 className="card-title">{t('repeat.title')}</h2>
+    <section className={className}>
+      {!hideTitle && <h2 className="card-title">{t('repeat.title')}</h2>}
       {!r.same.length && <p className="muted">{t('repeat.none')}</p>}
       <ul className="tip-list">
         {r.same.map((g) => (

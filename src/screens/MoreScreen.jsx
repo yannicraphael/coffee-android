@@ -104,26 +104,20 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
       )}
 
       <section className="card">
-        <h2 className="card-title">{t('more.knowledge')}</h2>
-        <p className="muted small">{t('more.knowledgeHint')}</p>
-        <button type="button" className="btn" onClick={() => goTo('knowledge')}>{t('more.knowledgeOpen')}</button>
-      </section>
-
-      <section className="card">
-        <h2 className="card-title">{t('more.language')}</h2>
+        <h2 className="card-title">{t('more.settings')}</h2>
+        <div className="field-label">{t('more.language')}</div>
         <Chips label={t('more.language')} value={lang} onChange={(l) => { setLang(l); toast(makeT(l)('toast.language')); }}
           options={LANGUAGES.map((l) => ({ id: l.id, label: l.label }))} />
-      </section>
-
-      <section className="card">
-        <h2 className="card-title">{t('more.haptics')}</h2>
-        <p className="muted small">{t('more.hapticsHint')}</p>
+        <div className="field-label">{t('more.haptics')}</div>
         <Chips label={t('more.haptics')} value={prefs.haptics === false ? 'off' : 'on'} onChange={(v) => updatePrefs({ haptics: v === 'on' })}
           options={[{ id: 'on', label: t('more.hapticsOn') }, { id: 'off', label: t('more.hapticsOff') }]} />
+        <p className="muted small">{t('more.hapticsHint')}</p>
+        <button type="button" className="btn" onClick={onIntro}>{t('intro.again')}</button>
       </section>
 
-      <section className="card">
-        <h2 className="card-title">{t('more.devices')}</h2>
+      <details className="card fold">
+        <summary>{t('more.devices')}</summary>
+        <div className="fold-body">
         <p className="muted small">{t('more.devicesHint')}</p>
         {KINDS.map((k) => (
           <div key={k} className="device-group">
@@ -148,10 +142,12 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
             <button key={k} type="button" className="btn" onClick={() => setDevice(newDevice(k))}>{t('more.addKind', { kind: kindLabel(k) })}</button>
           ))}
         </div>
-      </section>
+        </div>
+      </details>
 
-      <section className="card">
-        <h2 className="card-title">{t('more.recipe')}</h2>
+      <details className="card fold">
+        <summary>{t('more.recipe')}</summary>
+        <div className="fold-body">
         <p className="muted small">{t('more.recipeHint')}</p>
         <div className="pair">
           <Stepper id="r-dose" label={t('shot.dose')} value={data.recipe.dose} onChange={(v) => actions.setRecipe({ dose: v })} step={0.5} min={5} max={30} unit="g" />
@@ -162,11 +158,13 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         <div className="field-label">{t('more.currency')}</div>
         <Chips label={t('more.currency')} value={data.currency || 'CHF'} onChange={actions.setCurrency} options={CURRENCIES.map((c) => ({ id: c, label: c }))} />
         <p className="muted small">{t('more.timeWindow', { a: data.recipe.time - data.recipe.timeTolerance, b: data.recipe.time + data.recipe.timeTolerance })}</p>
-      </section>
+        </div>
+      </details>
 
 
-      <section className="card">
-        <h2 className="card-title">{t('more.backup')}</h2>
+      <details className="card fold">
+        <summary>{t('more.backup')}</summary>
+        <div className="fold-body">
         <p className="muted small">{t('more.backupHint')}</p>
         <p className="muted small">{prefs.lastBackupAt ? t('backup.last', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.neverShort')}</p>
         <div className="row-actions wrap">
@@ -176,10 +174,12 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         </div>
         <p className="muted small">{snapshots.length ? t('snap.status', { n: snapshots.length, date: new Date(snapshots[0].at).toLocaleDateString(locale) }) : t('snap.none')}</p>
         {snapshots.length > 0 && <button type="button" className="btn" onClick={() => setSnapsOpen(true)}>{t('snap.open')}</button>}
-      </section>
+        </div>
+      </details>
 
-      <section className="card">
-        <h2 className="card-title">{t('more.data')}</h2>
+      <details className="card fold">
+        <summary>{t('more.data')}</summary>
+        <div className="fold-body">
         <div className="row-actions wrap">
           {hasDemo
             ? <button type="button" className="btn" onClick={() => { actions.removeDemo(); toast(t('toast.demoRemoved')); }}>{t('more.removeDemo')}</button>
@@ -194,12 +194,8 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
           )}
         </div>
         {syncActive && <p className="muted small">{t('more.deleteAllSync')}</p>}
-      </section>
-
-      <section className="card">
-        <h2 className="card-title">{t('intro.title')}</h2>
-        <button type="button" className="btn" onClick={onIntro}>{t('intro.again')}</button>
-      </section>
+        </div>
+      </details>
 
       <p className="muted small center">{t('more.version')} · {__APP_VERSION__} · Build {__BUILD__}</p>
 
@@ -266,7 +262,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
       </Sheet>
 
       {/* Automatische Sicherungen: Gelöschtes zurückholen (nur Fehlendes, nichts wird überschrieben) */}
-      <Sheet open={snapsOpen} title={t('snap.title')} onClose={() => { setSnapsOpen(false); setConfirmSnap(null); }} closeLabel={t('common.done')}>
+      <Sheet open={snapsOpen} title={t('snap.title')} onClose={() => { setSnapsOpen(false); setConfirmSnap(null); }} hideClose>
         <p className="muted small">{t('snap.hint')}</p>
         <ul className="snap-list">
           {snapshots.map((snap) => {

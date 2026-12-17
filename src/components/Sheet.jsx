@@ -38,10 +38,12 @@ export default function Sheet({ open, title, onClose, children, footer, closeLab
           <button type="button" className="icon-btn" aria-label={t('common.close')} onClick={() => closeRef.current()}>✕</button>
         </div>
         <div className="sheet-body">{children}</div>
-        <div className="sheet-foot">
-          {!hideClose && <button type="button" className="btn" onClick={() => closeRef.current()}>{closeLabel || t('common.cancel')}</button>}
-          {footer}
-        </div>
+        {(!hideClose || footer) && (
+          <div className="sheet-foot">
+            {!hideClose && <button type="button" className="btn" onClick={() => closeRef.current()}>{closeLabel || t('common.cancel')}</button>}
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );
