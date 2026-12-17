@@ -23,7 +23,8 @@ export function startText(t, locale, suggestion, batch, people = []) {
   const then = shot?.daysSinceRoast;
   const now = batch ? daysSince(batch.roastDate) : null;
   const detail = [
-    kind === 'rule' ? t(`start.rule.${suggestion.rule}`, vars) : t(`start.${kind}`, vars),
+    // Beschreibt den Bezug von damals, also mit seinem eigenen Mahlgrad (nicht dem angepassten).
+    kind === 'rule' ? t(`start.rule.${suggestion.rule}`, vars) : t(`start.${kind}`, { ...vars, grind: shot?.grind ?? values.grind }),
     person ? t('start.by', vars) : null,
     age ? t(age.steps && age.source === 'curve' ? 'start.age.curve' : age.steps ? 'start.age.rule' : 'start.age.flat', { d: age.then, n: age.now, from: age.from, to: values.grind })
       : kind !== 'rule' && then != null && now != null && Math.abs(then - now) >= 3 ? t('start.day', { d: then, n: now }) : null,

@@ -82,5 +82,6 @@ describe('startText mit Bohnenalter', async () => {
     expect(out.text).toContain('1\u00a0Stufe feiner');
     expect(out.text).toContain('Stufe 13');
     expect(out.detail.join(' ')).toContain('Stufe 13 statt 14');
+    expect(out.detail[0]).toContain('Mahlgrad 14');
   });
 });
