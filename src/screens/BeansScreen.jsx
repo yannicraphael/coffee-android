@@ -19,6 +19,8 @@ import { sortBeansByUse } from '../data/beanStats.js';
 import BeanDetailScreen from './BeanDetailScreen.jsx';
 import TrashIcon from '../components/TrashIcon.jsx';
 import { formatMoney } from '../data/format.js';
+import FilterBar from '../components/FilterBar.jsx';
+import { beanRanking, stockLow } from '../data/extras.js';
 
 const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
 
@@ -31,6 +33,8 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const [showBasis, setShowBasis] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [pageId, setPageId] = useState(null); // offene Bohnen-Seite
+  const [order, setOrder] = useState('recent'); // Liste: 'recent' (zuletzt benutzt) oder 'best' (Rangliste)
+  const [person, setPerson] = useState('all');
   const pageBean = pageId ? data.beans.find((b) => b.id === pageId) || null : null;
 
   useEffect(() => {
@@ -73,7 +77,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     if (!valid) return;
     if (dupe) return;
     const isNew = !editing.id;
-    const id = actions.saveBean({ ...editing, name: editing.name.trim(), roaster: editing.roaster.trim(), batches: editing.batches.map(cleanBatch) });
+    const id = actions.saveBean({ ...editing, name: editing.name.trim(), roaster: editing.roaster.trim(), shopUrl: (editing.shopUrl || '').trim() || undefined, batches: editing.batches.map(cleanBatch) });
     toast(t(isNew ? 'toast.beanAdded' : 'toast.beanSaved'));
     close();
     // Das Bezug-Formular bleibt beim Tab-Wechsel offen: die neue Bohne ausdrücklich laden.
@@ -89,9 +93,10 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const addBatchRow = () => setEditing((cur) => ({ ...cur, batches: [{ id: uid('batch'), roastDate: '' }, ...cur.batches] }));
   const removeBatchRow = (id) => setEditing((cur) => ({ ...cur, batches: cur.batches.filter((b) => b.id !== id) }));
 
-  const card = (b) => {
+  const card = (b, rank = null) => {
     const cur = currentBatch(b);
     const cost = costPerShot(cur, data.recipe.dose);
+    const low = stockLow(b, data.shots, data.recipe.dose);
     return (
       <li key={b.id}>
         <button type="button" className="bean-card" onClick={() => setPageId(b.id)}>
@@ -103,11 +108,18 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
           </span>
           <span className="bean-meta">
             {[
+              rank && rank.score != null && t('rank.score', { score: rank.score, n: rank.n }),
               b.roaster,
-              t('beans.shots', { n: count(b.id) }),
-              cost != null && t('beans.cost', { money: formatMoney(cost, data.currency) }),
+              !rank && t('beans.shots', { n: count(b.id) }),
+              !rank && cost != null && t('beans.cost', { money: formatMoney(cost, data.currency) }),
             ].filter(Boolean).join(' · ')}
           </span>
+          {(low || b.rebuy) && (
+            <span className="bean-flags">
+              {low && <span className="bean-low">{low.shots === 0 ? t('stock.empty') : t('stock.low', { n: low.shots })}</span>}
+              {b.rebuy && <span className={`rebuy-tag rebuy-${b.rebuy}`}>{t(`rebuy.short.${b.rebuy}`)}</span>}
+            </span>
+          )}
         </button>
       </li>
     );
@@ -188,6 +200,9 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
                   options={PROCESSES.map((p) => ({ id: p, label: t(`process.${p}`) }))} />
                 <div className="field-label">{t('beans.roastLevel')}</div>
                 <RoastScale value={editing.roastLevel} onChange={(v) => setEditing({ ...editing, roastLevel: v })} />
+                <label htmlFor="bean-shop">{t('beans.shop')}</label>
+                <input id="bean-shop" type="url" inputMode="url" value={editing.shopUrl || ''} autoComplete="off" placeholder={t('beans.shopPh')}
+                  onChange={(e) => setEditing({ ...editing, shopUrl: e.target.value })} />
               </div>
             )}
 
@@ -220,15 +235,39 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     );
   }
 
+  const ranking = order === 'best' ? beanRanking(data.beans, data.shots, { person }) : null;
+  const rankedAny = data.shots.some((s) => s.rating);
+
   return (
     <div className="stack">
-      {!active.length ? (
-        <EmptyState title={t('beans.empty.title')} text={t('beans.empty.text')} />
-      ) : (
-        <ul className="bean-list">{active.map(card)}</ul>
+      {(active.length > 0 || archived.length > 0) && rankedAny && (
+        <div className="filter-bar">
+          <Chips label={t('rank.order')} value={order} onChange={setOrder}
+            options={[{ id: 'recent', label: t('rank.recent') }, { id: 'best', label: t('rank.best') }]} />
+          {ranking && <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} />}
+        </div>
       )}
 
-      {active.length > 0 && <section className="info-box">
+      {ranking ? (
+        <>
+          <p className="muted small">{t('rank.hint', { n: 3 })}</p>
+          {ranking.ranked.length
+            ? <ol className="bean-list ranked">{ranking.ranked.map((r) => card(r.bean, r))}</ol>
+            : <p className="muted">{t('rank.none')}</p>}
+          {ranking.few.length > 0 && (
+            <section className="stack">
+              <h2 className="day-title">{t('rank.few')}</h2>
+              <ul className="bean-list archived">{ranking.few.map((r) => card(r.bean, r))}</ul>
+            </section>
+          )}
+        </>
+      ) : !active.length ? (
+        <EmptyState title={t('beans.empty.title')} text={t('beans.empty.text')} />
+      ) : (
+        <ul className="bean-list">{active.map((b) => card(b))}</ul>
+      )}
+
+      {!ranking && active.length > 0 && <section className="info-box">
         <button type="button" className="link-btn" aria-expanded={showBasis} onClick={() => setShowBasis((v) => !v)}>
           {t('beans.basis')} {showBasis ? '▴' : '▾'}
         </button>
@@ -241,12 +280,12 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
         )}
       </section>}
 
-      {archived.length > 0 && (
+      {!ranking && archived.length > 0 && (
         <section className="stack">
           <button type="button" className="btn ghost" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)}>
             {t('beans.archive', { n: archived.length })} {showArchived ? '▴' : '▾'}
           </button>
-          {showArchived && <ul className="bean-list archived">{archived.map(card)}</ul>}
+          {showArchived && <ul className="bean-list archived">{archived.map((b) => card(b))}</ul>}
         </section>
       )}
 

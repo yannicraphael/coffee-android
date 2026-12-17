@@ -45,7 +45,7 @@ export function toShotsCsv(data, t, locale) {
         devices[s.machineId]?.name, tempLabel(s.temperature, t),
         num(s.dose), num(s.yield), formatRatio(s.yield / s.dose), s.time,
         s.dosing === 'timed' ? num(s.grindTime) : '', s.wdt == null ? '' : t(s.wdt ? 'csv.yes' : 'csv.no'), s.leveler == null ? '' : t(s.leveler ? 'csv.yes' : 'csv.no'),
-        s.milkType ? `${t(`milk.${s.milkType}`)}${s.milkMl ? ` ${s.milkMl} ml` : ''}` : '', s.balance == null ? '' : s.balance, s.rating,
+        s.milkType ? `${t(`milk.${s.milkType}`)}${s.milkMl ? ` ${s.milkMl} ml` : ''}${s.milkTemp != null ? ` ${s.milkTemp}°C` : ''}${s.milkFroth != null ? ` ${t('milk.frothN', { n: s.milkFroth })}` : ''}` : '', s.balance == null ? '' : s.balance, s.rating,
         s.note,
       ];
     });

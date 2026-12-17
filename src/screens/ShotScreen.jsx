@@ -21,7 +21,7 @@ import TipList from '../components/TipList.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { MILK_DRINKS } from '../data/model.js';
+import { MILK_DRINKS, MILK_FROTH_DEFAULT, MILK_TEMP_DEFAULT } from '../data/model.js';
 import { buildPlan } from '../data/plan.js';
 import { batchesOf, checkShot, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, tempLabel, yieldWindow } from '../data/coffee.js';
 import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated } from '../data/coach.js';
@@ -34,10 +34,14 @@ function lastShotOf(shots, beanId) {
   return shots.filter((s) => !beanId || s.beanId === beanId).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
 }
 
-function templateFor(data, beanId, prefs) {
-  const last = lastShotOf(data.shots, beanId);
-  const anyLast = lastShotOf(data.shots);
-  const lastMilk = data.shots.filter((s) => s.milkType).sort((a, b) => b.createdAt - a.createdAt)[0];
+// Vorlage pro Person: zuerst dein letzter Bezug (dieser Bohne, sonst irgendeiner), erst dann der der anderen Person.
+// So bekommt Paloma ihren Flat White und Yannic seinen Espresso, auch wenn beide dieselbe Bohne nutzen.
+function templateFor(data, beanId, prefs, me) {
+  const mine = me ? data.shots.filter((s) => s.authorId === me) : [];
+  const last = lastShotOf(mine, beanId) || lastShotOf(data.shots, beanId);
+  const anyLast = lastShotOf(mine) || lastShotOf(data.shots);
+  const byTime = (a, b) => b.createdAt - a.createdAt;
+  const lastMilk = mine.filter((s) => s.milkType).sort(byTime)[0] || data.shots.filter((s) => s.milkType).sort(byTime)[0];
   const r = data.recipe;
   // Pläne aus älteren Versionen (Hinweise mit Zeit als Messwert) werden nicht mehr angezeigt.
   const rec = data.beans.find((b) => b.id === beanId)?.recipe || null;
@@ -58,6 +62,8 @@ function templateFor(data, beanId, prefs) {
     leveler: prefs?.leveler ?? false,
     milkType: lastMilk?.milkType || 'whole',
     milkMl: lastMilk?.milkMl ?? 140,
+    milkTemp: lastMilk?.milkTemp ?? MILK_TEMP_DEFAULT,
+    milkFroth: lastMilk?.milkFroth ?? MILK_FROTH_DEFAULT,
     rating: null,
     balance: null,
     note: '',
@@ -81,7 +87,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const startBean = editShot?.beanId || (activeBeans.some((b) => b.id === data.lastBeanId) ? data.lastBeanId : activeBeans[0]?.id) || null;
   const [form, setForm] = useState(() => (editShot
     ? { dosing: 'single', grindTime: 8, wdt: false, leveler: false, milkType: 'whole', milkMl: 140, balance: null, ...editShot, rating: editShot.rating ?? null, template: null, plan: null }
-    : templateFor(data, startBean, prefs)));
+    : templateFor(data, startBean, prefs, me)));
   const [noteOpen, setNoteOpen] = useState(Boolean(editShot?.note));
   const [rateOpen, setRateOpen] = useState(Boolean(editShot && (editShot.rating || editShot.balance != null)));
   const [issues, setIssues] = useState(null); // offene Plausibilitätsfragen
@@ -95,7 +101,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   // inzwischen gelöscht oder archiviert ist (das Formular bleibt beim Tab-Wechsel offen, siehe App.jsx).
   const formBeanGone = !editShot && Boolean(form.beanId) && !activeBeans.some((b) => b.id === form.beanId);
   useEffect(() => {
-    if ((!form.beanId || formBeanGone) && startBean) { setForm(templateFor(data, startBean, prefs)); setYieldTouched(false); }
+    if ((!form.beanId || formBeanGone) && startBean) { setForm(templateFor(data, startBean, prefs, me)); setYieldTouched(false); }
   }, [startBean, formBeanGone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hinweis wurde im Verlauf übernommen, während dieses Formular offen blieb.
@@ -106,7 +112,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     if (editShot || !prefs?.next) return;
     if (form.beanId === prefs.next.beanId) setYieldTouched(false);
     setForm((f) => (f.beanId === prefs.next.beanId
-      ? { ...templateFor(data, f.beanId, prefs), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }
+      ? { ...templateFor(data, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }
       : f));
   }, [nextKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -117,7 +123,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const chooseBean = (id) => {
     if (editShot) return set('beanId')(id);
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(data, id, prefs), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
+    setForm((f) => ({ ...templateFor(data, id, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
 
   // Von der Bohnen-Seite: «Als Start verwenden» bzw. «Bezug erfassen» lädt diese Bohne mit ihrem Rezept.
@@ -159,7 +165,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const timed = form.dosing === 'timed';
   const previous = lastShotOf(data.shots.filter((s) => s.id !== editShot?.id), form.beanId);
   const suggestion = !editShot && bean && !bean.recipe && !form.plan && !dismissed[bean.id]
-    ? suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe })
+    ? suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me })
     : null;
   const suggestionNew = suggestion && ['grind', 'temperature', 'time'].some((k) => suggestion.values[k] != null && Number(suggestion.values[k]) !== Number(form[k]));
   const applySuggestion = () => {
@@ -186,7 +192,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     actions: [{ label: t('plan.reset'), onClick: () => resetPlan() }],
   } : coach.kind === 'start' ? {
     kind: 'start',
-    ...startText(t, locale, coach.suggestion, batch),
+    ...startText(t, locale, coach.suggestion, batch, data.people),
     actions: [
       { label: t('start.apply'), onClick: applySuggestion, primary: true },
       { label: t('start.dismiss'), onClick: () => setDismissed((d) => ({ ...d, [bean.id]: true })) },
@@ -212,7 +218,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
   const doSave = () => {
     const { template, plan, fromRecipe, ...shot } = form;
-    if (!isMilk) { delete shot.milkType; delete shot.milkMl; }
+    if (!isMilk) { delete shot.milkType; delete shot.milkMl; delete shot.milkTemp; delete shot.milkFroth; }
     if (!timed) delete shot.grindTime;
     actions.saveShot({
       ...shot,
@@ -272,7 +278,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const resetPlan = () => {
     updatePrefs({ next: null });
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(data, f.beanId, { ...prefs, next: null }), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
+    setForm((f) => ({ ...templateFor(data, f.beanId, { ...prefs, next: null }, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
 
   return (

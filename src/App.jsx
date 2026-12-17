@@ -31,7 +31,7 @@ const TABS = [
 ];
 
 export default function App() {
-  const { data, persistent, actions, prefs, updatePrefs, lang, setLang, me, setMe } = useBarista();
+  const { data, persistent, actions, snapshots, prefs, updatePrefs, lang, setLang, me, setMe } = useBarista();
   const sync = useSync({ data, prefs, updatePrefs, applyRemote: actions.applyRemote });
   // «Alles löschen» und Backup einlesen ersetzen alle Daten: danach den Sync neu aufsetzen,
   // damit alles aus der Cloud zurückkommt (siehe sync/syncState.js).
@@ -64,13 +64,13 @@ export default function App() {
   return (
     <I18nProvider lang={lang} setLang={setLang}>
       {needLogin ? <LoginScreen sync={sync} onLocal={() => updatePrefs({ syncOn: false, localOnly: true })} />
-        : who ? <ToastProvider><AppBody sync={sync} data={data} persistent={persistent} actions={allActions} me={who} account={account} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /></ToastProvider>
+        : who ? <ToastProvider><AppBody sync={sync} data={data} persistent={persistent} snapshots={snapshots} actions={allActions} me={who} account={account} setMe={setMe} prefs={prefs} updatePrefs={updatePrefs} /></ToastProvider>
           : <WhoAmI people={data.people} onPick={setMe} />}
     </I18nProvider>
   );
 }
 
-function AppBody({ sync, data: realData, persistent, actions: realActions, me, account, setMe, prefs, updatePrefs }) {
+function AppBody({ sync, data: realData, persistent, snapshots, actions: realActions, me, account, setMe, prefs, updatePrefs }) {
   const { t } = useI18n();
   const toast = useToast();
 
@@ -106,6 +106,7 @@ function AppBody({ sync, data: realData, persistent, actions: realActions, me, a
     // Alles löschen oder Backup einlesen ersetzt alle Daten: eine offene Vormerkung verfällt still.
     resetAll: (x) => { pd.current.undo(); realActions.resetAll(x); },
     replaceAll: (x) => { pd.current.undo(); realActions.replaceAll(x); },
+    restoreSnapshot: (x) => { pd.current.undo(); realActions.restoreSnapshot(x); },
   };
   useEffect(() => setHapticsEnabled(prefs.haptics), [prefs.haptics]);
   const [tab, setTab] = useState('shot');
@@ -192,7 +193,7 @@ function AppBody({ sync, data: realData, persistent, actions: realActions, me, a
         {tab === 'history' && <HistoryScreen {...screenProps} onEdit={(s) => { setEditShot(s); setTab('shot'); window.scrollTo(0, 0); }} />}
         {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}
         {tab === 'knowledge' && <KnowledgeScreen key={intent?.chapter || 'list'} initialId={intent?.chapter || null} fromLink={Boolean(intent?.chapter)} onBack={leaveKnowledge} />}
-        {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} setMe={setMe} account={account} onIntro={() => setIntroOpen(true)} />}
+        {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} snapshots={snapshots} setMe={setMe} account={account} onIntro={() => setIntroOpen(true)} />}
       </main>
 
       <OnboardingSheet open={introOpen} onClose={() => { setIntroOpen(false); if (!prefs.onboarded) updatePrefs({ onboarded: true }); }} />

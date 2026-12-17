@@ -1026,3 +1026,19 @@ button.coach-text { display: block; }
   .pair .stepper-row { grid-template-columns: 44px minmax(0, 1fr) 44px; }
   .card .pair .stepper-row, .sheet .pair .stepper-row { grid-template-columns: 40px minmax(0, 1fr) 40px; }
 }
+
+/* Erweiterungen (docs/audit-features-2026-12.md) */
+.bean-flags { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: 2px; }
+.bean-low, .rebuy-tag { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.bean-low { background: var(--warn-soft); color: var(--warn); }
+.rebuy-tag { background: var(--surface-2); color: var(--fg); }
+.rebuy-yes { background: var(--good-soft); color: var(--good); }
+.rebuy-no { color: var(--muted); }
+.bean-low-line { color: var(--warn); font-weight: 600; }
+.bean-facts a.btn { text-decoration: none; text-align: center; }
+.months-link { align-self: flex-start; }
+.month-list, .snap-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.month-card p { margin: 2px 0; }
+.snap-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); }
+.snap-row .shot-main { display: flex; flex-direction: column; }
+.month-card .card-title { margin: 0 0 var(--sp-1); }

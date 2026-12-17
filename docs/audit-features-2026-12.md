@@ -55,8 +55,8 @@ Bewertung: Nutzen und Aufwand je klein · mittel · gross. Risiko = was dabei ka
 - **Risiko:** Neues Feld an der Bohne (Schema 8 klein, beide Handys gleichzeitig aktualisieren). Wenige Bezüge pro Bohne machen die Rangliste ungenau; Bohnen mit weniger als 3 bewerteten Bezügen stehen darum separat.
 
 ### E · Milch bei Milchgetränken erfassen
-- **Heute:** Flat White, Cappuccino, Cortado und Latte sind Getränke, aber Milch selbst wird nicht erfasst.
-- **Neu:** Nur bei Milchgetränken eine einklappbare Zeile «Milch»: Sorte (Kuh, Hafer, …), Temperatur- und Schaumstufe der Barista Touch. Startvorschlag übernimmt sie.
+- **Heute:** Bei Milchgetränken werden Milchsorte und Milchmenge schon erfasst (Sheet «Getränk und Zubereitung»). *(Korrektur nach dem Bau: Der erste Entwurf dieses Berichts sagte fälschlich, Milch werde gar nicht erfasst.)*
+- **Neu:** Zusätzlich Milchtemperatur (°C) und Schaumstufe (1–8) der Barista Touch, im selben Sheet. Der nächste Bezug übernimmt sie von deinem letzten Milchgetränk.
 - **Nutzen:** Lohnt sich, wenn Milch oder Stufen wechseln und ihr wissen wollt, was zur Bohne passt.
 - **Risiko:** Mehr Felder im Bezug: das Tipp-Budget (Zeit und Temperatur ohne Scrollen) muss halten, darum eingeklappt. Neues Schema. `[VERIFY]` Die genauen Stufen der Barista Touch (Temperatur, Textur) müsstest du mir von der Maschine ablesen.
 
@@ -69,5 +69,8 @@ Bewertung: Nutzen und Aufwand je klein · mittel · gross. Risiko = was dabei ka
 - **Foto der Packung:** Bilder passen nicht in Firestore-Dokumente (Grenze 1 MB), und Firebase Storage braucht den kostenpflichtigen Blaze-Tarif. Nur lokal gespeichert sähe Paloma es nicht. Aufwand gross für wenig Nutzen.
 - **Wasser (Härte/Filter):** gehört zur Wartung, ausgeschlossen.
 
-## Empfehlung
+## Entscheid
+Yannic hat am 2026-12-17 alle sechs gewählt (A–F). Umsetzung siehe `docs/entscheidungen.md`.
+
+## Empfehlung (vor dem Entscheid)
 Als erstes Paket **A + B** (beide klein, kein neues Schema, keine Gleichzeitig-Aktualisierung nötig). Danach **C**. D, E und F nur, wenn du sie im Alltag vermisst.

@@ -12,7 +12,9 @@ import ChangeLine from '../components/ChangeLine.jsx';
 import { buildPlan } from '../data/plan.js';
 import { joinParts, formatMoney } from '../data/format.js';
 import TrashIcon from '../components/TrashIcon.jsx';
+import { milkLevels } from '../components/PrepSummary.jsx';
 import { filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
+import { monthlySummary } from '../data/extras.js';
 
 export default function HistoryScreen({ data, actions, onEdit, goTo, me, updatePrefs }) {
   const toast = useToast();
@@ -21,6 +23,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
   const [person, setPerson] = useState('all');
   const [openId, setOpenId] = useState(null);
   const [rateId, setRateId] = useState(null);
+  const [monthsOpen, setMonthsOpen] = useState(false);
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
   const who = (id) => data.people.find((p) => p.id === id);
@@ -61,6 +64,29 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
   return (
     <div className="stack">
       <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} bean={beanFilter} onBean={setFilter} beanOptions={beanOptions} />
+      <button type="button" className="link-btn months-link" onClick={() => setMonthsOpen(true)}>{t('month.open')}</button>
+
+      <Sheet open={monthsOpen} title={t('month.title')} onClose={() => setMonthsOpen(false)} closeLabel={t('common.done')}>
+        {person !== 'all' && <p className="muted small">{t('month.onlyMe')}</p>}
+        <ul className="month-list">
+          {monthlySummary(data.shots, data.beans, { person }).map((m) => {
+            const [y, mo] = m.key.split('-').map(Number);
+            return (
+              <li key={m.key} className="card month-card">
+                <h3 className="card-title">{new Date(y, mo - 1, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</h3>
+                <p className="num-line">{joinParts([
+                  t('month.count', { n: m.count }),
+                  m.cost != null && `${formatMoney(m.cost, data.currency)}${m.costPartial ? '*' : ''}`,
+                  m.avgRating != null && t('month.avg', { n: m.avgRating.toLocaleString(locale) }),
+                ])}</p>
+                {m.topBean && <p className="muted small">{t('month.top', { name: m.topBean.name, n: m.topBeanCount })}</p>}
+                {m.best && <p className="muted small num-line">{t('month.best', { rating: m.best.rating, name: beans[m.best.beanId]?.name || t('history.deletedBean'), grind: m.best.grind, time: m.best.time })}</p>}
+                {m.costPartial && <p className="muted small">{t('month.costPartial')}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      </Sheet>
 
       {toRate.length > 0 && (
         <section className="day-group to-rate">
@@ -135,7 +161,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
             <dt>{t('detail.time')}</dt><dd className="num">{open.time} s</dd>
             {open.dosing === 'timed' && open.grindTime != null && (<><dt>{t('detail.grindTime')}</dt><dd className="num">{Number(open.grindTime).toFixed(1)} s</dd></>)}
             {(open.wdt != null || open.leveler != null) && (<><dt>{t('detail.prep')}</dt><dd>{[open.wdt && t('prep.wdt'), open.leveler && t('prep.leveler')].filter(Boolean).join(', ') || t('detail.none')}</dd></>)}
-            {open.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${open.milkType}`)}{open.milkMl ? `, ${open.milkMl} ml` : ''}</dd></>)}
+            {open.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${open.milkType}`)}{open.milkMl ? `, ${open.milkMl} ml` : ''}{open.milkTemp != null || open.milkFroth != null ? `, ${milkLevels(open, t)}` : ''}</dd></>)}
             {(() => { const c = costPerShot((beans[open.beanId]?.batches || []).find((b) => b.id === open.batchId) || currentBatch(beans[open.beanId]), open.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd className="num">{formatMoney(c, data.currency)}</dd></>) : null; })()}
             <dt>{t('detail.rating')}</dt><dd className={open.rating ? 'num' : undefined}>{open.rating ? `${open.rating} / 10` : isRated(open) ? t('detail.noScore') : t('open.chip')}</dd>
             {open.balance != null && (<><dt>{t('balance.title')}</dt><dd>{t(`balance.${balanceKey(open.balance)}`)}</dd></>)}

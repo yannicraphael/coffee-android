@@ -6,12 +6,14 @@ import { currentBatch, daysSince } from './coffee.js';
 import { demoData, emptyData, uid } from './model.js';
 import { defaultLang, makeT } from '../i18n/i18n.jsx';
 import { mergeRemote, trackChanges } from '../sync/merge.js';
+import { addSnapshot, makeSnapshot, restoreMissing, snapshotDue } from './extras.js';
 
 export function useBarista() {
   const [data, setData] = useState(null);
   const [persistent, setPersistent] = useState(true);
   const [prefs, setPrefs] = useState(null); // Einstellungen dieses Handys: Sprache, wer ich bin
   const loaded = useRef(false);
+  const [snapshots, setSnapshots] = useState([]); // automatische Sicherungen im Handy, neueste zuerst
 
   useEffect(() => {
     let cancelled = false;
@@ -23,6 +25,16 @@ export function useBarista() {
       setPersistent(storage.persistent);
       setPrefs({ ...prefs, lang: l, me: d.people.some((p) => p.id === prefs.me) ? prefs.me : null });
       setData(d);
+      // Etwa einmal pro Tag still eine Kopie ablegen (die letzten 7 bleiben). Sync ist keine Sicherung:
+      // Gelöschtes verschwindet auf beiden Handys. Siehe «Frühere Stände» unter Mehr.
+      storage.loadSnapshots().then((list) => {
+        if (cancelled) return;
+        if (loadedData && snapshotDue(list)) {
+          const next = addSnapshot(list, makeSnapshot(d));
+          if (next !== list) storage.saveSnapshots(next);
+          setSnapshots(next);
+        } else setSnapshots(list);
+      });
     });
     return () => {
       cancelled = true;
@@ -111,6 +123,14 @@ export function useBarista() {
         }),
       }));
     },
+    // Bohne: Shop-Link oder «Wieder kaufen?» (yes | maybe | no | null) setzen.
+    setBeanField(id, patch) {
+      update((d) => ({ ...d, beans: d.beans.map((b) => (b.id === id ? { ...b, ...patch, updatedAt: Date.now() } : b)) }));
+    },
+    // Gelöschtes aus einer Sicherung zurückholen (nur Fehlendes, siehe data/extras.js).
+    restoreSnapshot(snap) {
+      update((d) => restoreMissing(d, snap));
+    },
     // Rezept einer Bohne ("Dial-in abgeschlossen"): Einstellungen eines guten Bezugs. null entfernt es.
     setBeanRecipe(id, shot) {
       update((d) => ({
@@ -179,5 +199,5 @@ export function useBarista() {
     },
   };
 
-  return { data, persistent, actions, prefs, updatePrefs, lang: prefs?.lang, me: prefs?.me, setLang, setMe };
+  return { data, persistent, actions, snapshots, prefs, updatePrefs, lang: prefs?.lang, me: prefs?.me, setLang, setMe };
 }

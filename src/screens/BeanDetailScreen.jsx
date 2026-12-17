@@ -16,6 +16,10 @@ import { currentBatch, daysSince, formatRatio, freshness, parseDate, roastGroup,
 import { bestShot } from '../data/profile.js';
 import { filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
 import { joinParts } from '../data/format.js';
+import Chips from '../components/Chips.jsx';
+import { REBUY, shopHref, stockLow } from '../data/extras.js';
+// In der APK öffnet Capacitor fremde Adressen beim normalen Antippen im Browser des Handys (target _blank würde dort nichts tun).
+import { isNative } from '../platform/native.js';
 
 const fmt = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 
@@ -53,6 +57,8 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
       : level === 'sweet' ? t('bean.sweetUntil', { date: shortDate(sweetSpotUntil(cur.roastDate, group)) }) : null;
   const stock = cur && !bean.archived ? stockLeft(cur, data.shots, data.recipe?.dose) : null;
   const roasts = roastsWithCounts(bean, data.shots);
+  const low = stockLow(bean, data.shots, data.recipe?.dose);
+  const shop = shopHref(bean.shopUrl);
 
   const startShot = () => goTo('shot', { useBean: bean.id });
 
@@ -75,6 +81,10 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         )}
         {cur && !cur.roastDate && !bean.archived && <p className="muted">{t('bean.roastUnknown')}</p>}
         <p className="num-line">{joinParts([stock && t('stock.lineLeft', { left: stock.left }), t('beans.shots', { n: own.length })])}</p>
+        {low && <p className="bean-low-line">{low.shots === 0 ? t('stock.emptyLong') : t('stock.lowLong', { n: low.shots })}</p>}
+        {shop && (
+          <a className={`btn ${low ? 'primary' : ''} block`} href={shop} {...(isNative ? {} : { target: '_blank' })} rel="noopener noreferrer">{t('beans.shopOpen')}</a>
+        )}
         {(bean.roaster || bean.origin || bean.process) && (
           <p className="muted small">{joinParts([bean.roaster, bean.origin, bean.process && t(`process.${bean.process}`)])}</p>
         )}
@@ -153,6 +163,13 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
           <BeanProfile bean={bean} data={data} shots={shots} showBest={false} title={t('bean.tendency')} className="card" />
         </>
       )}
+
+      <section className="card">
+        <h3 className="card-title">{t('rebuy.title')}</h3>
+        <Chips label={t('rebuy.title')} value={bean.rebuy || null} onChange={(v) => actions.setBeanField(bean.id, { rebuy: bean.rebuy === v ? null : v })}
+          options={REBUY.map((r) => ({ id: r, label: t(`rebuy.${r}`) }))} />
+        <p className="muted small">{t('rebuy.hint')}</p>
+      </section>
 
       <section className="card">
         <h3 className="card-title">{t('beans.roasts')}</h3>

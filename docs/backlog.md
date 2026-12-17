@@ -10,6 +10,8 @@ Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027
 - **Schritt 10 am Handy prüfen:** vorher Backup machen, dann das Update **über** die installierte Version (nicht neu installieren) und prüfen, dass alle Bohnen und Bezüge da sind. Paloma gleichzeitig aktualisieren. Testen: Bezug nur mit Regler bewerten; Formular anfangen, Tab wechseln, zurück; Bohne mit «Röstdatum unbekannt» anlegen.
 - **Firestore-Regeln mit UID-Liste aktivieren** (`firestore.rules`, heute nur `request.auth != null`). Über die Firebase-Webkonsole einfügen, ohne CLI.
 
+- **Erweiterungen am Handy prüfen** (`docs/audit-features-2026-12.md`): Shop-Link antippen → öffnet der Browser des Handys? Milchtemperatur und Schaumstufe mit der Barista Touch vergleichen (Bereich 40–77 °C und 1–8 sind Annahmen). Bei Paloma: Startvorschlag sagt «Wie Yannics bester Bezug», solange sie mit der Bohne keinen guten Bezug hat.
+
 ## Mittel
 - Test mit TalkBack und grosser Systemschrift (offen seit Runde 2). Seit Schritt 6 ist nichts mehr unter 12 px; Test am Samsung von Paloma mit Schriftgrösse «Gross» steht noch aus.
 - Rostbraun für Löschen (hell) am Gerät beurteilen (Brief: `[ASSUMPTION]`). Falls zu nah am Kirschrot: dunkler oder oranger machen.
