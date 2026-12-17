@@ -422,4 +422,14 @@ export default {
   'repeat.dose': 'Your dose varies over {n} shots: avg {mean} g ± {sd} g.',
   'repeat.noisy': 'If the yield varies by 2 g or more at identical settings, it usually comes from preparation (distribution, tamping, dose), less from the bean.',
   'repeat.steady': 'Yield is stable at identical settings: taste differences more likely come from the settings or the bean.',
+
+  // Schritt 10: Röstdatum unbekannt, Bewerten mit Regler oder Note
+  'date.unknown': 'Roast date unknown',
+  'date.unknownNote': 'Without a date there is no freshness hint, and the shots do not appear in the grind curve.',
+  'bean.roastUnknown': 'Roast date unknown',
+  'bean.noDate': 'no date',
+  'bean.chartNoDate': 'The curve needs a roast date. Shots without a date are not shown here.',
+  'rate.missing': 'Slider or score missing',
+  'rate.needOne': 'Slider or score is enough. Only the slider gives a hint for the next shot.',
+  'detail.noScore': 'no score',
 };

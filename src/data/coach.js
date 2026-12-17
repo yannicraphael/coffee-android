@@ -1,6 +1,8 @@
 // Coach-Zeile auf dem Bezug-Bildschirm: Es erscheint immer nur der wichtigste Hinweis.
 // Reine Funktionen ohne Oberfläche (Texte macht ShotScreen), darum gut testbar.
 
+import { isRated } from './coffee.js';
+
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 
@@ -30,7 +32,7 @@ export function backupSnoozeUntil({ now = Date.now(), synced = false } = {}) {
 // Eigene, noch nicht bewertete Bezüge der letzten 24 Stunden, neuester zuerst.
 export function recentUnrated(shots, me, { now = Date.now(), exceptId = null } = {}) {
   return (shots || [])
-    .filter((s) => !s.rating && s.authorId === me && s.id !== exceptId && now - s.createdAt < RATE_WINDOW_MS)
+    .filter((s) => !isRated(s) && s.authorId === me && s.id !== exceptId && now - s.createdAt < RATE_WINDOW_MS)
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 

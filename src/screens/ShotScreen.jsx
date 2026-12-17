@@ -22,7 +22,7 @@ import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { MILK_DRINKS } from '../data/model.js';
 import { buildPlan } from '../data/plan.js';
-import { batchesOf, checkShot, daysSince, toIso, dialInAdvice, formatRatio, freshness, ratio, roastGroup, tempLabel, yieldWindow } from '../data/coffee.js';
+import { batchesOf, checkShot, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, tempLabel, yieldWindow } from '../data/coffee.js';
 import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
@@ -69,6 +69,8 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const toast = useToast();
   const { t, locale } = useI18n();
   const ratingRef = useRef(null);
+  // Neues Formular und Bearbeiten können gleichzeitig offen sein (App.jsx): eigene Element-IDs fürs Bearbeiten.
+  const px = editShot ? 'edit-' : '';
   const lastUse = (id) => lastShotOf(data.shots, id)?.createdAt || 0;
   const activeBeans = useMemo(() => data.beans
     .filter((b) => !b.archived || b.id === editShot?.beanId)
@@ -88,10 +90,12 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const [dismissed, setDismissed] = useState({}); // Startvorschläge, die du abgelehnt hast (nur bis zum Neustart)
   const [coachOff, setCoachOff] = useState({ beanId: null, kinds: [] }); // mit ✕ ausgeblendet: gilt bis zum nächsten Bezug oder zur nächsten Bohne
 
-  // Neue Bohne wurde angelegt, Formular hat noch keine: übernehmen.
+  // Neue Bohne wurde angelegt, Formular hat noch keine: übernehmen. Ebenso, wenn die Bohne des Formulars
+  // inzwischen gelöscht oder archiviert ist (das Formular bleibt beim Tab-Wechsel offen, siehe App.jsx).
+  const formBeanGone = !editShot && Boolean(form.beanId) && !activeBeans.some((b) => b.id === form.beanId);
   useEffect(() => {
-    if (!form.beanId && startBean) { setForm(templateFor(data, startBean, prefs)); setYieldTouched(false); }
-  }, [startBean]); // eslint-disable-line react-hooks/exhaustive-deps
+    if ((!form.beanId || formBeanGone) && startBean) { setForm(templateFor(data, startBean, prefs)); setYieldTouched(false); }
+  }, [startBean, formBeanGone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hinweis wurde im Verlauf übernommen, während dieses Formular offen blieb.
   const nextKey = prefs?.next ? JSON.stringify(prefs.next) : '';
@@ -218,8 +222,8 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       basketId: editShot?.basketId || data.active.basket,
     });
     updatePrefs({ dosing: form.dosing, wdt: form.wdt, leveler: form.leveler, ...(prefs?.next?.beanId === form.beanId && !editShot ? { next: null } : {}) });
-    const advice = form.rating ? adviceFor(form) : [];
-    toast(t(editShot ? 'toast.shotUpdated' : form.rating ? 'toast.shotSaved' : 'toast.shotSavedOpen'), {
+    const advice = isRated(form) ? adviceFor(form) : [];
+    toast(t(editShot ? 'toast.shotUpdated' : isRated(form) ? 'toast.shotSaved' : 'toast.shotSavedOpen'), {
       detail: advice[0] ? t('toast.advice', { tip: t(advice[0].key, advice[0].vars) }) : undefined,
     });
     setIssues(null);
@@ -247,7 +251,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     setIssues(null);
     if (yieldIssue) {
       // Direkt ins Ertragsfeld: Tastatur geht auf, Wert ist markiert, zwei Ziffern genügen.
-      const el = document.getElementById('yield');
+      const el = document.getElementById(`${px}yield`);
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el?.focus({ preventScroll: true });
     } else if (rateIssue) {
@@ -293,35 +297,35 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       <CoachLine key={coachItem ? `${coachItem.kind}-${form.beanId}` : 'none'} item={coachItem}
         onDismiss={coachItem && ['plan', 'fresh', 'rate'].includes(coachItem.kind) ? () => hideCoach(coachItem.kind) : null} />
 
-      <PrepSummary form={form} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
+      <PrepSummary idPrefix={px} form={form} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
 
-      <div className="phase-label field-label" id="phase-before">{t('shot.before')}</div>
-      <section className="field grind-field" aria-labelledby="phase-before">
-        <Stepper id="grind" label={`${t('shot.grind')} · ${grinder?.name || t('shot.grinderFallback')}`} value={form.grind} onChange={set('grind')}
+      <div className="phase-label field-label" id={`${px}phase-before`}>{t('shot.before')}</div>
+      <section className="field grind-field" aria-labelledby={`${px}phase-before`}>
+        <Stepper id={`${px}grind`} label={`${t('shot.grind')} · ${grinder?.name || t('shot.grinderFallback')}`} value={form.grind} onChange={set('grind')}
           step={grind.step || 1} min={grind.min ?? 0} max={grind.max ?? 100} />
         {timed && (
-          <Stepper id="grindtime" label={t('dosing.time')} value={form.grindTime} onChange={set('grindTime')} step={0.2} min={1} max={40} unit="s" />
+          <Stepper id={`${px}grindtime`} label={t('dosing.time')} value={form.grindTime} onChange={set('grindTime')} step={0.2} min={1} max={40} unit="s" />
         )}
       </section>
 
       <section className={tempRange ? 'pair' : 'field'}>
-        <Stepper id="dose" label={t('shot.dose')} value={form.dose} onChange={set('dose')} step={0.1} min={5} max={30} unit="g" />
+        <Stepper id={`${px}dose`} label={t('shot.dose')} value={form.dose} onChange={set('dose')} step={0.1} min={5} max={30} unit="g" />
         {tempRange && (
-          <Stepper id="temp" label={t('shot.temp')} value={form.temperature} onChange={set('temperature')} step={1}
+          <Stepper id={`${px}temp`} label={t('shot.temp')} value={form.temperature} onChange={set('temperature')} step={1}
             min={tempRange.min} max={tempRange.max} format={(n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')}
             hint={tempLabel(form.temperature, t)} />
         )}
       </section>
 
       <section className="field">
-        <Stepper id="time" label={t('shot.time')} value={form.time} onChange={set('time')} step={1} min={5} max={90} unit="s" />
+        <Stepper id={`${px}time`} label={t('shot.time')} value={form.time} onChange={set('time')} step={1} min={5} max={90} unit="s" />
       </section>
 
       <ChangeLine prev={previous} cur={form} />
 
-      <div className="phase-label field-label" id="phase-after">{t('shot.after')}</div>
-      <section className="field" aria-labelledby="phase-after">
-        <Stepper id="yield" label={t('shot.yield')} value={form.yield} onChange={set('yield')} step={0.5} min={5} max={120} unit="g"
+      <div className="phase-label field-label" id={`${px}phase-after`}>{t('shot.after')}</div>
+      <section className="field" aria-labelledby={`${px}phase-after`}>
+        <Stepper id={`${px}yield`} label={t('shot.yield')} value={form.yield} onChange={set('yield')} step={0.5} min={5} max={120} unit="g"
           measure touched={yieldTouched} onTouch={() => setYieldTouched(true)}
           hint={yieldTouched ? null : t('shot.notWeighed')} />
         <div className={`ratio-line ${inYieldRange ? '' : 'off'}`}>
@@ -352,7 +356,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         <aside className="advice" aria-live="polite">
           <div className="advice-head">{t('shot.nextShot')} <span className="tag-rule">{t('common.ruleOfThumb')}</span></div>
           <TipList tips={tips} />
-          {!editShot && tips.find((x) => x.action) && form.rating && (
+          {!editShot && tips.find((x) => x.action) && isRated(form) && (
             <button type="button" className="btn" onClick={() => { rememberPlan({ ...form }, tips.find((x) => x.action)); toast(t('toast.planSaved')); }}>{t('plan.apply')}</button>
           )}
           <InfoLink goTo={goTo} chapter="troubleshooting" />
@@ -362,8 +366,8 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       <section className="field">
         {noteOpen ? (
           <>
-            <label className="field-label" htmlFor="note">{t('shot.note')}</label>
-            <textarea id="note" rows={3} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
+            <label className="field-label" htmlFor={`${px}note`}>{t('shot.note')}</label>
+            <textarea id={`${px}note`} rows={3} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
           </>
         ) : (
           <button type="button" className="btn ghost" onClick={() => setNoteOpen(true)}>{t('shot.addNote')}</button>
@@ -372,7 +376,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
       <div className={`save-bar ${issues ? 'checking' : ''}`}>
         {issues ? (
-          <CheckPanel issues={issues} rating={form.rating} onFix={fix} onOk={doSave} />
+          <CheckPanel idPrefix={px} issues={issues} rating={form.rating} onFix={fix} onOk={doSave} />
         ) : (
           <>
             {editShot && <button type="button" className="btn" onClick={onDone}>{t('common.cancel')}</button>}

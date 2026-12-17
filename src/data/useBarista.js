@@ -100,13 +100,14 @@ export function useBarista() {
       return id;
     },
     // Neue Röstung (Packung) zu einer vorhandenen Bohne. Gleiches Röstdatum wird nicht doppelt angelegt.
+    // roastDate null = Röstdatum unbekannt (jede neue Packung ohne Datum ist eine eigene Röstung).
     addBatch(beanId, roastDate, batchId = uid('batch'), extra = {}) {
       update((d) => ({
         ...d,
         lastBeanId: beanId,
         beans: d.beans.map((b) => {
-          if (b.id !== beanId || (b.batches || []).some((x) => x.roastDate === roastDate)) return b;
-          return { ...b, archived: false, batches: [...(b.batches || []), { id: batchId, roastDate, createdAt: Date.now(), ...(extra.price ? { price: extra.price } : {}), ...(extra.grams ? { grams: extra.grams } : {}) }], updatedAt: Date.now() };
+          if (b.id !== beanId || (roastDate && (b.batches || []).some((x) => x.roastDate === roastDate))) return b;
+          return { ...b, archived: false, batches: [...(b.batches || []), { id: batchId, roastDate: roastDate || null, createdAt: Date.now(), ...(extra.price ? { price: extra.price } : {}), ...(extra.grams ? { grams: extra.grams } : {}) }], updatedAt: Date.now() };
         }),
       }));
     },

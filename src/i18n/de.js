@@ -422,4 +422,14 @@ export default {
   'repeat.dose': 'Deine Dosis streut über {n} Bezüge: Ø {mean} g ± {sd} g.',
   'repeat.noisy': 'Streut der Ertrag bei gleicher Einstellung um 2 g oder mehr, liegt es meist an der Zubereitung (Verteilen, Tampen, Dosis), weniger an der Bohne.',
   'repeat.steady': 'Der Ertrag ist bei gleicher Einstellung stabil: Unterschiede im Geschmack kommen eher von der Einstellung oder der Bohne.',
+
+  // Schritt 10: Röstdatum unbekannt, Bewerten mit Regler oder Note
+  'date.unknown': 'Röstdatum unbekannt',
+  'date.unknownNote': 'Ohne Datum gibt es keinen Frische-Hinweis, und die Bezüge erscheinen nicht in der Mahlgrad-Kurve.',
+  'bean.roastUnknown': 'Röstdatum unbekannt',
+  'bean.noDate': 'ohne Datum',
+  'bean.chartNoDate': 'Die Kurve braucht ein Röstdatum. Bezüge ohne Datum fehlen hier.',
+  'rate.missing': 'Regler oder Note fehlt',
+  'rate.needOne': 'Regler oder Note genügt. Nur der Regler gibt einen Hinweis für den nächsten Bezug.',
+  'detail.noScore': 'keine Note',
 };

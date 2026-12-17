@@ -2,7 +2,7 @@
 // schemaVersion erlaubt spätere Änderungen am Modell, ohne alte Daten zu verlieren (siehe migrate).
 import { parseDate, toIso } from './coffee.js';
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 // Gespeichert werden nur die IDs, die Anzeige kommt aus i18n (drink.<id>).
 export const DRINKS = ['espresso', 'ristretto', 'lungo', 'flatwhite', 'cappuccino', 'cortado', 'latte', 'other'];
@@ -99,11 +99,22 @@ export function migrate(input) {
     const { roastDate, ...rest } = b;
     return { ...rest, batches: roastDate ? [{ id: `batch_${b.id}`, roastDate, createdAt: b.createdAt || 0 }] : [] };
   });
+  // Version 7: Röstdatum darf «unbekannt» sein (roastDate null). Leere oder fehlende Daten werden zu null,
+  // und eine Bohne ganz ohne Röstung (aus Version 1/2 ohne Datum) bekommt eine Röstung mit unbekanntem Datum,
+  // damit ihre Bezüge einer Röstung zugeordnet sind und das Formular sie bearbeiten kann. Bekannte Daten bleiben unverändert.
+  data.beans = data.beans.map((b) => {
+    const batches = b.batches.map((x) => (x.roastDate ? x : { ...x, roastDate: null }));
+    if (batches.length) return batches.some((x, i) => x !== b.batches[i]) ? { ...b, batches } : b;
+    return { ...b, batches: [{ id: `batch_${b.id}`, roastDate: null, createdAt: b.createdAt || 0 }] };
+  });
   data.shots = data.shots.map((s) => {
     if (s.batchId) return s;
     const bean = data.beans.find((b) => b.id === s.beanId);
     return { ...s, batchId: bean?.batches?.[0]?.id ?? null };
   });
+  // Bezüge einer Röstung ohne Datum haben keine Tage seit Röstung (sonst landen sie in der Mahlgrad-Kurve).
+  const unknown = new Set(data.beans.flatMap((b) => b.batches.filter((x) => !x.roastDate).map((x) => x.id)));
+  data.shots = data.shots.map((s) => (unknown.has(s.batchId) && s.daysSinceRoast != null ? { ...s, daysSinceRoast: null } : s));
   // Bezüge aus der Zeit vor den Profilen stammen von Yannic (bisher einziger Nutzer).
   data.shots = data.shots.map((s) => (s.authorId ? s : { ...s, authorId: data.people[0].id }));
   data.schemaVersion = SCHEMA_VERSION;
