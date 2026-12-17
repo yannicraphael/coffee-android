@@ -16,7 +16,11 @@ Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027
 - Offline-Start nach Login am Gerät prüfen (Flugmodus, App neu starten). Seit Schritt 7 gibt es zusätzlich «Ohne Konto weiter», falls ein neues Handy ohne Netz startet.
 - `[VERIFY IN CODE]` Übernimmt die WebView die Android-Schriftgrösse (`textZoom`)?
 
+- Statusleiste oben am Handy ansehen (hell und dunkel): passt die Farbe zum Kopf der App? Falls nicht: `StatusBar.setBackgroundColor` ergänzen.
+- Haptik und Design-Wahl (System · Hell · Dunkel): siehe `docs/audit-2026-12-nachpruefung.md`, Entscheid von Yannic offen.
+
 ## Niedrig / zu entscheiden
+- Mehr-Seite ist lang (ca. 2800 px bei 360 px): Geräte und Standardrezept später einklappbar machen.
 - Tipp-Budget «nur Ertrag neu» (Brief 3.1): Der Ertrag liegt nach Schritt 5 bei 360 × 740 knapp unter der Speichern-Leiste, wenn ein Hinweis angezeigt wird. Mit der Prüfung «Ertrag unverändert» und «Korrigieren» kommt man trotzdem ohne Scrollen hin (Speichern → Korrigieren → 2 Ziffern → Speichern). Am Handy beobachten, ob das stört.
 - Test-APK wird bei jedem Build mit einem neuen Debug-Schlüssel signiert. Eine neue Test-APK lässt sich darum nicht über eine ältere installieren: «Barista Test» vorher deinstallieren. Falls lästig: Test-APK mit festem Schlüssel signieren (eigener PR).
 - Secret `SETUP_TOKEN` wird nicht mehr gebraucht (Workflow gelöscht). Auf GitHub unter Settings → Secrets → Actions löschen, falls noch vorhanden.

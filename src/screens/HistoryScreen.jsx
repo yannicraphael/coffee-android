@@ -68,13 +68,13 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
           <ul className="shot-list">
             {toRate.map((s) => (
               <li key={s.id}>
-                <button type="button" className="shot-row" aria-label={`${t('open.rate')}: ${beans[s.beanId]?.name || t('history.deletedBean')}`} onClick={() => setRateId(s.id)}>
-                  <span className="score open">?</span>
+                <button type="button" className="shot-row" onClick={() => setRateId(s.id)}>
+                  <span className="score open" aria-hidden="true">?</span>
                   <span className="shot-main">
                     <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}</span>
                     <span className="shot-meta num-line">{joinParts([new Date(s.createdAt).toLocaleString(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' })])} · {shotLine(s)}</span>
                   </span>
-                  <span className="row-go" aria-hidden="true">{t('open.rate')}</span>
+                  <span className="row-go">{t('open.rate')}</span>
                 </button>
               </li>
             ))}

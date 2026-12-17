@@ -9,7 +9,7 @@ export default function CoachLine({ item, onDismiss }) {
   if (!item) return null;
   const { kind, text, detail, actions = [] } = item;
   return (
-    <aside className={`coach coach-${kind}`} role="status" aria-live="polite">
+    <div className={`coach coach-${kind}`} role="status" aria-live="polite">
       <div className="coach-row">
         {detail ? (
           <button type="button" className="coach-text" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
@@ -32,6 +32,6 @@ export default function CoachLine({ item, onDismiss }) {
           ))}
         </div>
       )}
-    </aside>
+    </div>
   );
 }
