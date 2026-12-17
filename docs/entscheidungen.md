@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-17
+- **Haptik** (Entscheid Yannic nach `docs/audit-2026-12-nachpruefung.md`). Kurzes Vibrieren bei «Bezug speichern» und «Bewertung speichern» (Erfolg), beim Tippen auf «Rückgängig» (leicht) und wenn Plus/Minus die Grenze eines Zahlenfelds erreicht (mittel). Plugin `@capacitor/haptics`, Logik in `platform/haptics.js`. Abschaltbar unter Mehr → «Vibration» (pro Handy, Standard an). Ersetzt das bisherige `navigator.vibrate`, das in der APK ohne Berechtigung nichts tat.
+
 ## 2026-12-16
 - **Bewerten und Röstdatum** (Brief Schritt 10, Audit 2.12, 2.13, Röstdatum «unbekannt»).
   - **Bewerten mit Regler oder Note:** «Bewertung speichern» geht, sobald der Regler sauer–bitter **oder** die Note gesetzt ist. Ein Bezug nur mit Regler gilt als bewertet (nicht mehr unter «Noch bewerten»), im Verlauf steht statt der Note «–». Ohne Regler gibt es wie bisher keinen Hinweis für den nächsten Bezug.

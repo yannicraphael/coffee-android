@@ -2,6 +2,7 @@
 // measure: Messwert (z. B. Ertrag). Solange touched=false, ist das Feld markiert (Rahmen --measure).
 // onTouch meldet die erste Berührung: Plus/Minus oder eine Eingabe per Tastatur (auch derselbe Wert).
 import { useEffect, useRef, useState } from 'react';
+import { haptic } from '../platform/haptics.js';
 import { useI18n } from '../i18n/i18n.jsx';
 
 function decimalsOf(step) {
@@ -18,7 +19,14 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
   const [draft, setDraft] = useState(null); // Text während der Eingabe per Tastatur
 
   const clamp = (v) => Math.min(max, Math.max(min, Number(v.toFixed(digits))));
-  const bump = (dir) => { onTouch?.(); onChange(clamp((Number(valueRef.current) || 0) + dir * step)); };
+  const bump = (dir) => {
+    onTouch?.();
+    const before = Number(valueRef.current) || 0;
+    const next = clamp(before + dir * step);
+    // Erreicht der Wert die Grenze (z. B. Temperatur +4), einmal spürbar anstossen. Danach ist die Taste gesperrt.
+    if (next !== before && (next === min || next === max)) haptic.limit();
+    onChange(next);
+  };
 
   const stop = () => {
     clearTimeout(timer.current);
