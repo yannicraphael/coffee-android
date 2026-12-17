@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-17
+- **Feinschliff nach der Nachprüfung** (`docs/audit-2026-12-nachpruefung.md`). Plus/Minus der Zahlenfelder 48 px breit (Material-Minimum); auf Handys unter 380 px in Zweier-Reihen 44 px, in Karten und Sheets 40 px, damit Zahl und Einheit nicht abgeschnitten werden. Tippbare Karten und Zeilen werden beim Drücken kurz dunkler. Bohnenzeile beim Bezug: Name hat Vorrang, «Wechseln» steht auf Handys (unter 480 px) nur noch als ▾ (vorher unter 400 px), unter 380 px fällt das Frische-Wort weg (Tage und Farbpunkt bleiben, Warnungen kommen weiter als Hinweiszeile). Vorlese-Texte an den sichtbaren Text angeglichen.
+
 ## 2026-12-16
 - **Bewerten und Röstdatum** (Brief Schritt 10, Audit 2.12, 2.13, Röstdatum «unbekannt»).
   - **Bewerten mit Regler oder Note:** «Bewertung speichern» geht, sobald der Regler sauer–bitter **oder** die Note gesetzt ist. Ein Bezug nur mit Regler gilt als bewertet (nicht mehr unter «Noch bewerten»), im Verlauf steht statt der Note «–». Ohne Regler gibt es wie bisher keinen Hinweis für den nächsten Bezug.

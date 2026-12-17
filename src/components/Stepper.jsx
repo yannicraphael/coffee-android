@@ -12,6 +12,7 @@ function decimalsOf(step) {
 export default function Stepper({ id, label, value, onChange, step = 1, min = 0, max = 999, unit = '', format, hint, measure = false, touched = true, onTouch }) {
   const { t } = useI18n();
   const timer = useRef(null);
+  const inputRef = useRef(null);
   const valueRef = useRef(value);
   valueRef.current = value;
   const digits = decimalsOf(step);
@@ -52,13 +53,13 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(-1)} onContextMenu={(e) => e.preventDefault()}>
           −
         </button>
-        <div className="stepper-value">
-          <input id={id} className="stepper-input" type="text" inputMode={min < 0 ? 'text' : 'decimal'} enterKeyHint="done" autoComplete="off"
+        <div className="stepper-value" onClick={(e) => { if (e.target === e.currentTarget) inputRef.current?.focus(); }}>
+          <input id={id} ref={inputRef} className="stepper-input" type="text" inputMode={min < 0 ? 'text' : 'decimal'} enterKeyHint="done" autoComplete="off"
             aria-labelledby={`${id}-label`} aria-describedby={hint ? `${id}-hint` : undefined} value={text} style={{ width: `${Math.max(2, String(text).length) + 0.2}ch` }}
             onFocus={(e) => { const el = e.target; requestAnimationFrame(() => el.select()); }}
             onChange={(e) => setDraft(e.target.value)} onBlur={commit}
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') { setDraft(null); e.currentTarget.blur(); } }} />
-          {unit && <span className="unit">{unit}</span>}
+          {unit && <span className="unit" onClick={() => inputRef.current?.focus()}>{unit}</span>}
         </div>
         <button type="button" className="step-btn" aria-label={t('stepper.inc', { label })} disabled={value >= max}
           onPointerDown={start(1)} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}

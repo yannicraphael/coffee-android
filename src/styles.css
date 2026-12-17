@@ -306,7 +306,7 @@ p { margin: 0; }
 .stepper-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stepper-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
   align-items: center;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -599,7 +599,7 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media (max-width: 360px) {
-  .stepper-row { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .stepper-row { grid-template-columns: 48px minmax(0, 1fr) 48px; }
   .stepper-value { font-size: 19px; }
   .tab { font-size: var(--fs-small); }
 }
@@ -956,13 +956,14 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
   background: var(--surface); border: 1px solid var(--line); box-shadow: var(--lift); color: var(--fg);
 }
 .bean-line-name { flex: 0 1 auto; min-width: 5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-size: 17px; }
-.bean-line-meta { flex: 0 1 auto; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--fs-meta); white-space: nowrap; }
+.bean-line-meta { flex: 0 4 auto; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--fs-meta); white-space: nowrap; }
 .bean-line-days { flex: none; }
 .bean-line-level { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .bean-line-meta .badge-dot { width: 8px; height: 8px; margin-top: 0; }
 .bean-line-action { margin-left: auto; flex: none; color: var(--primary); font-weight: 700; white-space: nowrap; }
 /* Schmale Handys: «Wechseln» als ▾, damit Name und Frische Platz haben */
-@media (max-width: 399px) { .bean-line-change { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 379px) { .bean-line-level { display: none; } }
+@media (max-width: 479px) { .bean-line-change { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @media (max-width: 300px) { .bean-line-meta { display: none; } }
 
 /* Details zur aktuellen Bohne oben im Sheet «Bohne wählen» */
@@ -1012,3 +1013,16 @@ button.coach-text { display: block; }
 .who .btn-local { width: 100%; max-width: 360px; }
 .bean-page .card-title { margin: 0; }
 .filter-bean [aria-hidden] { margin-left: 4px; }
+
+/* Feinschliff 2026-12: Tippbare Karten und Zeilen reagieren sichtbar auf Druck (wie Material). */
+.bean-card, .shot-row, .pick-row, .prep-summary, .bean-line, .link-btn { -webkit-tap-highlight-color: transparent; }
+.bean-card:active, .shot-row:active, .pick-row:active, .prep-summary:active, .bean-line:active {
+  background: var(--surface-2);
+}
+/* Ganze Zahlfläche des Zahlenfelds öffnet die Tastatur, nicht nur die Ziffern. */
+.stepper-value { cursor: text; }
+/* Schmale Handys: in Zweier-Reihen (Dosis | Temperatur) etwas schmalere Plus/Minus, damit Zahl und Einheit Platz haben. */
+@media (max-width: 380px) {
+  .pair .stepper-row { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .card .pair .stepper-row, .sheet .pair .stepper-row { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+}
