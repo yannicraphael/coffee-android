@@ -32,5 +32,7 @@ Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027
 - Branch-Schutz für `main` ist bei privaten Repos nur mit GitHub Pro verfügbar. Bis dahin gilt: nur mergen, wenn die Prüfung grün ist (oder der rote Grund nachweislich nicht am PR liegt).
 - `CLAUDE.md` und `docs/ui-standards.md`, `docs/vorlagen/` ins Repo legen und Abschnitt 1 auf Barista anpassen (eigener PR).
 
+- Wissen erwähnt an drei Stellen noch «Tags» (seit 2026-10-23 gestrichen): Text anpassen, Deutsch und Englisch.
+
 ## Bekannte Probleme
 - Keine offenen. («Alles löschen» mit Sync ist mit Brief Schritt 3 behoben.)

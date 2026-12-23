@@ -68,7 +68,7 @@ export default {
   'more.profile': 'Profil', 'more.profileHint': 'Bezüge, die du auf diesem Handy erfasst, tragen diesen Namen.', 'toast.profile': 'Profil: {name}',
   'filter.me': 'Ich', 'filter.both': 'Beide', 'filter.allBeans': 'Alle Bohnen', 'filter.pickBean': 'Nach Bohne filtern',
   'history.toRate': 'Noch bewerten ({n})', 'history.noneForFilter': 'Keine Bezüge für diesen Filter.', 'history.clearFilter': 'Filter aufheben',
-  'bean.back': 'Zurück zu den Bohnen', 'bean.sweetUntil': 'bis ca. {date}', 'bean.current': 'aktuell',
+  'bean.back': 'Zurück zu den Bohnen', 'bean.backHistory': 'Zurück zum Bezug', 'bean.sweetUntil': 'bis ca. {date}', 'bean.current': 'aktuell',
   'bean.useStart': 'Als Start verwenden', 'bean.logShot': 'Bezug erfassen',
   'bean.best': 'Beste Bezüge',
   'bean.noneRated': 'Noch keine bewerteten Bezüge mit dieser Bohne.', 'bean.noneForFilter': 'Von dir gibt es noch keine bewerteten Bezüge mit dieser Bohne.',

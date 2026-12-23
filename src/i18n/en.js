@@ -68,7 +68,7 @@ export default {
   'more.profile': 'Profile', 'more.profileHint': 'Shots you log on this phone carry this name.', 'toast.profile': 'Profile: {name}',
   'filter.me': 'Me', 'filter.both': 'Both', 'filter.allBeans': 'All beans', 'filter.pickBean': 'Filter by bean',
   'history.toRate': 'Still to rate ({n})', 'history.noneForFilter': 'No shots for this filter.', 'history.clearFilter': 'Clear filter',
-  'bean.back': 'Back to beans', 'bean.sweetUntil': 'until approx. {date}', 'bean.current': 'current',
+  'bean.back': 'Back to beans', 'bean.backHistory': 'Back to shot', 'bean.sweetUntil': 'until approx. {date}', 'bean.current': 'current',
   'bean.useStart': 'Use as starting point', 'bean.logShot': 'Log shot',
   'bean.best': 'Best shots',
   'bean.noneRated': 'No rated shots with this bean yet.', 'bean.noneForFilter': 'You have no rated shots with this bean yet.',

@@ -25,14 +25,17 @@ import { beanRanking, stockLow } from '../data/extras.js';
 
 const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
 
-export default function BeansScreen({ data, actions, intent, clearIntent, goTo, me }) {
+export default function BeansScreen({ data, actions, intent, clearIntent, goTo, goBack, onEditShot, me }) {
   const toast = useToast();
   const { t } = useI18n();
   const [editing, setEditing] = useState(null); // null = zu, ohne id = neu, mit id = bearbeiten
   const [ignoreDupe, setIgnoreDupe] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [pageId, setPageId] = useState(null); // offene Bohnen-Seite
+  const [pageId, setPageId] = useState(intent?.page || null); // offene Bohnen-Seite
+  // Von einem Bezug im Verlauf hierher gesprungen: «Zurück» führt dorthin statt in die Bohnenliste.
+  const [jumped, setJumped] = useState(Boolean(intent?.page && goBack));
+  const [pageStart] = useState(intent?.page ? intent : null); // Stand der Seite beim Zurückkommen
   const [order, setOrder] = useState('recent'); // Liste: 'recent' (zuletzt benutzt) oder 'best' (Rangliste)
   const [person, setPerson] = useState('all');
   const pageBean = pageId ? data.beans.find((b) => b.id === pageId) || null : null;
@@ -42,12 +45,12 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
       setEditing(blank());
       setIgnoreDupe(false);
       clearIntent();
-    }
+    } else if (intent?.page) clearIntent();
   }, [intent, clearIntent]);
 
   // Gelöschte Bohne (auch vorgemerkt mit Rückgängig): Seite schliessen.
   useEffect(() => {
-    if (pageId && !pageBean) setPageId(null);
+    if (pageId && !pageBean) { setPageId(null); setJumped(false); }
   }, [pageId, pageBean]);
 
   const sorted = sortBeansByUse(data.beans, data.shots);
@@ -229,7 +232,8 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     return (
       <>
         <BeanDetailScreen bean={pageBean} data={data} actions={actions} me={me} goTo={goTo}
-          onEdit={() => openEdit(pageBean)} onBack={() => { setPageId(null); window.scrollTo(0, 0); }} />
+          start={pageStart?.page === pageBean.id ? pageStart : null} backLabel={t(jumped ? 'bean.backHistory' : 'bean.back')} onEditShot={onEditShot}
+          onEdit={() => openEdit(pageBean)} onBack={() => { if (jumped && goBack) goBack(); else { setPageId(null); window.scrollTo(0, 0); } }} />
         {sheet}
       </>
     );
