@@ -3,7 +3,6 @@
 Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027.md` und ist hier nicht wiederholt.
 
 ## Hoch
-- **Umbau 2 «Aufräumen»** (`docs/audit-2026-12-gesamt.md`): Rezept pro Bohne weg, gleiches Verhalten beim Bewerten, Zahlen und Monate auf einer Seite, Doppelungen und Sieb raus. Freigegeben.
 - **Datei-Sicherung am Handy prüfen:** App starten, dann in «Eigene Dateien» den Ordner «Documents/Barista» ansehen. Einmal testen, ob sich die Datei unter Mehr einlesen lässt.
 - **Konto-Zuordnung am Handy prüfen** (Schritt 7): In «Mehr» muss bei Yannic «Kürzel YZ (Yannic)» stehen, bei Paloma «PG (Paloma)». Die Zuordnung der zwei Konto-IDs in `sync/accounts.js` ist aus der Reihenfolge in `firestore.rules` übernommen. Stimmt sie nicht, die zwei Zeilen tauschen.
 - **Zwei-Handy-Test mit Paloma** (Sync): Bezug auf einem Handy, erscheint auf dem anderen; Löschen; offline erfassen und später abgleichen; Backup auf einem Handy einlesen und prüfen, dass nichts Neueres verschwindet (Schritt 3).

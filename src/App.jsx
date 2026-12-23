@@ -210,7 +210,7 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
 
       <nav className="tabbar" aria-label={t('nav.label')}>
         {TABS.map((tb) => (
-          <button key={tb.id} type="button" className={`tab ${(tab === tb.id || (tab === 'knowledge' && tb.id === 'more')) ? 'on' : ''}`} aria-current={tab === tb.id ? 'page' : undefined}
+          <button key={tb.id} type="button" className={`tab ${(tab === tb.id || (tab === 'knowledge' && tb.id === (intent?.from || 'more'))) ? 'on' : ''}`} aria-current={tab === tb.id ? 'page' : undefined}
             onClick={() => goTo(tb.id)}>
             {tb.icon}
             <span>{t(`tab.${tb.id}`)}</span>

@@ -1,4 +1,4 @@
-// Bohnen-Seite (Lesen): alles zu einer Bohne an einem Ort. Frische, Vorrat, Rezept, beste Bezüge,
+// Bohnen-Seite (Lesen): alles zu einer Bohne an einem Ort. Frische, Vorrat, Start, beste Bezüge,
 // Mahlgrad über Ruhezeit, Wiederholbarkeit, Tendenzen und Röstungen. Ersetzt den früheren Tab «Auswertung».
 // Eigene Ebene: die Android-Zurücktaste schliesst sie (pushLayer). «Bearbeiten» öffnet das Formular-Sheet.
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -7,6 +7,7 @@ import GrindChart from '../components/GrindChart.jsx';
 import Repeatability from '../components/Repeatability.jsx';
 import BeanProfile from '../components/BeanProfile.jsx';
 import { agingCurve } from '../data/profile.js';
+import { startText } from '../components/startText.js';
 import BatchSheet from '../components/BatchSheet.jsx';
 import PackEmptySheet from '../components/PackEmptySheet.jsx';
 import { RoastBeans } from '../components/RoastScale.jsx';
@@ -15,15 +16,13 @@ import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { pushLayer } from '../platform/backStack.js';
 import { currentBatch, daysSince, formatRatio, freshness, parseDate, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil, tempLabel } from '../data/coffee.js';
-import { bestShot, repeatability } from '../data/profile.js';
+import { repeatability, suggestStart } from '../data/profile.js';
 import { filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
 import { joinParts } from '../data/format.js';
 import Chips from '../components/Chips.jsx';
 import { REBUY, shopHref, stockLow } from '../data/extras.js';
 // In der APK öffnet Capacitor fremde Adressen beim normalen Antippen im Browser des Handys (target _blank würde dort nichts tun).
 import { isNative } from '../platform/native.js';
-
-const fmt = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 
 export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit, onBack }) {
   const { t, locale } = useI18n();
@@ -46,9 +45,6 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   // Mahlgrad-Kurve: nur Bezüge mit bekanntem Röstdatum (ohne Datum keine Tage seit Röstung).
   const charted = rated.filter((s) => s.daysSinceRoast != null);
   const top = topShots(shots);
-  const best = bestShot(own); // fürs Rezept zählen alle Bezüge, unabhängig vom Filter
-  const rec = bean.recipe;
-  const sameAsBest = rec && best && rec.grind === best.grind && rec.time === best.time && (rec.temperature || 0) === (best.temperature || 0) && rec.dose === best.dose && rec.yield === best.yield;
 
   const grinder = data.devices.find((d) => d.id === data.active.grinder);
   const cur = currentBatch(bean);
@@ -68,6 +64,10 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const ratedAll = own.filter((s) => s.rating);
   const avg = ratedAll.length ? Math.round((ratedAll.reduce((a, s) => a + s.rating, 0) / ratedAll.length) * 10) / 10 : null;
   const rep = repeatability(shots);
+  // Start für den nächsten Bezug: bester Bezug (zuerst deiner), Mahlgrad ans heutige Bohnenalter angepasst.
+  const grind = grinder?.grind || null;
+  const start = suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me, grind, finerIsLower: grind?.finerIsLower !== false });
+  const ownStart = start?.kind === 'own' && !bean.archived ? { values: start.values, ...startText(t, locale, start, cur, data.people) } : null;
   const hasRep = rep.same.length > 0 || rep.doseSd != null;
   const curve = agingCurve(bean, shots, { finerIsLower: grinder?.grind?.finerIsLower !== false });
 
@@ -111,16 +111,20 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         )}
         {bean.roastLevel && <RoastBeans level={bean.roastLevel} />}
         {bean.note && <p className="muted small">{bean.note}</p>}
-        <div className="rebuy-row">
-          <span className="rebuy-label" id={`rebuy-${bean.id}`}>{t('rebuy.title')}</span>
-          <Chips label={t('rebuy.title')} value={bean.rebuy || null} onChange={(v) => actions.setBeanField(bean.id, { rebuy: bean.rebuy === v ? null : v })}
-            options={REBUY.map((r) => ({ id: r, label: t(`rebuy.${r}`) }))} />
-        </div>
+        {/* Gewählt wird im Sheet «Packung leer?». Archivierte Bohnen haben das Sheet nicht, darum dort direkt hier. */}
+        {bean.archived ? (
+          <div className="rebuy-row">
+            <span className="rebuy-label" id={`rebuy-${bean.id}`}>{t('rebuy.title')}</span>
+            <Chips label={t('rebuy.title')} value={bean.rebuy || null} onChange={(v) => actions.setBeanField(bean.id, { rebuy: bean.rebuy === v ? null : v })}
+              options={REBUY.map((r) => ({ id: r, label: t(`rebuy.${r}`) }))} />
+          </div>
+        ) : bean.rebuy && <p className="bean-flags"><span className={`rebuy-tag rebuy-${bean.rebuy}`}>{t(`rebuy.short.${bean.rebuy}`)}</span></p>}
         {!bean.archived && (
           // Bezug starten gehört zur Bohne, nicht zum Rezept (Audit 2026-12-23, B1). «Packung leer?» = W1.
           <div className="row-actions bean-actions">
-            <button type="button" className="btn outline" onClick={startShot}>{t(rec ? 'bean.useStart' : 'bean.logShot')}</button>
-            <button type="button" className={`btn ${low ? 'outline' : ''}`} onClick={() => setPackOpen(true)}>{t('pack.button')}</button>
+            <button type="button" className="btn outline" onClick={startShot}>{t('bean.logShot')}</button>
+            {/* Nur wenn der Vorrat knapp oder unbekannt ist. Sonst: «+ Neue Röstung» unter «Röstungen». */}
+            {(low || !stock) && <button type="button" className={`btn ${low ? 'outline' : ''}`} onClick={() => setPackOpen(true)}>{t('pack.button')}</button>}
           </div>
         )}
       </section>
@@ -132,22 +136,14 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         </div>
       )}
 
-      <section className="card">
-        <h3 className="card-title">{t('recipe.title')}</h3>
-        {rec ? (
-          <p className="num-line">{t('bean.recipeLine', { grind: rec.grind, temp: fmt(rec.temperature ?? 0), time: rec.time, dose: rec.dose, yield: rec.yield })}</p>
-        ) : (
-          <p className="muted small">{t(best ? 'bean.noRecipe' : 'bean.noRecipeYet')}</p>
-        )}
-        {(best && !sameAsBest) || rec ? (
-          <div className="row-actions">
-            {best && !sameAsBest && (
-              <button type="button" className="btn" onClick={() => { actions.setBeanRecipe(bean.id, best); toast(t('recipe.saved')); }}>{t(rec ? 'recipe.replace' : 'recipe.save')}</button>
-            )}
-            {rec && <button type="button" className="btn ghost" onClick={() => actions.setBeanRecipe(bean.id, null)}>{t('recipe.remove')}</button>}
-          </div>
-        ) : null}
-      </section>
+      {ownStart && (
+        <section className="card">
+          <h3 className="card-title">{t('bean.startTitle')}</h3>
+          <p className="num-line"><strong>{ownStart.text}</strong></p>
+          <p className="muted small">{ownStart.label}</p>
+          <button type="button" className="btn" onClick={() => goTo('shot', { useBean: bean.id, start: ownStart.values })}>{t('bean.useStart')}</button>
+        </section>
+      )}
 
       {!own.length ? (
         <div className="empty small-empty">
@@ -196,7 +192,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
 
           <details className="card fold">
             <summary>{t('bean.tendency')}</summary>
-            <BeanProfile bean={bean} data={data} shots={shots} showBest={false} showAging={false} showGrind={false} hideTitle className="fold-body" />
+            <BeanProfile bean={bean} data={data} shots={shots} showAging={false} showGrind={false} hideTitle className="fold-body" />
           </details>
         </>
       )}

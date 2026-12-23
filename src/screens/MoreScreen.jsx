@@ -12,12 +12,11 @@ import { readFileAsText, saveFile } from '../platform/files.js';
 import TrashIcon from '../components/TrashIcon.jsx';
 import { missingFrom } from '../data/extras.js';
 
-const KINDS = ['grinder', 'machine', 'basket'];
+const KINDS = ['grinder', 'machine']; // Sieb: ihr nutzt immer dasselbe, es bleibt nur in den Daten
 
 function newDevice(kind) {
   if (kind === 'grinder') return { kind, name: '', grind: { type: 'stepped', min: 1, max: 60, step: 1 }, note: '' };
-  if (kind === 'machine') return { kind, name: '', params: { temperature: { min: -4, max: 4 }, preinfusion: false, profile: false }, note: '' };
-  return { kind, name: '', note: '' };
+  return { kind, name: '', params: { temperature: { min: -4, max: 4 }, preinfusion: false, profile: false }, note: '' };
 }
 
 export default function MoreScreen({ data, actions, persistent, me, setMe, account, goTo, prefs, updatePrefs, onIntro, sync, snapshots = [] }) {
@@ -72,9 +71,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
 
   return (
     <div className="stack">
-      <div className={`status ${persistent ? 'ok' : 'warn'}`} role="status">
-        {persistent ? t('more.persistOk', { beans: data.beans.length, shots: data.shots.length }) : t('more.persistWarn')}
-      </div>
+      {!persistent && <div className="status warn" role="status">{t('more.persistWarn')}</div>}
 
       <SyncSection sync={sync} prefs={prefs} updatePrefs={updatePrefs} person={account ? data.people.find((p) => p.id === account) : null} />
 

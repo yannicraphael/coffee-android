@@ -472,7 +472,6 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
 .bean-list.archived .bean-card { opacity: 0.75; }
 
 .info-box { border-top: 1px solid var(--line); }
-.info-text { display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--fs-meta); color: var(--muted); padding-bottom: var(--sp-2); max-width: 65ch; }
 
 /* Karten und Kennzahlen */
 .card {
@@ -663,9 +662,6 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
 /* Röstungen (Packungen) */
 .batch-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
 .batch-row .chips { flex: 1 1 100%; }
-.roasts-head { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
-.roasts-head label { margin: 0 !important; }
-.roasts-head .link-btn { padding: 0; min-height: 48px; }
 .batch-edit { display: flex; flex-direction: column; gap: var(--sp-1); }
 .batch-meta { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-meta); color: var(--muted); }
 .batch-meta .link-btn { padding: 0; min-height: 48px; }
@@ -1036,12 +1032,10 @@ button.coach-text { display: block; }
 .rebuy-no { color: var(--muted); }
 .bean-low-line { color: var(--warn); font-weight: 600; }
 .bean-facts a.btn { text-decoration: none; text-align: center; }
-.months-link { align-self: flex-start; }
 .month-list, .snap-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
 .month-card p { margin: 2px 0; }
 .snap-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); }
 .snap-row .shot-main { display: flex; flex-direction: column; }
-.month-card .card-title { margin: 0 0 var(--sp-1); }
 
 /* UI-Prüfung 2, Paket 1 (2026-12-17) */
 /* Hinweiskarte: ruhig, neutral, farbiger Streifen links. Nur «Bezug speichern» ist voll rot bzw. karamell. */
@@ -1099,23 +1093,15 @@ button.coach-text { display: block; }
 .segmented { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); }
 .segmented button { min-height: 44px; min-width: 64px; padding: 0 var(--sp-4); border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-weight: 700; }
 .segmented button.on { background: var(--surface); color: var(--fg); box-shadow: var(--lift); }
-.history-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-2); }
-.history-top .filter-bar { flex: 1; min-width: 0; }
-.history-top .months-btn + .months-btn { margin-left: calc(-1 * var(--sp-1)); }
-.months-btn { flex: none; background: var(--surface); border: 1px solid var(--line); color: var(--primary); }
+.history-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.history-top .filter-bar { flex: 1; min-width: 0; flex-wrap: nowrap; }
+.insights-btn { flex: none; background: var(--surface); border: 1px solid var(--line); color: var(--primary); }
 .to-rate-band { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 48px; padding: 0 var(--sp-3) 0 14px; border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: var(--radius); background: var(--warn-soft); font-weight: 600; text-align: left; }
 .to-rate-band > span:nth-child(2) { flex: 1; }
 .open-chip-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); flex: none; }
 .shot-day { font-weight: 400; color: var(--muted); font-size: var(--fs-meta); white-space: nowrap; }
 
 /* Zahlen-Seite */
-.bars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
-.bar-col { display: grid; justify-items: center; gap: 4px; }
-.bar-n { font-size: 12px; color: var(--muted); min-height: 14px; }
-.bar-track { width: 100%; height: 72px; display: flex; align-items: flex-end; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-.bar-fill { width: 100%; background: var(--line); border-radius: 6px 6px 0 0; }
-.bar-fill.hot { background: var(--primary); }
-.bar-label { font-size: 12px; color: var(--muted); }
 .taste-bar { display: flex; height: 40px; border-radius: var(--radius-s); overflow: hidden; font-size: 13px; font-weight: 700; text-align: center; line-height: 40px; }
 .taste-bar span { min-width: 0; color: var(--fg); }
 .taste-bar .taste-sour { background: color-mix(in srgb, var(--taste-sour) 30%, var(--surface)); }
@@ -1131,3 +1117,13 @@ button.coach-text { display: block; }
 .bean-actions .btn { flex: 1 1 auto; min-height: 48px; white-space: nowrap; padding: 0 12px; }
 .pack-actions { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
 p.coach-text { flex-direction: column; align-items: flex-start; justify-content: center; }
+
+/* Monate auf der Zahlen-Seite */
+.insights-page .month-list { gap: 0; }
+.insights-page .month-card { padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
+.insights-page .month-list:first-of-type > .month-card:first-child { border-top: 0; padding-top: 0; }
+.month-name { margin: 0 0 var(--sp-1); font-family: var(--font-display); font-size: 16px; }
+.month-more { list-style: none; gap: var(--sp-1); min-height: 48px; display: flex; align-items: center; color: var(--primary); font-weight: 700; cursor: pointer; }
+.month-more::-webkit-details-marker { display: none; }
+.month-more::after { content: "▾"; font-size: 14px; }
+details[open] > .month-more::after { content: "▴"; }

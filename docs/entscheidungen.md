@@ -2,6 +2,16 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-23 (Umbau 2: Aufräumen)
+Entscheid Yannic: «alles nach deiner Empfehlung» (Vorschlag nach `docs/audit-2026-12-gesamt.md`).
+- **Rezept pro Bohne gestrichen** (P1): Es stand neben dem Startvorschlag und schaltete ihn ab. Der Start kommt jetzt nur noch vom besten Bezug, mit Mahlgrad nach Bohnenalter. Auf der Bohnen-Seite lädt «Als Start verwenden» genau diese Werte. Ein früher gespeichertes Rezept bleibt unbenutzt in den Daten. Das Standardrezept unter Mehr bleibt.
+- **Bewerten wirkt überall gleich** (P2): Nach jeder Bewertung entsteht der Vorschlag für den nächsten Bezug automatisch (`planAfterRating` in `data/plan.js`), der Knopf «Für den nächsten Bezug übernehmen» entfällt. Nur dein jüngster Bezug der Bohne zählt. War er ausgewogen, verschwindet ein alter Vorschlag.
+- **«Zahlen» und Monate sind eine Seite**: Serie, Lieblinge, «Wann gibt es Kaffee?» und der bohnenübergreifende Sweet Spot sind weg, weil daraus nichts folgt.
+- **Bohne mit Bezügen löschen** geht erst im Archiv (P4). Ohne Bezüge weiterhin sofort.
+- **Weniger Doppeltes**: «Wieder kaufen?» wählt man im Fenster «Packung leer?» (bei archivierten Bohnen auf der Bohnen-Seite), «Packung leer?» erscheint nur bei knappem oder unbekanntem Vorrat, «+ Neue Röstung» steht nicht mehr im Bearbeiten-Fenster, das Kürzel im Verlauf nur bei Bezügen der anderen Person, das Sieb nur noch in den Daten.
+- **Nur Hochformat** (U1): Im Querformat blieb zu wenig Platz über der Speichern-Leiste.
+- Kein neues Schema.
+
 ## 2026-12-23 (Umbau 1: Daten sicher)
 Entscheid Yannic: «alles nach deiner Empfehlung» (Vorschlag nach `docs/audit-2026-12-gesamt.md`).
 - **Ladefehler überschreibt nichts mehr** (R1): `storage.load` liefert bei einem Fehler keine leeren Daten mehr, sondern `error`. Die App speichert und synchronisiert dann nicht und zeigt `LoadErrorScreen`: Daten sichern, neu starten, mit einer Sicherung im Handy oder leer weitermachen. Der beschädigte Stand bleibt unter `barista.data.broken`. Danach lädt der Sync zuerst alles vom Server.

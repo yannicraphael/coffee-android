@@ -429,9 +429,9 @@ export const knowledgeDe = {
         ['ul', [
           'Bohne anlegen mit Name, Rösterei und Röstdatum',
           'Pro Bezug: Mahlgrad, Dosis, Ausbeute, Zeit, Temperatur, Getränk',
-          'Note von 1 bis 10 und Tags, optional Notiz',
+          'Regler sauer bis bitter, Note von 1 bis 10, optional Notiz',
           'Verlauf: Filter «Ich · Beide» und Bohne, oben deine noch offenen Bewertungen',
-          'Bohnen-Seite (Bohne antippen): Rezept, beste Bezüge und Mahlgrad über Ruhezeit',
+          'Bohnen-Seite (Bohne antippen): Start für den nächsten Bezug, beste Bezüge und Mahlgrad über Ruhezeit',
         ]],
         ['rule', 'Je mehr Bezüge du pro Bohne einträgst, desto aussagekräftiger werden die Muster. Ab etwa 5 bis 8 Bezügen sieht man oft, wo der Mahlgrad mit dem Alter wandert.'],
         ['tip', 'Trage lieber einen Bezug zu viel ein als zu wenig. Auch schlechte Bezüge zeigen, wo die Grenze ist.'],

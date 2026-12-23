@@ -18,7 +18,8 @@ export default function Sheet({ open, title, onClose, children, footer, closeLab
     const onKey = (e) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
     const popLayer = pushLayer(() => closeRef.current());
-    ref.current?.focus({ preventScroll: true });
+    // Hat ein Feld mit autoFocus den Fokus schon, bleibt er dort (Tastatur offen).
+    if (!ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true });
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
