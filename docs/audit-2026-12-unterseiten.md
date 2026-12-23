@@ -36,7 +36,7 @@ Belegt (Bild): `ux-umbau/aufraeumen/5-bohne-light.png` (Beste Bezüge ohne Pfeil
 
 **V1 Bohne im Bezug-Detail antippbar (löst S1).** Im Detail-Sheet wird die Zeile «Bohne» zu einem Link mit Pfeil `›`. Tippen öffnet die Bohnen-Seite. **Wichtig:** Zurück (Pfeil oder Android-Zurücktaste) führt wieder in den Verlauf, so wie es das Wissen heute schon mit `intent.from` macht. Gelöschte Bohne: kein Link. Aufwand klein: `goTo('beans', { page: beanId, from: 'history' })`, `BeansScreen` liest `intent.page`.
 
-**V2 «Alle Bezüge ansehen» auf der Bohnen-Seite (löst S2).** Die Kachel «Bezüge» wird ein Knopf (wie heute schon «Packung eintragen» bei fehlendem Vorrat). Tippen wechselt in den Verlauf, Bohnen-Filter auf diese Bohne gesetzt, Person-Filter übernommen. Aufwand klein: `HistoryScreen` bekommt `intent.bean`.
+**V2 «Alle Bezüge ansehen» auf der Bohnen-Seite (löst S2).** Die Kachel «Bezüge» wird ein Knopf (wie heute schon «Packung eintragen» bei fehlendem Vorrat). Tippen wechselt in den Verlauf, Bohnen-Filter auf diese Bohne gesetzt. Aufwand klein: `HistoryScreen` bekommt `intent.bean`.
 
 **V3 Beste Bezüge öffnen das Bezug-Detail (löst S3).** Tippen auf einen der besten Bezüge öffnet **dasselbe** Detail-Sheet wie im Verlauf (Löschen, Bewerten, Bearbeiten, Änderungszeile). Dafür wird das Sheet aus `HistoryScreen.jsx` in eine eigene Komponente `ShotDetailSheet.jsx` gezogen, damit es nicht doppelt gepflegt wird. Kein neuer Inhalt.
 
@@ -64,10 +64,21 @@ Annahme: Ihr schaut euch Bezüge einer Bohne tatsächlich an, nicht nur den Durc
 
 Geprüft: alle 7 Bildschirme in `src/screens`, alle Sheets mit Aktionen (`BeanPicker`, `RateSheet`, `PackEmptySheet`, `BatchSheet`, Detail-Sheet, Geräte-, Backup-, Import-Sheets), `FilterBar`, `GrindChart`, `CoachLine`, Navigation in `App.jsx`. Bilder: `ux-umbau/aufraeumen/` (Stand PR 22). Nicht am Gerät geprüft: wie sich der Rücksprung V1 mit der Android-Zurücktaste anfühlt (Annahme: wie beim Wissen).
 
-## Entscheidungsfrage
+## Entscheid und Umsetzung (23. Dezember 2026)
 
-Soll ich das Paket «Verbindungen» bauen?
+Yannic: V1 bis V3 bauen, Verworfenes bleibt verworfen. Zusätzlich: Alles, was antippbar aussieht, soll es auch sein.
 
-1. **V1 bis V3 zusammen** (empfohlen): drei Sackgassen weg, kein neuer Bildschirm.
-2. **Nur V1**: der häufigste Sprung (Verlauf zur Bohne), kleinster Eingriff.
-3. **Nichts bauen**: App bleibt wie nach PR 22, dieses Dokument dient als Begründung.
+Dafür wurden alle Bildschirme und die 16 Wissens-Einträge mit einem Skript auf Elemente geprüft, die wie ein Knopf aussehen (Rahmen, Schatten, Pillenform, Akzentfarbe), aber keiner sind. **Regel seither: Rahmen mit › führt irgendwohin, flach ist reine Anzeige.**
+
+| Fundstelle | Lösung |
+|---|---|
+| Bohnen-Seite, Kachel «Tage seit Röstung» | Öffnet und zeigt «Röstungen» |
+| Bohnen-Seite, Kachel «Vorrat» | Öffnet die Bearbeitung mit der Packungsgrösse (wie schon «Packung eintragen») |
+| Bohnen-Seite, Kachel «Ø Note» | Springt zu «Beste Bezüge» |
+| Bohnen-Seite, Kachel «Bezüge» (V2) | Verlauf dieser Bohne. Ohne Personen-Filter, weil die Zahl beide zählt |
+| Hinweis «nicht gespeichert» in der Kopfzeile | Führt zu «Mehr», wo die Erklärung steht |
+| Zahlen-Seite, drei Kacheln | Flach, ohne Rahmen und Schatten |
+| Marke «Faustregel», «Wieder kaufen?» auf der Bohnen-Seite | Nur noch Text |
+| Wissen: Legende (sah aus wie Filter), Tabellenkarten (sahen aus wie Kapitel) | Flach |
+
+Zurück führt nach einem Sprung an die gleiche Stelle (Filter, Scrollstand, offenes Fenster), auch nach dem Bearbeiten.

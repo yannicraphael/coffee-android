@@ -1,31 +1,32 @@
 // Verlauf aller Bezüge, neueste zuerst, nach Tag gruppiert. Oben «Noch bewerten» mit deinen offenen Bezügen.
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
-import Sheet from '../components/Sheet.jsx';
+import ShotDetailSheet from '../components/ShotDetailSheet.jsx';
 import RateSheet from '../components/RateSheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { formatRatio, costPerShot, currentBatch, freshness, isRated, roastGroup, tempLabel } from '../data/coffee.js';
+import { isRated } from '../data/coffee.js';
 import { balanceKey } from '../components/BalanceSlider.jsx';
-import ChangeLine from '../components/ChangeLine.jsx';
 import { planAfterRating } from '../data/plan.js';
-import { joinParts, formatMoney } from '../data/format.js';
-import TrashIcon from '../components/TrashIcon.jsx';
-import { milkLevels } from '../components/PrepSummary.jsx';
+import { joinParts } from '../data/format.js';
 import { filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
 import InsightsScreen from './InsightsScreen.jsx';
 
-export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, updatePrefs }) {
+export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, updatePrefs, intent, clearIntent }) {
   const toast = useToast();
   const { t, locale } = useI18n();
-  const [filter, setFilter] = useState('all');
-  const [person, setPerson] = useState('all');
-  const [openId, setOpenId] = useState(null);
+  // Auftrag beim Öffnen (App.jsx, goTo/goBack): Filter von der Bohnen-Seite oder der gemerkte Stand beim Zurückgehen.
+  const [filter, setFilter] = useState(intent?.bean || 'all');
+  const [person, setPerson] = useState(intent?.person || 'all');
+  const [openId, setOpenId] = useState(intent?.openShot || null);
   const [rateId, setRateId] = useState(null);
   const [insightsOpen, setInsightsOpen] = useState(false);
+  useLayoutEffect(() => { if (intent?.scroll) window.scrollTo(0, intent.scroll); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (intent) clearIntent(); }, [intent, clearIntent]);
+  // Dieser Stand des Verlaufs, damit «Zurück» genau hier landet.
+  const here = (extra) => ({ tab: 'history', intent: { bean: filter, person, scroll: window.scrollY, ...extra } });
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
-  const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
   const who = (id) => data.people.find((p) => p.id === id);
   const balanceText = (b) => (b == null ? null : t(`balance.${balanceKey(b)}`));
 
@@ -60,8 +61,6 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   const beanFilter = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
   const toRate = openToRate(filterShots(data.shots, { bean: beanFilter }), me);
   const shotLine = (s) => joinParts([`${s.dose}→${s.yield} g`, `${s.time} s`, t('history.grindN', { n: s.grind })]);
-  const openLevel = open ? freshness(open.daysSinceRoast, roastGroup(beans[open.beanId]?.roastLevel)) : null;
-  const openPrev = open ? data.shots.filter((s) => s.beanId === open.beanId && s.createdAt < open.createdAt).sort((a, b) => b.createdAt - a.createdAt)[0] || null : null;
 
   return (
     <div className="stack">
@@ -111,37 +110,11 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
         </section>
       ))}
 
-      {/* Löschen ohne Rückfrage: die Meldung bietet 5 s «Rückgängig» (App.jsx, requestDelete). */}
-      <Sheet open={Boolean(open)} title={t('history.shot')} onClose={close} hideClose
-        footer={open && (
-          <>
-            <button type="button" className="btn danger-outline" onClick={() => { actions.deleteShot(open.id); close(); }}><TrashIcon />{t('common.delete')}</button>
-            {!isRated(open) && <button type="button" className="btn primary" onClick={() => { setRateId(open.id); close(); }}>{t('open.rate')}</button>}
-            <button type="button" className={`btn ${isRated(open) ? 'primary' : ''}`} onClick={() => { close(); onEdit(open); }}>{t('common.edit')}</button>
-          </>
-        )}>
-        {open && (
-          <dl className="detail">
-            <dt>{t('detail.when')}</dt><dd className="num-line">{new Date(open.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
-            {who(open.authorId) && (<><dt>{t('detail.by')}</dt><dd>{who(open.authorId).name} ({who(open.authorId).initials})</dd></>)}
-            <dt>{t('detail.bean')}</dt><dd>{beans[open.beanId]?.name || '–'}</dd>
-            <dt>{t('detail.sinceRoast')}</dt><dd className="num-line">{open.daysSinceRoast ?? '–'}{openLevel ? ` (${t(`fresh.${openLevel}.label`)})` : ''}</dd>
-            <dt>{t('detail.drink')}</dt><dd>{t(`drink.${open.drink}`)}</dd>
-            <dt>{t('detail.grinder')}</dt><dd>{devices[open.grinderId]?.name || '–'}, {t('detail.grindN', { n: open.grind })}</dd>
-            <dt>{t('detail.machine')}</dt><dd>{devices[open.machineId]?.name || '–'}, {t('detail.tempN', { t: tempLabel(open.temperature, t) })}</dd>
-            <dt>{t('detail.doseYield')}</dt><dd className="num">{open.dose} g → {open.yield} g ({formatRatio(open.yield / open.dose)})</dd>
-            <dt>{t('detail.time')}</dt><dd className="num">{open.time} s</dd>
-            {open.dosing === 'timed' && open.grindTime != null && (<><dt>{t('detail.grindTime')}</dt><dd className="num">{Number(open.grindTime).toFixed(1)} s</dd></>)}
-            {(open.wdt != null || open.leveler != null) && (<><dt>{t('detail.prep')}</dt><dd>{[open.wdt && t('prep.wdt'), open.leveler && t('prep.leveler')].filter(Boolean).join(', ') || t('detail.none')}</dd></>)}
-            {open.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${open.milkType}`)}{open.milkMl ? `, ${open.milkMl} ml` : ''}{open.milkTemp != null || open.milkFroth != null ? `, ${milkLevels(open, t)}` : ''}</dd></>)}
-            {(() => { const c = costPerShot((beans[open.beanId]?.batches || []).find((b) => b.id === open.batchId) || currentBatch(beans[open.beanId]), open.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd className="num">{formatMoney(c, data.currency)}</dd></>) : null; })()}
-            <dt>{t('detail.rating')}</dt><dd className={open.rating ? 'num' : undefined}>{open.rating ? `${open.rating} / 10` : isRated(open) ? t('detail.noScore') : t('open.chip')}</dd>
-            {open.balance != null && (<><dt>{t('balance.title')}</dt><dd>{t(`balance.${balanceKey(open.balance)}`)}</dd></>)}
-            {open.note && (<><dt>{t('detail.note')}</dt><dd>{open.note}</dd></>)}
-          </dl>
-        )}
-        {open && openPrev && <ChangeLine mode="detail" prev={openPrev} cur={open} title={t('change.detail')} />}
-      </Sheet>
+      <ShotDetailSheet shot={open} data={data} onClose={close}
+        onDelete={(s) => { actions.deleteShot(s.id); close(); }}
+        onRate={(s) => { setRateId(s.id); close(); }}
+        onEdit={(s) => onEdit(s, here())}
+        onBean={(s) => goTo('beans', { page: s.beanId, from: here({ openShot: s.id }) })} />
 
       <RateSheet shot={data.shots.find((s) => s.id === rateId) || null} data={data} previous={null} goTo={goTo} onClose={() => setRateId(null)}
         onSave={(patch, tip) => {

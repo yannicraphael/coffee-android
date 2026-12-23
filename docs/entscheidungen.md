@@ -2,6 +2,12 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-23 (Verbindungen)
+Entscheid Yannic nach `docs/audit-2026-12-unterseiten.md`: V1 bis V3 bauen, keine neue Seite.
+- **Sprünge zwischen Verlauf und Bohnen-Seite:** Bohne im Bezug-Detail, Kachel «Bezüge» und «Beste Bezüge» sind antippbar. Zurück führt an die gleiche Stelle (`trail` in `App.jsx`).
+- **Regel für die Oberfläche:** Was wie ein Knopf aussieht, ist einer. Kachel mit Rahmen und › führt irgendwohin, reine Anzeige ist flach.
+- Kein neues Schema.
+
 ## 2026-12-23 (Umbau 2: Aufräumen)
 Entscheid Yannic: «alles nach deiner Empfehlung» (Vorschlag nach `docs/audit-2026-12-gesamt.md`).
 - **Rezept pro Bohne gestrichen** (P1): Es stand neben dem Startvorschlag und schaltete ihn ab. Der Start kommt jetzt nur noch vom besten Bezug, mit Mahlgrad nach Bohnenalter. Auf der Bohnen-Seite lädt «Als Start verwenden» genau diese Werte. Ein früher gespeichertes Rezept bleibt unbenutzt in den Daten. Das Standardrezept unter Mehr bleibt.

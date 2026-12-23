@@ -122,12 +122,18 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
   const [tab, setTab] = useState('shot');
   const [intent, setIntent] = useState(null);
   const [editShot, setEditShot] = useState(null);
+  const [editFrom, setEditFrom] = useState(null); // wohin es nach dem Bearbeiten geht: { tab, intent }
+  // Weg zurück nach einem Sprung zwischen Verlauf und Bohnen-Seite: Stapel aus { tab, intent } (opts.from bei goTo).
+  const [trail, setTrail] = useState([]);
   const [introOpen, setIntroOpen] = useState(!prefs.onboarded);
 
   // Tab-Wechsel ändert nichts am angefangenen Bezug (Audit 2.12): Das Formular bleibt immer geladen, nur versteckt.
   // Auch ein angefangenes Bearbeiten bleibt offen, bis du speicherst oder abbrichst. Nur ein Sprung mit Auftrag
   // (z. B. «Als Start verwenden» auf der Bohnen-Seite) beendet das Bearbeiten, weil er das neue Formular füllt.
-  const goTo = useCallback((id, opts = null) => {
+  const goTo = useCallback((id, options = null) => {
+    const { from, ...rest } = options || {};
+    const opts = options && rest;
+    setTrail((tr) => (from ? [...tr, from] : []));
     if (id === 'knowledge') {
       setIntent({ chapter: opts?.chapter || null, from: tab === 'knowledge' ? intent?.from || 'more' : tab });
       setTab('knowledge');
@@ -139,6 +145,10 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
     if (id === 'shot' && opts) setEditShot(null);
     window.scrollTo(0, 0);
   }, [tab, intent]);
+  const show = (target) => { setTab(target.tab); setIntent(target.intent || null); window.scrollTo(0, 0); };
+  const goBack = () => { show(trail[trail.length - 1]); setTrail(trail.slice(0, -1)); };
+  const startEdit = (s, from) => { setEditShot(s); setEditFrom(from); setTab('shot'); setIntent(null); window.scrollTo(0, 0); };
+  const endEdit = () => { setEditShot(null); show(editFrom || { tab: 'history' }); };
   // Bezug, der gerade bearbeitet wird, wurde gelöscht (hier oder auf dem anderen Handy): Bearbeiten beenden.
   useEffect(() => {
     if (editShot && !data.shots.some((s) => s.id === editShot.id)) setEditShot(null);
@@ -146,11 +156,12 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
   const leaveKnowledge = () => { setTab(intent?.from || 'more'); setIntent(null); window.scrollTo(0, 0); };
   const clearIntent = useCallback(() => setIntent(null), []);
 
-  // Zurücktaste: erst offene Sheets schliessen, dann zum Bezug-Tab, dann Bearbeiten beenden, zuletzt App verlassen.
+  // Zurücktaste: erst offene Sheets schliessen, dann den Sprung zurück (trail), dann zum Bezug-Tab, dann Bearbeiten beenden, zuletzt App verlassen.
   const backRef = useRef(null);
   backRef.current = () => {
     if (closeTopLayer()) return true;
     if (tab === 'knowledge') { leaveKnowledge(); return true; }
+    if (trail.length && tab === 'history') { goBack(); return true; }
     if (tab !== 'shot') { goTo('shot'); return true; }
     if (editShot) { setEditShot(null); return true; }
     return false;
@@ -174,7 +185,7 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
         <div className="topbar-inner">
           <BeanIcon size={26} className="brand-icon" />
           <h1 className="screen-title">{editShot && tab === 'shot' ? t('title.editShot') : t(`title.${tab}`)}</h1>
-          {!persistent && <span className="badge warn-badge">{t('badge.notSaved')}</span>}
+          {!persistent && <button type="button" className="badge warn-badge badge-btn" onClick={() => goTo('more')}>{t('badge.notSaved')}</button>}
           {sync.attention && (
             <button type="button" className="icon-btn topbar-btn sync-alert" aria-label={t('sync.attention')} title={t('sync.attention')}
               onClick={() => goTo('more')}>
@@ -197,11 +208,11 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
         {editShot && (
           <div hidden={tab !== 'shot'}>
             <ShotScreen key={editShot.id} {...screenProps} editShot={editShot} intent={null} clearIntent={clearIntent}
-              onDone={() => { setEditShot(null); setTab('history'); window.scrollTo(0, 0); }} />
+              onDone={endEdit} />
           </div>
         )}
-        {tab === 'history' && <HistoryScreen {...screenProps} onEdit={(s) => { setEditShot(s); setTab('shot'); window.scrollTo(0, 0); }} />}
-        {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}
+        {tab === 'history' && <HistoryScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEdit={startEdit} />}
+        {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEditShot={startEdit} goBack={trail.length ? goBack : null} />}
         {tab === 'knowledge' && <KnowledgeScreen key={intent?.chapter || 'list'} initialId={intent?.chapter || null} fromLink={Boolean(intent?.chapter)} onBack={leaveKnowledge} />}
         {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} snapshots={snapshots} setMe={setMe} account={account} onIntro={() => setIntroOpen(true)} />}
       </main>
