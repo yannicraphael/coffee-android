@@ -5,7 +5,7 @@ Dateiname bewusst `audit-2026-12-gesamt.md`, weil `docs/audit-2026-12.md` (Audit
 
 **Geprüfter Stand:** `main` nach PR 19 (Commit `f769ac0`). Tests: 158 von 158 grün (`npm test`, lokal).
 **Basis:** Vorlage `ux-audit.md` und `ui-standards.md` (liegen nicht im Repo, nur als Upload im Projekt), `docs/entscheidungen.md`, `docs/backlog.md`, die vier früheren Audits.
-**Methode:** ganzer Code unter `src/` gelesen (Screens, Komponenten, Daten, Speicher, Sync, Workflows). App als Web-Build (`vite build --mode single`, ohne Sync) mit Playwright durchgespielt: 412 × 915 px (Breite S25) hell und dunkel, dazu 360 × 740 px, quer (915 × 412), Schrift 130 % und ein sehr langer Bohnenname. Beispieldaten der App. 62 Bilder im Projektordner `ux-umbau/audit-gesamt/` (nicht im Repo).
+**Methode:** die Screens, die meisten Komponenten sowie Speicher, Sync und Workflows im Code gelesen, einige Dateien nur teilweise (genaue Liste in Abschnitt 8). App als Web-Build (`vite build --mode single`, ohne Sync) mit Playwright durchgespielt: 412 × 915 px (Breite S25) hell und dunkel, dazu 360 × 740 px, quer (915 × 412), Schrift 130 % und ein sehr langer Bohnenname. Beispieldaten der App. 62 Bilder im Projektordner `ux-umbau/audit-gesamt/` (nicht im Repo).
 
 **Kennzeichnung**
 - **Belegt (Code)** / **Belegt (Bild)**: im Code bzw. auf meinen Screenshots nachgeprüft.
@@ -73,7 +73,7 @@ Schwerer wiegen **drei Datenrisiken**, die bisher kein Audit benannt hat: Ein Fe
 | Shop-Link | Bohnen-Seite | Sinnvoll, wenn gepflegt. `[AM GERÄT]` öffnet der Browser? | Behalten | – |
 | Archivieren | Bearbeiten-Sheet, «Packung leer?», Bohnen-Seite (Reaktivieren) | Ok. | Behalten | – |
 | Bohne löschen | Bearbeiten-Sheet | Siehe P4. | Vereinfachen | Medium |
-| Geräte: Mühle, Maschine, **Sieb** | Mehr | Ihr nutzt immer das Doppelsieb (Entscheid 2026-10-23). Die Sieb-Verwaltung («+ Sieb», «Normcore», Bearbeiten) hat keinen Nutzen, das Feld `basketId` wird nirgends ausgewertet `[VERIFY IN CODE]`. | Entfernen (nur Oberfläche, Feld bleibt in den Daten) | Low |
+| Geräte: Mühle, Maschine, **Sieb** | Mehr | Ihr nutzt immer das Doppelsieb (Entscheid 2026-10-23). Die Sieb-Verwaltung («+ Sieb», «Normcore», Bearbeiten) hat keinen Nutzen, das Feld `basketId` wird nur gespeichert, nirgends ausgewertet (**Belegt (Code)** Suche in `src/`). | Entfernen (nur Oberfläche, Feld bleibt in den Daten) | Low |
 | Standardrezept (Dosis, Zielzeit, Ertrag von/bis, Währung) | Mehr | Steuert Zielfenster und Hinweise. Eingeklappt. Wird für beide Handys geteilt. | Behalten | – |
 | Währung EUR | Mehr | Ihr zahlt in CHF `[ASSUMPTION]`. | Entfernen (Low) oder Behalten, kostet wenig | Low |
 | Status «Daten werden auf diesem Gerät gespeichert · 2 Bohnen, 12 Bezüge» | Mehr, ganz oben | Grüne Fläche ohne Handlung, schiebt «Konto und Abgleich» nach unten. Sinnvoll nur im Fehlerfall. | Vereinfachen (nur bei Problem zeigen) | Low |
@@ -161,7 +161,7 @@ Schwerer wiegen **drei Datenrisiken**, die bisher kein Audit benannt hat: Ein Fe
 |---|---|---|---|---|
 | D1 | Farben, Schriften, Dunkelmodus stimmig; Rostbraun für Löschen am Gerät noch nicht beurteilt (Backlog). | Bild `*-dark`, `*-light` | Behalten | – |
 | D2 | Zahlen in Bricolage mit gleich breiten Ziffern (`.num`, `.num-line`). Zwei Stellen setzen `tabular-nums` auf DM Sans, wo es nicht wirkt: `.detail dd` (Bezug-Detail) und das Datumsfeld. Ziffern im Detail-Sheet stehen darum nicht bündig. | Code `styles.css` Z. 559, 630 | Vereinfachen | Low |
-| D3 | Touch-Targets: Alle Knöpfe ≥ 44 px, Plus/Minus ≥ 48 px. Einzige kleinere Elemente sind die Zahlenfelder im Stepper (26–29 px breit), deren tippbare Fläche aber das ganze Mittelfeld ist. | Messung Playwright (`targets.txt`) | Behalten | – |
+| D3 | Touch-Targets: Gemessen wurde gegen 44 px, alle Knöpfe erfüllen das. **Der Standard verlangt 48 px; welche Knöpfe zwischen 44 und 48 px liegen, wurde nicht gemessen.** Einzige kleinere Elemente sind die Zahlenfelder im Stepper (26–29 px breit), deren tippbare Fläche aber das ganze Mittelfeld ist. | Messung Playwright (`targets.txt`) | Behalten | – |
 | D4 | Kontraste wurden am 17.12. mit axe-core geprüft (0 Fehler). **In diesem Audit nicht erneut gemessen.** | – | – | – |
 | D5 | Begriffe uneinheitlich: «Backup erstellen», «Backup einlesen», «Automatische Sicherung», «Frühere Stände», «zusätzliche Sicherung»; «Konto und Abgleich» vs. «Sync». | Code `i18n/de.js` | Vereinfachen (ein Wort: «Sicherung»; «Abgleich») | Low |
 | D6 | Microcopy: «Dein Sweet Spot» bei «Beide»; Prototyp-Hinweis im Export; sonst klar und in Schweizer Schreibweise (kein «ß» in `src/`, keine „…“, **Belegt (Code)** grep, Test `i18n.test.js`). | Code | Vereinfachen | Low |
@@ -176,6 +176,7 @@ Schwerer wiegen **drei Datenrisiken**, die bisher kein Audit benannt hat: Ein Fe
 
 - **R1 Ladefehler überschreibt Daten — Critical.**
   **Belegt (Code):** `storage.load()` fängt jeden Fehler (kaputtes JSON, Fehler in `migrate`) ab und liefert `emptyData()`. `useBarista` nimmt diesen leeren Stand als echte Daten (`loadedData || emptyData`, `loadedData` ist hier nicht `null`) und der Speicher-Effekt schreibt ihn sofort zurück. Ein einziger Fehler in einer künftigen Migration löscht also alles auf dem Handy, ohne Meldung. Mit Sync kommt nur zurück, was in den letzten 24 h geändert wurde, weil der Sync-Stand nicht zurückgesetzt wird (gleiches Muster wie Audit 2.2 vom 16.12.).
+  **Nachgestellt (Web-Build):** Ein einziger defekter Eintrag (`null` in der Bezugsliste), App neu geladen: aus 2 Bohnen und 11 Bezügen wurden 0 und 0, der Speicher war überschrieben, ohne Meldung. In der APK nicht getestet, der Code ist derselbe.
   **Lösung:** Bei Ladefehler nichts überschreiben: Rohtext unter eigenem Schlüssel aufheben, Fehlerseite mit «Rohdaten sichern» zeigen (es gibt sie schon: `ErrorBoundary`), Speichern sperren. Test dazu. **Einordnung:** Fix, zuerst.
 - **R2 Backup ist für Yannic kaum nutzbar und zählt falsch — High.**
   **Belegt (Code):** Im Export-Sheet ist «Kopieren» der Hauptknopf, Speichern/Teilen der Nebenknopf; der Text spricht vom Prototyp. `copyExport` setzt `lastBackupAt`, auch wenn der kopierte Text nie irgendwo eingefügt wird. `saveFile` meldet einen **abgebrochenen** Teilen-Dialog als Erfolg (`/cancel/` → `true`), dann wird ebenfalls `lastBackupAt` gesetzt und die Erinnerung verstummt.
@@ -263,14 +264,14 @@ Bewusst kurz. Die App hat eher zu viel als zu wenig.
 
 **Geprüft (Code gelesen):** `App.jsx`, `main.jsx`; alle Screens (`ShotScreen`, `HistoryScreen`, `InsightsScreen`, `BeansScreen`, `BeanDetailScreen`, `MoreScreen`; `KnowledgeScreen` nur überflogen); Komponenten `Stepper`, `Sheet`, `CoachLine`, `PrepSummary`, `CheckPanel`, `RateSheet`, `FilterBar`, `BeanPicker`, `BatchSheet`, `PackEmptySheet`, `LoginScreen`, `SyncSection`, `Toast`, `ErrorBoundary`, `OnboardingSheet`, `WhoAmI`, Anfang von `BeanProfile`, `Repeatability`, `ChangeLine`; Daten `useBarista`, `model` (Migration), `coach`, `plan`, Teile von `extras`, `beanStats`; Speicher `storage`, `preferencesAdapter`; Sync `merge`, `useSync`, `syncState`, `firebase`, `accounts`; `platform/files`; `vite.config.js`, `package.json`, Workflows, `AndroidManifest.xml`, `build.gradle`.
 
-**Geprüft (Bilder, 412 × 915, hell und dunkel):** Wer bist du, Einstieg, Bezug leer, Verlauf leer, Bohnen leer, Bezug, Bezug ganze Seite, Zubereitung-Sheet, Bohne-wählen-Sheet, Prüfung Ertrag, nach dem Speichern, Verlauf, Bezug-Detail, Bewerten-Sheet, Monatsübersicht, Zahlen, Bohnenliste (Zuletzt, Beste), Bohnen-Seite (ganz), Bohne bearbeiten, Packung leer, Neue Bohne, Mehr (zu und ganz offen), Backup-Sheet, Wissen, Wissen-Kapitel. Zusätzlich 360 × 740, quer, 130 % Schrift, langer Bohnenname.
+**Geprüft (Bilder, 412 × 915, hell und dunkel):** Wer bist du, Einstieg, Bezug leer, Verlauf leer, Bohnen leer, Bezug, Bezug ganze Seite, Zubereitung-Sheet, Bohne-wählen-Sheet, Prüfung Ertrag, nach dem Speichern, Verlauf, Bezug-Detail, Bewerten-Sheet, Monatsübersicht, Zahlen, Bohnenliste (Zuletzt, Beste), Bohnen-Seite (ganz), Bohne bearbeiten, Packung leer, Neue Bohne, Mehr (zu und ganz offen), Backup-Sheet, Wissen (nur Liste). Zusätzlich 360 × 740, quer, 130 % Schrift, langer Bohnenname.
 
 **Nicht geprüft / fehlende Inputs:**
 - Keine Screenshots von Yannic oder Paloma vom echten Gerät; keine APK-Prüfung (Statusleiste, Zurücktaste, Haptik, Teilen-Dialog, Shop-Link, Schriftgrösse des Systems).
 - Sync nur im Code, nicht mit Firebase (Web-Build hat keinen Sync): Login, Sync-Punkt, Zwei-Handy-Verhalten.
 - Import-Sheet, Gerät-Sheet, Frühere Stände, Neue-Röstung-Sheet, Absturz-Seite nur im Code, nicht als Bild.
 - Kontraste nicht neu gemessen (letzte axe-Prüfung 17.12.).
-- Englische Oberfläche nicht durchgesehen.
+- Englische Oberfläche nicht durchgesehen, einzelne Wissen-Kapitel nicht als Bild geprüft.
 - `KnowledgeScreen.jsx`, `GrindChart.jsx`, `DateField.jsx`, `insights.js`, `profile.js`, `coffee.js` nur stellenweise gelesen.
 - Vorlagen `ux-audit.md` und `ui-standards.md` liegen nicht im Repo (Backlog: «ins Repo legen»).
 
