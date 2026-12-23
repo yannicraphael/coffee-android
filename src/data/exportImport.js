@@ -16,7 +16,41 @@ export function parseBackupJson(text) {
   }
   const error = validateImport(obj);
   if (error) return { error };
-  return { data: migrate(obj.data) };
+  if (Math.max(obj.schemaVersion || 0, obj.data.schemaVersion || 0) > SCHEMA_VERSION) return { error: 'err.newer' };
+  try {
+    return { data: migrate(obj.data) };
+  } catch {
+    return { error: 'err.broken' };
+  }
+}
+
+// Export nach einem Ladefehler: lesbares JSON wird verpackt wie ein Backup, sonst bleibt der Text unverändert.
+export function rawBackup(raw) {
+  try {
+    const data = JSON.parse(raw);
+    return JSON.stringify({ app: 'barista', schemaVersion: data?.schemaVersion, exportedAt: new Date().toISOString(), data }, null, 2);
+  } catch {
+    return String(raw || '');
+  }
+}
+
+// ---------- Automatische Datei in «Dokumente/Barista» ----------
+export const FILE_BACKUP_EVERY = 7 * 86400000;
+export const FILE_BACKUP_KEEP = 4;
+
+// Fällig: noch keine Datei oder die letzte ist eine Woche alt. Nur mit eigenen Einträgen (ohne Beispieldaten).
+export function fileBackupDue(prefs, data, now = Date.now()) {
+  if (![...data.beans, ...data.shots].some((e) => !e.demo)) return false;
+  return now - (prefs?.fileBackup?.at || 0) >= FILE_BACKUP_EVERY;
+}
+
+// Name der nächsten Datei, die Liste danach und welche alten Dateien weg können. Die Uhrzeit macht den Namen
+// eindeutig: Nach einer Neuinstallation darf die App ihre früheren Dateien nicht mehr überschreiben.
+export function backupFilesNext(prev, now = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  const name = `barista-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}.json`;
+  const all = [name, ...(prev?.names || [])];
+  return { name, names: all.slice(0, FILE_BACKUP_KEEP), remove: all.slice(FILE_BACKUP_KEEP) };
 }
 
 function csvCell(value) {

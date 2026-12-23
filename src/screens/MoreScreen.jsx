@@ -1,15 +1,14 @@
 // Geräte, Standardrezept, Backup (JSON/CSV) und Datenverwaltung.
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Chips from '../components/Chips.jsx';
 import Sheet from '../components/Sheet.jsx';
 import Stepper from '../components/Stepper.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n, LANGUAGES, makeT } from '../i18n/i18n.jsx';
 import { CURRENCIES } from '../data/model.js';
-import { daysSince, toIso } from '../data/coffee.js';
 import SyncSection from '../components/SyncSection.jsx';
 import { backupFileName, parseBackupJson, toBackupJson, toShotsCsv } from '../data/exportImport.js';
-import { copyText, readFileAsText, saveFile } from '../platform/files.js';
+import { readFileAsText, saveFile } from '../platform/files.js';
 import TrashIcon from '../components/TrashIcon.jsx';
 import { missingFrom } from '../data/extras.js';
 
@@ -26,7 +25,6 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
   const { t, lang, setLang, locale } = useI18n();
   const kindLabel = (k) => t(`kind.${k}`);
   const [device, setDevice] = useState(null);
-  const [exportView, setExportView] = useState(null); // { title, fileName, mime, content }
   const [importText, setImportText] = useState('');
   const [importOpen, setImportOpen] = useState(false);
   const [pendingImport, setPendingImport] = useState(null);
@@ -35,28 +33,15 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
   const [confirmSnap, setConfirmSnap] = useState(null); // Zeitpunkt der Sicherung, die zurückgeholt werden soll
   // Mit Sync würde «Alles löschen» nur dieses Handy leeren und alles käme zurück: Knopf ausblenden.
   const syncActive = Boolean(sync?.available && prefs?.syncOn);
-  const textRef = useRef(null);
   const hasDemo = data.beans.some((b) => b.demo);
 
-  const openExport = (type) => {
-    const content = type === 'json' ? toBackupJson(data) : toShotsCsv(data, t, locale);
-    setExportView({
-      type,
-      title: t(type === 'json' ? 'more.exportJson' : 'more.exportCsv'),
-      fileName: backupFileName(type),
-      mime: type === 'json' ? 'application/json' : 'text/csv;charset=utf-8',
-      content,
-    });
-  };
-
-  const copyExport = async () => {
-    if (await copyText(exportView.content)) {
-      toast(t('toast.copied'));
-      if (exportView.type === 'json') updatePrefs({ lastBackupAt: Date.now() });
-    } else {
-      textRef.current?.select();
-      toast(t('toast.copyManual'), { tone: 'warn' });
-    }
+  // Direkt ins Teilen-Menü (Dateien, Drive, Mail). Nur eine wirklich gespeicherte Datei zählt als Sicherung.
+  const exportFile = async (type) => {
+    const json = type === 'json';
+    const res = await saveFile(backupFileName(type), json ? toBackupJson(data) : toShotsCsv(data, t, locale), json ? 'application/json' : 'text/csv;charset=utf-8');
+    if (res === 'saved' && json) updatePrefs({ lastBackupAt: Date.now() });
+    if (res === 'saved') toast(t('toast.exported'));
+    else toast(t(res === 'cancelled' ? 'toast.saveCancelled' : 'crash.exportFailed'), { tone: 'warn' });
   };
 
   const checkImport = (text) => {
@@ -166,12 +151,14 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         <summary>{t('more.backup')}</summary>
         <div className="fold-body">
         <p className="muted small">{t('more.backupHint')}</p>
-        <p className="muted small">{prefs.lastBackupAt ? t('backup.last', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.neverShort')}</p>
+        <p className="muted small">{prefs.lastBackupAt ? t('backup.last', { date: new Date(prefs.lastBackupAt).toLocaleDateString(locale) }) : t('backup.neverShort')}</p>
         <div className="row-actions wrap">
-          <button type="button" className="btn primary" onClick={() => openExport('json')}>{t('more.makeBackup')}</button>
-          <button type="button" className="btn" onClick={() => openExport('csv')}>{t('more.csv')}</button>
+          <button type="button" className="btn primary" onClick={() => exportFile('json')}>{t('more.makeBackup')}</button>
+          <button type="button" className="btn" onClick={() => exportFile('csv')}>{t('more.csv')}</button>
           <button type="button" className="btn" onClick={() => setImportOpen(true)}>{t('more.import')}</button>
         </div>
+        {prefs.fileBackup?.at && <p className="muted small">{t('file.status', { date: new Date(prefs.fileBackup.at).toLocaleDateString(locale) })}</p>}
+        {prefs.fileBackup?.failed && <p className="small">{t('file.failed')}</p>}
         <p className="muted small">{snapshots.length ? t('snap.status', { n: snapshots.length, date: new Date(snapshots[0].at).toLocaleDateString(locale) }) : t('snap.none')}</p>
         {snapshots.length > 0 && <button type="button" className="btn" onClick={() => setSnapsOpen(true)}>{t('snap.open')}</button>}
         </div>
@@ -243,21 +230,6 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
               </button>
             )}
           </form>
-        )}
-      </Sheet>
-
-      {/* Export-Ansicht */}
-      <Sheet open={Boolean(exportView)} title={exportView?.title} onClose={() => setExportView(null)}
-        closeLabel={t('common.done')}
-        footer={exportView && <button type="button" className="btn primary big" onClick={copyExport}>{t('more.copy')}</button>}>
-        {exportView && (
-          <>
-            <p className="muted small">{t('more.fileHint', { name: exportView.fileName })}</p>
-            <textarea ref={textRef} className="code" readOnly rows={10} value={exportView.content} aria-label={t('more.exportAria')} />
-            <button type="button" className="btn" onClick={async () => { const ok = await saveFile(exportView.fileName, exportView.content, exportView.mime); if (ok && exportView.type === 'json') updatePrefs({ lastBackupAt: Date.now() }); toast(t(ok ? 'toast.downloadStarted' : 'toast.downloadFailed'), { tone: ok ? 'ok' : 'warn' }); }}>
-              {t('more.saveFile')}
-            </button>
-          </>
         )}
       </Sheet>
 

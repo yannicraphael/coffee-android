@@ -14,6 +14,7 @@ import BeansScreen from './screens/BeansScreen.jsx';
 import MoreScreen from './screens/MoreScreen.jsx';
 import KnowledgeScreen from './screens/KnowledgeScreen.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
+import LoadErrorScreen from './components/LoadErrorScreen.jsx';
 import WhoAmI from './components/WhoAmI.jsx';
 import OnboardingSheet from './components/OnboardingSheet.jsx';
 import { useSync } from './sync/useSync.js';
@@ -31,8 +32,8 @@ const TABS = [
 ];
 
 export default function App() {
-  const { data, persistent, actions, snapshots, prefs, updatePrefs, lang, setLang, me, setMe } = useBarista();
-  const sync = useSync({ data, prefs, updatePrefs, applyRemote: actions.applyRemote });
+  const { data, loadError, recover, persistent, actions, snapshots, prefs, updatePrefs, lang, setLang, me, setMe } = useBarista();
+  const sync = useSync({ data, prefs: loadError ? null : prefs, updatePrefs, applyRemote: actions.applyRemote });
   // «Alles löschen» und Backup einlesen ersetzen alle Daten: danach den Sync neu aufsetzen,
   // damit alles aus der Cloud zurückkommt (siehe sync/syncState.js).
   const allActions = {
@@ -40,6 +41,15 @@ export default function App() {
     resetAll(t) { actions.resetAll(t); sync.restart(); },
     replaceAll(d) { actions.replaceAll(d); sync.restart(); },
   };
+  if (loadError) {
+    // Danach alles frisch vom Server holen: Der alte Sync-Stand passt nicht mehr zu den neuen Daten.
+    const onRecover = async (snap) => {
+      const ok = await recover(snap);
+      if (ok) sync.restart();
+      return ok;
+    };
+    return <LoadErrorScreen kind={loadError} lang={lang} snapshots={snapshots} onRecover={onRecover} />;
+  }
   if (!data || !lang) {
     return (
       <div className="splash">

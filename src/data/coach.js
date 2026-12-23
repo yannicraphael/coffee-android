@@ -21,8 +21,10 @@ export const BACKUP_EVERY_DAYS_SYNCED = 60;
 export function backupDue(prefs, shotCount, { now = Date.now(), synced = false } = {}) {
   if (shotCount < BACKUP_MIN_SHOTS) return false;
   if (prefs?.backupSnooze && prefs.backupSnooze > now) return false;
-  if (!prefs?.lastBackupAt) return true;
-  return now - prefs.lastBackupAt > (synced ? BACKUP_EVERY_DAYS_SYNCED : BACKUP_EVERY_DAYS) * DAY;
+  // Mit Sync genügt die automatische Datei auf dem Handy; ohne Sync wäre bei Verlust des Handys alles weg.
+  const last = Math.max(prefs?.lastBackupAt || 0, synced ? prefs?.fileBackup?.at || 0 : 0);
+  if (!last) return true;
+  return now - last > (synced ? BACKUP_EVERY_DAYS_SYNCED : BACKUP_EVERY_DAYS) * DAY;
 }
 
 // «Später» schiebt die Erinnerung auf: ohne Sync 7 Tage, mit Sync 30 Tage.

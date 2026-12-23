@@ -302,7 +302,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
             : !editShot && form.template
             ? `${t('shot.template', { date: new Date(form.template.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) })}${form.template.rating ? t('shot.templateRating', { n: form.template.rating }) : ''}`
             : null} />
-        <BatchSheet open={batchOpen} beanName={bean?.name} currency={data.currency} onClose={() => setBatchOpen(false)}
+        <BatchSheet open={batchOpen} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)}
           onAdd={(date, extra) => {
             actions.addBatch(bean.id, date, undefined, extra);
             setBatchOpen(false);
