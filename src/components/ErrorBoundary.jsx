@@ -2,7 +2,7 @@
 // die gespeicherten Daten als Datei sichern und die App neu starten.
 import { Component } from 'react';
 import { storage } from '../storage/storage.js';
-import { backupFileName } from '../data/exportImport.js';
+import { backupFileName, rawBackup } from '../data/exportImport.js';
 import { saveFile } from '../platform/files.js';
 import { makeT, defaultLang } from '../i18n/i18n.jsx';
 
@@ -15,9 +15,8 @@ export default class ErrorBoundary extends Component {
 
   exportData = async () => {
     try {
-      const { data } = await storage.load();
-      const json = JSON.stringify({ app: 'barista', exportedAt: new Date().toISOString(), data }, null, 2);
-      this.setState({ saved: await saveFile(backupFileName('json'), json, 'application/json') });
+      const json = rawBackup(await storage.loadRaw());
+      this.setState({ saved: (await saveFile(backupFileName('json'), json, 'application/json')) !== 'failed' });
     } catch {
       this.setState({ saved: false });
     }

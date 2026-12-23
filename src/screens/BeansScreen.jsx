@@ -68,8 +68,10 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const dupe = editing && !editing.id && !ignoreDupe ? findSameBean(data.beans, editing.name, editing.roaster) : null;
 
   const addToDupe = () => {
-    actions.addBatch(dupe.id, cleanBatch(editing.batches[0]).roastDate);
-    toast(t('toast.batchAdded'));
+    const { roastDate, price, grams } = cleanBatch(editing.batches[0]);
+    const known = roastDate && batchesOf(dupe).some((b) => b.roastDate === roastDate);
+    if (!known) actions.addBatch(dupe.id, roastDate, undefined, { price, grams });
+    toast(t(known ? 'toast.batchKnown' : 'toast.batchAdded'));
     close();
     goTo('shot', { useBean: dupe.id });
   };

@@ -4,22 +4,33 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { storage } from '../storage/storage.js';
 import { currentBatch, daysSince } from './coffee.js';
 import { demoData, emptyData, uid } from './model.js';
+import { backupFilesNext, fileBackupDue, toBackupJson } from './exportImport.js';
+import { isNative } from '../platform/native.js';
+import { writeDocument } from '../platform/files.js';
 import { defaultLang, makeT } from '../i18n/i18n.jsx';
 import { mergeRemote, trackChanges } from '../sync/merge.js';
-import { addSnapshot, makeSnapshot, restoreMissing, snapshotDue } from './extras.js';
+import { addSnapshot, makeSnapshot, restoreMissing, snapshotDue, snapshotData } from './extras.js';
 
 export function useBarista() {
   const [data, setData] = useState(null);
   const [persistent, setPersistent] = useState(true);
   const [prefs, setPrefs] = useState(null); // Einstellungen dieses Handys: Sprache, wer ich bin
   const loaded = useRef(false);
+  const [loadError, setLoadError] = useState(null); // 'read' | 'broken' | 'newer': dann wird nichts gespeichert
   const [snapshots, setSnapshots] = useState([]); // automatische Sicherungen im Handy, neueste zuerst
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([storage.load(), storage.loadPrefs()]).then(([{ data: loadedData }, prefs]) => {
+    Promise.all([storage.load(), storage.loadPrefs()]).then(([{ data: loadedData, error }, prefs]) => {
       if (cancelled) return;
       const l = prefs.lang === 'de' || prefs.lang === 'en' ? prefs.lang : defaultLang();
+      if (error) {
+        // Nichts speichern (loaded bleibt false), bis du dich auf dem Fehler-Bildschirm entscheidest.
+        setPrefs({ ...prefs, lang: l });
+        setLoadError(error);
+        storage.loadSnapshots().then((list) => { if (!cancelled) setSnapshots(list); });
+        return;
+      }
       const d = loadedData || emptyData(makeT(l));
       loaded.current = true;
       setPersistent(storage.persistent);
@@ -58,6 +69,33 @@ export function useBarista() {
   }, []);
   const setLang = useCallback((l) => updatePrefs({ lang: l }), [updatePrefs]);
   const setMe = useCallback((id) => updatePrefs({ me: id }), [updatePrefs]);
+
+  // Einmal pro Woche eine Datei im Ordner «Dokumente/Barista»: übersteht das Deinstallieren der App.
+  const filing = useRef(false);
+  useEffect(() => {
+    if (!isNative || !loaded.current || !data || !prefs || filing.current || !fileBackupDue(prefs, data)) return;
+    filing.current = true; // höchstens ein Versuch pro Start
+    const next = backupFilesNext(prefs.fileBackup);
+    writeDocument(next.name, toBackupJson(data), next.remove).then((ok) => updatePrefs({
+      fileBackup: ok ? { at: Date.now(), names: next.names } : { ...prefs.fileBackup, failed: true },
+    }));
+  }, [data, prefs, updatePrefs]);
+
+  // Nach einem Ladefehler weitermachen: mit einer Sicherung im Handy (snap) oder leer.
+  // Der beschädigte Stand wird vorher aufgehoben; klappt das nicht, bleibt alles, wie es ist.
+  const recover = async (snap) => {
+    try {
+      const d = snap ? snapshotData(snap, makeT(prefs.lang)) : emptyData(makeT(prefs.lang));
+      if (!(await storage.keepBroken())) return false;
+      loaded.current = true;
+      setPrefs((p) => ({ ...p, me: d.people.some((x) => x.id === p.me) ? p.me : null }));
+      setData(d);
+      setLoadError(null);
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   const actions = {
     saveShot(shot) {
@@ -111,14 +149,15 @@ export function useBarista() {
       });
       return id;
     },
-    // Neue Röstung (Packung) zu einer vorhandenen Bohne. Gleiches Röstdatum wird nicht doppelt angelegt.
+    // Neue Röstung (Packung) zu einer vorhandenen Bohne. Auch zwei Packungen vom selben
+    // Rösttag sind möglich; davor fragt BatchSheet nach.
     // roastDate null = Röstdatum unbekannt (jede neue Packung ohne Datum ist eine eigene Röstung).
     addBatch(beanId, roastDate, batchId = uid('batch'), extra = {}) {
       update((d) => ({
         ...d,
         lastBeanId: beanId,
         beans: d.beans.map((b) => {
-          if (b.id !== beanId || (roastDate && (b.batches || []).some((x) => x.roastDate === roastDate))) return b;
+          if (b.id !== beanId) return b;
           return { ...b, archived: false, batches: [...(b.batches || []), { id: batchId, roastDate: roastDate || null, createdAt: Date.now(), ...(extra.price ? { price: extra.price } : {}), ...(extra.grams ? { grams: extra.grams } : {}) }], updatedAt: Date.now() };
         }),
       }));
@@ -199,5 +238,5 @@ export function useBarista() {
     },
   };
 
-  return { data, persistent, actions, snapshots, prefs, updatePrefs, lang: prefs?.lang, me: prefs?.me, setLang, setMe };
+  return { data, loadError, recover, persistent, actions, snapshots, prefs, updatePrefs, lang: prefs?.lang, me: prefs?.me, setLang, setMe };
 }

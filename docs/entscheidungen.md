@@ -2,6 +2,15 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-23 (Umbau 1: Daten sicher)
+Entscheid Yannic: «alles nach deiner Empfehlung» (Vorschlag nach `docs/audit-2026-12-gesamt.md`).
+- **Ladefehler überschreibt nichts mehr** (R1): `storage.load` liefert bei einem Fehler keine leeren Daten mehr, sondern `error`. Die App speichert und synchronisiert dann nicht und zeigt `LoadErrorScreen`: Daten sichern, neu starten, mit einer Sicherung im Handy oder leer weitermachen. Der beschädigte Stand bleibt unter `barista.data.broken`. Danach lädt der Sync zuerst alles vom Server.
+- **Neuere Daten in älterer App** (R6): Die App lädt sie nicht und bittet um ein Update. Gilt auch beim Einlesen einer Sicherung. Einträge vom anderen Handy tragen keine Versionsnummer, darum weiterhin beide Handys gleichzeitig aktualisieren.
+- **Sicherung mit einem Knopf** (R2): «Sicherung speichern» öffnet direkt das Teilen-Menü, die Textansicht mit «Kopieren» ist weg. Abbrechen zählt nicht als Sicherung. In der App heisst es überall «Sicherung» statt «Backup».
+- **Gleiches Röstdatum** (R5): Das Fenster sagt, dass es die Röstung schon gibt, und bietet «Als zweite Packung anlegen» an. Preis und Packungsgrösse werden auch vom Bezug aus vorbelegt.
+- **Datei ausserhalb der App** (N1): Einmal pro Woche schreibt die APK eine Datei nach «Documents/Barista», die letzten 4 bleiben. Der Ordner übersteht das Deinstallieren. Ohne Berechtigung ab Android 11; auf älteren Geräten steht unter Mehr, dass es nicht klappt. Mit Sync ersetzt sie die Erinnerung, ohne Sync nicht. `[AM GERÄT]` noch nicht geprüft.
+- Kein neues Schema.
+
 ## 2026-12-17 (UI-Pakete, Diagramme, Zahlen)
 - **Alle drei UI-Pakete aus `docs/audit-ui-2026-12-17.md` umgesetzt** (Entscheid Yannic: «alles umsetzen»), im selben PR wie der Startvorschlag nach Alter. Sheets: ohne Speichern nur ✕, mit Eingabe «Abbrechen · Speichern». Hinweiskarte: Werte gross, nur «Bezug speichern» ist voll gefärbt.
 - **Diagramme:** Eine Alterungskurve (`agingCurve`) für Diagramm, Text und Startvorschlag; Richtung der Mühle beachtet; Einheit «pro Woche»; Streuung als Stichprobe (n−1).

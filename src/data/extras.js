@@ -2,6 +2,7 @@
 // Bohnen-Rangliste (D) und Monatsübersicht (F). Reine Funktionen ohne Oberfläche, mit Tests.
 import { costPerShot, currentBatch, stockLeft } from './coffee.js';
 import { filterShots } from './beanStats.js';
+import { emptyData, migrate } from './model.js';
 
 const DAY = 86400000;
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
@@ -101,6 +102,18 @@ export function makeSnapshot(data, now = Date.now()) {
     shots: data.shots.filter((s) => !s.demo),
     devices: data.devices,
   };
+}
+
+// Vollständiger Datenstand aus einer Sicherung (nach einem Ladefehler). Wirft, wenn auch sie beschädigt ist.
+export function snapshotData(snap, t) {
+  return migrate({ ...emptyData(t), beans: snap.beans, shots: snap.shots, devices: snap.devices });
+}
+
+// Neueste Sicherung, die sich laden lässt, oder null.
+export function usableSnapshot(list) {
+  return (list || []).find((s) => {
+    try { return snapshotData(s).beans.length > 0; } catch { return false; }
+  }) || null;
 }
 
 export function snapshotDue(list, now = Date.now()) {

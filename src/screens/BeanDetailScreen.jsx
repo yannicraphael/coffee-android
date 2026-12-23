@@ -219,7 +219,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         onRebuy={(v) => actions.setBeanField(bean.id, { rebuy: v })}
         onNewPack={() => { setPackOpen(false); setBatchOpen(true); }}
         onArchive={() => { actions.setBeanArchived(bean.id, true); setPackOpen(false); toast(t('toast.beanArchived')); }} />
-      <BatchSheet open={batchOpen} beanName={bean.name} currency={data.currency} grams={cur?.grams} price={cur?.price} onClose={() => setBatchOpen(false)}
+      <BatchSheet open={batchOpen} beanName={bean.name} existing={bean.batches} currency={data.currency} grams={cur?.grams} price={cur?.price} onClose={() => setBatchOpen(false)}
         onAdd={(date, extra) => { actions.addBatch(bean.id, date, undefined, extra); setBatchOpen(false); toast(t('toast.batchAdded')); }} />
     </div>
   );
