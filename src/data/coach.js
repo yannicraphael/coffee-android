@@ -2,6 +2,7 @@
 // Reine Funktionen ohne Oberfläche (Texte macht ShotScreen), darum gut testbar.
 
 import { isRated } from './coffee.js';
+import { GOOD_RATING } from './profile.js';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -51,4 +52,22 @@ export function pickCoach({ plan = null, suggestion = null, freshLevel = null, u
     if (items[kind] && !off.has(kind)) return items[kind];
   }
   return null;
+}
+
+// Startvorschlag nur, wenn es etwas zu starten gibt (Audit 2026-12-23, A1):
+// neue Bohne oder neue Röstung (noch kein Bezug damit), oder der letzte Bezug war nicht gut
+// (Note unter 7 oder Regler nicht ausgewogen). Ein unbewerteter letzter Bezug zählt nicht als schlecht.
+// off = prefs.startOff: { [beanId]: batchId }. «Nein danke» und «Übernehmen» gelten für diese Röstung.
+export function startWanted(shots, { beanId, batchId = null, me = null, off = null } = {}) {
+  if (!beanId) return false;
+  const key = batchId ?? 'none';
+  if (off && off[beanId] === key) return false;
+  const pool = (shots || []).filter((s) => s.beanId === beanId && (!batchId || s.batchId === batchId));
+  if (!pool.length) return true;
+  const own = me ? pool.filter((s) => s.authorId === me) : [];
+  const last = (own.length ? own : pool).reduce((a, b) => (b.createdAt > a.createdAt ? b : a));
+  if (!isRated(last)) return false;
+  const goodRating = last.rating == null || last.rating >= GOOD_RATING;
+  const balanced = last.balance == null || Number(last.balance) === 0;
+  return !(goodRating && balanced);
 }

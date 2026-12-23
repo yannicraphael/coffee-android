@@ -12,6 +12,8 @@ import InfoLink from './InfoLink.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { checkShot, dialInAdvice, isRated } from '../data/coffee.js';
 
+const RATE_HINT_UNTIL = 5;
+
 export default function RateSheet({ shot, data, previous, onClose, onSave, onPlan, goTo }) {
   const { t } = useI18n();
   const [form, setForm] = useState({ rating: null, balance: null, note: '' });
@@ -46,7 +48,8 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
       )}>
       {shot && (
         <div className="form">
-          <p className="muted small">{t('rate.hint')} {t('rate.needOne')}</p>
+          {/* Erklärung nur bei den ersten Bewertungen (Audit 2026-12-23, A3); «Warum?» bleibt. */}
+          {data.shots.filter(isRated).length < RATE_HINT_UNTIL && <p className="muted small">{t('rate.hint')} {t('rate.needOne')}</p>}
           <div className="field-label">{t('balance.title')} <InfoLink goTo={goTo} chapter="troubleshooting" label={t('knowledge.why')} /></div>
           <BalanceSlider value={form.balance} onChange={set('balance')} />
           <div className="field-label">{t('shot.rating')}</div>
