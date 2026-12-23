@@ -4,22 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { pushLayer } from '../platform/backStack.js';
-import { insights } from '../data/insights.js';
+import { insights, rhythmSummary } from '../data/insights.js';
 import { formatMoney } from '../data/format.js';
-
-function Bars({ items, max, label }) {
-  return (
-    <ul className="bars" aria-label={label}>
-      {items.map((it) => (
-        <li key={it.key} className="bar-col">
-          <span className="bar-n num">{it.n || ''}</span>
-          <span className="bar-track"><span className={`bar-fill ${it.hot ? 'hot' : ''}`} style={{ height: `${max ? Math.max(it.n ? 6 : 0, (it.n / max) * 100) : 0}%` }} /></span>
-          <span className="bar-label">{it.label}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export default function InsightsScreen({ data, me, onBack }) {
   const { t, locale } = useI18n();
@@ -34,8 +20,9 @@ export default function InsightsScreen({ data, me, onBack }) {
   const r = insights(data.shots, data.beans, { person });
   const { totals, sweet, taste, parts, byRoast, byProcess } = r;
   const monday = new Date(2024, 0, 1); // ein Montag, nur für die Namen der Wochentage
-  const dayNames = Array.from({ length: 7 }, (_, i) => new Date(monday.getTime() + i * 86400000).toLocaleDateString(locale, { weekday: 'short' }));
-  const maxDay = Math.max(...r.weekdays);
+  const dayNames = Array.from({ length: 7 }, (_, i) => new Date(monday.getTime() + i * 86400000).toLocaleDateString(locale, { weekday: 'long' }));
+  const rhythm = rhythmSummary(r.weekdays, parts);
+  const dayList = rhythm?.days.map((i) => dayNames[i]).join(` ${t('common.and')} `);
   const partRows = ['morning', 'noon', 'evening'].filter((p) => parts[p].avg != null);
   const nothingYet = !sweet && !taste && !byRoast.length && !byProcess.length;
   const pct = (n, of) => Math.round((n / of) * 100);
@@ -88,7 +75,12 @@ export default function InsightsScreen({ data, me, onBack }) {
       {totals.shots >= 7 && (
         <section className="card">
           <h3 className="card-title">{t('ins.rhythm')}</h3>
-          <Bars label={t('ins.rhythm')} max={maxDay} items={r.weekdays.map((n, i) => ({ key: i, n, label: dayNames[i], hot: n === maxDay && n > 0 }))} />
+          {rhythm && (
+            <p className="num-line">
+              {rhythm.days.length ? `${t('ins.rhythmDays', { days: dayList, n: rhythm.max })} ` : ''}
+              {t(`ins.rhythmPart.${rhythm.part}`, { pct: rhythm.share })}
+            </p>
+          )}
           {partRows.length > 0 && (
             <ul className="tip-list">
               {partRows.map((p) => <li key={p}>{t(`ins.part.${p}`, { avg: parts[p].avg, n: parts[p].rated })}</li>)}

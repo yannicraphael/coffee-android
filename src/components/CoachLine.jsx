@@ -1,9 +1,10 @@
 // Eine Zeile mit dem wichtigsten Hinweis (welcher, entscheidet pickCoach in data/coach.js).
-// Text antippen zeigt die Erklärung, falls es eine gibt. ✕ blendet bis zum nächsten Bezug bzw. zur nächsten Bohne aus.
+// Text antippen zeigt die Erklärung, falls es eine gibt. ✕ blendet aus (was genau, entscheidet ShotScreen).
+// Alle Arten haben dieselbe Form: kleine Überschrift (label), Aussage gross (text), höchstens ein Knopf.
 import { useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 
-export default function CoachLine({ item, onDismiss }) {
+export default function CoachLine({ item, onDismiss, dismissLabel = null }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   if (!item) return null;
@@ -17,10 +18,13 @@ export default function CoachLine({ item, onDismiss }) {
             <span className="coach-value">{text}{'\u00a0'}<span className="coach-more" aria-hidden="true">{open ? '▴' : '▾'}</span></span>
           </button>
         ) : (
-          <p className="coach-text">{text}</p>
+          <p className="coach-text">
+            {label && <span className="coach-label">{label}</span>}
+            <span className="coach-value">{text}</span>
+          </p>
         )}
         {onDismiss && (
-          <button type="button" className="coach-x" aria-label={t('coach.dismiss')} onClick={onDismiss}>
+          <button type="button" className="coach-x" aria-label={dismissLabel || t('coach.dismiss')} title={dismissLabel || undefined} onClick={onDismiss}>
             <span aria-hidden="true">✕</span>
           </button>
         )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated, RATE_WINDOW_MS } from '../coach.js';
+import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated, RATE_WINDOW_MS, startWanted } from '../coach.js';
 
 const DAY = 86400000;
 const NOW = new Date('2026-12-16T09:00:00Z').getTime();
@@ -85,5 +85,30 @@ describe('backupDue', () => {
     expect(backupDue({ backupSnooze: NOW + DAY }, 10, { now: NOW })).toBe(false);
     expect(backupSnoozeUntil({ now: NOW })).toBe(NOW + 7 * DAY);
     expect(backupSnoozeUntil({ now: NOW, synced: true })).toBe(NOW + 30 * DAY);
+  });
+});
+
+describe('startWanted (A1: Startvorschlag nur wenn nötig)', () => {
+  const shot = (o) => ({ beanId: 'b1', batchId: 'r1', authorId: 'p_yz', createdAt: NOW, ...o });
+  it('neue Bohne oder neue Röstung: ja', () => {
+    expect(startWanted([], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
+    expect(startWanted([shot({ batchId: 'r0', rating: 8 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
+  });
+  it('letzter Bezug gut und ausgewogen: nein', () => {
+    expect(startWanted([shot({ rating: 7, balance: 0 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(false);
+    expect(startWanted([shot({ balance: 0 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(false);
+  });
+  it('letzter Bezug nicht gut (Note oder Regler): ja', () => {
+    expect(startWanted([shot({ rating: 5 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
+    expect(startWanted([shot({ rating: 8, balance: -1 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
+  });
+  it('nimmt den neuesten eigenen Bezug, unbewertet zählt nicht als schlecht', () => {
+    const shots = [shot({ rating: 4, createdAt: NOW - DAY }), shot({ rating: 8, balance: 0 }), shot({ authorId: 'p_pg', rating: 3, createdAt: NOW + 1 })];
+    expect(startWanted(shots, { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(false);
+    expect(startWanted([shot({})], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(false);
+  });
+  it('«Nein danke» gilt für diese Röstung', () => {
+    expect(startWanted([], { beanId: 'b1', batchId: 'r1', me: 'p_yz', off: { b1: 'r1' } })).toBe(false);
+    expect(startWanted([], { beanId: 'b1', batchId: 'r2', me: 'p_yz', off: { b1: 'r1' } })).toBe(true);
   });
 });

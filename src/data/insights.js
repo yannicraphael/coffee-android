@@ -122,3 +122,14 @@ export function insights(shots, beans, { person = 'all', now = Date.now() } = {}
     topDrink, topDrinkCount: topDrinkN,
   };
 }
+
+// «Wann gibt es Kaffee?» als Satz statt Balken (Audit 2026-12-23, C1).
+// days: Wochentage (0 = Montag) mit den meisten Bezügen; part: Tageszeit mit den meisten Bezügen und ihr Anteil in Prozent.
+export function rhythmSummary(weekdays, parts) {
+  const total = weekdays.reduce((a, b) => a + b, 0);
+  if (!total) return null;
+  const max = Math.max(...weekdays);
+  const days = weekdays.map((n, i) => (n === max ? i : -1)).filter((i) => i >= 0);
+  const part = ['morning', 'noon', 'evening'].reduce((a, b) => ((parts[b]?.n || 0) > (parts[a]?.n || 0) ? b : a));
+  return { days: days.length <= 2 ? days : [], max, part, share: Math.round(((parts[part]?.n || 0) / total) * 100) };
+}

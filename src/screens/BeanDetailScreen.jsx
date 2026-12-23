@@ -8,6 +8,7 @@ import Repeatability from '../components/Repeatability.jsx';
 import BeanProfile from '../components/BeanProfile.jsx';
 import { agingCurve } from '../data/profile.js';
 import BatchSheet from '../components/BatchSheet.jsx';
+import PackEmptySheet from '../components/PackEmptySheet.jsx';
 import { RoastBeans } from '../components/RoastScale.jsx';
 import { balanceKey } from '../components/BalanceSlider.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -29,6 +30,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const toast = useToast();
   const [person, setPerson] = useState('all');
   const [batchOpen, setBatchOpen] = useState(false);
+  const [packOpen, setPackOpen] = useState(false);
 
   // Zurücktaste: Seite schliessen (offene Sheets darüber zuerst, die melden sich später an).
   const backRef = useRef(onBack);
@@ -91,7 +93,12 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         {cur && !cur.roastDate && !bean.archived && <p className="muted">{t('bean.roastUnknown')}</p>}
         <div className="kpis kpis-4">
           <div className="kpi"><span className="kpi-num num">{days != null && !bean.archived ? days : '–'}</span><span className="kpi-label">{t('bean.kpi.days')}</span></div>
-          <div className={`kpi ${low ? 'kpi-warn' : ''}`}><span className="kpi-num num">{stock ? `${stock.left}\u00a0g` : '–'}</span><span className="kpi-label">{t('bean.kpi.stock')}</span></div>
+          {stock || !cur || bean.archived ? (
+            <div className={`kpi ${low ? 'kpi-warn' : ''}`}><span className="kpi-num num">{stock ? `${stock.left}\u00a0g` : '–'}</span><span className="kpi-label">{t('bean.kpi.stock')}</span></div>
+          ) : (
+            // Ohne Packungsgrösse keine leere Kachel, sondern der Weg dorthin (Audit 2026-12-23, B3).
+            <button type="button" className="kpi kpi-action" onClick={onEdit}><span className="kpi-label">{t('bean.kpi.stock')}</span><span className="kpi-link">{t('pack.enter')}</span></button>
+          )}
           <div className="kpi"><span className="kpi-num num">{avg ?? '–'}</span><span className="kpi-label">{t('bean.kpi.avg')}</span></div>
           <div className="kpi"><span className="kpi-num num">{own.length}</span><span className="kpi-label">{t('bean.kpi.shots')}</span></div>
         </div>
@@ -109,6 +116,13 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
           <Chips label={t('rebuy.title')} value={bean.rebuy || null} onChange={(v) => actions.setBeanField(bean.id, { rebuy: bean.rebuy === v ? null : v })}
             options={REBUY.map((r) => ({ id: r, label: t(`rebuy.${r}`) }))} />
         </div>
+        {!bean.archived && (
+          // Bezug starten gehört zur Bohne, nicht zum Rezept (Audit 2026-12-23, B1). «Packung leer?» = W1.
+          <div className="row-actions bean-actions">
+            <button type="button" className="btn outline" onClick={startShot}>{t(rec ? 'bean.useStart' : 'bean.logShot')}</button>
+            <button type="button" className={`btn ${low ? 'outline' : ''}`} onClick={() => setPackOpen(true)}>{t('pack.button')}</button>
+          </div>
+        )}
       </section>
 
       {bean.archived && (
@@ -124,9 +138,6 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
           <p className="num-line">{t('bean.recipeLine', { grind: rec.grind, temp: fmt(rec.temperature ?? 0), time: rec.time, dose: rec.dose, yield: rec.yield })}</p>
         ) : (
           <p className="muted small">{t(best ? 'bean.noRecipe' : 'bean.noRecipeYet')}</p>
-        )}
-        {!bean.archived && (
-          <button type="button" className="btn primary block" onClick={startShot}>{t(rec ? 'bean.useStart' : 'bean.logShot')}</button>
         )}
         {(best && !sameAsBest) || rec ? (
           <div className="row-actions">
@@ -151,11 +162,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
 
           <section className="card">
             <h3 className="card-title">{t('bean.best')}</h3>
-            {top[0] ? (
-              <p className="best-line num-line">{t('bean.bestLine', { grind: top[0].grind, dose: top[0].dose, yield: top[0].yield, time: top[0].time, rating: top[0].rating })}</p>
-            ) : (
-              <p className="muted">{t(person === 'all' ? 'bean.noneRated' : 'bean.noneForFilter')}</p>
-            )}
+            {!top[0] && <p className="muted">{t(person === 'all' ? 'bean.noneRated' : 'bean.noneForFilter')}</p>}
             {top.length > 0 && (
               <ol className="best-list">
                 {top.map((s, i) => (
@@ -208,7 +215,11 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         </div>
       </details>
 
-      <BatchSheet open={batchOpen} beanName={bean.name} currency={data.currency} onClose={() => setBatchOpen(false)}
+      <PackEmptySheet open={packOpen} bean={bean} onClose={() => setPackOpen(false)}
+        onRebuy={(v) => actions.setBeanField(bean.id, { rebuy: v })}
+        onNewPack={() => { setPackOpen(false); setBatchOpen(true); }}
+        onArchive={() => { actions.setBeanArchived(bean.id, true); setPackOpen(false); toast(t('toast.beanArchived')); }} />
+      <BatchSheet open={batchOpen} beanName={bean.name} currency={data.currency} grams={cur?.grams} price={cur?.price} onClose={() => setBatchOpen(false)}
         onAdd={(date, extra) => { actions.addBatch(bean.id, date, undefined, extra); setBatchOpen(false); toast(t('toast.batchAdded')); }} />
     </div>
   );

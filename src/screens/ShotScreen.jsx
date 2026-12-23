@@ -16,15 +16,15 @@ import RateSheet from '../components/RateSheet.jsx';
 import CoachLine from '../components/CoachLine.jsx';
 import PrepSummary from '../components/PrepSummary.jsx';
 import { startText } from '../components/startText.js';
-import ChangeLine from '../components/ChangeLine.jsx';
+import ChangeLine, { useLeverText } from '../components/ChangeLine.jsx';
 import TipList from '../components/TipList.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { MILK_DRINKS, MILK_FROTH_DEFAULT, MILK_TEMP_DEFAULT } from '../data/model.js';
 import { buildPlan } from '../data/plan.js';
-import { batchesOf, checkShot, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, tempLabel, yieldWindow } from '../data/coffee.js';
-import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated } from '../data/coach.js';
+import { batchesOf, changedLevers, checkShot, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, tempLabel, yieldWindow } from '../data/coffee.js';
+import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated, startWanted } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
 
@@ -75,6 +75,7 @@ function templateFor(data, beanId, prefs, me) {
 export default function ShotScreen({ data, actions, me, prefs, updatePrefs, editShot, onDone, goTo, sync, intent, clearIntent }) {
   const toast = useToast();
   const { t, locale } = useI18n();
+  const leverText = useLeverText();
   const ratingRef = useRef(null);
   // Neues Formular und Bearbeiten können gleichzeitig offen sein (App.jsx): eigene Element-IDs fürs Bearbeiten.
   const px = editShot ? 'edit-' : '';
@@ -94,7 +95,6 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const [yieldTouched, setYieldTouched] = useState(Boolean(editShot)); // beim Bearbeiten ist der Ertrag schon gewogen
   const [batchOpen, setBatchOpen] = useState(false);
   const [rating, setRating] = useState(null); // Bezug, der gerade nachträglich bewertet wird
-  const [dismissed, setDismissed] = useState({}); // Startvorschläge, die du abgelehnt hast (nur bis zum Neustart)
   const [coachOff, setCoachOff] = useState({ beanId: null, kinds: [] }); // mit ✕ ausgeblendet: gilt bis zum nächsten Bezug oder zur nächsten Bohne
 
   // Neue Bohne wurde angelegt, Formular hat noch keine: übernehmen. Ebenso, wenn die Bohne des Formulars
@@ -164,14 +164,17 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const isMilk = MILK_DRINKS.includes(form.drink);
   const timed = form.dosing === 'timed';
   const previous = lastShotOf(data.shots.filter((s) => s.id !== editShot?.id), form.beanId);
-  const suggestion = !editShot && bean && !bean.recipe && !form.plan && !dismissed[bean.id]
+  // Startvorschlag nur bei neuer Bohne/Röstung oder nach einem nicht guten Bezug; «Nein danke» gilt pro Röstung (prefs.startOff).
+  const startOff = (b) => updatePrefs({ startOff: { ...(prefs?.startOff || {}), [b.id]: batch?.id ?? 'none' } });
+  const suggestion = !editShot && bean && !bean.recipe && !form.plan
+    && startWanted(data.shots, { beanId: bean.id, batchId: batch?.id ?? null, me, off: prefs?.startOff })
     ? suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me, grind, finerIsLower: grind.finerIsLower !== false })
     : null;
   const suggestionNew = suggestion && ['grind', 'temperature', 'time'].some((k) => suggestion.values[k] != null && Number(suggestion.values[k]) !== Number(form[k]));
   const applySuggestion = () => {
     const v = suggestion.values;
     setForm((f) => ({ ...f, ...Object.fromEntries(['grind', 'temperature', 'time', 'dose', 'yield'].filter((k) => v[k] != null).map((k) => [k, v[k]])) }));
-    setDismissed((d) => ({ ...d, [bean.id]: true }));
+    startOff(bean);
   };
 
   // Coach-Zeile: höchstens ein Hinweis (Reihenfolge in data/coach.js). Beim Bearbeiten keiner.
@@ -186,35 +189,41 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     dismissed: coachOff.beanId === form.beanId ? coachOff.kinds : [],
   });
   const hideCoach = (kind) => setCoachOff((c) => ({ beanId: form.beanId, kinds: [...(c.beanId === form.beanId ? c.kinds : []), kind] }));
+  // Alle Hinweise haben dieselbe Form (Audit 2026-12-23, A2): kleine Überschrift, Aussage gross, ein Knopf, ✕.
+  const planLevers = coach?.kind === 'plan' ? changedLevers(previous, form).filter((c) => ['grind', 'temperature', 'time', 'yield', 'dose'].includes(c.key)) : [];
   const coachItem = !coach ? null : coach.kind === 'plan' ? {
     kind: 'plan',
-    text: t('coach.plan', { tip: t(coach.plan.tipKey, coach.plan.tipVars) }),
-    actions: [{ label: t('plan.reset'), onClick: () => resetPlan() }],
+    label: t('coach.planL'),
+    text: planLevers.length ? planLevers.map(leverText).join(' · ') : t(coach.plan.tipKey, coach.plan.tipVars),
+    detail: planLevers.length ? t(coach.plan.tipKey, coach.plan.tipVars) : null,
+    actions: [{ label: t('plan.reset'), onClick: () => resetPlan(), outline: true }],
   } : coach.kind === 'start' ? {
     kind: 'start',
     ...startText(t, locale, coach.suggestion, batch, data.people),
-    actions: [
-      { label: t('start.apply'), onClick: applySuggestion, outline: true },
-      { label: t('start.dismiss'), onClick: () => setDismissed((d) => ({ ...d, [bean.id]: true })) },
-    ],
+    actions: [{ label: t('start.apply'), onClick: applySuggestion, outline: true }],
   } : coach.kind === 'fresh' ? {
     kind: 'fresh',
+    label: t('coach.freshL'),
     text: t(`coach.fresh.${coach.level}`),
     detail: t(`fresh.${coach.level}.text`),
   } : coach.kind === 'rate' ? {
     kind: 'rate',
-    text: t('open.text', { n: coach.shots.length }),
-    actions: [{ label: t('open.rate'), onClick: () => setRating(coach.shots[0]) }],
+    label: t('coach.rateL'),
+    text: t('coach.rateV', { n: coach.shots.length }),
+    actions: [{ label: t('open.rate'), onClick: () => setRating(coach.shots[0]), outline: true }],
   } : {
     kind: 'backup',
+    label: t('coach.backupL'),
     text: synced
       ? (prefs.lastBackupAt ? t('backup.synced.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.synced.never'))
       : (prefs.lastBackupAt ? t('backup.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.never')),
-    actions: [
-      { label: t('backup.later'), onClick: () => updatePrefs({ backupSnooze: backupSnoozeUntil({ synced }) }) },
-      { label: t('backup.now'), onClick: () => goTo('more'), primary: true },
-    ],
+    actions: [{ label: t('backup.now'), onClick: () => goTo('more'), outline: true }],
   };
+  // ✕: Plan, Frische und Bewerten bis zum nächsten Bezug ausblenden; Startvorschlag = «Nein danke» für diese Röstung; Backup = später.
+  const dismissCoach = !coachItem ? null
+    : coachItem.kind === 'start' ? () => startOff(bean)
+    : coachItem.kind === 'backup' ? () => updatePrefs({ backupSnooze: backupSnoozeUntil({ synced }) })
+    : () => hideCoach(coachItem.kind);
 
   const doSave = () => {
     const { template, plan, fromRecipe, ...shot } = form;
@@ -302,7 +311,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       </section>
 
       <CoachLine key={coachItem ? `${coachItem.kind}-${form.beanId}` : 'none'} item={coachItem}
-        onDismiss={coachItem && ['plan', 'fresh', 'rate'].includes(coachItem.kind) ? () => hideCoach(coachItem.kind) : null} />
+        onDismiss={dismissCoach} dismissLabel={coachItem?.kind === 'start' ? t('start.dismiss') : coachItem?.kind === 'backup' ? t('backup.later') : null} />
 
       <PrepSummary idPrefix={px} form={form} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
 
@@ -328,7 +337,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         <Stepper id={`${px}time`} label={t('shot.time')} value={form.time} onChange={set('time')} step={1} min={5} max={90} unit="s" />
       </section>
 
-      <ChangeLine prev={previous} cur={form} />
+      {coachItem?.kind !== 'plan' && <ChangeLine prev={previous} cur={form} />}
 
       <div className="phase-label field-label" id={`${px}phase-after`}>{t('shot.after')}</div>
       <section className="field" aria-labelledby={`${px}phase-after`}>

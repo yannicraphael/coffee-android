@@ -61,3 +61,19 @@ describe('insights', () => {
     expect(r.totals.shots).toBe(1);
   });
 });
+
+describe('rhythmSummary (C1)', () => {
+  it('nennt den häufigsten Wochentag und die häufigste Tageszeit', async () => {
+    const { rhythmSummary } = await import('../insights.js');
+    const r = rhythmSummary([1, 2, 2, 1, 0, 2, 3], { morning: { n: 10 }, noon: { n: 1 }, evening: { n: 0 } });
+    expect(r.days).toEqual([6]);
+    expect(r.max).toBe(3);
+    expect(r.part).toBe('morning');
+    expect(r.share).toBe(91);
+  });
+  it('bei mehr als zwei gleich häufigen Tagen keine Tage, ohne Bezüge null', async () => {
+    const { rhythmSummary } = await import('../insights.js');
+    expect(rhythmSummary([1, 1, 1, 0, 0, 0, 0], { morning: { n: 3 }, noon: { n: 0 }, evening: { n: 0 } }).days).toEqual([]);
+    expect(rhythmSummary([0, 0, 0, 0, 0, 0, 0], {})).toBeNull();
+  });
+});

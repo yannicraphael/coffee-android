@@ -6,12 +6,13 @@ import BatchExtras from './BatchExtras.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { todayIso } from '../data/coffee.js';
 
-export default function BatchSheet({ open, beanName, currency = 'CHF', onAdd, onClose }) {
+// grams/price: von der letzten Packung vorbelegt (meist kauft man dieselbe Grösse).
+export default function BatchSheet({ open, beanName, currency = 'CHF', grams = 0, price = 0, onAdd, onClose }) {
   const { t } = useI18n();
   const [date, setDate] = useState('');
   const [unknown, setUnknown] = useState(false); // Röstdatum unbekannt
-  const [extra, setExtra] = useState({ price: 0, grams: 0 });
-  useEffect(() => { if (open) { setDate(''); setUnknown(false); setExtra({ price: 0, grams: 0 }); } }, [open]);
+  const [extra, setExtra] = useState({ price: price || 0, grams: grams || 0 });
+  useEffect(() => { if (open) { setDate(''); setUnknown(false); setExtra({ price: price || 0, grams: grams || 0 }); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const ok = Boolean(date) || unknown;
   return (
     <Sheet open={open} title={`${t('batch.title')} · ${beanName || ''}`} onClose={onClose}
