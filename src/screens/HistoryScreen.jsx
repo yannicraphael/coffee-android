@@ -9,22 +9,20 @@ import { useI18n } from '../i18n/i18n.jsx';
 import { formatRatio, costPerShot, currentBatch, freshness, isRated, roastGroup, tempLabel } from '../data/coffee.js';
 import { balanceKey } from '../components/BalanceSlider.jsx';
 import ChangeLine from '../components/ChangeLine.jsx';
-import { buildPlan } from '../data/plan.js';
+import { planAfterRating } from '../data/plan.js';
 import { joinParts, formatMoney } from '../data/format.js';
 import TrashIcon from '../components/TrashIcon.jsx';
 import { milkLevels } from '../components/PrepSummary.jsx';
 import { filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
-import { monthlySummary } from '../data/extras.js';
 import InsightsScreen from './InsightsScreen.jsx';
 
-export default function HistoryScreen({ data, actions, onEdit, goTo, me, updatePrefs }) {
+export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, updatePrefs }) {
   const toast = useToast();
   const { t, locale } = useI18n();
   const [filter, setFilter] = useState('all');
   const [person, setPerson] = useState('all');
   const [openId, setOpenId] = useState(null);
   const [rateId, setRateId] = useState(null);
-  const [monthsOpen, setMonthsOpen] = useState(false);
   const [insightsOpen, setInsightsOpen] = useState(false);
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
@@ -69,35 +67,10 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
     <div className="stack">
       <div className="history-top">
         <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} bean={beanFilter} onBean={setFilter} beanOptions={beanOptions} />
-        <button type="button" className="icon-btn months-btn" aria-label={t('ins.open')} title={t('ins.open')} onClick={() => setInsightsOpen(true)}>
+        <button type="button" className="icon-btn insights-btn" aria-label={t('ins.open')} title={t('ins.open')} onClick={() => setInsightsOpen(true)}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
         </button>
-        <button type="button" className="icon-btn months-btn" aria-label={t('month.open')} title={t('month.open')} onClick={() => setMonthsOpen(true)}>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>
-        </button>
       </div>
-
-      <Sheet open={monthsOpen} title={t('month.title')} onClose={() => setMonthsOpen(false)} hideClose>
-        {person !== 'all' && <p className="muted small">{t('month.onlyMe')}</p>}
-        <ul className="month-list">
-          {monthlySummary(data.shots, data.beans, { person }).map((m) => {
-            const [y, mo] = m.key.split('-').map(Number);
-            return (
-              <li key={m.key} className="card month-card">
-                <h3 className="card-title">{new Date(y, mo - 1, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</h3>
-                <p className="num-line">{joinParts([
-                  t('month.count', { n: m.count }),
-                  m.cost != null && `${formatMoney(m.cost, data.currency)}${m.costPartial ? '*' : ''}`,
-                  m.avgRating != null && t('month.avg', { n: m.avgRating.toLocaleString(locale) }),
-                ])}</p>
-                {m.topBean && <p className="muted small">{t('month.top', { name: m.topBean.name, n: m.topBeanCount })}</p>}
-                {m.best && <p className="muted small num-line">{t('month.best', { rating: m.best.rating, name: beans[m.best.beanId]?.name || t('history.deletedBean'), grind: m.best.grind, time: m.best.time })}</p>}
-                {m.costPartial && <p className="muted small">{t('month.costPartial')}</p>}
-              </li>
-            );
-          })}
-        </ul>
-      </Sheet>
 
       {toRate.length > 0 && (
         <button type="button" className="to-rate-band" onClick={() => setRateId(toRate[0].id)}>
@@ -121,9 +94,9 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
             {g.shots.map((s) => (
               <li key={s.id}>
                 <button type="button" className="shot-row" onClick={() => setOpenId(s.id)}>
-                  <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)} ${isRated(s) ? '' : 'open'}`}>{s.rating || (isRated(s) ? '–' : '?')}</span>
+                  <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)} ${isRated(s) ? '' : 'open'}`}>{s.rating || '–'}</span>
                   <span className="shot-main">
-                    {who(s.authorId) && data.people.length > 1 && <span className="who-tag" title={who(s.authorId).name}>{who(s.authorId).initials}</span>}
+                    {who(s.authorId) && s.authorId !== me && <span className="who-tag" title={who(s.authorId).name}>{who(s.authorId).initials}</span>}
                     <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}{s.daysSinceRoast != null && <span className="shot-day"> · {t('history.dayN', { n: s.daysSinceRoast })}</span>}</span>
                     <span className="shot-meta num-line">
                       {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}
@@ -167,9 +140,6 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
             {open.note && (<><dt>{t('detail.note')}</dt><dd>{open.note}</dd></>)}
           </dl>
         )}
-        {open && open.rating >= 7 && beans[open.beanId] && (
-          <button type="button" className="btn" onClick={() => { actions.setBeanRecipe(open.beanId, open); toast(t('recipe.saved')); }}>{t('recipe.saveFromShot')}</button>
-        )}
         {open && openPrev && <ChangeLine mode="detail" prev={openPrev} cur={open} title={t('change.detail')} />}
       </Sheet>
 
@@ -177,8 +147,9 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, updateP
         onSave={(patch, tip) => {
           const shot = data.shots.find((s) => s.id === rateId);
           actions.rateShot(rateId, patch);
-          if (tip && shot) updatePrefs({ next: buildPlan(shot, tip, data) });
-          toast(t('toast.rated'), { detail: tip ? t('toast.planSaved') : undefined });
+          const next = shot ? planAfterRating({ shots: data.shots, shot: { ...shot, ...patch }, tip, data, me, current: prefs?.next }) : undefined;
+          if (next !== undefined) updatePrefs({ next });
+          toast(t('toast.rated'), { detail: next ? t('toast.planSaved') : undefined });
           setRateId(null);
         }} />
     </div>

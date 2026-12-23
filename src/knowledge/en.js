@@ -428,9 +428,9 @@ export const knowledgeEn = {
         ['ul', [
           'Create a bean with name, roaster and roast date',
           'Per shot: grind size, dose, yield, time, temperature, drink',
-          'Score from 1 to 10 and tags, optional note',
+          'Slider from sour to bitter, score from 1 to 10, optional note',
           'History: filter "Me · Both" and bean, your shots still to rate at the top',
-          'Bean page (tap a bean): recipe, best shots and grind over rest time',
+          'Bean page (tap a bean): start for the next shot, best shots and grind over rest time',
         ]],
         ['rule', 'The more shots you log per bean, the more meaningful the patterns get. From about 5 to 8 shots you can often see where the grind size drifts with age.'],
         ['tip', 'Better to log one shot too many than too few. Even bad shots show where the limit is.'],

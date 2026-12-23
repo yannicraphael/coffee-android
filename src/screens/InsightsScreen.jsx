@@ -1,11 +1,14 @@
-// «Zahlen»: Zusatzinformationen aus euren eigenen Bezügen (Bilanz, Sweet Spot, Geschmack, Rhythmus, Vorlieben).
+// «Zahlen»: Zusatzinformationen aus euren eigenen Bezügen (Bilanz, Geschmack, Vorlieben, Monate).
 // Öffnet im Verlauf als eigene Ebene (Zurücktaste schliesst sie). Rechnet in data/insights.js, alles aus vorhandenen Daten.
 import { useEffect, useRef, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { pushLayer } from '../platform/backStack.js';
-import { insights, rhythmSummary } from '../data/insights.js';
-import { formatMoney } from '../data/format.js';
+import { insights } from '../data/insights.js';
+import { formatMoney, joinParts } from '../data/format.js';
+import { monthlySummary } from '../data/extras.js';
+
+const MONTHS_SHOWN = 3; // die neuesten Monate offen, ältere eingeklappt
 
 export default function InsightsScreen({ data, me, onBack }) {
   const { t, locale } = useI18n();
@@ -18,14 +21,27 @@ export default function InsightsScreen({ data, me, onBack }) {
   }, []);
 
   const r = insights(data.shots, data.beans, { person });
-  const { totals, sweet, taste, parts, byRoast, byProcess } = r;
-  const monday = new Date(2024, 0, 1); // ein Montag, nur für die Namen der Wochentage
-  const dayNames = Array.from({ length: 7 }, (_, i) => new Date(monday.getTime() + i * 86400000).toLocaleDateString(locale, { weekday: 'long' }));
-  const rhythm = rhythmSummary(r.weekdays, parts);
-  const dayList = rhythm?.days.map((i) => dayNames[i]).join(` ${t('common.and')} `);
-  const partRows = ['morning', 'noon', 'evening'].filter((p) => parts[p].avg != null);
-  const nothingYet = !sweet && !taste && !byRoast.length && !byProcess.length;
+  const { totals, taste, byRoast, byProcess } = r;
+  const nothingYet = !taste && !byRoast.length && !byProcess.length;
+  const months = monthlySummary(data.shots, data.beans, { person });
+  const names = new Map(data.beans.map((b) => [b.id, b.name]));
   const pct = (n, of) => Math.round((n / of) * 100);
+
+  const month = (m) => {
+    const [y, mo] = m.key.split('-').map(Number);
+    return (
+      <li key={m.key} className="month-card">
+        <h4 className="month-name">{new Date(y, mo - 1, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</h4>
+        <p className="num-line">{joinParts([
+          t('month.count', { n: m.count }),
+          m.cost != null && `${formatMoney(m.cost, data.currency)}${m.costPartial ? '*' : ''}`,
+          m.avgRating != null && t('month.avg', { n: m.avgRating.toLocaleString(locale) }),
+        ])}</p>
+        {m.topBean && <p className="muted small">{t('month.top', { name: m.topBean.name, n: m.topBeanCount })}</p>}
+        {m.best && <p className="muted small num-line">{t('month.best', { rating: m.best.rating, name: names.get(m.best.beanId) || t('history.deletedBean'), grind: m.best.grind, time: m.best.time })}</p>}
+      </li>
+    );
+  };
 
   return (
     <div className="stack insights-page">
@@ -39,24 +55,14 @@ export default function InsightsScreen({ data, me, onBack }) {
 
       <section className="card">
         <h3 className="card-title">{t('ins.totals')}</h3>
-        <div className="kpis kpis-4">
+        <div className={`kpis ${totals.avgCost != null ? 'kpis-4' : ''}`}>
           <div className="kpi"><span className="kpi-num num">{totals.shots}</span><span className="kpi-label">{t('ins.shots')}</span></div>
           <div className="kpi"><span className="kpi-num num">{totals.grams >= 1000 ? `${(totals.grams / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })}\u00a0kg` : `${totals.grams}\u00a0g`}</span><span className="kpi-label">{t('ins.beansUsed')}</span></div>
           <div className="kpi"><span className="kpi-num num">{totals.avgRating ?? '–'}</span><span className="kpi-label">{t('bean.kpi.avg')}</span></div>
-          <div className="kpi"><span className="kpi-num num">{totals.avgCost != null ? totals.avgCost.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–'}</span><span className="kpi-label">{t('ins.perShot', { cur: data.currency || 'CHF' })}</span></div>
+          {totals.avgCost != null && <div className="kpi"><span className="kpi-num num">{totals.avgCost.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span className="kpi-label">{t('ins.perShot', { cur: data.currency || 'CHF' })}</span></div>}
         </div>
         {totals.cost != null && <p className="muted small num-line">{t('ins.costTotal', { money: `${formatMoney(totals.cost, data.currency)}${totals.costPartial ? '*' : ''}` })}{totals.costPartial ? ` ${t('month.costPartial')}` : ''}</p>}
-        <p className="muted small">{t('ins.streakLine', { c: r.streak.current, l: r.streak.longest })}</p>
-        <p className="muted small">{t('ins.days', { n: r.streak.days })}</p>
       </section>
-
-      {sweet && (
-        <section className="card">
-          <h3 className="card-title">{t('ins.sweet')}</h3>
-          <p className="num-line"><strong>{sweet.dose} g → {sweet.yield} g{sweet.ratio ? ` (1:${sweet.ratio})` : ''} · {sweet.time} s</strong></p>
-          <p className="muted small">{t('ins.sweetHint', { n: sweet.n })}</p>
-        </section>
-      )}
 
       {taste && (
         <section className="card">
@@ -69,23 +75,6 @@ export default function InsightsScreen({ data, me, onBack }) {
           <p className="muted small">{t('ins.tasteLine', taste)}</p>
           {taste.sour / taste.n >= 0.4 && <p className="small">{t('ins.tasteSour')}</p>}
           {taste.bitter / taste.n >= 0.4 && <p className="small">{t('ins.tasteBitter')}</p>}
-        </section>
-      )}
-
-      {totals.shots >= 7 && (
-        <section className="card">
-          <h3 className="card-title">{t('ins.rhythm')}</h3>
-          {rhythm && (
-            <p className="num-line">
-              {rhythm.days.length ? `${t('ins.rhythmDays', { days: dayList, n: rhythm.max })} ` : ''}
-              {t(`ins.rhythmPart.${rhythm.part}`, { pct: rhythm.share })}
-            </p>
-          )}
-          {partRows.length > 0 && (
-            <ul className="tip-list">
-              {partRows.map((p) => <li key={p}>{t(`ins.part.${p}`, { avg: parts[p].avg, n: parts[p].rated })}</li>)}
-            </ul>
-          )}
         </section>
       )}
 
@@ -108,11 +97,17 @@ export default function InsightsScreen({ data, me, onBack }) {
         </section>
       )}
 
-      {(r.topBean || r.topDrink) && (
+      {months.length > 0 && (
         <section className="card">
-          <h3 className="card-title">{t('ins.fav')}</h3>
-          {r.topBean && <p>{t('ins.favBean', { name: r.topBean.name, n: r.topBeanCount })}</p>}
-          {r.topDrink && <p>{t('ins.favDrink', { name: t(`drink.${r.topDrink}`), n: r.topDrinkCount })}</p>}
+          <h3 className="card-title">{t('month.title')}</h3>
+          <ul className="month-list">{months.slice(0, MONTHS_SHOWN).map(month)}</ul>
+          {months.length > MONTHS_SHOWN && (
+            <details>
+              <summary className="month-more">{t('month.older', { n: months.length - MONTHS_SHOWN })}</summary>
+              <ul className="month-list">{months.slice(MONTHS_SHOWN).map(month)}</ul>
+            </details>
+          )}
+          {months.some((m) => m.costPartial) && <p className="muted small">{t('month.costPartial')}</p>}
         </section>
       )}
 

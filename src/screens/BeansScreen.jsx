@@ -31,7 +31,6 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const [editing, setEditing] = useState(null); // null = zu, ohne id = neu, mit id = bearbeiten
   const [ignoreDupe, setIgnoreDupe] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
-  const [showBasis, setShowBasis] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [pageId, setPageId] = useState(null); // offene Bohnen-Seite
   const [order, setOrder] = useState('recent'); // Liste: 'recent' (zuletzt benutzt) oder 'best' (Rangliste)
@@ -93,7 +92,6 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     setEditing((cur) => ({ ...cur, batches: cur.batches.map((b) => (b.id === id ? { ...b, roastDate: iso } : b)) }));
   const setBatchUnknown = (id) => (on) =>
     setEditing((cur) => ({ ...cur, batches: cur.batches.map((b) => (b.id === id ? { ...b, roastUnknown: on, roastDate: on ? null : '' } : b)) }));
-  const addBatchRow = () => setEditing((cur) => ({ ...cur, batches: [{ id: uid('batch'), roastDate: '' }, ...cur.batches] }));
   const removeBatchRow = (id) => setEditing((cur) => ({ ...cur, batches: cur.batches.filter((b) => b.id !== id) }));
 
   const card = (b, rank = null) => {
@@ -146,7 +144,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
         {editing && (
           <form className="form" onSubmit={(e) => { e.preventDefault(); save(); }}>
             <label htmlFor="bean-name">{t('beans.name')}</label>
-            <input id="bean-name" value={editing.name} autoComplete="off" placeholder={t('beans.namePh')}
+            <input id="bean-name" autoFocus={!editing.id} value={editing.name} autoComplete="off" placeholder={t('beans.namePh')}
               onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
             <label htmlFor="bean-roaster">{t('beans.roaster')}</label>
             <input id="bean-roaster" value={editing.roaster} autoComplete="off" placeholder={t('common.optional')}
@@ -160,10 +158,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
               </div>
             )}
 
-            <div className="roasts-head">
-              <label htmlFor={`bean-date-${editing.batches[0]?.id}`}>{editing.id ? t('beans.roasts') : t('beans.roastDate')}</label>
-              {editing.id && <button type="button" className="link-btn" onClick={addBatchRow}>{t('shot.newBatch')}</button>}
-            </div>
+            <label htmlFor={`bean-date-${editing.batches[0]?.id}`}>{editing.id ? t('beans.roasts') : t('beans.roastDate')}</label>
             {editing.batches.map((b, i) => (
               <div key={b.id} className="batch-edit">
                 <DateField id={`bean-date-${b.id}`} value={b.roastDate || ''} max={todayIso()} onChange={setBatchDate(b.id)} showToday={!b.roastDate || i === 0}
@@ -218,11 +213,13 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
                 <button type="button" className="btn" onClick={() => { actions.setBeanArchived(editing.id, !editing.archived); close(); toast(t(editing.archived ? 'toast.beanActive' : 'toast.beanArchived')); }}>
                   {t(editing.archived ? 'beans.reactivate' : 'beans.archiveBtn')}
                 </button>
-                <button type="button" className="btn ghost danger-text" onClick={() => { actions.deleteBean(editing.id); close(); }}>
+                {/* Mit Bezügen löschen geht erst im Archiv: Ein Fehltipp soll keinen ganzen Verlauf kosten. */}
+                {(editing.archived || count(editing.id) === 0) && <button type="button" className="btn ghost danger-text" onClick={() => { actions.deleteBean(editing.id); close(); }}>
                   <TrashIcon />{count(editing.id) === 0 ? t('common.delete') : count(editing.id) === 1 ? t('beans.deleteWithOne') : t('beans.deleteWith', { n: count(editing.id) })}
-                </button>
+                </button>}
               </div>
             )}
+            {editing.id && !editing.archived && count(editing.id) > 0 && <p className="muted small">{t('beans.deleteHint')}</p>}
           </form>
         )}
       </Sheet>
@@ -269,19 +266,6 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
       ) : (
         <ul className="bean-list">{active.map((b) => card(b))}</ul>
       )}
-
-      {!ranking && active.length > 0 && <section className="info-box">
-        <button type="button" className="link-btn" aria-expanded={showBasis} onClick={() => setShowBasis((v) => !v)}>
-          {t('beans.basis')} {showBasis ? '▴' : '▾'}
-        </button>
-        {showBasis && (
-          <div className="info-text">
-            <p>{t('fresh.basisKnown')}</p>
-            <p>{t('fresh.basisRule')}</p>
-            <InfoLink goTo={goTo} chapter="roast" label={t('knowledge.freshMore')} />
-          </div>
-        )}
-      </section>}
 
       {!ranking && archived.length > 0 && (
         <section className="stack">
