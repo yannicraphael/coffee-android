@@ -13,8 +13,7 @@ Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrich
 3. ~~**O4 · Verlauf in Etappen**~~ · erledigt (`data/historyPages.js`: 30 Tage, mindestens 20 Bezüge pro Etappe).
 4. ~~**O6 · Fenster nach unten wegziehen**~~ · erledigt (`components/sheetDrag.js`, alle Fenster).
 5. ~~**D4 · Hell oder dunkel in der App wählen**~~ · erledigt (`platform/theme.js`, `ThemePlugin.java` für die Leisten).
-6. **O8 · Klicktest bei jedem PR** · `[FIX]`
-   Automatischer Durchlauf: Bezug speichern, bewerten, löschen + Rückgängig, alle Tabs, hell und dunkel.
+6. ~~**O8 · Klicktest bei jedem PR**~~ · erledigt (`e2e/app.spec.js`, läuft in der Prüfung «build»).
 7. **O5 · Sicherungen als eigene Dateien** · `[BRIEF]`
    Die 7 Sicherungskopien ziehen aus der gemeinsamen Speicherdatei in eigene Dateien. Berührt den Speicher, darum mit Umzugs-Test und Gerätetest.
 
