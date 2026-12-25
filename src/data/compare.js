@@ -10,7 +10,7 @@ function bestOf(list) {
 // Vorgewählt ist der beste, ausser der Bezug selbst ist mindestens so gut; dann der davor.
 export function compareCandidates(shots, shot) {
   if (!shot) return { list: [], prev: null, best: null, initial: null };
-  const list = shots.filter((s) => s.beanId === shot.beanId && s.id !== shot.id && !s.demo === !shot.demo).sort((a, b) => b.createdAt - a.createdAt);
+  const list = shots.filter((s) => !s.quick && s.beanId === shot.beanId && s.id !== shot.id && !s.demo === !shot.demo).sort((a, b) => b.createdAt - a.createdAt);
   const prev = list.find((s) => s.createdAt < shot.createdAt) || null;
   const best = bestOf(list);
   const bestIsBetter = best && (!shot.rating || best.rating > shot.rating);

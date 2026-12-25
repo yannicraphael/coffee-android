@@ -1,6 +1,7 @@
 // Die App lernt mit: Bohnenprofil (bester Bezug, Tendenzen) und Startvorschlag aus ähnlichen Bohnen.
 // Alles hier sind Auswertungen deiner eigenen Bezüge und Faustregeln, keine Messungen. Je mehr bewertete Bezüge, desto besser.
 import { currentBatch, daysSince, roastGroup } from './coffee.js';
+import { fullShots } from './quick.js';
 import { countryKey, fold } from './names.js';
 
 export const GOOD_RATING = 7;
@@ -119,7 +120,8 @@ const settings = (s) => ({ grind: s.grind, temperature: s.temperature ?? 0, time
 //  rule    : nur Faustregel nach Röstgrad (hell: wärmer und etwas länger, dunkel: kühler und kürzer)
 //  age     : Mahlgrad nach Bohnenalter angepasst (siehe ageShift), sonst null. values.grind ist dann schon angepasst.
 // grind: Mühlen-Einstellung { min, max, step }, finerIsLower: kleinere Zahl = feiner (Smart Grinder Pro).
-export function suggestStart(bean, { beans, shots, recipe, me = null, grind = null, finerIsLower = true, at = Date.now() }) {
+export function suggestStart(bean, { beans, shots: allShots, recipe, me = null, grind = null, finerIsLower = true, at = Date.now() }) {
+  const shots = fullShots(allShots);
   const mine = me ? shots.filter((s) => s.authorId === me) : shots;
   const by = (shot) => (me && shot.authorId && shot.authorId !== me ? shot.authorId : null);
   const beanShots = shots.filter((s) => s.beanId === bean.id);
@@ -189,7 +191,8 @@ const sd = (list) => {
   const m = mean(list);
   return Math.sqrt(list.reduce((a, v) => a + (v - m) ** 2, 0) / (list.length - 1));
 };
-export function repeatability(shots) {
+export function repeatability(allShots) {
+  const shots = fullShots(allShots);
   const groups = new Map();
   for (const s of shots) {
     if (s.grind == null || !s.yield) continue;

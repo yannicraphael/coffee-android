@@ -2,6 +2,7 @@
 // onRate und onBean sind optional: ohne onBean ist der Bohnenname nur Text (z. B. auf der Bohnen-Seite selbst).
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
+import { fullShots } from '../data/quick.js';
 import CompareSheet from './CompareSheet.jsx';
 import ChangeLine from './ChangeLine.jsx';
 import TrashIcon from './TrashIcon.jsx';
@@ -19,9 +20,10 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
   const who = (id) => data.people.find((p) => p.id === id);
   const level = freshness(shot.daysSinceRoast, roastGroup(bean?.roastLevel));
-  const prev = data.shots.filter((s) => s.beanId === shot.beanId && s.createdAt < shot.createdAt).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
+  const others = fullShots(data.shots);
+  const prev = others.filter((s) => s.beanId === shot.beanId && s.createdAt < shot.createdAt).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
   const rated = isRated(shot);
-  const canCompare = data.shots.some((s) => s.beanId === shot.beanId && s.id !== shot.id);
+  const canCompare = others.some((s) => s.beanId === shot.beanId && s.id !== shot.id);
 
   return (
     // Löschen ohne Rückfrage: die Meldung bietet 5 s «Rückgängig» (App.jsx, requestDelete).

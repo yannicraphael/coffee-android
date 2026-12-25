@@ -28,7 +28,7 @@ export function topShots(shots, n = 3) {
 
 // Eigene, noch nicht bewertete Bezüge (weder Note noch Regler) für «Noch bewerten», neueste zuerst.
 export function openToRate(shots, me) {
-  return shots.filter((s) => !isRated(s) && s.authorId === me).sort((a, b) => b.createdAt - a.createdAt);
+  return shots.filter((s) => !s.quick && !isRated(s) && s.authorId === me).sort((a, b) => b.createdAt - a.createdAt);
 }
 
 // Röstungen einer Bohne mit Anzahl Bezüge, jüngste zuerst.

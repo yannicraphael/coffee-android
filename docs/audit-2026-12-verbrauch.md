@@ -145,4 +145,4 @@ B5 bis B7 erst, wenn ihr sie vermisst. B8 nicht.
 - «Gegenüber Café gespart» (B2) dazu oder weglassen? (Annahme: weglassen.)
 
 ## Entscheid
-Offen.
+2026-12-25, Yannic: Empfehlung ohne A2. Gebaut werden A1 und B1 bis B4. A2 entfällt, weil die Packung selbst auch Gewicht hat.

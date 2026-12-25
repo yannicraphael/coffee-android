@@ -21,6 +21,7 @@ import { repeatability, suggestStart } from '../data/profile.js';
 import { filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
 import { joinParts } from '../data/format.js';
 import Chips from '../components/Chips.jsx';
+import { useQuickEntry } from '../components/useQuickEntry.js';
 import { REBUY, shopHref, stockLow } from '../data/extras.js';
 // In der APK öffnet Capacitor fremde Adressen beim normalen Antippen im Browser des Handys (target _blank würde dort nichts tun).
 import { isNative } from '../platform/native.js';
@@ -78,6 +79,10 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const low = stockLow(bean, data.shots, data.recipe?.dose);
   const shop = shopHref(bean.shopUrl);
 
+  // «Nur Verbrauch» für diese Bohne: Standarddosis, Getränk wie dein letzter Kaffee mit ihr.
+  const quick = useQuickEntry({ data, actions, me });
+  const quickDose = data.recipe?.dose || 18;
+  const lastDrink = own.filter((s) => s.authorId === me).sort((a, b) => b.createdAt - a.createdAt)[0]?.drink || 'espresso';
   const startShot = () => goTo('shot', { useBean: bean.id });
   const ratedAll = own.filter((s) => s.rating);
   const avg = ratedAll.length ? Math.round((ratedAll.reduce((a, s) => a + s.rating, 0) / ratedAll.length) * 10) / 10 : null;
@@ -144,6 +149,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
           // Bezug starten gehört zur Bohne, nicht zum Rezept (Audit 2026-12-23, B1). «Packung leer?» = W1.
           <div className="row-actions bean-actions">
             <button type="button" className="btn outline" onClick={startShot}>{t('bean.logShot')}</button>
+            {cur && <button type="button" className="btn" aria-label={t('quick.aria', { g: quickDose })} onClick={() => quick({ bean, dose: quickDose, drink: lastDrink })}>{t('quick.button', { g: quickDose })}</button>}
             {/* Nur wenn der Vorrat knapp oder unbekannt ist. Sonst: «+ Neue Röstung» unter «Röstungen». */}
             {(low || !stock) && <button type="button" className={`btn ${low ? 'outline' : ''}`} onClick={() => setPackOpen(true)}>{t('pack.button')}</button>}
           </div>

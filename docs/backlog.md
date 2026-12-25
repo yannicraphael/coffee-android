@@ -15,6 +15,8 @@ Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027
 
 - **G2/G3 am Handy prüfen:** Neue Bohne anlegen und bei Rösterei tippen, erscheinen bekannte Namen? Unter Mehr «Doppelte Namen» (nur wenn vorhanden) zusammenführen und Rückgängig testen, beim anderen Handy ansehen. Im Verlauf einen Bezug öffnen → «Mit anderem Bezug vergleichen».
 
+- **Schnelleingabe am Handy prüfen:** beide Handys aktualisieren, «Nur 18 g» tippen, Vorrat ansehen, «Rückgängig» testen; erscheint der Eintrag auf dem anderen Handy als «Nur Verbrauch»?
+
 ## Mittel
 - Test mit TalkBack und grosser Systemschrift (offen seit Runde 2). Seit Schritt 6 ist nichts mehr unter 12 px; Test am Samsung von Paloma mit Schriftgrösse «Gross» steht noch aus.
 - Rostbraun für Löschen (hell) am Gerät beurteilen (Brief: `[ASSUMPTION]`). Falls zu nah am Kirschrot: dunkler oder oranger machen.

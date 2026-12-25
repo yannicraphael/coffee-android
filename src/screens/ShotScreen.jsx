@@ -27,6 +27,8 @@ import { batchesOf, changedLevers, checkShot, daysSince, toIso, dialInAdvice, fo
 import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated, startWanted } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
+import { fullShots } from '../data/quick.js';
+import { useQuickEntry } from '../components/useQuickEntry.js';
 
 const FALLBACK_GRIND = 15; // Annahme für den allerersten Bezug ohne Vorlage
 
@@ -70,6 +72,13 @@ function templateFor(data, beanId, prefs, me) {
   };
 }
 
+// «Zum Bezug ergänzen»: Aus «Nur Verbrauch» wird ein vollständiger Bezug. Was fehlt, kommt aus der Vorlage der Person,
+// die den Kaffee gemacht hat; Zeitpunkt, Packung, Dosis und Getränk bleiben.
+function completeQuick(data, shot, prefs) {
+  const { quick, ...kept } = shot;
+  return { ...templateFor(data, shot.beanId, { ...prefs, next: null }, shot.authorId), ...kept, template: null, plan: null };
+}
+
 // Werte eines Startvorschlags fürs Formular, ohne unbekannte.
 const startFields = (v) => Object.fromEntries(['grind', 'temperature', 'time', 'dose', 'yield'].filter((k) => v[k] != null).map((k) => [k, v[k]]));
 
@@ -80,6 +89,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const ratingRef = useRef(null);
   // Neues Formular und Bearbeiten können gleichzeitig offen sein (App.jsx): eigene Element-IDs fürs Bearbeiten.
   const px = editShot ? 'edit-' : '';
+  // Vorlage, Vergleich und Vorschläge kennen nur vollständige Bezüge, nicht «Nur Verbrauch» (data/quick.js).
+  const learn = useMemo(() => ({ ...data, shots: fullShots(data.shots) }), [data]);
+  const quick = useQuickEntry({ data, actions, me });
   const lastUse = (id) => lastShotOf(data.shots, id)?.createdAt || 0;
   const activeBeans = useMemo(() => data.beans
     .filter((b) => !b.archived || b.id === editShot?.beanId)
@@ -87,13 +99,13 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   [data.beans, data.shots, editShot]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startBean = editShot?.beanId || (activeBeans.some((b) => b.id === data.lastBeanId) ? data.lastBeanId : activeBeans[0]?.id) || null;
-  const [form, setForm] = useState(() => (editShot
+  const [form, setForm] = useState(() => (editShot?.quick ? completeQuick(learn, editShot, prefs) : editShot
     ? { dosing: 'single', grindTime: 8, wdt: false, leveler: false, milkType: 'whole', milkMl: 140, balance: null, ...editShot, rating: editShot.rating ?? null, template: null, plan: null }
-    : templateFor(data, startBean, prefs, me)));
+    : templateFor(learn, startBean, prefs, me)));
   const [noteOpen, setNoteOpen] = useState(Boolean(editShot?.note));
   const [rateOpen, setRateOpen] = useState(Boolean(editShot && (editShot.rating || editShot.balance != null)));
   const [issues, setIssues] = useState(null); // offene Plausibilitätsfragen
-  const [yieldTouched, setYieldTouched] = useState(Boolean(editShot)); // beim Bearbeiten ist der Ertrag schon gewogen
+  const [yieldTouched, setYieldTouched] = useState(Boolean(editShot && !editShot.quick)); // beim Bearbeiten ist der Ertrag schon gewogen
   const [batchOpen, setBatchOpen] = useState(false);
   const [rating, setRating] = useState(null); // Bezug, der gerade nachträglich bewertet wird
   const [coachOff, setCoachOff] = useState({ beanId: null, kinds: [] }); // mit ✕ ausgeblendet: gilt bis zum nächsten Bezug oder zur nächsten Bohne
@@ -102,7 +114,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   // inzwischen gelöscht oder archiviert ist (das Formular bleibt beim Tab-Wechsel offen, siehe App.jsx).
   const formBeanGone = !editShot && Boolean(form.beanId) && !activeBeans.some((b) => b.id === form.beanId);
   useEffect(() => {
-    if ((!form.beanId || formBeanGone) && startBean) { setForm(templateFor(data, startBean, prefs, me)); setYieldTouched(false); }
+    if ((!form.beanId || formBeanGone) && startBean) { setForm(templateFor(learn, startBean, prefs, me)); setYieldTouched(false); }
   }, [startBean, formBeanGone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hinweis wurde im Verlauf übernommen, während dieses Formular offen blieb.
@@ -112,12 +124,12 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     if (firstNext.current) { firstNext.current = false; return; }
     if (editShot) return;
     if (!prefs?.next) { // Plan wurde aufgehoben: auch hier wieder vom letzten Bezug ausgehen
-      setForm((f) => (f.plan ? { ...templateFor(data, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler } : f));
+      setForm((f) => (f.plan ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler } : f));
       return;
     }
     if (form.beanId === prefs.next.beanId) setYieldTouched(false);
     setForm((f) => (f.beanId === prefs.next.beanId
-      ? { ...templateFor(data, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }
+      ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }
       : f));
   }, [nextKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -128,7 +140,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const chooseBean = (id) => {
     if (editShot) return set('beanId')(id);
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(data, id, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
+    setForm((f) => ({ ...templateFor(learn, id, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
 
   // Von der Bohnen-Seite: «Bezug erfassen» lädt diese Bohne, «Als Start verwenden» zusätzlich die Werte des besten Bezugs.
@@ -171,7 +183,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const inYieldRange = form.yield >= win.min && form.yield <= win.max;
   const isMilk = MILK_DRINKS.includes(form.drink);
   const timed = form.dosing === 'timed';
-  const previous = lastShotOf(data.shots.filter((s) => s.id !== editShot?.id), form.beanId);
+  const previous = lastShotOf(learn.shots.filter((s) => s.id !== editShot?.id), form.beanId);
   // Startvorschlag nur bei neuer Bohne/Röstung oder nach einem nicht guten Bezug; «Nein danke» gilt pro Röstung (prefs.startOff).
   const startOff = (b) => updatePrefs({ startOff: { ...(prefs?.startOff || {}), [b.id]: batch?.id ?? 'none' } });
   const suggestion = !editShot && bean && !form.plan
@@ -300,7 +312,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const resetPlan = () => {
     updatePrefs({ next: null });
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(data, f.beanId, { ...prefs, next: null }, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
+    setForm((f) => ({ ...templateFor(learn, f.beanId, { ...prefs, next: null }, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
   };
 
   return (
@@ -404,6 +416,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         ) : (
           <>
             {editShot && <button type="button" className="btn" onClick={onDone}>{t('common.cancel')}</button>}
+            {!editShot && bean && (
+              <button type="button" className="btn outline quick-btn" aria-label={t('quick.aria', { g: form.dose })} onClick={() => quick({ bean, dose: form.dose, drink: form.drink })}>{t('quick.button', { g: form.dose })}</button>
+            )}
             <button type="button" className="btn primary big" onClick={save}>
               {editShot ? t('shot.saveEdit') : t('shot.saveNew')}
             </button>
