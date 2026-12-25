@@ -14,8 +14,9 @@ Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrich
 4. ~~**O6 · Fenster nach unten wegziehen**~~ · erledigt (`components/sheetDrag.js`, alle Fenster).
 5. ~~**D4 · Hell oder dunkel in der App wählen**~~ · erledigt (`platform/theme.js`, `ThemePlugin.java` für die Leisten).
 6. ~~**O8 · Klicktest bei jedem PR**~~ · erledigt (`e2e/app.spec.js`, läuft in der Prüfung «build»).
-7. **O5 · Sicherungen als eigene Dateien** · `[BRIEF]`
-   Die 7 Sicherungskopien ziehen aus der gemeinsamen Speicherdatei in eigene Dateien. Berührt den Speicher, darum mit Umzugs-Test und Gerätetest.
+7. **O5 · Sicherungen als eigene Dateien** · Brief: `docs/brief-sicherungen-2026-12.md`
+   - `[BAU: Schritt 1 aus docs/brief-sicherungen-2026-12.md]`: «Zuletzt abgeglichen» seltener speichern. Sofort möglich.
+   - `[BAU: Schritt 2 aus docs/brief-sicherungen-2026-12.md]`: Sicherungen als Dateien, mit Umzug. Erst nach T7: unter 200 KB parken, sonst bauen.
 
 ## B. Ohne App-Code
 
