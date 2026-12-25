@@ -10,3 +10,5 @@ android/capacitor-cordova-android-plugins/
 *.jks
 .env
 .DS_Store
+playwright-report/
+test-results/

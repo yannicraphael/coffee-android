@@ -1,0 +1,106 @@
+import { expect, test } from '@playwright/test';
+
+let errors;
+
+test.beforeEach(async ({ page, context }) => {
+  errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // Nie nach draussen: Der Test darf die echte Firebase-Datenbank nicht berühren.
+  await context.route((url) => url.hostname !== 'localhost', (route) => route.abort());
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ohne Konto weiter' }).tap();
+  await page.getByText('Yannic', { exact: true }).tap();
+  await page.getByRole('button', { name: 'Überspringen' }).tap();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Beispieldaten ansehen' }).tap();
+  await expect(page.getByRole('button', { name: 'Bezug speichern' })).toBeVisible();
+});
+
+// Kein Bildschirm darf abstürzen, auch nicht still im Hintergrund.
+test.afterEach(async ({ page }) => {
+  await expect(page.getByText('Etwas ist schiefgelaufen')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+const tab = (page, name) => page.getByRole('navigation').getByRole('button', { name, exact: true });
+
+test('Bezug speichern, bewerten, löschen und zurückholen', async ({ page }) => {
+  const grind = page.getByRole('textbox', { name: /^Mahlgrad/ });
+  const before = Number(await grind.inputValue());
+  await page.getByRole('button', { name: /^Mahlgrad.*erhöhen/ }).tap();
+  await expect(grind).toHaveValue(String(before + 1));
+
+  // Ertrag ist unberührt, darum fragt die App einmal nach.
+  await page.getByRole('button', { name: 'Bezug speichern' }).tap();
+  await expect(page.getByRole('alertdialog')).toContainText('Ertrag unverändert');
+  await page.getByRole('alertdialog').getByRole('button').last().tap();
+  await expect(page.getByText(/^Bezug gespeichert/)).toBeVisible();
+
+  await tab(page, 'Verlauf').tap();
+  const rows = page.locator('.shot-row');
+  const newest = rows.first();
+  await expect(newest).toContainText(`Stufe ${before + 1}`);
+  await expect(newest.locator('.score')).toHaveText('–');
+  const count = await rows.count();
+
+  await newest.tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bewerten' }).tap();
+  const rate = page.getByRole('dialog', { name: 'Bezug bewerten' });
+  await rate.getByRole('radio', { name: 'Ausgewogen' }).tap();
+  await rate.getByRole('radio', { name: '8', exact: true }).tap();
+  await rate.getByRole('button', { name: 'Bewertung speichern' }).tap();
+  await expect(rate).toHaveCount(0);
+  await expect(newest.locator('.score')).toHaveText('8');
+
+  const remove = async () => {
+    await newest.tap();
+    await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).tap();
+    await expect(rows).toHaveCount(count - 1);
+  };
+  await remove();
+  await page.getByRole('button', { name: 'Rückgängig' }).tap();
+  await expect(rows).toHaveCount(count);
+  await expect(newest.locator('.score')).toHaveText('8');
+
+  // Gespeichert heisst: auch nach einem Neustart noch da. Gelöscht ohne «Rückgängig» heisst: weg.
+  await page.reload();
+  await tab(page, 'Verlauf').tap();
+  await expect(rows).toHaveCount(count);
+  await expect(newest.locator('.score')).toHaveText('8');
+  await remove();
+  await expect(page.getByRole('button', { name: 'Rückgängig' })).toHaveCount(0, { timeout: 10000 });
+  await page.reload();
+  await tab(page, 'Verlauf').tap();
+  await expect(rows).toHaveCount(count - 1);
+});
+
+test('alle Bildschirme öffnen', async ({ page, colorScheme }) => {
+  const title = page.locator('.topbar');
+  const background = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+  expect(await background()).toBe(colorScheme === 'dark' ? '#161210' : '#f4ece3');
+
+  await tab(page, 'Verlauf').tap();
+  await expect(title).toContainText('Verlauf');
+  await expect(page.locator('.shot-row').first()).toBeVisible();
+  await page.locator('.insights-btn').tap();
+  await expect(page.locator('.shot-row')).toHaveCount(0);
+  await expect(page.locator('.kpi-num').first()).toBeVisible();
+
+  await tab(page, 'Bohnen').tap();
+  await expect(title).toContainText('Bohnen');
+  await page.locator('.bean-card').first().tap();
+  await expect(page.getByRole('button', { name: 'Als Start verwenden' }).first()).toBeVisible();
+
+  await tab(page, 'Mehr').tap();
+  await expect(title).toContainText('Mehr');
+  await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Wissen' }).tap();
+  await expect(title).toContainText('Wissen');
+  await page.getByText('Fehlersuche und Dial-in').filter({ visible: true }).first().tap();
+  await expect(page.getByText('Der Ablauf in der App')).toBeVisible();
+
+  await tab(page, 'Bezug').tap();
+  await expect(page.getByRole('button', { name: 'Bezug speichern' })).toBeVisible();
+});

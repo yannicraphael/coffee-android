@@ -1,6 +1,6 @@
 name: Android Test-APK
 
-# Prüft jeden Pull Request: Tests laufen, dann wird eine Test-APK gebaut.
+# Prüft jeden Pull Request: Tests und Klicktest laufen, dann wird eine Test-APK gebaut.
 # Die Test-APK hat die App-ID ch.yannic.barista.debug und heisst auf dem Handy
 # «Barista Test». Sie installiert sich NEBEN der echten App und hat eigene Daten.
 on:
@@ -27,6 +27,20 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Klicktest (e2e/): tippt sich hell und dunkel durch die gebaute App. Vor der APK, damit Fehler schnell sichtbar sind.
+      - name: Browser für den Klicktest holen
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Klicktest
+        run: npm run e2e
+      # Nur bei Rot: Bilder und Ablauf des Fehlers zum Ansehen.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        continue-on-error: true
+        with:
+          name: klicktest-bericht
+          path: playwright-report
+          if-no-files-found: ignore
+          retention-days: 3
       - run: npx cap sync android
       - name: Test-APK bauen
         working-directory: android
