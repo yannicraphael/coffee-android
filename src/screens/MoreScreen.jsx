@@ -10,6 +10,7 @@ import SyncSection from '../components/SyncSection.jsx';
 import { backupFileName, parseBackupJson, toBackupJson, toShotsCsv } from '../data/exportImport.js';
 import { readFileAsText, saveFile } from '../platform/files.js';
 import TrashIcon from '../components/TrashIcon.jsx';
+import NameMerge from '../components/NameMerge.jsx';
 import { missingFrom } from '../data/extras.js';
 
 const KINDS = ['grinder', 'machine']; // Sieb: ihr nutzt immer dasselbe, es bleibt nur in den Daten
@@ -160,6 +161,8 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         {snapshots.length > 0 && <button type="button" className="btn" onClick={() => setSnapsOpen(true)}>{t('snap.open')}</button>}
         </div>
       </details>
+
+      <NameMerge beans={data.beans} actions={actions} />
 
       <details className="card fold">
         <summary>{t('more.data')}</summary>

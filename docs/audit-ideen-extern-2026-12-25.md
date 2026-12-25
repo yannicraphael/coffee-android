@@ -77,4 +77,4 @@ Bewertung: Nutzen und Aufwand je klein · mittel · gross. Bereits ausgeschlosse
 Zuerst **G2 + G3**: beide klein, kein neues Schema, kein gleichzeitiges Aktualisieren nötig. **G1** lohnt sich nur, wenn ihr Bohnen einfriert; dann ist es die wichtigste Idee, weil sie die Altersrechnung korrigiert. G4 bis G6 nur, wenn ihr sie im Alltag vermisst.
 
 ## Entscheid
-Offen.
+Yannic hat am 2026-12-25 **G2 und G3** gewählt, der Rest entfällt. Umsetzung siehe `docs/entscheidungen.md`.
