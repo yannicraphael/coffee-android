@@ -1,5 +1,6 @@
 // Geräte, Standardrezept, Backup (JSON/CSV) und Datenverwaltung.
 import { useState } from 'react';
+import { THEMES, cleanTheme } from '../platform/theme.js';
 import Chips from '../components/Chips.jsx';
 import Sheet from '../components/Sheet.jsx';
 import Stepper from '../components/Stepper.jsx';
@@ -91,6 +92,9 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         <div className="field-label">{t('more.language')}</div>
         <Chips label={t('more.language')} value={lang} onChange={(l) => { setLang(l); toast(makeT(l)('toast.language')); }}
           options={LANGUAGES.map((l) => ({ id: l.id, label: l.label }))} />
+        <div className="field-label">{t('more.theme')}</div>
+        <Chips label={t('more.theme')} value={cleanTheme(prefs.theme)} onChange={(v) => updatePrefs({ theme: v })}
+          options={THEMES.map((id) => ({ id, label: t(`more.theme.${id}`) }))} />
         <div className="field-label">{t('more.haptics')}</div>
         <Chips label={t('more.haptics')} value={prefs.haptics === false ? 'off' : 'on'} onChange={(v) => updatePrefs({ haptics: v === 'on' })}
           options={[{ id: 'on', label: t('more.hapticsOn') }, { id: 'off', label: t('more.hapticsOff') }]} />

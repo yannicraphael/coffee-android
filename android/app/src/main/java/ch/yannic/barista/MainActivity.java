@@ -14,7 +14,9 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(ThemePlugin.class);
         super.onCreate(savedInstanceState);
+        ThemePlugin.apply(this);
         // Ab Android 15 gilt Edge-to-Edge zwingend, dann schiebt die Tastatur den Inhalt nicht mehr hoch und
         // verdeckt das Eingabefeld. Capacitor beachtet die Tastatur bei den Rändern nicht, darum hier nachgerüstet.
         if (Build.VERSION.SDK_INT >= 35) {

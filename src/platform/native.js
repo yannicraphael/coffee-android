@@ -1,26 +1,35 @@
 // Anbindung an Android (nur in der APK aktiv, im Browser passiert nichts).
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 
 export const isNative = Capacitor.isNativePlatform();
+const Theme = registerPlugin('Theme'); // android/.../ThemePlugin.java
 
 // Zurücktaste: onBack() liefert true, wenn die App die Taste selbst behandelt hat. Sonst schliesst die App.
 // onPause(): App geht in den Hintergrund (z. B. vorgemerktes Löschen jetzt ausführen).
 export async function initNative({ onBack, onPause = () => {} }) {
   if (!isNative) return () => {};
-  const [{ App }, { StatusBar, Style }] = await Promise.all([import('@capacitor/app'), import('@capacitor/status-bar')]);
+  const { App } = await import('@capacitor/app');
   const handle = await App.addListener('backButton', () => {
     if (!onBack()) App.exitApp();
   });
   const pause = await App.addListener('pause', () => onPause());
-  const mq = window.matchMedia('(prefers-color-scheme: dark)');
-  const applyBars = () => StatusBar.setStyle({ style: mq.matches ? Style.Dark : Style.Light }).catch(() => {});
-  applyBars();
-  mq.addEventListener('change', applyBars);
   return () => {
     handle.remove();
     pause.remove();
-    mq.removeEventListener('change', applyBars);
   };
+}
+
+// Status- und Navigationsleiste an hell/dunkel anpassen (theme.js): Farbe über das eigene Plugin, dazu der Stil
+// im StatusBar-Plugin. Das setzt seinen gemerkten Stil neu, wenn das Handy zwischen hell und dunkel wechselt.
+export async function setBars(mode, dark) {
+  if (!isNative) return;
+  try {
+    const { StatusBar, Style } = await import('@capacitor/status-bar');
+    await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light });
+    await Theme.set({ mode });
+  } catch {
+    // nur die Leisten, die App selbst ist schon umgestellt
+  }
 }
 
 // Bildschirm anlassen oder freigeben (Hände sind nass oder voll). Wie lange, steuert awake.js.

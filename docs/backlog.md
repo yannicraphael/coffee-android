@@ -12,8 +12,7 @@ Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrich
 2. ~~**O3 + O2 + O7 · Hinweise, Bildschirm, Wissen**~~ · erledigt (`prefs.freshOff`, `platform/awake.js`, Wissen Deutsch und Englisch).
 3. ~~**O4 · Verlauf in Etappen**~~ · erledigt (`data/historyPages.js`: 30 Tage, mindestens 20 Bezüge pro Etappe).
 4. ~~**O6 · Fenster nach unten wegziehen**~~ · erledigt (`components/sheetDrag.js`, alle Fenster).
-5. **D4 · Hell oder dunkel in der App wählen** · `[FIX]`
-   Unter Mehr → Einstellungen: «Wie Handy · Hell · Dunkel», Standard «Wie Handy». Gilt pro Handy, Statusleiste passt sich mit an.
+5. ~~**D4 · Hell oder dunkel in der App wählen**~~ · erledigt (`platform/theme.js`, `ThemePlugin.java` für die Leisten).
 6. **O8 · Klicktest bei jedem PR** · `[FIX]`
    Automatischer Durchlauf: Bezug speichern, bewerten, löschen + Rückgängig, alle Tabs, hell und dunkel.
 7. **O5 · Sicherungen als eigene Dateien** · `[BRIEF]`

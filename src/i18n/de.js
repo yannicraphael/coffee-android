@@ -93,6 +93,7 @@ export default {
   'chart.flat': 'Trend: kaum Veränderung.', 'chart.needTrend': 'Trend: braucht mind. 4 gute Bezüge (Note ab 7) über mind. 6 Tage Ruhezeit.', 'chart.tip': 'Tag {x}: Mahlgrad {y}, Bewertung {r}',
   'more.persistWarn': 'Speichern ist hier eingeschränkt. Deine Einträge gehen beim Schliessen verloren. Speichere vorher eine Sicherung.',
   'more.language': 'Sprache',
+  'more.theme': 'Hell oder dunkel', 'more.theme.system': 'Wie Handy', 'more.theme.light': 'Hell', 'more.theme.dark': 'Dunkel',
   'more.haptics': 'Vibration', 'more.hapticsHint': 'Kurzes Vibrieren beim Speichern, bei «Rückgängig» und wenn Plus/Minus an die Grenze kommt. Gilt nur für dieses Handy.',
   'more.hapticsOn': 'An', 'more.hapticsOff': 'Aus',
   'more.devices': 'Geräte', 'more.devicesHint': 'Neue Bezüge werden mit den aktiven Geräten verknüpft. Alte Bezüge behalten ihre Geräte, auch nach einem Wechsel.',
