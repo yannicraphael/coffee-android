@@ -1,5 +1,5 @@
-// «Zahlen»: Zusatzinformationen aus euren eigenen Bezügen (Bilanz, Geschmack, Vorlieben, Monate).
-// Öffnet im Verlauf als eigene Ebene (Zurücktaste schliesst sie). Rechnet in data/insights.js, alles aus vorhandenen Daten.
+// «Zahlen»: Auswertungen aus euren eigenen Einträgen (Bilanz, Tassen und Ausgaben pro Monat, Packungen, Noten, Geschmack, Monate).
+// Öffnet im Verlauf als eigene Ebene (Zurücktaste schliesst sie). Rechnet in data/insights.js und data/trends.js, alles aus vorhandenen Daten.
 import { useEffect, useRef, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
@@ -7,6 +7,9 @@ import { pushLayer } from '../platform/backStack.js';
 import { insights } from '../data/insights.js';
 import { formatMoney, joinParts } from '../data/format.js';
 import { monthlySummary } from '../data/extras.js';
+import { costOutlook, cupsPerDay, freshShare, monthlySeries, packDuration, ratingTrend } from '../data/trends.js';
+import MonthBars from '../components/MonthBars.jsx';
+import RatingTrend from '../components/RatingTrend.jsx';
 
 const MONTHS_SHOWN = 3; // die neuesten Monate offen, ältere eingeklappt
 
@@ -25,6 +28,19 @@ export default function InsightsScreen({ data, me, onBack }) {
   const nothingYet = !taste && !byRoast.length && !byProcess.length;
   const months = monthlySummary(data.shots, data.beans, { person });
   const names = new Map(data.beans.map((b) => [b.id, b.name]));
+  // Diagramme. Jede Person behält ihre Farbe, auch wenn nur eine angezeigt wird.
+  const series = data.people.map((p, i) => ({ id: p.id, name: p.name, cls: i === 0 ? 'who-a' : 'who-b' })).filter((p) => person === 'all' || p.id === person);
+  const bars = monthlySeries(data.shots, data.beans, { person });
+  const stacked = series.filter((s) => bars.some((m) => m.parts[s.id]));
+  const perDay = cupsPerDay(data.shots, { person });
+  const cost = costOutlook(data.shots, data.beans, { person });
+  const trend = ratingTrend(data.shots, { person });
+  const pack = packDuration(data.shots, data.beans);
+  const fresh = freshShare(data.shots, data.beans, { person });
+  const n1 = (v) => v.toLocaleString(locale, { maximumFractionDigits: 1 });
+  const weight = (g) => (g >= 1000 ? `${(g / 1000).toLocaleString(locale, { maximumFractionDigits: 2 })} kg` : `${Math.round(g)} g`);
+  const split = (of) => (stacked.length > 1 ? ` (${stacked.map((s) => `${s.name} ${of(s.id)}`).join(', ')})` : '');
+  const money = (v, partial) => `${formatMoney(v, data.currency)}${partial ? '*' : ''}`;
   const pct = (n, of) => Math.round((n / of) * 100);
 
   const month = (m) => {
@@ -63,6 +79,54 @@ export default function InsightsScreen({ data, me, onBack }) {
         </div>
         {totals.cost != null && <p className="muted small num-line">{t('ins.costTotal', { money: `${formatMoney(totals.cost, data.currency)}${totals.costPartial ? '*' : ''}` })}{totals.costPartial ? ` ${t('month.costPartial')}` : ''}</p>}
       </section>
+
+      {bars.length > 0 && (
+        <section className="card">
+          <h3 className="card-title">{t('cups.title')}</h3>
+          {perDay && <p className="small">{t('cups.perDay', { days: perDay.days, avg: n1(perDay.avg) })}{split((id) => n1(perDay.parts[id] || 0))}</p>}
+          <MonthBars months={bars} series={stacked} label={t('cups.title')} value={(m, id) => m.parts[id]?.count || 0} axis={n1}
+            line={(m) => `${joinParts([t('month.count', { n: m.count }), weight(m.grams)])}${split((id) => m.parts[id]?.count || 0)}`} />
+        </section>
+      )}
+
+      {cost && (
+        <section className="card">
+          <h3 className="card-title">{t('cost.title')}</h3>
+          <p className="small num-line">{joinParts([
+            t('cost.year', { money: money(cost.year, cost.partial) }),
+            cost.perYear != null && t('cost.perYear', { money: `${data.currency || 'CHF'} ${cost.perYear}${cost.perYearPartial ? '*' : ''}` }),
+          ])}</p>
+          <MonthBars months={bars} series={stacked} label={t('cost.title')} value={(m, id) => m.parts[id]?.cost || 0} axis={n1}
+            line={(m) => `${money(m.cost, m.costPartial)}${split((id) => (m.parts[id]?.cost || 0).toFixed(2))}`} />
+          <p className="muted small">{t('cost.basis')}{cost.partial || cost.perYearPartial || bars.some((m) => m.costPartial) ? ` ${t('month.costPartial')}` : ''}</p>
+        </section>
+      )}
+
+      {(pack || fresh) && (
+        <section className="card">
+          <h3 className="card-title">{t('pack.statTitle')}</h3>
+          {pack && <p>{t('pack.lasts', { grams: pack.grams, days: pack.days, packs: pack.n })}</p>}
+          {fresh && (
+            <>
+              <div className="taste-bar" role="img" aria-label={t('freshShare.line', { sweet: pct(fresh.sweet, fresh.n), early: pct(fresh.early, fresh.n), late: pct(fresh.late, fresh.n) })}>
+                {fresh.early > 0 && <span className="taste-sour" style={{ flex: fresh.early }}>{pct(fresh.early, fresh.n)}%</span>}
+                {fresh.sweet > 0 && <span className="taste-ok" style={{ flex: fresh.sweet }}>{pct(fresh.sweet, fresh.n)}%</span>}
+                {fresh.late > 0 && <span className="taste-bitter" style={{ flex: fresh.late }}>{pct(fresh.late, fresh.n)}%</span>}
+              </div>
+              <p className="muted small">{t('freshShare.line', { sweet: pct(fresh.sweet, fresh.n), early: pct(fresh.early, fresh.n), late: pct(fresh.late, fresh.n) })}</p>
+              {fresh.late / fresh.n >= 0.3 && <p className="small">{t('freshShare.late')}</p>}
+              {fresh.early / fresh.n >= 0.3 && <p className="small">{t('freshShare.early')}</p>}
+            </>
+          )}
+        </section>
+      )}
+
+      {trend.length > 0 && (
+        <section className="card">
+          <h3 className="card-title">{t('trend.title')}</h3>
+          <RatingTrend trend={trend} series={series} />
+        </section>
+      )}
 
       {taste && (
         <section className="card">

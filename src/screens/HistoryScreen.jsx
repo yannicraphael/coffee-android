@@ -2,6 +2,8 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import ShotDetailSheet from '../components/ShotDetailSheet.jsx';
+import QuickShotSheet from '../components/QuickShotSheet.jsx';
+import { splitDay } from '../data/quick.js';
 import RateSheet from '../components/RateSheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -40,7 +42,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
       if (!out.length || out[out.length - 1].key !== k) out.push({ key: k, shots: [] });
       out[out.length - 1].shots.push(s);
     }
-    return out;
+    return out.map((g) => ({ ...g, ...splitDay(g.shots) }));
   }, [data.shots, filter, person, locale]);
 
   if (!data.shots.length) {
@@ -60,7 +62,15 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   // Bohnen-Filter auf eine gelöschte Bohne zeigt sonst ins Leere.
   const beanFilter = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
   const toRate = openToRate(filterShots(data.shots, { bean: beanFilter }), me);
-  const shotLine = (s) => joinParts([`${s.dose}→${s.yield} g`, `${s.time} s`, t('history.grindN', { n: s.grind })]);
+  const clock = (ts) => new Date(ts).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const whoTag = (s) => who(s.authorId) && s.authorId !== me && <span className="who-tag" title={who(s.authorId).name}>{who(s.authorId).initials}</span>;
+  const quickRow = (s, title) => (
+    <button type="button" className="quick-row" onClick={() => setOpenId(s.id)}>
+      <span className="quick-text num-line">{title && <><strong>{title}</strong>{' · '}</>}{joinParts([`${s.dose} g`, clock(s.createdAt)])}<span className="quick-bean">{beans[s.beanId]?.name || t('history.deletedBean')}</span></span>
+      {whoTag(s)}
+      <span className="row-go" aria-hidden="true">›</span>
+    </button>
+  );
 
   return (
     <div className="stack">
@@ -90,12 +100,12 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
         <section key={g.key} className="day-group">
           <h2 className="day-title">{g.key}</h2>
           <ul className="shot-list">
-            {g.shots.map((s) => (
+            {g.full.map((s) => (
               <li key={s.id}>
                 <button type="button" className="shot-row" onClick={() => setOpenId(s.id)}>
                   <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)} ${isRated(s) ? '' : 'open'}`}>{s.rating || '–'}</span>
                   <span className="shot-main">
-                    {who(s.authorId) && s.authorId !== me && <span className="who-tag" title={who(s.authorId).name}>{who(s.authorId).initials}</span>}
+                    {whoTag(s)}
                     <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}{s.daysSinceRoast != null && <span className="shot-day"> · {t('history.dayN', { n: s.daysSinceRoast })}</span>}</span>
                     <span className="shot-meta num-line">
                       {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}
@@ -106,11 +116,23 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
                 </button>
               </li>
             ))}
+            {g.quick.length === 1 && <li>{quickRow(g.quick[0], t('quick.title'))}</li>}
+            {g.quick.length > 1 && (
+              <li>
+                <details className="quick-group">
+                  <summary className="num-line">{t('quick.dayLine', { n: g.quick.length, g: g.grams })}</summary>
+                  <ul>{g.quick.map((s) => <li key={s.id}>{quickRow(s)}</li>)}</ul>
+                </details>
+              </li>
+            )}
           </ul>
         </section>
       ))}
 
-      <ShotDetailSheet shot={open} data={data} onClose={close}
+      <QuickShotSheet shot={open?.quick ? open : null} data={data} onClose={close}
+        onDelete={(s) => { actions.deleteShot(s.id); close(); }}
+        onComplete={(s) => onEdit(s, here())} />
+      <ShotDetailSheet shot={open?.quick ? null : open} data={data} onClose={close}
         onDelete={(s) => { actions.deleteShot(s.id); close(); }}
         onRate={(s) => { setRateId(s.id); close(); }}
         onEdit={(s) => onEdit(s, here())}

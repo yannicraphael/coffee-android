@@ -35,7 +35,7 @@ export function backupSnoozeUntil({ now = Date.now(), synced = false } = {}) {
 // Eigene, noch nicht bewertete Bezüge der letzten 24 Stunden, neuester zuerst.
 export function recentUnrated(shots, me, { now = Date.now(), exceptId = null } = {}) {
   return (shots || [])
-    .filter((s) => !isRated(s) && s.authorId === me && s.id !== exceptId && now - s.createdAt < RATE_WINDOW_MS)
+    .filter((s) => !s.quick && !isRated(s) && s.authorId === me && s.id !== exceptId && now - s.createdAt < RATE_WINDOW_MS)
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
@@ -64,7 +64,7 @@ export function startWanted(shots, { beanId, batchId = null, me = null, off = nu
   if (!beanId) return false;
   const key = batchId ?? 'none';
   if (off && off[beanId] === key) return false;
-  const pool = (shots || []).filter((s) => s.beanId === beanId && (!batchId || s.batchId === batchId));
+  const pool = (shots || []).filter((s) => !s.quick && s.beanId === beanId && (!batchId || s.batchId === batchId));
   if (!pool.length) return true;
   const own = me ? pool.filter((s) => s.authorId === me) : [];
   const last = (own.length ? own : pool).reduce((a, b) => (b.createdAt > a.createdAt ? b : a));

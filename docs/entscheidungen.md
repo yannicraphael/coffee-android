@@ -2,6 +2,16 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-25 (Schnelleingabe und Diagramme)
+Entscheid Yannic nach `docs/audit-2026-12-verbrauch.md`: A1 und B1 bis B4 bauen. A2 (Packung nachwiegen) **nicht**, weil die Packung selbst auch Gewicht hat.
+- **«Nur 18 g»** neben «Bezug speichern» und auf der Bohnen-Seite: speichert sofort einen Bezug mit `quick: true`, nur mit Bohne, Packung, Dosis, Getränk, Person und Zeit. 5 s «Rückgängig». Im Bezug gilt die Dosis aus dem Formular, auf der Bohnen-Seite die aus dem Standardrezept.
+- **Zählt** für Vorrat, Kosten, Tassen und Frische-Anteile, **nie** für Startvorschlag, Hinweise, Vorlage, Vergleich, Kurven, Noten oder «Noch bewerten» (`fullShots` in `data/quick.js`).
+- **Verlauf:** eine graue Zeile pro Tag, aufklappbar. Ein Eintrag lässt sich löschen oder «Zum Bezug ergänzen».
+- **Diagramme auf «Zahlen»** (`data/trends.js`): Tassen und Ausgaben pro Monat (gestapelt nach Person, Balken antippbar), Packungsdauer mit Frische-Anteilen, Ø Note pro Monat. Kosten rechnen nach verbrauchten Bohnen, nicht nach Einkauf.
+- **Abweichung vom Audit:** Der Anteil ab Note 7 steht als Text statt als zweite Linie, weil zwei Skalen in einem Diagramm in die Irre führen.
+- Auf «Zahlen» heisst es jetzt «Tassen» statt «Bezüge». CSV hat neu die Spalte «Art».
+- Kein neues Schema. **Beide Handys gleichzeitig aktualisieren:** Ein alter Build zeigt «Nur Verbrauch» als leeren, unbewerteten Bezug.
+
 ## 2026-12-25 (Ideen aus ähnlichen Apps)
 Entscheid Yannic nach `docs/audit-ideen-extern-2026-12-25.md`: G2 und G3 bauen, G1 und G4 bis G7 nicht.
 - **G2 Rösterei und Herkunft:** Unter den Feldern im Bohnen-Formular stehen bekannte Namen zum Antippen (häufigste zuerst, gleich gemeinte Schreibweisen nur einmal). Gleich gemeint heisst: gleich ohne Gross/Klein, Akzente und Umlaut-Schreibweise, ein Tippfehler bei Namen ab 6 Zeichen (nicht bei Nummern), und bei der Herkunft dasselbe Land in Deutsch, Englisch oder Landessprache. Unter Mehr erscheint «Doppelte Namen» nur, wenn es solche gibt: Schreibweise wählen, «Alle als …», mit Rückgängig. Logik in `data/names.js`.

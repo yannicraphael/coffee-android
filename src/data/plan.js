@@ -18,7 +18,7 @@ export function buildPlan(shot, tip, data) {
 // at macht jeden Plan eindeutig, damit das offene Formular auch einen gleichen Vorschlag neu übernimmt.
 export function planAfterRating({ shots, shot, tip, data, me, current, now = Date.now() }) {
   if (shot.authorId !== me) return undefined;
-  if (shots.some((s) => s.id !== shot.id && s.beanId === shot.beanId && s.authorId === me && s.createdAt > (shot.createdAt ?? now))) return undefined;
+  if (shots.some((s) => s.id !== shot.id && !s.quick && s.beanId === shot.beanId && s.authorId === me && s.createdAt > (shot.createdAt ?? now))) return undefined;
   if (tip) return { ...buildPlan(shot, tip, data), at: now };
   return current?.beanId === shot.beanId ? null : undefined;
 }

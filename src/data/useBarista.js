@@ -119,6 +119,15 @@ export function useBarista() {
         };
       });
     },
+    // «Nur Verbrauch» (data/quick.js). Rückgängig entfernt den Eintrag direkt, ohne Vormerkung.
+    saveQuick(entry) {
+      const id = uid('shot');
+      actions.saveShot({ ...entry, id });
+      return id;
+    },
+    removeQuick(id) {
+      update((d) => ({ ...d, shots: d.shots.filter((s) => s.id !== id) }));
+    },
     // Nachträgliche Bewertung (zweiter Schritt der Erfassung): Note, Regler, Tags, Notiz.
     rateShot(id, rating) {
       update((d) => ({
