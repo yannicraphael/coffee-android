@@ -1,6 +1,8 @@
 // Ein Bezug mit allen Angaben. Gleiches Fenster im Verlauf und bei «Beste Bezüge» auf der Bohnen-Seite.
 // onRate und onBean sind optional: ohne onBean ist der Bohnenname nur Text (z. B. auf der Bohnen-Seite selbst).
+import { useState } from 'react';
 import Sheet from './Sheet.jsx';
+import CompareSheet from './CompareSheet.jsx';
 import ChangeLine from './ChangeLine.jsx';
 import TrashIcon from './TrashIcon.jsx';
 import { balanceKey } from './BalanceSlider.jsx';
@@ -11,6 +13,7 @@ import { formatMoney } from '../data/format.js';
 
 export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit, onRate, onBean }) {
   const { t, locale } = useI18n();
+  const [compareId, setCompareId] = useState(null); // Bezug, für den «Vergleichen» offen ist
   if (!shot) return null;
   const bean = data.beans.find((b) => b.id === shot.beanId);
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
@@ -18,6 +21,7 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
   const level = freshness(shot.daysSinceRoast, roastGroup(bean?.roastLevel));
   const prev = data.shots.filter((s) => s.beanId === shot.beanId && s.createdAt < shot.createdAt).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
   const rated = isRated(shot);
+  const canCompare = data.shots.some((s) => s.beanId === shot.beanId && s.id !== shot.id);
 
   return (
     // Löschen ohne Rückfrage: die Meldung bietet 5 s «Rückgängig» (App.jsx, requestDelete).
@@ -50,6 +54,10 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
         {shot.note && (<><dt>{t('detail.note')}</dt><dd>{shot.note}</dd></>)}
       </dl>
       {prev && <ChangeLine mode="detail" prev={prev} cur={shot} title={t('change.detail')} />}
+      {canCompare && (
+        <button type="button" className="detail-link cmp-open" onClick={() => setCompareId(shot.id)}>{t('cmp.open')}<span aria-hidden="true"> ›</span></button>
+      )}
+      {compareId === shot.id && <CompareSheet key={shot.id} shot={shot} data={data} onClose={() => setCompareId(null)} />}
     </Sheet>
   );
 }

@@ -1,9 +1,9 @@
 // Die App lernt mit: Bohnenprofil (bester Bezug, Tendenzen) und Startvorschlag aus ähnlichen Bohnen.
 // Alles hier sind Auswertungen deiner eigenen Bezüge und Faustregeln, keine Messungen. Je mehr bewertete Bezüge, desto besser.
 import { currentBatch, daysSince, roastGroup } from './coffee.js';
+import { countryKey, fold } from './names.js';
 
 export const GOOD_RATING = 7;
-const norm = (s) => String(s || '').toLowerCase().trim();
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 const num = (x) => (x == null || x === '' ? null : Number(x));
 const round1 = (n) => Math.round(n * 10) / 10;
@@ -57,10 +57,11 @@ export function similarityDetail(a, b) {
     score += d === 0 ? 3 : d === 1 ? 2 : -2;
     if (d <= 1) matches.push('roast');
   }
-  if (norm(a.origin) && norm(a.origin) === norm(b.origin)) { score += 2; matches.push('origin'); }
+  // Herkunft: gleiches Land genügt, auch in anderer Sprache («Äthiopien, Guji» und «Ethiopia»), siehe data/names.js.
+  if (countryKey(a.origin) && countryKey(a.origin) === countryKey(b.origin)) { score += 2; matches.push('origin'); }
   if (a.process && a.process === b.process) { score += 2; matches.push('process'); }
-  if (norm(a.roaster) && norm(a.roaster) === norm(b.roaster)) { score += 1; matches.push('roaster'); }
-  if (norm(a.variety) && norm(a.variety) === norm(b.variety)) { score += 1; matches.push('variety'); }
+  if (fold(a.roaster) && fold(a.roaster) === fold(b.roaster)) { score += 1; matches.push('roaster'); }
+  if (fold(a.variety) && fold(a.variety) === fold(b.variety)) { score += 1; matches.push('variety'); }
   return { score, matches };
 }
 export const similarity = (a, b) => similarityDetail(a, b).score;

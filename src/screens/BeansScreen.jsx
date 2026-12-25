@@ -9,6 +9,7 @@ import FreshnessBadge from '../components/FreshnessBadge.jsx';
 import DateField from '../components/DateField.jsx';
 import BatchExtras from '../components/BatchExtras.jsx';
 import Chips from '../components/Chips.jsx';
+import NameSuggest from '../components/NameSuggest.jsx';
 import Segmented from '../components/Segmented.jsx';
 import InfoLink from '../components/InfoLink.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -152,6 +153,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
             <label htmlFor="bean-roaster">{t('beans.roaster')}</label>
             <input id="bean-roaster" value={editing.roaster} autoComplete="off" placeholder={t('common.optional')}
               onChange={(e) => setEditing({ ...editing, roaster: e.target.value })} />
+            <NameSuggest beans={data.beans} field="roaster" value={editing.roaster} selfId={editing.id} onPick={(v) => setEditing({ ...editing, roaster: v })} />
 
             {dupe && (
               <div className="dupe-box" role="status">
@@ -194,6 +196,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
               <div className="rate-body">
                 <label htmlFor="bean-origin">{t('beans.origin')}</label>
                 <input id="bean-origin" value={editing.origin || ''} autoComplete="off" placeholder={t('beans.originPh')} onChange={(e) => setEditing({ ...editing, origin: e.target.value })} />
+                <NameSuggest beans={data.beans} field="origin" value={editing.origin} selfId={editing.id} onPick={(v) => setEditing({ ...editing, origin: v })} />
                 <label htmlFor="bean-variety">{t('beans.variety')}</label>
                 <input id="bean-variety" value={editing.variety || ''} autoComplete="off" placeholder={t('beans.varietyPh')} onChange={(e) => setEditing({ ...editing, variety: e.target.value })} />
                 <div className="field-label">{t('beans.process')} <InfoLink goTo={goTo} chapter="beans" label={t('knowledge.why')} /></div>

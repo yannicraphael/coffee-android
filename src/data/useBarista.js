@@ -9,6 +9,7 @@ import { isNative } from '../platform/native.js';
 import { writeDocument } from '../platform/files.js';
 import { defaultLang, makeT } from '../i18n/i18n.jsx';
 import { mergeRemote, trackChanges } from '../sync/merge.js';
+import { mergeNames, unmergeNames } from './names.js';
 import { addSnapshot, makeSnapshot, restoreMissing, snapshotDue, snapshotData } from './extras.js';
 
 export function useBarista() {
@@ -165,6 +166,16 @@ export function useBarista() {
     // Bohne: Shop-Link oder «Wieder kaufen?» (yes | maybe | no | null) setzen.
     setBeanField(id, patch) {
       update((d) => ({ ...d, beans: d.beans.map((b) => (b.id === id ? { ...b, ...patch, updatedAt: Date.now() } : b)) }));
+    },
+    // Ähnliche Schreibweisen von Rösterei oder Herkunft vereinheitlichen (data/names.js).
+    // Liefert die alten Werte, damit «Rückgängig» sie zurückholen kann.
+    mergeNames(field, values, target) {
+      const { undo } = mergeNames(data.beans, field, values, target);
+      update((d) => ({ ...d, beans: mergeNames(d.beans, field, values, target).beans }));
+      return undo;
+    },
+    unmergeNames(field, undo, target) {
+      update((d) => ({ ...d, beans: unmergeNames(d.beans, field, undo, target) }));
     },
     // Gelöschtes aus einer Sicherung zurückholen (nur Fehlendes, siehe data/extras.js).
     restoreSnapshot(snap) {
