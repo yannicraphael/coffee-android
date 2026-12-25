@@ -56,6 +56,12 @@ export function pickCoach({ plan = null, suggestion = null, freshLevel = null, u
   return null;
 }
 
+// Frische-Warnung mit ✕ für diese Packung ausgeblendet? off = prefs.freshOff: { [beanId]: batchId }.
+// Eine neue Packung derselben Bohne warnt wieder.
+export function freshHidden(off, beanId, batchId) {
+  return Boolean(batchId && off && off[beanId] === batchId);
+}
+
 // Startvorschlag nur, wenn es etwas zu starten gibt (Audit 2026-12-23, A1):
 // neue Bohne oder neue Röstung (noch kein Bezug damit), oder der letzte Bezug war nicht gut
 // (Note unter 7 oder Regler nicht ausgewogen). Ein unbewerteter letzter Bezug zählt nicht als schlecht.

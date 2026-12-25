@@ -1,6 +1,7 @@
 // Grundgerüst: Kopfzeile, Bildschirme und Tab-Leiste unten (Daumenzone).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { closeTopLayer } from './platform/backStack.js';
+import { createAwake } from './platform/awake.js';
 import { initNative, keepScreenAwake } from './platform/native.js';
 import { haptic, setHapticsEnabled } from './platform/haptics.js';
 import BeanIcon from './components/BeanIcon.jsx';
@@ -173,8 +174,21 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
     return () => { gone = true; off(); };
   }, []);
   useEffect(() => {
-    keepScreenAwake(tab === 'shot');
-    return () => { keepScreenAwake(false); };
+    // Bildschirm auf «Bezug» anlassen, aber nur bis 3 Minuten nach der letzten Berührung (Akku).
+    if (tab !== 'shot') return undefined;
+    const awake = createAwake(keepScreenAwake);
+    const touch = () => awake.touch();
+    const onVisible = () => { if (document.visibilityState === 'visible') awake.touch(); };
+    // input: Tippen auf der Bildschirmtastatur löst kein pointerdown aus.
+    const events = ['pointerdown', 'input'];
+    awake.touch();
+    events.forEach((name) => document.addEventListener(name, touch, { capture: true, passive: true }));
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      events.forEach((name) => document.removeEventListener(name, touch, { capture: true }));
+      document.removeEventListener('visibilitychange', onVisible);
+      awake.release();
+    };
   }, [tab]);
 
   const screenProps = { data, actions, goTo, me, prefs, updatePrefs, sync };

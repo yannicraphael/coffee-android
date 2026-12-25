@@ -9,8 +9,7 @@ Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrich
 ## A. Gewählt: Bauen (in dieser Reihenfolge)
 
 1. ~~**O1 · Scrollen verstellt keine Werte mehr**~~ · erledigt (Plus/Minus zählen beim Loslassen, `components/press.js`).
-2. **O3 + O2 + O7 · Hinweise, Bildschirm, Wissen** · `[FIX]`
-   ✕ blendet die Frische-Warnung für die ganze Packung aus. Bildschirm auf «Bezug» bleibt nur bis 3 Minuten nach der letzten Berührung an. Wissen spricht vom Regler statt von «Tags» (Deutsch und Englisch).
+2. ~~**O3 + O2 + O7 · Hinweise, Bildschirm, Wissen**~~ · erledigt (`prefs.freshOff`, `platform/awake.js`, Wissen Deutsch und Englisch).
 3. **O4 · Verlauf in Etappen** · `[FIX]`
    Zuerst 30 Tage, darunter «Ältere anzeigen».
 4. **O6 · Fenster nach unten wegziehen** · `[FIX]`
@@ -42,7 +41,7 @@ Ohne diese Punkte kann ich einiges nicht beurteilen. Reihenfolge = Wichtigkeit.
 
 **T5 · Scrollen über Plus/Minus:** Auf dem + des Mahlgrads ansetzen und scrollen. Die Zahl darf sich nicht mehr ändern (O1 behoben). Kurz tippen zählt eins, halten zählt schnell weiter.
 
-**T6 · Bildschirm und Start:** App auf «Bezug» hinlegen, geht der Bildschirm aus? Und: Sekunden vom Antippen bis bedienbar, mit Netz und im Flugmodus.
+**T6 · Bildschirm und Start:** App auf «Bezug» hinlegen. Geht der Bildschirm nach 3 Minuten plus der normalen Bildschirmzeit deines Handys aus (O2 behoben)? Und: Sekunden vom Antippen bis bedienbar, mit Netz und im Flugmodus.
 
 **T7 · Datenmenge:** Mehr → Sicherung speichern → wie gross ist die Datei? (Entscheidet, wie eilig O5 ist.)
 

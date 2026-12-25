@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated, RATE_WINDOW_MS, startWanted } from '../coach.js';
+import { backupDue, backupSnoozeUntil, freshHidden, pickCoach, recentUnrated, RATE_WINDOW_MS, startWanted } from '../coach.js';
 
 const DAY = 86400000;
 const NOW = new Date('2026-12-16T09:00:00Z').getTime();
@@ -40,6 +40,20 @@ describe('pickCoach', () => {
   it('gibt die Daten zum Hinweis mit', () => {
     expect(pickCoach({ plan: all.plan }).plan).toBe(all.plan);
     expect(pickCoach({ unratedRecent: all.unratedRecent }).shots).toBe(all.unratedRecent);
+  });
+});
+
+describe('freshHidden', () => {
+  it('gilt für die ausgeblendete Packung, nicht für die nächste oder andere Bohnen', () => {
+    const off = { b1: 'r1' };
+    expect(freshHidden(off, 'b1', 'r1')).toBe(true);
+    expect(freshHidden(off, 'b1', 'r2')).toBe(false);
+    expect(freshHidden(off, 'b2', 'r1')).toBe(false);
+  });
+
+  it('blendet ohne Eintrag oder ohne Packung nichts aus', () => {
+    expect(freshHidden(undefined, 'b1', 'r1')).toBe(false);
+    expect(freshHidden({}, 'b1', undefined)).toBe(false);
   });
 });
 

@@ -24,7 +24,7 @@ import { useI18n } from '../i18n/i18n.jsx';
 import { MILK_DRINKS, MILK_FROTH_DEFAULT, MILK_TEMP_DEFAULT } from '../data/model.js';
 import { planAfterRating } from '../data/plan.js';
 import { batchesOf, changedLevers, checkShot, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, tempLabel, yieldWindow } from '../data/coffee.js';
-import { backupDue, backupSnoozeUntil, pickCoach, recentUnrated, startWanted } from '../data/coach.js';
+import { backupDue, backupSnoozeUntil, freshHidden, pickCoach, recentUnrated, startWanted } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
 import { fullShots } from '../data/quick.js';
@@ -203,7 +203,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const coach = editShot ? null : pickCoach({
     plan: form.plan,
     suggestion: suggestionNew ? suggestion : null,
-    freshLevel: freshness(freshDays, roastGroup(bean?.roastLevel)),
+    freshLevel: freshHidden(prefs?.freshOff, bean?.id, batch?.id) ? null : freshness(freshDays, roastGroup(bean?.roastLevel)),
     unratedRecent,
     backupDue: backupDue(prefs, data.shots.length, { synced }),
     dismissed: coachOff.beanId === form.beanId ? coachOff.kinds : [],
@@ -239,9 +239,11 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       : (prefs.lastBackupAt ? t('backup.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.never')),
     actions: [{ label: t('backup.now'), onClick: () => goTo('more'), outline: true }],
   };
-  // ✕: Plan, Frische und Bewerten bis zum nächsten Bezug ausblenden; Startvorschlag = «Nein danke» für diese Röstung; Backup = später.
+  // ✕: Plan und Bewerten bis zum nächsten Bezug ausblenden; Frische für diese Packung (prefs.freshOff);
+  // Startvorschlag = «Nein danke» für diese Röstung; Backup = später.
   const dismissCoach = !coachItem ? null
     : coachItem.kind === 'start' ? () => startOff(bean)
+    : coachItem.kind === 'fresh' ? () => updatePrefs({ freshOff: { ...(prefs?.freshOff || {}), [bean.id]: batch.id } })
     : coachItem.kind === 'backup' ? () => updatePrefs({ backupSnooze: backupSnoozeUntil({ synced }) })
     : () => hideCoach(coachItem.kind);
 
@@ -334,7 +336,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       </section>
 
       <CoachLine key={coachItem ? `${coachItem.kind}-${form.beanId}` : 'none'} item={coachItem}
-        onDismiss={dismissCoach} dismissLabel={coachItem?.kind === 'start' ? t('start.dismiss') : coachItem?.kind === 'backup' ? t('backup.later') : null} />
+        onDismiss={dismissCoach} dismissLabel={coachItem?.kind === 'start' ? t('start.dismiss') : coachItem?.kind === 'fresh' ? t('coach.fresh.dismiss') : coachItem?.kind === 'backup' ? t('backup.later') : null} />
 
       <PrepSummary idPrefix={px} form={form} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
 

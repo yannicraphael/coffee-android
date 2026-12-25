@@ -169,7 +169,7 @@ export default {
   'coach.rateV': '{n} Bezüge warten',
   'coach.rateV.one': 'Ein Bezug wartet',
   'coach.backupL': 'Sicherung',
-  'coach.dismiss': 'Hinweis ausblenden',
+  'coach.dismiss': 'Hinweis ausblenden', 'coach.fresh.dismiss': 'Für diese Packung ausblenden',
   'coach.plan': 'Plan: {tip}',
   'coach.fresh.young': 'Sehr frisch: Bezüge laufen oft unruhig und eher sauer.',
   'coach.fresh.old': 'Alte Röstung: weniger Aroma und Crema, meist feiner mahlen.',

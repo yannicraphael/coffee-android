@@ -169,7 +169,7 @@ export default {
   'coach.rateV': '{n} shots waiting',
   'coach.rateV.one': 'One shot waiting',
   'coach.backupL': 'Backup',
-  'coach.dismiss': 'Hide hint',
+  'coach.dismiss': 'Hide hint', 'coach.fresh.dismiss': 'Hide for this bag',
   'coach.plan': 'Plan: {tip}',
   'coach.fresh.young': 'Very fresh: shots often run unevenly and taste sour.',
   'coach.fresh.old': 'Old roast: less aroma and crema, usually grind finer.',

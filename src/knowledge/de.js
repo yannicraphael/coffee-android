@@ -361,9 +361,9 @@ export const knowledgeDe = {
         ['ul', [
           'Zuerst Geruch, dann ein kleiner Schluck, dann nachspüren',
           'Immer dasselbe Gefäss und dieselbe Menge',
-          'Aufschreiben: eine Note von 1 bis 10 und passende Tags',
+          'Aufschreiben: eine Note von 1 bis 10 und den Regler von sauer bis bitter',
         ]],
-        ['device', 'Die App prüft, ob Note und Tags zusammenpassen, z. B. wenn du «sauer» wählst und eine hohe Note gibst. Das soll dich nur erinnern, es hindert dich nicht.'],
+        ['device', 'Die App prüft, ob Note und Regler zusammenpassen, z. B. wenn der Regler auf «Sauer» steht und du eine hohe Note gibst. Das soll dich nur erinnern, es hindert dich nicht.'],
         ['tip', 'Das «Coffee Taster’s Flavor Wheel» der SCA hilft bei der Wortsuche: von der Mitte (z. B. fruchtig) zum Aussenrand (Blaubeere, Zitrone).'],
       ],
     },
@@ -392,7 +392,7 @@ export const knowledgeDe = {
         ['h', 'Der Ablauf in der App'],
         ['ul', [
           'Mahlgrad und Dosis notieren, abwiegen, Zeit stoppen',
-          'Schmecken, Note und Tags eintragen',
+          'Schmecken, Note und Regler sauer–bitter eintragen',
           'Den Hinweis lesen, genau eine Sache ändern',
           'Wiederholen, bis die Note stimmt, dann bleibt diese Einstellung gespeichert',
         ]],
