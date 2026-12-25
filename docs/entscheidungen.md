@@ -2,6 +2,13 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-25 (Ideen aus ähnlichen Apps)
+Entscheid Yannic nach `docs/audit-ideen-extern-2026-12-25.md`: G2 und G3 bauen, G1 und G4 bis G7 nicht.
+- **G2 Rösterei und Herkunft:** Unter den Feldern im Bohnen-Formular stehen bekannte Namen zum Antippen (häufigste zuerst, gleich gemeinte Schreibweisen nur einmal). Gleich gemeint heisst: gleich ohne Gross/Klein, Akzente und Umlaut-Schreibweise, ein Tippfehler bei Namen ab 6 Zeichen (nicht bei Nummern), und bei der Herkunft dasselbe Land in Deutsch, Englisch oder Landessprache. Unter Mehr erscheint «Doppelte Namen» nur, wenn es solche gibt: Schreibweise wählen, «Alle als …», mit Rückgängig. Logik in `data/names.js`.
+- **Ähnliche Bohne:** Der Startvorschlag zählt bei der Herkunft jetzt das Land (vor dem ersten Komma), auch in anderer Sprache. «Äthiopien, Guji» und «Ethiopia, Yirgacheffe» gelten als gleiche Herkunft. Rösterei und Sorte ohne Akzente und Umlaut-Schreibweise.
+- **G3 Bezüge vergleichen:** Im Bezug-Detail «Mit anderem Bezug vergleichen». Vorgewählt ist der beste Bezug der Bohne, ausser dieser ist mindestens so gut, dann der davor. Nur Bezüge derselben Bohne. Abweichende Werte sind hinterlegt, darunter die Stellgrössen-Zeile. Logik in `data/compare.js`.
+- Kein neues Schema.
+
 ## 2026-12-23 (Verbindungen)
 Entscheid Yannic nach `docs/audit-2026-12-unterseiten.md`: V1 bis V3 bauen, keine neue Seite.
 - **Sprünge zwischen Verlauf und Bohnen-Seite:** Bohne im Bezug-Detail, Kachel «Bezüge» und «Beste Bezüge» sind antippbar. Zurück führt an die gleiche Stelle (`trail` in `App.jsx`).

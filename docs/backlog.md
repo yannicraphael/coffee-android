@@ -13,6 +13,8 @@ Nach Priorität sortiert. Der UX-Umbau steht als Schritte in `docs/brief-ux-2027
 
 - **Erweiterungen am Handy prüfen** (`docs/audit-features-2026-12.md`): Shop-Link antippen → öffnet der Browser des Handys? Milchtemperatur und Schaumstufe mit der Barista Touch vergleichen (Bereich 40–77 °C und 1–8 sind Annahmen). Bei Paloma: Startvorschlag sagt «Wie Yannics bester Bezug», solange sie mit der Bohne keinen guten Bezug hat.
 
+- **G2/G3 am Handy prüfen:** Neue Bohne anlegen und bei Rösterei tippen, erscheinen bekannte Namen? Unter Mehr «Doppelte Namen» (nur wenn vorhanden) zusammenführen und Rückgängig testen, beim anderen Handy ansehen. Im Verlauf einen Bezug öffnen → «Mit anderem Bezug vergleichen».
+
 ## Mittel
 - Test mit TalkBack und grosser Systemschrift (offen seit Runde 2). Seit Schritt 6 ist nichts mehr unter 12 px; Test am Samsung von Paloma mit Schriftgrösse «Gross» steht noch aus.
 - Rostbraun für Löschen (hell) am Gerät beurteilen (Brief: `[ASSUMPTION]`). Falls zu nah am Kirschrot: dunkler oder oranger machen.
