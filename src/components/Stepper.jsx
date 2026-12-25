@@ -1,9 +1,11 @@
 // Zahleneingabe mit + und − (gedrückt halten zählt schnell weiter) oder per Tastatur: auf die Zahl tippen und eintippen.
+// + und − zählen erst beim Loslassen (press.js). Wer auf einer Taste zum Scrollen ansetzt, verstellt nichts.
 // measure: Messwert (z. B. Ertrag). Solange touched=false, ist das Feld markiert (Rahmen --measure).
 // onTouch meldet die erste Berührung: Plus/Minus oder eine Eingabe per Tastatur (auch derselbe Wert).
 import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../platform/haptics.js';
 import { useI18n } from '../i18n/i18n.jsx';
+import { createPress } from './press.js';
 
 function decimalsOf(step) {
   const s = String(step);
@@ -12,7 +14,6 @@ function decimalsOf(step) {
 
 export default function Stepper({ id, label, value, onChange, step = 1, min = 0, max = 999, unit = '', format, hint, measure = false, touched = true, onTouch }) {
   const { t } = useI18n();
-  const timer = useRef(null);
   const inputRef = useRef(null);
   const valueRef = useRef(value);
   valueRef.current = value;
@@ -29,20 +30,26 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
     onChange(next);
   };
 
-  const stop = () => {
-    clearTimeout(timer.current);
-    clearInterval(timer.current);
-    timer.current = null;
+  const bumpRef = useRef(bump);
+  bumpRef.current = bump;
+  const presses = useRef(null);
+  if (!presses.current) presses.current = { [-1]: createPress(() => bumpRef.current(-1)), [1]: createPress(() => bumpRef.current(1)) };
+  useEffect(() => () => { presses.current[-1].cancel(); presses.current[1].cancel(); }, []);
+  // An der Grenze wird die Taste gesperrt und meldet kein Loslassen mehr: schnelles Zählen dort beenden.
+  useEffect(() => {
+    if (value >= max) presses.current[1].cancel();
+    if (value <= min) presses.current[-1].cancel();
+  }, [value, min, max]);
+  const pressHandlers = (dir) => {
+    const p = presses.current[dir];
+    return {
+      onPointerDown: (e) => { if (e.button > 0) return; e.preventDefault(); p.down(e.clientX, e.clientY); },
+      onPointerMove: (e) => p.move(e.clientX, e.clientY),
+      onPointerUp: () => p.up(),
+      onPointerLeave: () => p.cancel(),
+      onPointerCancel: () => p.cancel(),
+    };
   };
-  const start = (dir) => (e) => {
-    e.preventDefault();
-    bump(dir);
-    stop();
-    timer.current = setTimeout(() => {
-      timer.current = setInterval(() => bump(dir), 90);
-    }, 420);
-  };
-  useEffect(() => stop, []);
 
   const shown = format ? format(value) : Number(value).toFixed(digits);
   const commit = () => {
@@ -57,7 +64,7 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
       <div className="stepper-label" id={`${id}-label`}>{label}</div>
       <div className="stepper-row">
         <button type="button" className="step-btn" aria-label={t('stepper.dec', { label })} disabled={value <= min}
-          onPointerDown={start(-1)} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+          {...pressHandlers(-1)}
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(-1)} onContextMenu={(e) => e.preventDefault()}>
           −
         </button>
@@ -70,7 +77,7 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
           {unit && <span className="unit" onClick={() => inputRef.current?.focus()}>{unit}</span>}
         </div>
         <button type="button" className="step-btn" aria-label={t('stepper.inc', { label })} disabled={value >= max}
-          onPointerDown={start(1)} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+          {...pressHandlers(1)}
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(1)} onContextMenu={(e) => e.preventDefault()}>
           +
         </button>

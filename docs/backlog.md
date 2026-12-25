@@ -8,8 +8,7 @@ Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrich
 
 ## A. Gewählt: Bauen (in dieser Reihenfolge)
 
-1. **O1 · Scrollen verstellt keine Werte mehr** · `[FIX]`
-   Plus/Minus zählen erst beim Loslassen, nicht schon beim Aufsetzen des Fingers. Heute wird aus Mahlgrad 11 beim Scrollen unbemerkt eine 12. Echter Fehler, darum zuerst.
+1. ~~**O1 · Scrollen verstellt keine Werte mehr**~~ · erledigt (Plus/Minus zählen beim Loslassen, `components/press.js`).
 2. **O3 + O2 + O7 · Hinweise, Bildschirm, Wissen** · `[FIX]`
    ✕ blendet die Frische-Warnung für die ganze Packung aus. Bildschirm auf «Bezug» bleibt nur bis 3 Minuten nach der letzten Berührung an. Wissen spricht vom Regler statt von «Tags» (Deutsch und Englisch).
 3. **O4 · Verlauf in Etappen** · `[FIX]`
@@ -41,7 +40,7 @@ Ohne diese Punkte kann ich einiges nicht beurteilen. Reihenfolge = Wichtigkeit.
 
 **T4 · Sicherungsdatei:** In «Eigene Dateien» gibt es «Documents/Barista»? Lässt sich die Datei unter Mehr einlesen?
 
-**T5 · Scrollen über Plus/Minus:** Auf dem + des Mahlgrads ansetzen und scrollen. Ändert sich die Zahl? (Heute erwartet: ja, siehe O1.)
+**T5 · Scrollen über Plus/Minus:** Auf dem + des Mahlgrads ansetzen und scrollen. Die Zahl darf sich nicht mehr ändern (O1 behoben). Kurz tippen zählt eins, halten zählt schnell weiter.
 
 **T6 · Bildschirm und Start:** App auf «Bezug» hinlegen, geht der Bildschirm aus? Und: Sekunden vom Antippen bis bedienbar, mit Netz und im Flugmodus.
 
