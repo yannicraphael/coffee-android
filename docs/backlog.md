@@ -2,83 +2,32 @@
 
 Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrichen (steht in `docs/entscheidungen.md`).
 
-**So liest du es:** Jeder Punkt hat eine Nummer, Nutzen und Aufwand (klein · mittel · gross) und meine Empfehlung. Zum Wählen schickst du einfach die Nummern, zum Beispiel «O1, O2, O3, D2».
+**Entschieden am 2026-12-25** (siehe `docs/entscheidungen.md`). Teil A ist die Bau-Reihenfolge, je ein kleiner PR.
 
 ---
 
-## A. Zur Wahl: Bauen
+## A. Gewählt: Bauen (in dieser Reihenfolge)
 
-### Schnelle Fixes (je ein kleiner PR)
+1. **O1 · Scrollen verstellt keine Werte mehr** · `[FIX]`
+   Plus/Minus zählen erst beim Loslassen, nicht schon beim Aufsetzen des Fingers. Heute wird aus Mahlgrad 11 beim Scrollen unbemerkt eine 12. Echter Fehler, darum zuerst.
+2. **O3 + O2 + O7 · Hinweise, Bildschirm, Wissen** · `[FIX]`
+   ✕ blendet die Frische-Warnung für die ganze Packung aus. Bildschirm auf «Bezug» bleibt nur bis 3 Minuten nach der letzten Berührung an. Wissen spricht vom Regler statt von «Tags» (Deutsch und Englisch).
+3. **O4 · Verlauf in Etappen** · `[FIX]`
+   Zuerst 30 Tage, darunter «Ältere anzeigen».
+4. **O6 · Fenster nach unten wegziehen** · `[FIX]`
+   Griff und Titel ziehen schliesst das Fenster, mit kurzer Bewegung.
+5. **D4 · Hell oder dunkel in der App wählen** · `[FIX]`
+   Unter Mehr → Einstellungen: «Wie Handy · Hell · Dunkel», Standard «Wie Handy». Gilt pro Handy, Statusleiste passt sich mit an.
+6. **O8 · Klicktest bei jedem PR** · `[FIX]`
+   Automatischer Durchlauf: Bezug speichern, bewerten, löschen + Rückgängig, alle Tabs, hell und dunkel.
+7. **O5 · Sicherungen als eigene Dateien** · `[BRIEF]`
+   Die 7 Sicherungskopien ziehen aus der gemeinsamen Speicherdatei in eigene Dateien. Berührt den Speicher, darum mit Umzugs-Test und Gerätetest.
 
-**O1 · Scrollen verstellt keine Werte mehr**
-Plus/Minus zählen erst beim Loslassen, nicht schon beim Aufsetzen des Fingers. Heute wird aus Mahlgrad 11 beim Scrollen unbemerkt eine 12.
-Nutzen gross · Aufwand klein · **Empfehlung: Ja, zuerst**
+## B. Ohne App-Code
 
-**O3 · «Bewertung offen» nicht mehr verdeckt**
-✕ blendet die Frische-Warnung für die ganze Packung aus, nicht nur bis zum nächsten Bezug.
-Nutzen mittel · Aufwand klein · **Empfehlung: Ja**
-
-**O2 · Bildschirm geht wieder aus**
-Auf «Bezug» bleibt er nur noch bis 3 Minuten nach der letzten Berührung an. Spart Akku.
-Nutzen mittel · Aufwand klein · **Empfehlung: Ja**
-
-**O7 · Wissen ohne «Tags»**
-Drei Stellen sprechen noch von Tags, die es nicht mehr gibt. Deutsch und Englisch.
-Nutzen klein · Aufwand klein · **Empfehlung: Ja, mit O2/O3 zusammen**
-
-**O4 · Verlauf in Etappen**
-Zuerst 30 Tage, darunter «Ältere anzeigen». Bleibt schnell, auch nach Jahren.
-Nutzen mittel · Aufwand klein · **Empfehlung: Ja**
-
-**O6 · Fenster nach unten wegziehen**
-Der Griff oben funktioniert, Schliessen mit kurzer Bewegung.
-Nutzen mittel · Aufwand klein bis mittel · **Empfehlung: Ja**
-
-**O8 · Klicktest bei jedem PR**
-Automatischer Durchlauf: Bezug speichern, bewerten, löschen + Rückgängig, alle Tabs. Fängt Abstürze, bevor sie auf dem Handy landen.
-Nutzen mittel · Aufwand mittel · **Empfehlung: Ja**
-
-### Grösserer Umbau
-
-**O5 · Sicherungen als eigene Dateien**
-Heute liegen Daten, Einstellungen und 7 Sicherungskopien in **einer** Datei, die bei jedem Speichern ganz neu geschrieben wird. Neu: jede Kopie als eigene Datei im App-Ordner, einmaliger Umzug.
-Nutzen mittel (wächst mit den Jahren) · Aufwand mittel · **Empfehlung: Ja, nach den Fixes.** Eilt nicht, wenn deine Sicherungsdatei unter 200 KB ist (Test T7).
-
-### Neue Funktionen
-
-**F1 · Ertrag von der Bluetooth-Waage**
-Gewicht kommt live in die App, kein Tippen mehr. Braucht eine Waage mit Bluetooth und die Berechtigung «Geräte in der Nähe».
-Nutzen mittel · Aufwand gross · **Empfehlung: Später.** Nur sinnvoll, wenn du mir deine Waage nennst und sie unterstützt wird.
-
-**F2 · Widget auf dem Startbildschirm**
-Aktuelle Bohne, Tage seit Röstung, «noch ca. 6 Bezüge».
-Nutzen klein · Aufwand gross · **Empfehlung: Später**
-
----
-
-## B. Zur Wahl: Kleine Entscheide ohne App-Code
-
-**D1 · Branch-Schutz einschalten**
-Solange das Repo öffentlich ist, kostenlos: GitHub lässt dann nur mergen, wenn die Prüfung grün ist. Ich schreibe dir die Klicks auf.
-**Empfehlung: Ja**
-
-**D2 · Vornamen im öffentlichen Repo**
-«Yannic», «Paloma» und die Kürzel stehen im Code (`model.js`), die zwei Konto-IDs in `firestore.rules`. Beides ist nicht geheim (ohne Passwort nutzlos), aber öffentlich lesbar.
-**Empfehlung: Belassen**, ausser es stört dich.
-
-**D3 · Englisches Wissen weiter pflegen?**
-Falls Paloma die App auf Deutsch nutzt, reicht es, nur die Oberfläche zweisprachig zu halten.
-**Empfehlung: Kurz bei Paloma nachfragen**
-
-**D4 · Design-Wahl System · Hell · Dunkel**
-Heute folgt die App immer dem Handy.
-**Empfehlung: Nein**, solange es dich nicht stört.
-
-**D5 · Test-APK mit festem Schlüssel**
-Heute muss «Barista Test» vor jeder neuen Test-APK deinstalliert werden.
-**Empfehlung: Nur wenn es nervt**
-
----
+- **D1 · Branch-Schutz:** Yannic schaltet ihn auf GitHub ein (Anleitung kommt im Chat). Gilt, solange das Repo öffentlich ist.
+- **D2:** Vornamen und Konto-IDs bleiben im Repo. Erledigt.
+- **D3:** Wissen bleibt zweisprachig. Jede Textänderung immer in Deutsch **und** Englisch.
 
 ## C. Deine Tests am Handy
 
@@ -103,6 +52,8 @@ Ohne diese Punkte kann ich einiges nicht beurteilen. Reihenfolge = Wichtigkeit.
 ---
 
 ## D. Geparkt (kommt später von selbst wieder)
+
+- **F1 Bluetooth-Waage:** warten, bis eine unterstützbare Waage da ist (z. B. Decent, Bookoo, Acaia, Felicita; die Mahlkönig-Waage geht nicht, sie läuft über WLAN und Cloud). Dann als Einstellung unter Mehr → Geräte, eigener `[BRIEF]`.
 
 - **Feldweiser Sync-Abgleich** (N3): erst nach T1. Heute gewinnt bei gleichzeitiger Änderung derselben Bohne die neuere ganz.
 - **Grosse Schrift kompakter** (U2): erst nach T8.

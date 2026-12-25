@@ -2,6 +2,15 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-25 (Optimierung)
+Entscheid Yannic nach `docs/optimierung-2026-12-25.md` und dem neuen `docs/backlog.md`: alles nach Empfehlung, mit diesen Abweichungen.
+- **Bauen:** O1 bis O8 (O5 nach den schnellen Fixes). Reihenfolge im Backlog.
+- **D4 neu gewählt:** In der App selbst wählen, ob sie hell oder dunkel ist, unabhängig vom Handy (Auswahl «Wie Handy · Hell · Dunkel», Standard «Wie Handy»). Ersetzt die Empfehlung «Nein».
+- **D3:** Wissen bleibt auf Englisch gepflegt («unbedingt»). Jede Textänderung in `knowledge/de.js` auch in `en.js`.
+- **D1:** Branch-Schutz einschalten, solange das Repo öffentlich ist. **D2:** Vornamen und Konto-IDs bleiben im Repo.
+- **F1 Bluetooth-Waage: warten.** Keine passende Waage vorhanden; die Mahlkönig-Waage läuft über WLAN und die Hersteller-Cloud, nicht über Bluetooth. Gebaut wird erst, wenn eine unterstützbare Waage (z. B. Decent, Bookoo, Acaia, Felicita) da ist; dann als Einstellung unter Mehr → Geräte. Nicht vorab blind einbauen, weil es sich ohne Waage nicht testen lässt.
+- **Nicht:** F2 Widget («brauche ich nicht»), D5 Test-APK mit festem Schlüssel (Test-App wird nicht benutzt).
+
 ## 2026-12-25 (Schnelleingabe und Diagramme)
 Entscheid Yannic nach `docs/audit-2026-12-verbrauch.md`: A1 und B1 bis B4 bauen. A2 (Packung nachwiegen) **nicht**, weil die Packung selbst auch Gewicht hat.
 - **«Nur 18 g»** neben «Bezug speichern» und auf der Bohnen-Seite: speichert sofort einen Bezug mit `quick: true`, nur mit Bohne, Packung, Dosis, Getränk, Person und Zeit. 5 s «Rückgängig». Im Bezug gilt die Dosis aus dem Formular, auf der Bohnen-Seite die aus dem Standardrezept.
