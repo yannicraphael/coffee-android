@@ -23,7 +23,7 @@ export async function initNative({ onBack, onPause = () => {} }) {
   };
 }
 
-// Bildschirm anlassen, solange der Bezug-Tab offen ist (Hände sind nass oder voll).
+// Bildschirm anlassen oder freigeben (Hände sind nass oder voll). Wie lange, steuert awake.js.
 export async function keepScreenAwake(on) {
   if (!isNative) return;
   try {

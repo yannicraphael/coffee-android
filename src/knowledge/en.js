@@ -360,9 +360,9 @@ export const knowledgeEn = {
         ['ul', [
           'Smell first, then a small sip, then pay attention to the aftertaste',
           'Always the same cup and the same amount',
-          'Write it down: a score from 1 to 10 and matching tags',
+          'Write it down: a score from 1 to 10 and the slider from sour to bitter',
         ]],
-        ['device', 'The app checks whether score and tags fit together, for example when you choose "sour" and give a high score. It is only a reminder and does not stop you.'],
+        ['device', 'The app checks whether score and slider fit together, for example when the slider is on "Sour" and you give a high score. It is only a reminder and does not stop you.'],
         ['tip', 'The SCA "Coffee Taster’s Flavor Wheel" helps you find words: from the center (for example fruity) to the outer rim (blueberry, lemon).'],
       ],
     },
@@ -391,7 +391,7 @@ export const knowledgeEn = {
         ['h', 'The workflow in the app'],
         ['ul', [
           'Note grind size and dose, weigh, time the shot',
-          'Taste, enter score and tags',
+          'Taste, enter score and the sour–bitter slider',
           'Read the hint, change exactly one thing',
           'Repeat until the score is right, then that setting stays saved',
         ]],
