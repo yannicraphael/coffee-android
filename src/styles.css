@@ -440,6 +440,8 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
 
 /* Listen */
 .day-group { display: flex; flex-direction: column; gap: var(--sp-2); }
+.history-more { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; text-align: center; }
+.history-more p { margin: 0; color: var(--muted); font-size: var(--fs-meta); }
 .day-title { font-size: var(--fs-label); font-weight: 700; color: var(--muted); }
 .shot-list, .bean-list, .best-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
 .shot-row, .bean-card {

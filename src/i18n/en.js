@@ -52,7 +52,7 @@ export default {
   'history.empty.text': 'Every saved shot shows up here with its settings, rating and taste.',
   'history.firstShot': 'Log your first shot',
   'history.deletedBean': 'Deleted bean', 'history.grindN': 'Grind {n}', 'history.dayN': 'Day {n}',
-  'history.shot': 'Shot',
+  'history.shot': 'Shot', 'history.older': 'Show older', 'history.shownUntil': 'Shown back to {date}',
   'detail.when': 'When', 'detail.bean': 'Bean', 'detail.sinceRoast': 'Days since roast', 'detail.drink': 'Drink',
   'detail.grinder': 'Grinder', 'detail.machine': 'Machine', 'detail.doseYield': 'Dose → yield', 'detail.time': 'Time',
   'detail.rating': 'Rating', 'detail.taste': 'Taste', 'detail.note': 'Note', 'detail.grindN': 'grind {n}', 'detail.tempN': 'temperature {t}',
