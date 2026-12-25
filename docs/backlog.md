@@ -10,8 +10,7 @@ Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrich
 
 1. ~~**O1 · Scrollen verstellt keine Werte mehr**~~ · erledigt (Plus/Minus zählen beim Loslassen, `components/press.js`).
 2. ~~**O3 + O2 + O7 · Hinweise, Bildschirm, Wissen**~~ · erledigt (`prefs.freshOff`, `platform/awake.js`, Wissen Deutsch und Englisch).
-3. **O4 · Verlauf in Etappen** · `[FIX]`
-   Zuerst 30 Tage, darunter «Ältere anzeigen».
+3. ~~**O4 · Verlauf in Etappen**~~ · erledigt (`data/historyPages.js`: 30 Tage, mindestens 20 Bezüge pro Etappe).
 4. **O6 · Fenster nach unten wegziehen** · `[FIX]`
    Griff und Titel ziehen schliesst das Fenster, mit kurzer Bewegung.
 5. **D4 · Hell oder dunkel in der App wählen** · `[FIX]`

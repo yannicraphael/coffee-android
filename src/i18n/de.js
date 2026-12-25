@@ -52,7 +52,7 @@ export default {
   'history.empty.text': 'Jeder gespeicherte Bezug erscheint hier mit Einstellungen, Bewertung und Geschmack.',
   'history.firstShot': 'Ersten Bezug erfassen',
   'history.deletedBean': 'Gelöschte Bohne', 'history.grindN': 'Stufe {n}', 'history.dayN': 'Tag {n}',
-  'history.shot': 'Bezug',
+  'history.shot': 'Bezug', 'history.older': 'Ältere anzeigen', 'history.shownUntil': 'Angezeigt bis {date}',
   'detail.when': 'Zeitpunkt', 'detail.bean': 'Bohne', 'detail.sinceRoast': 'Tage seit Röstung', 'detail.drink': 'Getränk',
   'detail.grinder': 'Mühle', 'detail.machine': 'Maschine', 'detail.doseYield': 'Dosis → Ertrag', 'detail.time': 'Zeit',
   'detail.rating': 'Bewertung', 'detail.taste': 'Geschmack', 'detail.note': 'Notiz', 'detail.grindN': 'Stufe {n}', 'detail.tempN': 'Temperatur {t}',
