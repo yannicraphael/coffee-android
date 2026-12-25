@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="barista_bg">#F4ECE3</color>
+    <color name="barista_light">#F4ECE3</color>
+    <color name="barista_dark">#161210</color>
+    <color name="barista_bg">@color/barista_light</color>
 </resources>

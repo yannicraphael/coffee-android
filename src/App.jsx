@@ -1,6 +1,7 @@
 // Grundgerüst: Kopfzeile, Bildschirme und Tab-Leiste unten (Daumenzone).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { closeTopLayer } from './platform/backStack.js';
+import { applyTheme } from './platform/theme.js';
 import { createAwake } from './platform/awake.js';
 import { initNative, keepScreenAwake } from './platform/native.js';
 import { haptic, setHapticsEnabled } from './platform/haptics.js';
@@ -35,6 +36,9 @@ const TABS = [
 export default function App() {
   const { data, loadError, recover, persistent, actions, snapshots, prefs, updatePrefs, lang, setLang, me, setMe } = useBarista();
   const sync = useSync({ data, prefs: loadError ? null : prefs, updatePrefs, applyRemote: actions.applyRemote });
+  // Hell oder dunkel, sobald die Einstellungen geladen sind (gilt auch für Anmeldung und Fehler-Bildschirm).
+  const theme = prefs ? prefs.theme || 'system' : null;
+  useEffect(() => (theme ? applyTheme(theme) : undefined), [theme]);
   // «Alles löschen» und Backup einlesen ersetzen alle Daten: danach den Sync neu aufsetzen,
   // damit alles aus der Cloud zurückkommt (siehe sync/syncState.js).
   const allActions = {

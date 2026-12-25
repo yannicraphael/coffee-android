@@ -93,6 +93,7 @@ export default {
   'chart.flat': 'Trend: hardly any change.', 'chart.needTrend': 'Trend: needs at least 4 good shots (score 7+) over at least 6 days of resting.', 'chart.tip': 'Day {x}: grind {y}, rating {r}',
   'more.persistWarn': 'Saving is limited here. Your entries will be lost when you close this. Make a backup first.',
   'more.language': 'Language',
+  'more.theme': 'Light or dark', 'more.theme.system': 'Like phone', 'more.theme.light': 'Light', 'more.theme.dark': 'Dark',
   'more.haptics': 'Vibration', 'more.hapticsHint': 'A short buzz when saving, on “Undo” and when plus/minus hits the limit. Applies to this phone only.',
   'more.hapticsOn': 'On', 'more.hapticsOff': 'Off',
   'more.devices': 'Gear', 'more.devicesHint': 'New shots are linked to the active gear. Older shots keep their gear, even after a switch.',
