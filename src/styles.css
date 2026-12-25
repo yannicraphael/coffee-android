@@ -522,7 +522,7 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
 /* Bottom Sheet */
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 40;
-  background: rgb(10 6 4 / 0.5);
+  background: rgb(10 6 4 / calc(0.5 * var(--dim, 1))); /* --dim: Sheet.jsx beim Wegziehen */
   display: flex; align-items: flex-end; justify-content: center;
   animation: fade 0.15s ease;
 }
@@ -539,6 +539,7 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
   animation: rise 0.2s ease;
   outline: none;
 }
+.sheet-drag { flex: none; touch-action: none; user-select: none; -webkit-user-select: none; }
 .sheet-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
   padding-block: var(--sp-3) var(--sp-1);
