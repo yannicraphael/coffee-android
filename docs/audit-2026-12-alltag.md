@@ -1,12 +1,13 @@
 # Alltags-Audit 2026-12-27
 
-Frage: Wie wäre die App für mich im Alltag? Dazu: Americano fehlt, und die Bewertung kritisch hinterfragen.
+Frage: Wie wäre die App im Alltag? Dazu: Americano fehlt, Bewertung und Bestehendes kritisch hinterfragen, ohne überall Hinweistexte.
 
-**Kurz:** Der Alltag ist schnell. Ein Espresso mit gleichen Einstellungen braucht 2 Eingaben, das Bewerten 4 Tipps. Es gibt drei echte Lücken:
+**Kurz:** Das Erfassen ist schnell und soll so bleiben. Ein Espresso wie gestern braucht 2 Eingaben, das Bewerten 4 Tipps. Ändern würde ich vier Dinge:
 
-1. Der Americano fehlt.
-2. Die App lernt aus Lungo- und Ristretto-Bezügen falsche Werte für den Espresso (Fehler, geprüft).
-3. Die Bewertung kennt zwei häufige Fehler nicht: «sauer und bitter zugleich» und «dünn».
+1. **Fehler:** Die App lernt ohne Rücksicht aufs Getränk.
+2. **Americano** als Getränk, sonst nichts Neues.
+3. **Note:** 5 Wörter statt 1 bis 10.
+4. **Weniger Text:** sieben Stellen kürzen oder streichen.
 
 Entwurfsbilder (Heute links, Neu rechts) liegen in den Projektdateien unter `ux-umbau/alltag/`.
 
@@ -14,113 +15,88 @@ Entwurfsbilder (Heute links, Neu rechts) liegen in den Projektdateien unter `ux-
 
 ## So habe ich geprüft
 
-Ich habe die App im Browser in der Breite deines S25 (412 px) gestartet, ohne Beispieldaten, wie beim ersten echten Gebrauch, und den Morgen durchgespielt.
+Ich habe die App im Browser in der Breite deines S25 (412 px) gestartet, einmal leer wie beim ersten echten Gebrauch und einmal mit Beispieldaten.
 
 - Erster Start bis zum leeren Bezug: **3 Tipps**
 - Bohne anlegen (Name, Rösterei, Röstdatum): **5 Tipps, 3 Eingaben**
 - Espresso, Einstellungen wie gestern: Ertrag eintippen, Speichern = **2**
-- Nach dem Probieren bewerten: «Bewerten», Regler, Note, Speichern = **4 Tipps**
-- Getränk wechseln: ✎ und Chip = **2 Tipps**. Die App merkt es sich pro Person.
+- Bewerten: «Bewerten», Regler, Note, Speichern = **4 Tipps**
+- Getränk wechseln: ✎ und Chip = **2 Tipps**, die App merkt es sich pro Person
 
-Das ist gut. Im Alltag wird dich das Erfassen nicht bremsen. Die Lücken liegen beim Inhalt.
-
----
-
-## A. Americano
-
-**A1 · Americano als Getränk** (Bild E1, E2)
-
-Deine Barista Touch hat laut Sage-Anleitung einen Americano: Zuerst kommt heisses Wasser, danach der Espresso. Es gibt drei Grössen: 180, 240 und 360 ml.
-
-Vorschlag:
-- Neuer Chip «Americano» im Fenster «Getränk und Zubereitung»
-- Darunter Wasser: Klein 180 · Mittel 240 · Gross 360 ml. Wird gespeichert wie die Milchmenge.
-- Das Zielfenster für den Ertrag bleibt dein Espresso-Rezept, denn der Espresso darin ist derselbe Bezug.
-- Für Startvorschlag und Tendenzen zählt der Americano wie ein Espresso (siehe B1).
-- In «Zahlen» und im CSV erscheint er als eigenes Getränk.
-- Kurzer Abschnitt im Wissen, auf Deutsch und Englisch.
-
-**A2 · Ertrag beim Americano** (Bild E2)
-
-Das Wasser läuft zuerst in die Tasse. Wer einfach wiegt, wiegt also Wasser mit, und die App meldet dann «Ertrag zu hoch».
-
-Vorschlag:
-- Der Hinweis unter dem Ertrag lautet beim Americano: «Waage auf 0, sobald das Wasser fertig ist».
-- Ein Knopf «Heute nicht gewogen»: Dann fragt die App nicht nach dem Ertrag, und der Hinweis für den nächsten Bezug kommt nur aus dem Geschmack, nicht aus dem Fluss.
+**Das bleibt so:** Ablauf Vorher/Nachher, Ertrag als Messwert, zuerst speichern und später bewerten, Verlauf, Plus/Minus. Hier sehe ich nichts, was im Alltag stört.
 
 ---
 
-## B. Bewertung, kritisch
-
-**B1 · Die App lernt ohne Rücksicht aufs Getränk** (Fehler)
+## 1 · Fehler: Lernen nach Getränk
 
 Startvorschlag, «Als Start verwenden», der beste Bezug und die Tendenzen einer Bohne nehmen den besten Bezug, egal welches Getränk.
 
-Geprüft mit dieser Bohne: ein Espresso mit 7/10 (25 s, 40 g) und ein Lungo mit 9/10 (38 s, 62 g). Für den nächsten **Espresso** schlägt die App dann **38 s und 62 g** vor. Auch die Tendenz «braucht längere Zeit» kann allein von Lungos kommen.
+Nachgestellt: Ein Espresso mit 7/10 (25 s, 40 g) und ein Lungo mit 9/10 (38 s, 62 g) von derselben Bohne. Für den nächsten **Espresso** schlägt die App dann **38 s und 62 g** vor.
 
 Lösung: Die App lernt nur aus Bezügen derselben Gruppe.
 - Espresso-Gruppe: Espresso, Americano, Flat White, Cappuccino, Cortado, Latte (alle mit dem gleichen Espresso)
 - Ristretto und Lungo: je eine eigene Gruppe
 
-Das ist klein und sollte zuerst kommen, bevor echte Daten entstehen.
+Klein, und am besten bevor echte Daten entstehen.
 
-**B2 · Der Regler hat nur eine Richtung** (Bild E3)
+## 2 · Americano (Bild E1)
 
-«Sauer bis bitter» deckt den häufigsten Fall ab. Zwei Fehler, die man oft schmeckt, passen aber nicht hinein:
+Ihr giesst das Wasser mit dem Kocher auf, mal vorher, mal nachher. Die App muss davon nichts wissen.
 
-- **Sauer und bitter zugleich.** Das Wasser fliesst ungleichmässig durch den Puck (Fachwort: Channeling, Kanalbildung). Die Hilfe ist dann WDT oder Leveler, nicht der Mahlgrad. Genau diese zwei Werkzeuge wechselst du. Heute kann die App also nie zeigen, ob WDT bei dir etwas bringt.
-- **Dünn, wässrig oder schwer, dumpf.** Das ist die Stärke, nicht die Extraktion. Heute landet das als «ausgewogen, aber 4/10», und die App fragt nach, ob etwas nicht stimmt.
+- Neuer Chip «Americano» im Fenster «Getränk und Zubereitung»
+- Keine Wassermenge, kein Hinweis. Du wiegst den Espresso, wie du es gewohnt bist.
+- Er zählt wie ein Espresso: gleiches Zielfenster, gleiche Gruppe beim Lernen (siehe 1)
+- In «Zahlen» und im CSV erscheint er als eigenes Getränk. Deutsch und Englisch.
 
-Vorschlag: eine optionale Zeile «Ausserdem?» mit drei Chips. Jeder Chip gibt einen eigenen Hinweis für den nächsten Bezug:
-- Sauer und bitter zugleich: zuerst den Puck verbessern (WDT oder Leveler), den Rest gleich lassen
-- Dünn: Zeit kürzer, also weniger Ertrag
-- Schwer: Zeit länger, also mehr Ertrag
+## 3 · Bewertung (Bild E2)
 
-Mit diesen Chips wird die Nachfrage «ausgewogen, aber tiefe Note» meist unnötig.
+### Macht 1 bis 10 Sinn?
 
-**B3 · Note 1 bis 10: feiner, als die App sie nutzt** (Bild E3)
+Ehrlich: eher nicht. Die App braucht die Note nur für zwei Dinge: «gut oder nicht» (heute ab 7) und «welcher Bezug war der beste». Die Stufen dazwischen nutzt sie nicht. Und am Morgen ist eine 5 oder 6 eher Zufall, eine 8 von Paloma heisst nicht dasselbe wie deine 8.
 
-Die App braucht die Note nur für zwei Dinge: «ab 7 ist gut» und «welcher Bezug ist der beste». Ob du am Morgen 5 oder 6 gibst, ist eher Zufall. Und bei zwei Personen heisst eine 8 von Paloma nicht dasselbe wie deine 8.
+Die Möglichkeiten:
 
-Vorschlag: Die Skala 1 bis 10 bleibt (dein Entscheid), aber mit Ankern:
-- Unter der Leiste: «1–3 weg damit · 4–6 trinkbar · 7–8 gut · 9–10 top»
-- Beim Titel: «7 = würde ich wieder so machen»
+- **1 bis 10 (heute):** fein, aber die Feinheit ist nur Rauschen. Bräuchte Anker-Texte, damit ihr gleich bewertet. Die willst du nicht.
+- **5 Wörter: Schlecht · Geht so · Gut · Sehr gut · Top** (Empfehlung): Das Wort ist selbst der Anker, darum ist kein Hinweistext nötig. Ein Tipp. Reicht für «bester Bezug» und die Rangliste der Bohnen. «Gut» und besser zählt als gut.
+- **3 Stufen (Daumen):** zu grob. Die besten Bezüge einer Bohne lassen sich so nicht mehr unterscheiden.
+- **«Besser oder schlechter als der letzte»:** zuverlässig beim Einstellen, aber ohne festen Wert. Bohnen lassen sich so nicht vergleichen, und du musst dich an gestern erinnern.
+- **Mehrere Kategorien** (Süsse, Körper, Säure einzeln, wie bei Profis): zu viel für den Morgen.
 
-So bewertet ihr beide gleicher, und die bisherigen Noten bleiben vergleichbar. Die Alternative wären 5 Stufen. Davon rate ich ab, weil das eine Umrechnung der Daten braucht und kaum Zeit spart.
+Jetzt ist der richtige Zeitpunkt: Du hast noch keine echten Bezüge. Die Umstellung kostet also nichts. Ältere Noten (nur Beispieldaten) rechnet die App um: 1–3 = Schlecht, 4–5 = Geht so, 6–7 = Gut, 8–9 = Sehr gut, 10 = Top.
 
-**B4 · Bewerten-Text passt nicht zu Milchgetränken**
+### Der Regler sauer bis bitter
 
-Der Hinweis lautet immer «Probier den Espresso erst, wenn er 20 bis 30 Sekunden abgekühlt ist». Paloma trinkt aber Flat White, und im Americano ist es auch kein reiner Espresso mehr. Vorschlag: «Bei Milch oder Wasser: Wie schmeckt der Kaffee darin?» In Milch schmeckt man «sauer» schwerer. Darum lieber den Regler setzen als nur die Note.
+Der Regler bleibt. Er ist das, womit die App den nächsten Bezug vorschlägt, und fünf Stufen sind richtig.
 
-**B5 · Aufräumen in der Prüfung**
+Eine Lücke lohnt sich: **«Sauer und bitter zugleich»** als ein zusätzlicher Chip. Das passiert, wenn das Wasser ungleichmässig durch den Puck fliesst (Fachwort: Channeling). Dann helfen WDT oder Leveler, nicht der Mahlgrad. Genau diese zwei wechselst du. Ohne diesen Chip kann die App nie zeigen, ob WDT bei dir etwas bringt.
 
-Das Bewerten-Fenster sucht noch nach Prüfungen aus der Zeit der Tags («highNeg», «lowPos», «balanceTag»), die es nicht mehr gibt. Die Nachfrage «ausgewogen, aber tiefe Note» kommt nur im Formular, nicht im Bewerten-Fenster. Beides kommt mit B2 in Ordnung.
+«Dünn» oder «schwer» lasse ich weg. Bei deinem festen Rezept zeigt sich das in der Note.
 
 ---
 
-## C. Sonst im Alltag
+## 4 · Weniger Text (Bild E3)
 
-**C1 · Für wen ist der Kaffee?**
+Ich bin alle Bildschirme durchgegangen. Diese Texte erklären etwas, das man nach dem ersten Mal weiss:
 
-Wenn du Paloma einen Flat White machst, wird er als deiner gespeichert. Deine Vorlage ist dann beim nächsten Mal ein Flat White, und ihre Note mischt sich in deine.
+1. **Bewerten:** Einleitung «Probier den Espresso erst…» weg. Sie erscheint heute bei den ersten 5 Bewertungen und passt nicht zu Flat White oder Americano.
+2. **Bewerten:** Drei Wege zur selben Erklärung («Warum? →» beim Regler, «Warum?» im Hinweis, «Mehr dazu →»). Nur «Warum?» im Hinweis bleibt.
+3. **Bezug:** «Standard» unter der Temperatur weg. Die Zahl 0 sagt dasselbe, ebenso «Hoch 1» bei +1.
+4. **Bezug:** «Fluss 1.5 g/s» weg. Bei fester Zeit sagt der Fluss dasselbe wie der Ertrag. Ratio und Zielfenster bleiben.
+5. **Getränk-Fenster:** Satz «Dosierung und Zubereitung merkt sich dieses Handy…» weg.
+6. **Bohnen-Seite, Diagramm:** vier Zeilen Erklärung und «Faustregel» werden zu einer Zeile: «Kleiner = feiner · grösserer Punkt = bessere Note». Die Faustregel steht im Wissen.
+7. **Mehr:** Erklärung bei «Vibration» weg. Der Text bei «Konto» wird ein kurzer Satz.
 
-Vorschlag: im Getränk-Fenster «Für: Ich · Paloma», das nur für diesen Bezug gilt. Das lohnt sich nur, wenn das bei euch oft vorkommt.
+Das bleibt, weil es im Moment hilft: «⚖ noch nicht gewogen», «Ziel für Espresso: 36–45 g», die Hinweis-Zeile oben im Bezug und «Warum?» bei Hinweisen.
 
 ---
 
 ## Empfohlene Reihenfolge
 
-1. **B1** Lernen nach Getränk (Fehler, klein)
-2. **A1 + A2** Americano
-3. **B2 + B4 + B5** Bewerten mit «Ausserdem?»
-4. **B3** Anker für die Note
+1. Fehler beim Lernen (1)
+2. Americano (2)
+3. Bewertung mit 5 Wörtern und «Sauer und bitter zugleich» (3)
+4. Weniger Text (4)
 
-## Deine Entscheide
+Alles zusammen passt in einen PR, getrennt ist es leichter zu prüfen. Das entscheidest du.
 
-- **E-D1:** Nur «Americano» oder zusätzlich «Long Black»? Empfehlung: nur Americano. An deiner Maschine sind beide gleich (Wasser zuerst).
-- **E-D2:** C1 «Für Paloma» bauen? Empfehlung: erst, wenn es im Alltag stört.
-- **E-D3:** Note mit Ankern (Empfehlung) oder 5 Stufen?
-
-Hinweis: Du hast noch keine echten Bezüge erfasst. Die Hinweise aus B2 sind Faustregeln. Ob sie bei dir passen, zeigen erst ein paar Wochen Gebrauch.
-
-Quellen: Sage, Bedienungsanleitung Barista Touch SES880 (Americano 180/240/360 ml, Wasser zuerst); kaffeemacher.ch, Espresso-Verkostungsprotokoll (Stärke getrennt von sauer und bitter).
+Quellen: kaffeemacher.ch, Espresso-Verkostungsprotokoll.
