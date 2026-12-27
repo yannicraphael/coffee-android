@@ -144,11 +144,17 @@ export function flowStatus(dose, out, recipe, drink = 'espresso') {
   return 'ok';
 }
 
-export function dialInAdvice({ balance = null, channel = false, dose, out, recipe, drink = 'espresso', temperature = 0, tempRange = null }) {
+export function dialInAdvice({ balance = null, channel = false, dose, out, recipe, drink = 'espresso', temperature = 0, tempRange = null, yieldOnly = false }) {
   // Sauer und bitter zugleich: ungleichmässiger Fluss (Kanalbildung). Der Puck ist das Problem, nicht der Mahlgrad.
   if (channel) return [{ key: 'advice.channel' }];
-  if (balance === null || balance === undefined) return [];
   const flow = flowStatus(dose, out, recipe, drink);
+  // Milchgetränk ohne pur probierten Espresso: kein Geschmack, nur der Ertrag zählt.
+  if (yieldOnly && (balance === null || balance === undefined)) {
+    if (flow === 'high') return [{ key: 'advice.yieldHigh', action: { time: -2 } }];
+    if (flow === 'low') return [{ key: 'advice.yieldLow', action: { time: 2 } }];
+    return [];
+  }
+  if (balance === null || balance === undefined) return [];
   const canTemp = (d) => !tempRange || (d > 0 ? temperature < tempRange.max : temperature > tempRange.min);
   const steps = Math.abs(balance) >= 2 ? 2 : 1;
   const tip = (key, action, vars) => [{ key, ...(vars ? { vars } : {}), ...(action ? { action } : {}) }];

@@ -6,7 +6,7 @@
 import { drinkGroup, LEVERS, changedLevers } from './coffee.js';
 import { filterShots } from './beanStats.js';
 import { fullShots } from './quick.js';
-import { GOOD_RATING } from './profile.js';
+import { GOOD_RATING, preferReliable } from './profile.js';
 
 export const MIN = { path: 3, zone: 5, worked: 3, age: 10, agePacks: 2, ageBin: 2, pair: 2, drink: 2 };
 export const PATH_MAX = 12; // so viele Bezüge zeigt der Einstellweg höchstens (die neuesten)
@@ -35,8 +35,8 @@ export function changeKey(change, { finerIsLower = true } = {}) {
 // 8 · Einstellweg der Packung: bewertete Bezüge der Espresso-Gruppe in Reihenfolge, mit der Änderung zum vorigen.
 export function packPath(shots, { beanId, batchId = undefined, person = 'all', finerIsLower = true } = {}) {
   const batch = batchId === undefined ? latestBatch(shots, beanId) : batchId;
-  const list = fullShots(filterShots(shots, { person, bean: beanId }))
-    .filter((s) => rated(s) && (batch == null || s.batchId === batch) && drinkGroup(s.drink) === 'espresso')
+  const list = preferReliable(fullShots(filterShots(shots, { person, bean: beanId }))
+    .filter((s) => rated(s) && (batch == null || s.batchId === batch) && drinkGroup(s.drink) === 'espresso'), MIN.path)
     .sort(byTime)
     .slice(-PATH_MAX);
   if (list.length < MIN.path) return null;
@@ -51,8 +51,8 @@ export function packPath(shots, { beanId, batchId = undefined, person = 'all', f
 
 // 9 · Wo deine guten Bezüge liegen: Zeit gegen Ertrag für eine Bohne (Espresso-Gruppe). zone = Bereich der guten Bezüge.
 export function goodZone(shots, { beanId, person = 'all' } = {}) {
-  const pts = fullShots(filterShots(shots, { person, bean: beanId }))
-    .filter((s) => rated(s) && s.time != null && s.yield != null && drinkGroup(s.drink) === 'espresso')
+  const pts = preferReliable(fullShots(filterShots(shots, { person, bean: beanId }))
+    .filter((s) => rated(s) && s.time != null && s.yield != null && drinkGroup(s.drink) === 'espresso'), MIN.zone)
     .map((s) => ({ id: s.id, time: Number(s.time), out: Number(s.yield), rating: s.rating, balance: s.balance ?? null, channel: Boolean(s.channel) }));
   if (pts.length < MIN.zone) return null;
   const good = pts.filter((p) => p.rating >= GOOD_RATING && !p.channel);
@@ -69,7 +69,7 @@ export function goodZone(shots, { beanId, person = 'all' } = {}) {
 // höchstens 3 Tage auseinander, bei denen genau ein Hebel geändert wurde. Gezählt wird, ob die Note danach
 // besser, gleich oder schlechter war. Eine Zeile erscheint ab 3 Fällen.
 export function whatWorked(shots, { person = 'all', bean = 'all', finerIsLower = true } = {}) {
-  const list = fullShots(filterShots(shots, { person, bean })).filter(rated).sort(byTime);
+  const list = preferReliable(fullShots(filterShots(shots, { person, bean })).filter(rated), 2 * MIN.worked).sort(byTime);
   const last = new Map();
   const rows = new Map();
   for (const s of list) {

@@ -601,4 +601,6 @@ export default {
   'pair.title': 'Ihr zwei im Vergleich',
   'drinks.title': 'Note pro Getränk',
   'bean.toAnalysis': 'Einstellweg und was gewirkt hat',
+  'rate.pure': 'Espresso pur probiert',
+  'rate.howGoodDrink': 'Wie gut war der {drink}?',
 };
