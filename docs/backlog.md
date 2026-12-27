@@ -64,6 +64,11 @@ Bericht: `docs/audit-2026-12-alltag.md`, Bilder in den Projektdateien unter `ux-
 12. ~~Bringt WDT etwas?~~ gestrichen (Leveler immer, WDT selten).
 13. **Zahlen aufräumen:** «Monate» in die Balken.
 14. **WDT und Leveler aus dem Formular** (entschieden 2026-12-27), alte Angaben bleiben.
+15. **Neue Mühle:** Mahlgrad-Lernen nur aus Bezügen der aktiven Mühle (vor dem Mühlenkauf).
+16. **Standardrezept:** «Startzeit» statt Zielzeit, Satz zum Zielfenster weg.
+17. **Wissen:** Kapitel nach Nutzen ordnen.
+
+Empfehlung: zuerst 1–7, 14–16 bauen, dann 2–3 Wochen benutzen, dann Daten-Audit für 8–11, 13, 17.
 
 ## D. Geparkt (kommt später von selbst wieder)
 

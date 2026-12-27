@@ -167,3 +167,36 @@ Entscheid 2026-12-27: Der Leveler ist jedes Mal dabei, WDT selten, und mit einer
 ## Empfehlung für Teil 2
 
 Zuerst **6 und 7**: Dort denkt die App im Alltag spürbar mit, jeden Morgen. Dann **8 und 9**, weil sie schon mit der ersten Packung etwas zeigen. **10 und 11** wirken erst nach Wochen und können später kommen. **13** gleich mit 10 und 11. **14** passt zu Nummer 3.
+
+---
+
+# Teil 3 · Restliche Bildschirme und Abschluss
+
+Geprüft: Bohnen-Liste, Bohne anlegen, Verlauf und Detail, Wissen, Mehr (alle Bereiche offen).
+
+## 15 · Neue Mühle: Die App würde falsch lernen (wichtig)
+
+Du hast eine neue Mühle erwähnt. Heute vergleicht die App Mahlgrade über alle Mühlen hinweg: Startvorschlag, bester Bezug, ähnliche Bohne, Tendenzen, Alterungskurve, Wiederholbarkeit und die Prüfung «grosser Sprung beim Mahlgrad». Nach einem Wechsel würde sie dir also Stufen der Smart Grinder Pro für die neue Mühle vorschlagen, und deren Skala ist eine ganz andere.
+
+Lösung: Alles, was mit dem Mahlgrad rechnet, nimmt nur Bezüge der aktiven Mühle. Zeit, Temperatur und Ertrag gelten weiter über alle Mühlen. Für die ersten Bezüge mit der neuen Mühle kommt der Startvorschlag dann aus der Faustregel nach Röstgrad, ohne Mahlgrad. Das sollte vor dem Mühlenkauf gebaut sein.
+
+## 16 · Standardrezept: Zielzeit ohne Wirkung
+
+Unter Mehr → Standardrezept stehen «Zielzeit» und «Zielfenster Zeit: 21–29 s. Für die Zeit-Hinweise». Diese Hinweise gibt es nicht mehr, seit die Zeit dein Hebel ist (die Rechnung dafür wird nirgends mehr aufgerufen). Vorschlag: Das Feld heisst «Startzeit für neue Bohnen», der Satz zum Zielfenster fällt weg. Das passt zu Nummer 4.
+
+## 17 · Wissen: Reihenfolge nach Nutzen
+
+14 Kapitel, rund 70 Minuten Lesezeit. Die zwei, die du im Alltag brauchst, stehen weit unten: «Geschmack beschreiben» an 12. und «Fehlersuche und Dial-in» an 13. Stelle. «Druck, Vorinfusion und Profile» (7 Min.) betrifft deine Maschine kaum. Vorschlag: «So arbeitest du mit Barista», «Fehlersuche» und «Geschmack» nach oben, «Druck» und «Andere Zubereitungen» ans Ende. Kein Text wird gestrichen.
+
+## Was gut ist und so bleibt
+
+Bohnen-Liste (Zuletzt/Beste, Frische auf einen Blick), Verlauf mit Tagen und Personen, Bezug-Detail mit Vergleich, Bohne anlegen mit wenigen Pflichtfeldern, Sicherung und Export.
+
+## Ist das Audit abgeschlossen?
+
+Ja, für den Moment. Am Schreibtisch habe ich jetzt alle Bildschirme und die Rechenlogik dahinter geprüft. Was noch fehlt, lässt sich nur mit echten Daten finden: welche Hinweise im Alltag stimmen, welche nerven, wie gut die Startvorschläge wirklich sind. Davon gibt es heute keine.
+
+Empfehlung:
+1. Bauen: **1, 2, 3, 4, 5, 6, 7, 14, 15, 16** (Fehler, Alltag, weniger Text, Mühle)
+2. Zwei bis drei Wochen benutzen, beide Handys, mindestens zwei Packungen
+3. Dann ein kurzes Daten-Audit mit euren echten Bezügen. Danach entscheiden wir über **8 bis 11, 13 und 17**.
