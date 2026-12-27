@@ -1263,3 +1263,6 @@ details[open] > summary::after { transform: rotate(180deg); }
 .card.snap-list { margin-top: var(--sp-3); padding: 0 14px; gap: 0; }
 .snap-row { min-height: 60px; }
 .snap-row:last-child { border-bottom: 0; }
+
+/* «Für wen?» (2026-12-27): im Bezug sichtbar, damit man es nicht vergisst */
+.prep-who { color: var(--primary); font-weight: 700; }

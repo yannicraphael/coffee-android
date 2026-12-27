@@ -11,6 +11,7 @@ import { useState } from 'react';
 import Sheet from './Sheet.jsx';
 import { compareCandidates } from '../data/compare.js';
 import { formatRatio } from '../data/coffee.js';
+import { whoTag } from '../data/who.js';
 import { joinParts } from '../data/format.js';
 import { useI18n } from '../i18n/i18n.jsx';
 
@@ -21,14 +22,13 @@ export default function CompareSheet({ shot, data, onClose }) {
   const [picking, setPicking] = useState(false);
   const [sameOpen, setSameOpen] = useState(false);
   const other = list.find((s) => s.id === otherId) || null;
-  const who = (id) => data.people.find((p) => p.id === id);
   const date = (s) => dayText(t, locale, s.createdAt, { short: true });
   const tag = (s) => (s.id === best?.id ? t('cmp.best') : s.id === prev?.id ? t('cmp.prev') : null);
 
   const prep = (s) => ([s.wdt && t('prep.wdt'), s.leveler && t('prep.leveler')].filter(Boolean).join(', ') || '–');
   const milk = (s) => (s.milkType ? [t(`milk.${s.milkType}`), s.milkMl ? `${s.milkMl} ml` : null].filter(Boolean).join(', ') : '–');
   const rows = [
-    { key: 'by', label: t('detail.by'), get: (s) => who(s.authorId)?.initials || '–', show: data.people.length > 1 },
+    { key: 'by', label: t('detail.by'), get: (s) => whoTag(s, null, data.people)?.initials || '–', show: data.people.length > 1 },
     { key: 'days', label: t('detail.sinceRoast'), get: (s) => s.daysSinceRoast ?? '–' },
     { key: 'drink', label: t('detail.drink'), get: (s) => t(`drink.${s.drink}`) },
     { key: 'grind', label: t('change.grind'), get: (s) => s.grind ?? '–' },

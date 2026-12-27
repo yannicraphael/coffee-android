@@ -7,7 +7,6 @@ import { useI18n } from '../i18n/i18n.jsx';
 export default function QuickShotSheet({ shot, data, onClose, onDelete, onComplete }) {
   const { t } = useI18n();
   if (!shot) return null;
-  const who = data.people.find((p) => p.id === shot.authorId);
   return (
     <Sheet open title={t('quick.title')} onClose={onClose}
       footer={(
@@ -17,7 +16,7 @@ export default function QuickShotSheet({ shot, data, onClose, onDelete, onComple
         </>
       )}>
       <div className="shot-detail">
-        <ShotHead shot={shot} person={who}>
+        <ShotHead shot={shot} people={data.people}>
           <span className="line-title">{shot.dose} g · {data.beans.find((b) => b.id === shot.beanId)?.name || t('history.deletedBean')}</span>
         </ShotHead>
         <p className="muted small">{t('quick.hint')}</p>

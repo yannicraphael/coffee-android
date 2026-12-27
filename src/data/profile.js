@@ -4,6 +4,7 @@ import { currentBatch, daysSince, roastGroup, sameDrinkGroup, sameGrinder } from
 import { fullShots } from './quick.js';
 import { MILK_DRINKS } from './model.js';
 import { countryKey, fold } from './names.js';
+import { makerOf } from './who.js';
 
 // Note in fünf Wörtern (Schlecht · Geht so · Gut · Sehr gut · Top, Audit 2026-12-27 Nr. 3): ab «Gut» ist ein Bezug gut.
 export const GOOD_RATING = 3;
@@ -142,8 +143,8 @@ const settings = (s) => ({ grind: s.grind, temperature: s.temperature ?? 0, time
 // grind: Mühlen-Einstellung { min, max, step }, finerIsLower: kleinere Zahl = feiner (Smart Grinder Pro).
 export function suggestStart(bean, { beans, shots: allShots, recipe, me = null, grind = null, finerIsLower = true, at = Date.now(), drink = 'espresso', grinderId = null }) {
   const shots = learnPool(allShots, { drink, grinderId });
-  const mine = me ? shots.filter((s) => s.authorId === me) : shots;
-  const by = (shot) => (me && shot.authorId && shot.authorId !== me ? shot.authorId : null);
+  const mine = me ? shots.filter((s) => makerOf(s) === me) : shots;
+  const by = (shot) => (me && makerOf(shot) && makerOf(shot) !== me ? makerOf(shot) : null);
   const beanShots = shots.filter((s) => s.beanId === bean.id);
   const own = bestShot(mine.filter((s) => s.beanId === bean.id)) || bestShot(beanShots);
   const batch = currentBatch(bean);

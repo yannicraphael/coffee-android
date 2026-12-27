@@ -9,8 +9,8 @@ import { UNDO_MS } from '../data/pendingDelete.js';
 export function useQuickEntry({ data, actions, me }) {
   const { t } = useI18n();
   const toast = useToast();
-  return ({ bean, dose, drink }) => {
-    const entry = quickEntry({ bean, dose, drink, authorId: me });
+  return ({ bean, dose, drink, maker, drinker }) => {
+    const entry = quickEntry({ bean, dose, drink, authorId: me, maker, drinker });
     const left = stockAfter(bean, data.shots, entry);
     const id = actions.saveQuick(entry);
     haptic.success();

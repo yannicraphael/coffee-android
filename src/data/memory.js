@@ -11,6 +11,7 @@
 import { drinkGroup, isRated } from './coffee.js';
 import { fullShots } from './quick.js';
 import { GOOD_RATING } from './profile.js';
+import { makerOf } from './who.js';
 
 const LEVER_KEYS = ['grind', 'temperature', 'time'];
 const num = (v) => (v == null || v === '' ? null : Number(v));
@@ -32,7 +33,7 @@ export function packHistory(shots, shot) {
   return fullShots(shots || [])
     .filter((s) => s.id !== shot.id && isRated(s) && s.beanId === shot.beanId
       && (!shot.batchId || s.batchId === shot.batchId)
-      && (!shot.authorId || s.authorId === shot.authorId)
+      && (!makerOf(shot) || makerOf(s) === makerOf(shot))
       && drinkGroup(s.drink) === drinkGroup(shot.drink)
       && (!shot.grinderId || !s.grinderId || s.grinderId === shot.grinderId)
       && s.createdAt < at)

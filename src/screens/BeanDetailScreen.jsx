@@ -29,6 +29,7 @@ import { currentBatch, daysSince, drinkGroup, sameGrinder, freshness, parseDate,
 import { repeatability, suggestStart } from '../data/profile.js';
 import { filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
 import { joinParts } from '../data/format.js';
+import { drinkerOf } from '../data/who.js';
 import Chips from '../components/Chips.jsx';
 import { useQuickEntry } from '../components/useQuickEntry.js';
 import { REBUY, shopHref, stockLow } from '../data/extras.js';
@@ -54,7 +55,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const here = (extra) => ({ tab: 'beans', intent: { page: bean.id, person, scroll: window.scrollY, ...extra } });
 
   const own = useMemo(() => data.shots.filter((s) => s.beanId === bean.id), [data.shots, bean.id]);
-  const shots = filterShots(own, { person });
+  const shots = filterShots(own, { person, role: 'any' });
   const rated = shots.filter((s) => s.rating);
   // Mahlgrad-Kurve: nur Bezüge mit bekanntem Röstdatum (ohne Datum keine Tage seit Röstung).
   const charted = sameGrinder(rated, data.active.grinder).filter((s) => s.daysSinceRoast != null && drinkGroup(s.drink) === 'espresso');
@@ -77,7 +78,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   // «Nur Verbrauch» für diese Bohne: Standarddosis, Getränk wie dein letzter Kaffee mit ihr.
   const quick = useQuickEntry({ data, actions, me });
   const quickDose = data.recipe?.dose || 18;
-  const lastDrink = own.filter((s) => s.authorId === me).sort((a, b) => b.createdAt - a.createdAt)[0]?.drink || 'espresso';
+  const lastDrink = own.filter((s) => drinkerOf(s) === me).sort((a, b) => b.createdAt - a.createdAt)[0]?.drink || 'espresso';
   const startShot = () => goTo('shot', { useBean: bean.id });
   const ratedAll = own.filter((s) => s.rating);
   const avg = ratedAll.length ? Math.round((ratedAll.reduce((a, s) => a + s.rating, 0) / ratedAll.length) * 10) / 10 : null;

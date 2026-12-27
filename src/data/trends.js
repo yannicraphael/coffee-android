@@ -2,6 +2,7 @@
 // Tassen, Gramm und Kosten zählen auch «Nur Verbrauch»; Noten nur bewertete Bezüge.
 import { batchesOf, costPerShot, freshness, roastGroup } from './coffee.js';
 import { filterShots } from './beanStats.js';
+import { drinkerOf } from './who.js';
 import { GOOD_RATING } from './profile.js';
 
 const DAY = 86400000;
@@ -36,7 +37,7 @@ export function monthlySeries(shots, beans, { person = 'all', now = Date.now() }
   for (const s of list) {
     const m = months[monthIndex(s.createdAt) - first];
     if (!m) continue;
-    const part = m.parts[s.authorId] || (m.parts[s.authorId] = { count: 0, grams: 0, cost: 0 });
+    const part = m.parts[drinkerOf(s)] || (m.parts[drinkerOf(s)] = { count: 0, grams: 0, cost: 0 });
     const c = costOf(byId, s);
     for (const x of [m, part]) { x.count += 1; x.grams += Number(s.dose) || 0; x.cost += c || 0; }
     if (c != null) m.costed += 1;
@@ -53,7 +54,7 @@ export function cupsPerDay(shots, { person = 'all', now = Date.now() } = {}) {
   const days = Math.min(30, since);
   const recent = list.filter((s) => daysBetween(s.createdAt, now) < days);
   const parts = {};
-  for (const s of recent) parts[s.authorId] = (parts[s.authorId] || 0) + 1;
+  for (const s of recent) parts[drinkerOf(s)] = (parts[drinkerOf(s)] || 0) + 1;
   for (const k of Object.keys(parts)) parts[k] = round1(parts[k] / days);
   return { days, avg: round1(recent.length / days), parts };
 }
