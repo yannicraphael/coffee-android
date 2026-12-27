@@ -73,6 +73,14 @@ Bericht: `docs/audit-2026-12-alltag.md`, Bilder in den Projektdateien unter `ux-
 
 Entschieden 2026-12-27: Paket 1 (1–7, 14–16) gebaut. Jetzt 2–3 Wochen benutzen, dann Daten-Audit mit echten Bezügen für 8–11, 13, 17.
 
+## F. Audit Auswertung + «Für wen?» 2026-12-27 · Auswahl offen
+
+Bericht: docs/audit-auswertung-2026-12-27.md
+- **P1–P4 Für wen?** Feld *Für mich · Für Paloma · Von Paloma*, Trinker bewertet auf seinem Handy, Noten und Tassen zählen beim Trinker, Einstellen beim Macher.
+- **F1–F3 Fehler:** abgeschnittener «bester Bereich», abgeschnittene Monatszeile, «pro Tasse» ohne CHF.
+- **A1** Anteil «Sehr gut/Top» statt Schnitt-Wort · **A2** Röstalter pro Packung, ab erstem «Gut» · **A3** «Werden wir besser?» → «Bis es passt» · **A4** Röstgrad/Aufbereitung erst ab 3 Bohnen · **A5** «Wie schmeckt es?» streichen · **A6** Tassen/Franken ein Diagramm · **A7** Kachel «pro Tag» statt Ø Note.
+- Empfehlung: PR 1 = P1–P4, PR 2 = F + A. N3 (wer trinkt was) beim Daten-Audit.
+
 ## D. Geparkt (kommt später von selbst wieder)
 
 - **F1 Bluetooth-Waage:** warten, bis eine unterstützbare Waage da ist (z. B. Decent, Bookoo, Acaia, Felicita; die Mahlkönig-Waage geht nicht, sie läuft über WLAN und Cloud). Dann als Einstellung unter Mehr → Geräte, eigener `[BRIEF]`.

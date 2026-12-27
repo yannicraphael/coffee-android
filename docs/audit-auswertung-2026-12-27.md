@@ -1,0 +1,80 @@
+# Audit Auswertung und «Für wen?» (2026-12-27)
+
+Auftrag Yannic: Auswertungen kritisch prüfen (was fehlt, was macht wenig Sinn) und eine Möglichkeit, einen Kaffee **für Paloma** zu machen oder einen **von Paloma** zu bekommen.
+
+Geprüft mit Build von `main` nach PR 46, Testdaten über 5 Wochen (2 Personen, 3 Bohnen, 91 Tassen, 64 Noten), Handy-Grösse 390 px.
+Bilder: `/mnt/project-files/ux-umbau/auswertung-audit/` (Entwürfe sind echte App-Seiten, nur von Hand verändert).
+
+Kurz: Die Auswertung hat ein Grundproblem. Die App kennt pro Bezug nur **eine** Person (`authorId`, wer ihn erfasst hat). Sie nimmt an, dass diese Person ihn gemacht, getrunken und bewertet hat. Sobald ihr füreinander Kaffee macht, landen Palomas Noten und Tassen bei Yannic. Darum gehört «Für wen?» zuerst gebaut, sonst rechnen alle Personen-Auswertungen falsch.
+
+---
+
+## Teil P · Für wen? (dein Wunsch)
+
+**P1 · Feld «Für wen?» im Getränk-Fenster.** Drei Knöpfe: *Für mich · Für Paloma · Von Paloma* (auf Palomas Handy entsprechend *Für Yannic · Von Yannic*). Steht zuoberst im Fenster «Getränk und Zubereitung». Nach dem Speichern springt es zurück auf «Für mich». Auf der Bezug-Seite steht dann in der Getränke-Zeile «… · für Paloma», damit man es nicht vergisst. Nur sichtbar, wenn ihr zu zweit seid. Bild: `p1-fuer-wen.png`.
+- Daten: jeder Bezug bekommt `maker` (wer gemacht hat) und `drinker` (wer trinkt). `authorId` bleibt (wer erfasst hat, für Abgleich und Kürzel). Alte Bezüge: beide = `authorId`, es ändert sich nichts.
+
+**P2 · Wer trinkt, bewertet.** Macht Yannic Paloma einen Flat White, erscheint auf Palomas Handy auf der Bezug-Seite «Flat White von Yannic · vor 20 Min. · wie war er?» mit *Bewerten*. Sie tippt ihre Note selbst. Yannic kann trotzdem sofort für sie bewerten, wenn sie es ihm sagt. Bild: `p2-paloma-bewertet.png`.
+- Braucht den Abgleich (Firebase). Ohne Konto bewertet der, der erfasst hat.
+
+**P3 · Wer zählt wo.** Regel für alle Auswertungen und Hinweise:
+
+| Was | zählt für |
+|---|---|
+| Note, Geschmack, «Ihr zwei», Note pro Getränk, Röstalter | wer **getrunken** hat |
+| Tassen, Ausgaben, pro Tag | wer **getrunken** hat |
+| Einstellweg, gute Bezüge, Was hat gewirkt, Startvorschlag, Hinweis nach dem Bewerten | wer **gemacht** hat (seine Hand, seine Einstellung), mit der Note des Trinkers |
+
+Der Filter «Ich» heisst dann im Bereich Geschmack und Verbrauch «Ich getrunken», im Bereich Einstellen «Ich gemacht».
+
+**P4 · Verlauf und Detail.** Im Verlauf steht beim Bezug klein «YZ → PG», im Detail «Gemacht von Yannic, für Paloma». Vergleichen zeigt beide Zeilen.
+
+Nicht vorgeschlagen: «Für uns beide» mit einem Bezug. Ein Bezug ist bei euch ein Doppelsieb mit 18 g, also eine Tasse. Macht ihr zwei Tassen, sind es zwei Bezüge (der zweite ist mit «wie gestern» zwei Eingaben).
+
+---
+
+## Teil F · Fehler (klein, sofort)
+
+**F1** «dein bester Bereich: Tag 21 bis 23» wird rechts abgeschnitten (sichtbar «… Tag 21»). Kürzer «am besten: Tag 21–23» und rechtsbündig in der Fläche.
+**F2** Monatszeile über den Tassen-Balken läuft rechts aus dem Bild («Am meisten: «Brasil Mogiana» (32×)» wird abgeschnitten). Muss umbrechen.
+**F3** Kachel «pro Tasse» zeigt «1.07» ohne Währung. Neu «CHF 1.07».
+
+---
+
+## Teil A · Was wenig Sinn macht
+
+**A1 · Durchschnitt als Wort zeigt überall dasselbe.** Mit fünf Wörtern rundet fast jeder Schnitt auf «Sehr gut». In den Testdaten steht bei *allen* vier Getränken und bei *allen* Röstgraden und Aufbereitungen «Sehr gut», man sieht keinen Unterschied. Vorschlag: bei Vergleichen den **Anteil «Sehr gut» oder «Top»** in Prozent, darunter ein schmaler Balken mit allen fünf Stufen (Espresso 83 %, Flat White 71 %). Ein einzelner Schnitt (z. B. Bohnen-Seite) bleibt als Wort. Bild: `a1-geschmack-heute-neu.png`.
+
+**A2 · «Note nach Tagen seit Röstung» misst vor allem das Einstellen.** Die ersten Bezüge jeder Packung sind schlechter, weil ihr noch einstellt, und jede Bohne liegt in einem anderen Altersbereich. Die Kurve sagt dann «älter ist besser», obwohl es «eingestellt ist besser» heisst. Vorschlag: erst ab dem ersten «Gut» einer Packung zählen und jede Note mit dem Schnitt **ihrer** Packung vergleichen. Titel «Wann eine Packung am besten ist». Erst ab 4 Packungen zeigen (heute 2).
+
+**A3 · «Werden wir besser?» kommt spät und sagt wenig.** Braucht 5 Noten pro Monat und 2 Monate. Danach steht fast immer «97 % Gut oder besser», weil «Gut» die Mitte ist. Vorschlag ersetzen durch **«Bis es passt»**: pro Packung, wie viele Bezüge es bis zum ersten «Sehr gut» gebraucht hat (Kenia 3, Brasil 5, Guji 4). Das ist «besser werden» in echt: weniger Fehlbezüge pro Packung. Zeigt sich ab 2 Packungen.
+
+**A4 · «Was am besten schmeckt» (Röstgrad, Aufbereitung) ist ein Bohnenvergleich.** Mit 3 Bohnen steht «Hell» für eine oder zwei Bohnen, der Satz «Kann auch an der Bohne liegen» gibt das zu. Vorschlag: eine Gruppe erst zeigen, wenn mindestens **3 verschiedene Bohnen** drin sind (heute zählt nur die Zahl der Bezüge). Satz weg. Bis dahin ist die Karte einfach nicht da.
+
+**A5 · «Wie schmeckt es?» (sauer, ausgewogen, bitter) über alle Zeit.** Mischt die Einstellphase aller Packungen («42 % sauer»), dazu ein Ratschlag-Text. Dieselbe Info zeigen die Farben im Einstellweg pro Packung, und der Hinweis nach dem Bewerten sagt schon, was zu tun ist. Vorschlag: **streichen**.
+
+**A6 · Tassen und Ausgaben sind zwei fast gleiche Diagramme.** Bei gleicher Dosis sind Franken einfach Tassen mal Preis. Vorschlag: **ein** Diagramm mit Umschalter *Tassen · Franken*, Jahreszahl darunter wie heute. Bild: `a2-verbrauch-heute-neu.png`.
+
+**A7 · «im Schnitt Sehr gut» in den Verbrauch-Kacheln.** Gehört zu Geschmack und zeigt wegen A1 immer dasselbe. Vorschlag: Kachel ersetzen durch «pro Tag 2.5» (und in der Monatszeile «im Schnitt …» weglassen).
+
+## Teil N · Was fehlt
+
+**N1 · «Bis es passt»** (siehe A3), die eine Auswertung, die euch beim Einstellen wirklich zeigt, ob ihr besser werdet.
+**N2 · Paloma allein ansehen.** Heute gibt es nur «Ich · Beide». Nach P3 braucht es das kaum: «Beide» zeigt pro Person getrennte Farben. Kein eigener Knopf vorgeschlagen.
+**N3 · Was mag wer.** Mit P1 kann «Ihr zwei» später auch zeigen, welches Getränk wer trinkt (Paloma meist Flat White mit Hafer). Erst nach 2–3 Wochen mit P1 sinnvoll, darum nur notiert.
+
+Bewusst nicht vorgeschlagen (früher abgelehnt oder geparkt): Koffein, «Wann gibt es Kaffee?», Packung nachwiegen, Preis gegen Note, Röstereien.
+
+## Gut so, bleibt
+
+Einstellweg (So hast du die Packung eingestellt), Wo deine guten Bezüge liegen, Was hat gewirkt, Ihr zwei im Vergleich, Packungen und Frische. Sie haben klare Mindestmengen und zeigen etwas, das man nicht im Kopf hat.
+
+---
+
+## Empfehlung
+
+Ein Paket, zwei PRs:
+1. **P1–P4** (Für wen?) zuerst, weil es die Zahlen richtig macht. Datenänderung, beide Handys gleichzeitig aktualisieren.
+2. **F1–F3, A1–A7** danach (nur Anzeige, keine neuen Daten).
+
+N3 nach 2–3 Wochen beim Daten-Audit.
