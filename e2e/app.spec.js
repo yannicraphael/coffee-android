@@ -129,7 +129,7 @@ test('Americano erfassen und mit «Sauer und bitter zugleich» bewerten', async 
   await newest.tap();
   await page.getByRole('dialog').getByRole('button', { name: 'Bewerten' }).tap();
   const rate = page.getByRole('dialog', { name: 'Bezug bewerten' });
-  await rate.getByRole('checkbox', { name: 'Sauer und bitter zugleich' }).tap();
+  await rate.getByRole('switch', { name: 'Sauer und bitter zugleich' }).tap();
   await expect(rate).toContainText('Puck gleichmässiger vorbereiten');
   await rate.getByRole('radio', { name: 'Gut', exact: true }).tap();
   await rate.getByRole('button', { name: 'Bewertung speichern' }).tap();

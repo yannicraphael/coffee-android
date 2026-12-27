@@ -9,7 +9,7 @@ export default function FreshnessBadge({ roastDate, at, showDays = true, roastLe
   if (!level) return null;
   return (
     <span className={`badge fresh-${level}`}>
-      {showDays && <strong>{t('common.daysShort', { n: days })}</strong>} {t(`fresh.${level}.short`)}
+      {showDays && `${t('common.days', { n: days })} · `}{t(`fresh.${level}.short`)}
     </span>
   );
 }

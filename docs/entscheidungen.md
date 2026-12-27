@@ -2,12 +2,17 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
-## 2026-12-27 (Milchgetränke bewerten)
+## 2026-12-27 (Neues Aussehen)
 - **Neues Aussehen in fünf Paketen** (`docs/audit-ui-2026-12-27.md`, Yannic: «Alles, Paket 1 bis 5»). Farben und Schriften bleiben.
   - **Paket 1, Fundament (gebaut):** Alle Symbole kommen aus `components/Icon.jsx`, keine Textzeichen mehr (▼ ✎ ✕). Gesperrte Knöpfe sind überall grau. Gewählt heisst überall: zarte Fläche und Rand in der Hauptfarbe. Umschalter füllen ihre Breite, die helle Fläche gleitet (`--seg`, im Dunkeln heller statt dunkler).
   - **Fenster:** Schliessen über ✕, Ziehen, Hintergrund oder Zurücktaste. «Abbrechen» unten entfällt, unten steht nur noch die Hauptaktion. Fenster hängen direkt am `body`, damit sie beim Seitenwechsel ruhig bleiben.
   - **Übergänge:** `components/motion.js` bewegt nur die Teile einer Seite, nie die feste Speichern-Leiste. Alles unter 0,4 s und aus, wenn das Handy Bewegungen reduziert.
   - **Meldungen** erscheinen oben und verdecken keine Zahlen mehr.
+  - **Paket 2, Bezug (gebaut):** Drei Karten (Bohne und Getränk, Einstellungen, Ertrag), danach Bewertung und Notiz. Runde Plus/Minus, Name und Zahl in der Mitte. Tassen und Packungen kommen aus `components/Drawings.jsx`; die Packungsfarbe ergibt sich aus der ID der Bohne, es wird nichts gespeichert.
+  - **Hinweis auf dem Bezug:** Werte kurz («Stufe 10 · +1 · 25 s», +1 = Temperatur), darunter ein kurzer Grund. Die ausführliche Erklärung steht hinter dem Antippen.
+  - **Bewerten:** Zuerst die Note, dann der Regler (antippen oder ziehen). «Sauer und bitter zugleich» ist ein Schalter. Das Schild «Faustregel» beim Rat entfällt, die Erklärung steht unter «Warum?».
+
+## 2026-12-27 (Milchgetränke bewerten)
 - **Bei Milchgetränken nur die Note.** Regler und «Sauer und bitter zugleich» erscheinen erst mit dem Schalter «Espresso pur probiert» (`shot.pure`). Grund: Milch dämpft sauer und bitter, Proteinmilch ist selbst süss und hebt die Note.
 - **Hinweis bei Milch ohne «pur probiert»** kommt nur aus dem Ertrag.
 - **Lernen:** Bester Bezug, Startvorschlag und die Diagramme «Einstellen» nehmen zuerst Bezüge mit verlässlichem Geschmack (Espresso, Americano, Ristretto, Lungo, pur probiert). Milchgetränke mit nur einer Note zählen, wenn es zu wenig andere gibt. Americano bleibt wie Espresso.

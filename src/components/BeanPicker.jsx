@@ -1,6 +1,7 @@
 // Bohnenauswahl beim Bezug: eine Zeile mit der aktuellen Bohne (BeanLine). Antippen öffnet die Liste.
-// Die Details zur aktuellen Bohne (Frische, Sweet Spot, Vorrat, Vorlage) stehen oben im Sheet.
+// Die gewählte Bohne trägt ein Häkchen und zeigt zusätzlich Sweet Spot, Vorrat und Vorlage.
 import { useState } from 'react';
+import { Bag } from './Drawings.jsx';
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
 import FreshnessBadge from './FreshnessBadge.jsx';
@@ -21,36 +22,26 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
       <BeanLine bean={bean} days={days} level={level} unknown={unknown} onOpen={() => setOpen(true)} />
 
       <Sheet open={open} title={t('shot.pickBean')} onClose={() => setOpen(false)}>
-        {bean && (level || unknown || info.length > 0 || note) && (
-          <div className="bean-info">
-            <p className="bean-info-name">{bean.name}</p>
-            {level && (
-              <p className={`fresh-line fresh-${level}`}>
-                <span className="badge-dot" aria-hidden="true" />
-                <span><strong>{t('common.days', { n: days })}</strong> {t('shot.sinceRoast')} · {t(`fresh.${level}.label`)}</span>
-              </p>
-            )}
-            {unknown && <p className="bean-info-note">{t('bean.roastUnknown')}</p>}
-            {info.map((line) => <p key={line} className="bean-info-note">{line}</p>)}
-            {note && <p className="bean-info-note">{note}</p>}
-          </div>
-        )}
-        <ul className="pick-list" role="radiogroup" aria-label={t('shot.pickBean')}>
+        <ul className="line-list" role="radiogroup" aria-label={t('shot.pickBean')}>
           {beans.map((b) => {
             const used = lastUse(b.id);
+            const on = b.id === value;
+            // Bei der gewählten Bohne zusätzlich: Sweet Spot, Vorrat, Vorlage.
+            const details = on ? [...info, note].filter(Boolean) : [];
             return (
               <li key={b.id}>
-                <button type="button" role="radio" aria-checked={b.id === value} className={`pick-row ${b.id === value ? 'on' : ''}`}
+                <button type="button" role="radio" aria-checked={on} className={`line-row pick-row ${on ? 'on' : ''}`}
                   onClick={() => { onChange(b.id); setOpen(false); }}>
-                  <span className="pick-main">
-                    <span className="pick-name">{b.name}</span>
-                    <span className="pick-meta">
-                      {b.roaster ? `${b.roaster} · ` : ''}
-                      {used ? <span className="num">{new Date(used).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })}</span> : t('shot.noShotsYet')}
+                  <span className="line-pic"><Bag beanId={b.id} size={34} /></span>
+                  <span className="line-main">
+                    <span className="line-title pick-name">{b.name}</span>
+                    <span className="line-sub">
+                      {[b.roaster, used ? new Date(used).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) : t('shot.noShotsYet')].filter(Boolean).join(' · ')}
                     </span>
+                    <FreshnessBadge roastDate={(on && batch ? batch : currentBatch(b))?.roastDate} at={at} roastLevel={b.roastLevel} />
+                    {details.map((line) => <span key={line} className="line-sub">{line}</span>)}
                   </span>
-                  <FreshnessBadge roastDate={currentBatch(b)?.roastDate} at={at} />
-                  {b.id === value && <Icon name="check" className="pick-check" />}
+                  {on && <Icon name="check" className="pick-check" />}
                 </button>
               </li>
             );
@@ -58,9 +49,9 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
         </ul>
         <div className="pick-actions">
           {bean && onNewBatch && (
-            <button type="button" className="btn block" onClick={() => { setOpen(false); onNewBatch(); }}><Icon name="plus" size={18} />{t('shot.newBatchFor', { name: bean.name })}</button>
+            <button type="button" className="btn" onClick={() => { setOpen(false); onNewBatch(); }}><Icon name="plus" size={18} />{t('shot.newBatch')}</button>
           )}
-          <button type="button" className="btn block" onClick={() => { setOpen(false); onNewBean(); }}><Icon name="plus" size={18} />{t('shot.newBean')}</button>
+          <button type="button" className="btn" onClick={() => { setOpen(false); onNewBean(); }}><Icon name="plus" size={18} />{t('shot.newBean')}</button>
         </div>
       </Sheet>
     </>

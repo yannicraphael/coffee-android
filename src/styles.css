@@ -31,6 +31,7 @@
   --crema-ink: #84500f;
   --crema-soft: #f7e8d4;
   --bean: #5a3420;
+  --coffee: #5a3420;            /* Kaffee in den gezeichneten Tassen */
   --bean-crease: #f4ece3;
   --good: #2c7546;
   --good-soft: #dcefe2;
@@ -110,6 +111,7 @@
     --crema-ink: #f2bf82;
     --crema-soft: #3b2d1c;
     --bean: #eba45a;
+    --coffee: #9a6440;
     --bean-crease: #161210;
     --seg: #54473b;
     --seg-track: #262019;
@@ -143,6 +145,7 @@
   --crema-ink: #f2bf82;
   --crema-soft: #3b2d1c;
   --bean: #eba45a;
+  --coffee: #9a6440;
   --bean-crease: #161210;
   --seg: #54473b;
   --seg-track: #262019;
@@ -297,12 +300,12 @@ p { margin: 0; }
 /* Felder */
 .shot-form { display: flex; flex-direction: column; gap: 18px; }
 .field { display: flex; flex-direction: column; gap: var(--sp-2); }
-.field-label, .stepper-label, .form label {
+.field-label, .form label {
   font-size: var(--fs-label);
   font-weight: 700;
   color: var(--muted);
 }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.pair { display: grid; gap: var(--sp-2); }
 .pair > * { min-width: 0; }
 
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
@@ -325,52 +328,6 @@ p { margin: 0; }
 .chip .icon { margin-right: 6px; color: var(--primary); }
 
 /* Stepper */
-.stepper { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.stepper-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stepper-row {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 48px;
-  align-items: center;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.step-btn {
-  display: grid; place-items: center;
-  height: 56px;
-  border: 0;
-  background: var(--surface-2);
-  font-size: 26px;
-  font-weight: 500;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.step-btn:active { background: var(--accent-soft); color: var(--primary); }
-.step-btn:disabled { opacity: 0.35; }
-.stepper-value {
-  text-align: center;
-  font-family: var(--font-num);
-  font-size: 22px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.stepper-value .unit { font-size: var(--fs-meta); font-weight: 600; color: var(--muted); margin-left: 3px; }
-.stepper-hint { font-size: 13px; color: var(--muted); min-height: 18px; }
-.grind-field .step-btn { height: 68px; }
-.grind-field .stepper-row { grid-template-columns: 76px minmax(0, 1fr) 76px; }
-.grind-field .stepper-value { font-size: 34px; }
-
-.ratio-line {
-  display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap;
-  margin-top: -6px;
-  font-variant-numeric: tabular-nums;
-}
-.ratio-line strong { font-size: 18px; }
-.ratio-line.off strong { color: var(--warn); }
-.ratio-line .muted { font-size: var(--fs-meta); }
 
 /* Bewertung */
 .rating { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-2); }
@@ -394,7 +351,6 @@ p { margin: 0; }
 .fresh-resting, .fresh-aging { color: var(--warn); }
 .fresh-sweet { color: var(--good); }
 .fresh-line span:last-child { color: var(--fg); }
-.template-line { font-size: var(--fs-meta); color: var(--muted); }
 
 .badge {
   display: inline-flex; align-items: center; gap: var(--sp-1);
@@ -409,14 +365,7 @@ p { margin: 0; }
 .warn-badge { background: var(--warn-soft); color: var(--warn); }
 
 /* Dial-in-Hinweis */
-.advice {
-  border-radius: var(--radius);
-  background: var(--crema-soft);
-  border: 1px solid color-mix(in srgb, var(--crema) 45%, transparent);
-  padding: var(--sp-3) 14px;
-}
-.advice-head { font-weight: 700; display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 6px; }
-.advice ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: var(--sp-1); }
+
 .tag-rule {
   font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--crema-ink);
@@ -631,31 +580,10 @@ textarea.code { font-family: ui-monospace, 'Roboto Mono', monospace; font-size: 
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media (max-width: 360px) {
-  .stepper-row { grid-template-columns: 48px minmax(0, 1fr) 48px; }
-  .stepper-value { font-size: 18px; }
   .tab { font-size: var(--fs-small); }
 }
 
 /* Aktuelle Bohne beim Bezug */
-.bean-current {
-  width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-  min-height: 64px; padding: var(--sp-3) 14px; border-radius: var(--radius);
-  background: var(--surface); border: 1px solid var(--line);
-}
-.bean-current-main { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
-.bean-current-name { font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
-.bean-current-action { display: flex; flex-direction: column; align-items: flex-end; flex: none; color: var(--primary); font-weight: 700; }
-.bean-current-action small { color: var(--muted); font-weight: 500; font-size: 12px; }
-.pick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-.pick-row {
-  width: 100%; text-align: left; display: flex; align-items: center; gap: var(--sp-3); min-height: 64px;
-  padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface);
-}
-.pick-row.on { border-color: var(--primary); background: var(--accent-soft); }
-.pick-check { color: var(--primary); }
-.pick-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.pick-name { font-weight: 700; overflow-wrap: anywhere; }
-.pick-meta { font-size: var(--fs-meta); color: var(--muted); }
 
 /* Datumsfeld */
 .date-row { display: flex; gap: var(--sp-2); }
@@ -713,8 +641,6 @@ textarea:focus, input:not([type="file"]):focus { outline: none; border-color: va
 .screen { padding-top: var(--sp-3); }
 .shot-form { gap: 14px; }
 .shot-form .field { gap: 6px; }
-.grind-field .step-btn { height: 60px; }
-.grind-field .stepper-value { font-size: 34px; }
 .chips { gap: 6px var(--sp-2); }
 
 /* Einzeilige, seitlich wischbare Auswahl (Getränk, Bohnenfilter) */
@@ -730,15 +656,6 @@ textarea:focus, input:not([type="file"]):focus { outline: none; border-color: va
 .chips.scroll .chip { flex: none; }
 
 /* Bohnenkarte: Name und Wechseln oben, Frische darunter über die volle Breite */
-.bean-current {
-  display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: var(--sp-1) var(--sp-3);
-  min-height: 64px; padding: var(--sp-3) 14px;
-}
-.bean-current-name { font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
-.bean-current-action { color: var(--primary); font-weight: 700; display: inline; }
-.bean-current .fresh-line { grid-column: 1 / -1; }
-.bean-current-note { grid-column: 1 / -1; font-size: var(--fs-meta); color: var(--muted); }
-.pick-actions { display: flex; flex-direction: column; gap: var(--sp-2); }
 
 .sheet-grip { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: var(--sp-2) auto 0; flex: none; }
 .sheet-head { padding-block: 2px 0; padding-right: calc(var(--gutter-r) - 10px); }
@@ -748,17 +665,15 @@ textarea:focus, input:not([type="file"]):focus { outline: none; border-color: va
 .shot-title, .shot-meta { overflow-wrap: break-word; }
 
 /* Theme "Crema": Schrift, Tiefe, Kaffee-Charakter */
-h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-num, .rate, .bean-name, .bean-current-name, .pick-name, .day-title, .sheet-head h2 {
+h1, h2, .screen-title, .brand-name, .card-title, .score, .kpi-num, .rate, .bean-name, .day-title, .sheet-head h2 {
   font-family: var(--font-display);
 }
 .screen-title { font-weight: 700; letter-spacing: -0.015em; }
-.stepper-value { font-weight: 700; letter-spacing: -0.01em; }
-.grind-field .stepper-value { font-size: 34px; line-height: 1; }
 .kpi-num, .score, .rate { font-weight: 700; }
 .day-title { font-weight: 700; }
 .btn { font-weight: 600; }
 .btn.primary { box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 26%, transparent); }
-.card, .bean-current, .bean-card, .shot-row, .pick-row, .stepper-row, .kpi-btn, .kpi-action { box-shadow: var(--lift); }
+.card, .bean-card, .shot-row, .kpi-btn, .kpi-action { box-shadow: var(--lift); }
 .kpi { border: 1px solid transparent; }
 .kpi-btn, .kpi-action { background: var(--surface); border-color: var(--line); }
 .brand-icon { filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.5)); }
@@ -767,7 +682,6 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .empty-icon { color: var(--crema); padding: 14px; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle, var(--crema-soft), transparent 72%); }
 .tabbar { box-shadow: 0 -6px 18px rgb(70 40 15 / 0.05); }
 .rate.on { box-shadow: 0 2px 8px color-mix(in srgb, var(--crema) 45%, transparent); }
-.advice { box-shadow: var(--lift); }
 .score { border: 1px solid color-mix(in srgb, var(--crema) 20%, transparent); }
 
 .nowrap { white-space: nowrap; }
@@ -776,7 +690,7 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Zeilen mit mehreren Zahlen (Verlauf, Beste Einstellungen): gleiche Ziffern, dürfen aber zwischen den Teilen umbrechen */
 .num-line { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-.ratio-line strong, .chart .tick { font-family: var(--font-num); }
+.chart .tick { font-family: var(--font-num); }
 
 /* Symbol vor Lösch-Knöpfen, damit Löschen nicht nur an der Farbe erkennbar ist */
 .btn-icon { width: 18px; height: 18px; flex: none; margin-right: 6px; vertical-align: -3px; }
@@ -882,12 +796,7 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .k-source { margin-top: 6px; }
 
 /* Runde 2: Bewertung später, Regler, Zubereitung, Hinweise */
-.balance { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.bal { min-height: 56px; padding: 6px 2px; display: grid; justify-items: center; align-content: center; gap: var(--sp-1); border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; }
-.bal-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
-.bal-m2 .bal-dot, .bal-m1 .bal-dot { background: var(--taste-sour); } .bal-z .bal-dot { background: var(--taste-ok); } .bal-p1 .bal-dot, .bal-p2 .bal-dot { background: var(--taste-bitter); }
-.bal.on { background: var(--accent-soft); border-color: var(--primary); color: var(--primary); }
-.bal.on .bal-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent); }
+
 .rate-toggle { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); text-align: left; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .rate-body { display: grid; gap: 10px; padding-top: var(--sp-3); }
 .open-rating { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: var(--radius); background: var(--warn-soft); color: var(--fg); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
@@ -895,9 +804,6 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .open-chip { align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 2px var(--sp-2); }
 .score.open { background: var(--surface-2); color: var(--muted); }
 .info-link { background: transparent; border: 0; color: var(--primary); font-weight: 700; font-size: var(--fs-meta); min-height: 44px; padding: 0 var(--sp-1); text-decoration: underline; text-underline-offset: 3px; }
-.dosing-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; margin-top: 6px; }
-.advice.plan { border-color: var(--primary); background: var(--accent-soft); }
-.advice.plan p { margin: 0 0 var(--sp-1); }
 .batch-extras { margin-top: var(--sp-2); }
 .check-line { display: block; }
 .intro-card { display: grid; gap: 10px; }
@@ -925,13 +831,9 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .roast-pick.on { color: var(--primary); border-color: var(--primary); background: var(--accent-soft); }
 .roast-pick.cur { box-shadow: 0 0 0 2px var(--primary) inset; }
 .roast-scale-label { margin-top: 6px; }
-.tip-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: var(--sp-2); }
-.tip-list li { line-height: 1.4; }
 .why { margin-top: 2px; }
 .why summary { cursor: pointer; color: var(--primary); font-size: var(--fs-meta); min-height: 28px; display: inline-flex; align-items: center; }
 .why p { margin: var(--sp-1) 0 0; color: var(--muted, inherit); font-size: var(--fs-meta); line-height: 1.45; }
-.advice.start { border-color: var(--primary); }
-.advice.start p { margin: 0 0 6px; }
 .change-line { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
 .bean-profile h3 { margin: 0 0 6px; }
 .card.bean-profile { gap: var(--sp-1); }
@@ -950,22 +852,10 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .roast-pick.cur { border-color: var(--bean); box-shadow: 0 0 0 2px var(--bean) inset; }
 
 /* Zahlenfelder: antippen und eintippen, sieht aus wie eine Zahl */
-.stepper-value { display: flex; align-items: baseline; justify-content: center; }
-.stepper-value .stepper-input { width: auto; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; font: inherit; letter-spacing: inherit; text-align: center; color: inherit; }
-.stepper-value .stepper-input:focus { outline: none; background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); border: 0; }
 
 /* UI-Prüfung: Eingabefeld füllt die ganze Zahlenfläche, Hinweise stapeln mit Abstand */
-.stepper-value .stepper-input { height: 100%; min-height: 44px; }
+
 .open-rating + .open-rating { margin-top: 10px; }
-.stepper-value .stepper-input::placeholder { color: var(--muted); font-weight: 400; opacity: 0.7; }
-.stepper-value { min-width: 0; }
-.stepper-value .stepper-input { max-width: 100%; }
-.stepper-value { font-size: 20px; }
-.grind-field .stepper-value { font-size: 34px; }
-.stepper-value .unit { margin-left: 1px; }
-.card .stepper-value { font-size: 18px; }
-.card .grind-field .stepper-value { font-size: 34px; }
-.card .stepper-value .unit { font-size: 12px; }
 
 /* Brief Schritt 4: Bezug-Kopf entschlacken */
 /* Kopf einzeilig, 52 px */
@@ -978,61 +868,15 @@ h1, h2, .screen-title, .brand-name, .card-title, .stepper-value, .score, .kpi-nu
 .save-bar .btn { padding-inline: 14px; white-space: nowrap; min-width: 0; }
 
 /* Bohne als eine Zeile */
-.bean-line {
-  width: 100%; min-height: 48px; display: flex; align-items: center; gap: var(--sp-2);
-  padding: 0 var(--sp-3) 0 14px; border-radius: var(--radius); text-align: left;
-  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--lift); color: var(--fg);
-}
-.bean-line-name { flex: 0 1 auto; min-width: 5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-size: 18px; }
-.bean-line-meta { flex: 0 4 auto; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--fs-meta); white-space: nowrap; }
-.bean-line-days { flex: none; }
-.bean-line-level { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.bean-line-meta .badge-dot { width: 8px; height: 8px; margin-top: 0; }
-.bean-line-action { margin-left: auto; flex: none; color: var(--muted); font-weight: 700; white-space: nowrap; }
+
 /* Schmale Handys: «Wechseln» nur als Pfeil, damit Name und Frische Platz haben */
-@media (max-width: 379px) { .bean-line-level { display: none; } }
-@media (max-width: 479px) { .bean-line-change { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
-@media (max-width: 300px) { .bean-line-meta { display: none; } }
 
 /* Details zur aktuellen Bohne oben im Sheet «Bohne wählen» */
-.bean-info { display: grid; gap: var(--sp-1); padding: var(--sp-3) 14px; margin-bottom: var(--sp-3); border-radius: var(--radius); background: var(--surface-2); }
-.bean-info-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }
-.bean-info-note { font-size: var(--fs-meta); color: var(--muted); }
 
 /* Coach-Zeile: höchstens ein Hinweis */
-.coach {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2);
-  padding: var(--sp-1) var(--sp-1) var(--sp-1) 14px; border-radius: var(--radius);
-  background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); color: var(--fg);
-}
-.coach-plan, .coach-start { background: var(--accent-soft); border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
-.coach-row { flex: 1 1 180px; min-width: 0; display: flex; align-items: center; gap: var(--sp-1); }
-.coach-text { flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; padding: var(--sp-1) 0; border: 0; background: none; color: inherit; font-size: var(--fs-meta); line-height: 1.35; text-align: left; }
-button.coach-text { display: block; }
-.coach-more { color: var(--muted); }
-.coach-x { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 16px; }
-.coach-detail { flex-basis: 100%; display: grid; gap: var(--sp-1); padding: 0 var(--sp-2) var(--sp-2) 0; font-size: var(--fs-meta); color: var(--muted); line-height: 1.45; }
-.coach-actions { flex: 0 0 auto; margin-left: auto; display: flex; gap: var(--sp-2); padding-right: var(--sp-1); }
-.coach-actions .btn { min-height: 44px; padding: 0 14px; }
 
 /* Bezug: Vorher/Nachher und Ertrag als Messwert (Brief Schritt 5) */
 .shot-form { gap: var(--sp-3); }
-.phase-label { margin-bottom: calc(-1 * var(--sp-2)); color: var(--fg); }
-.shot-form .step-btn { height: 52px; }
-.shot-form .grind-field .step-btn { height: 56px; }
-.pair .stepper-hint { min-height: 16px; line-height: 16px; margin-top: -2px; }
-.stepper.measure .stepper-row { border: 2px solid var(--measure); }
-.stepper-hint .icon { margin-right: 5px; }
-.stepper.measure .stepper-hint { color: var(--warn); font-weight: 600; }
-.prep-summary {
-  width: 100%; min-height: 48px; display: flex; align-items: center; gap: var(--sp-2);
-  padding: 0 var(--sp-1) 0 14px; border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--surface); color: inherit; text-align: left; box-shadow: var(--lift);
-}
-.prep-drink { flex: none; font-weight: 700; }
-.prep-parts { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--fs-meta); }
-.prep-edit { color: var(--muted); margin-right: var(--sp-2); }
-.prep-sheet { display: flex; flex-direction: column; gap: var(--sp-4); }
 @media (max-width: 339px) { .shot-form .pair { grid-template-columns: 1fr; } }
 
 /* Sync-Punkt im Kopf (Brief Schritt 7): nur sichtbar, wenn der Abgleich seit über 24 h klemmt. */
@@ -1043,17 +887,13 @@ button.coach-text { display: block; }
 .bean-page .card-title { margin: 0; }
 
 /* Feinschliff 2026-12: Tippbare Karten und Zeilen reagieren sichtbar auf Druck (wie Material). */
-.bean-card, .shot-row, .pick-row, .prep-summary, .bean-line, .link-btn { -webkit-tap-highlight-color: transparent; }
-.bean-card:active, .shot-row:active, .pick-row:active, .prep-summary:active, .bean-line:active, .best-row:active, .kpi-btn:active, .kpi-action:active {
+.bean-card, .shot-row, .link-btn { -webkit-tap-highlight-color: transparent; }
+.bean-card:active, .shot-row:active, .best-row:active, .kpi-btn:active, .kpi-action:active {
   background: var(--surface-2);
 }
 /* Ganze Zahlfläche des Zahlenfelds öffnet die Tastatur, nicht nur die Ziffern. */
-.stepper-value { cursor: text; }
+
 /* Schmale Handys: in Zweier-Reihen (Dosis | Temperatur) etwas schmalere Plus/Minus, damit Zahl und Einheit Platz haben. */
-@media (max-width: 380px) {
-  .pair .stepper-row { grid-template-columns: 44px minmax(0, 1fr) 44px; }
-  .card .pair .stepper-row, .sheet .pair .stepper-row { grid-template-columns: 40px minmax(0, 1fr) 40px; }
-}
 
 /* Erweiterungen (docs/audit-features-2026-12.md) */
 .bean-flags { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: 2px; }
@@ -1071,31 +911,20 @@ button.coach-text { display: block; }
 
 /* UI-Prüfung 2, Paket 1 (2026-12-17) */
 /* Hinweiskarte: ruhig, neutral, farbiger Streifen links. Nur «Bezug speichern» ist voll rot bzw. karamell. */
-.coach { background: var(--surface); border-color: var(--line); border-left: 4px solid var(--warn); }
-.coach-plan, .coach-start { background: var(--surface); border-color: var(--line); border-left: 4px solid var(--primary); }
-.coach-backup { border-left-color: var(--muted); }
-.coach-fresh .coach-value { font-family: inherit; font-size: var(--fs-meta); font-weight: 600; }
-.coach-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.3; }
-.coach-value { display: block; font-family: var(--font-num); font-weight: 700; font-size: 16px; line-height: 1.35; }
-.coach-text .coach-value { overflow-wrap: anywhere; }
+
 .btn.outline { background: var(--surface); color: var(--primary); border-color: var(--line); font-weight: 700; }
 /* Regler sauer–bitter: durchgehende Farbskala, gewählter Knopf ganz eingefärbt */
-.bal { --bal: var(--line); }
+
 .bal-m2 { --bal: var(--taste-sour); }
 .bal-m1 { --bal: color-mix(in srgb, var(--taste-sour) 55%, var(--taste-ok)); }
 .bal-z { --bal: var(--taste-ok); }
 .bal-p1 { --bal: color-mix(in srgb, var(--taste-ok) 55%, var(--taste-bitter)); }
 .bal-p2 { --bal: var(--taste-bitter); }
-.bal .bal-dot, .bal-m2 .bal-dot, .bal-m1 .bal-dot, .bal-z .bal-dot, .bal-p1 .bal-dot, .bal-p2 .bal-dot { width: 14px; height: 14px; background: var(--bal); }
-.bal { border-bottom: 3px solid var(--bal); }
-.bal.on { background: color-mix(in srgb, var(--bal) 26%, var(--surface)); border-color: var(--bal); border-bottom-width: 3px; color: var(--fg); }
-.bal.on .bal-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bal) 40%, transparent); }
 /* Note: gewählt = Rahmen und getönte Fläche statt Vollton (konkurriert nicht mit «Speichern») */
 .rate { transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease; }
-.rate:active, .bal:active { transform: scale(0.95); }
+.rate:active { transform: scale(0.95); }
 .rate.on { background: var(--accent-soft); border-color: var(--primary); color: var(--primary); box-shadow: none; }
 /* «Noch nicht gewogen»: gestrichelter Rahmen, auch ohne Farbe erkennbar */
-.stepper.measure .stepper-row { border: 2px dashed var(--measure); }
 
 /* Paket 2: Bohnen-Seite */
 .kpis-4 { grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -1161,7 +990,6 @@ details[open] > summary::after { transform: rotate(180deg); }
 .bean-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .bean-actions .btn { flex: 1 1 auto; min-height: 48px; white-space: nowrap; padding: 0 12px; }
 .pack-actions { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
-p.coach-text { flex-direction: column; align-items: flex-start; justify-content: center; }
 
 /* Monate auf der Zahlen-Seite */
 .month-name { margin: 0 0 var(--sp-1); font-family: var(--font-display); font-size: 16px; }
@@ -1237,7 +1065,6 @@ p.coach-text { flex-direction: column; align-items: flex-start; justify-content:
 /* Audit 2026-12-27: Note in fünf Wörtern, Chip «Sauer und bitter zugleich» */
 .rating5 { gap: 6px; }
 .rating5 .rate { min-height: 56px; padding: 4px 2px; font-family: var(--font); font-size: 13px; line-height: 1.15; }
-.channel-chip { margin-top: var(--sp-2); }
 
 /* Auswertung (Tab, 2026-12-27) */
 .chart .bal-dot-svg { fill: var(--bal, var(--crema)); stroke: var(--surface); stroke-width: 2; }
@@ -1273,18 +1100,161 @@ p.coach-text { flex-direction: column; align-items: flex-start; justify-content:
 .insights-page .filter-bar { flex-wrap: nowrap; min-width: 0; }
 .insights-page .filter-bar .segmented { flex: none; }
 
-/* Milchgetränk bewerten: Schalter «Espresso pur probiert», Regler klappt darunter auf (2026-12-27) */
-.pure-card { margin-top: var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--lift); overflow: hidden; transition: border-color 0.18s ease; }
-.pure-card.on { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); }
-.pure-row { width: 100%; min-height: 56px; display: flex; align-items: center; gap: var(--sp-3); padding: 10px 14px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; -webkit-tap-highlight-color: transparent; }
-.pure-icon { flex: none; color: var(--crema); }
-.pure-card.on .pure-icon { color: var(--primary); }
-.pure-label { flex: 1; }
-.switch { flex: none; position: relative; width: 46px; height: 28px; border-radius: 99px; background: var(--line); transition: background 0.18s ease; }
-.switch .knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: transform 0.18s ease; }
-.pure-card.on .switch { background: var(--primary); }
-.pure-card.on .switch .knob { transform: translateX(18px); }
-.pure-body { padding: 0 14px 14px; border-top: 1px solid var(--line); animation: pure-open 0.2s ease; }
-.pure-body .field-label { margin-top: var(--sp-3); }
-@keyframes pure-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .switch, .switch .knob, .pure-card { transition: none; } .pure-body { animation: none; } }
+/* UI-Audit 2026-12-27, Paket 2: Bezug, Getränk, Bohne wählen, Bewerten */
+.cup, .bag { display: block; flex: none; }
+.cup-empty { fill: var(--bg); }
+.cup-coffee { fill: var(--coffee); }
+.cup-water { fill: #9cc3cf; }
+.cup-milk { fill: #e9cfae; }
+.cup-foam { fill: #fff; }
+.cup-line { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Aufklappen */
+.reveal { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.28s var(--ease), visibility 0s 0.28s; }
+.reveal.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.28s var(--ease), visibility 0s; }
+.reveal-inner { min-height: 0; min-width: 0; overflow: hidden; }
+
+/* Karte mit Zeilen: Bild, Titel, zweite Zeile, Pfeil */
+.card.line-card, .card.set-card { padding: 0; gap: 0; display: block; overflow: hidden; }
+.line-row {
+  width: 100%; min-height: 60px; display: flex; align-items: center; gap: var(--sp-3); padding: 10px 14px;
+  border: 0; background: none; color: inherit; text-align: left; transition: background 0.15s ease; -webkit-tap-highlight-color: transparent;
+}
+.line-row:active { background: var(--accent-soft); }
+.line-card > .line-row + .line-row { border-top: 1px solid var(--line); }
+.line-pic { flex: none; width: 38px; display: grid; place-items: center; }
+.line-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.line-title { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+.line-sub { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; }
+.line-sub .badge-dot { width: 8px; height: 8px; margin: 0; }
+.line-value { margin-left: auto; font-size: var(--fs-meta); color: var(--muted); }
+.line-go { flex: none; margin-left: auto; color: var(--muted); }
+.line-value + .line-go { margin-left: 0; }
+
+/* Zahlenfelder: runde Tasten, Name und Zahl in der Mitte */
+.stepper {
+  min-width: 0; display: flex; align-items: center; gap: var(--sp-1); padding: 9px 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.step-btn {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--surface-2);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.step-btn:active { transform: scale(0.9); background: var(--primary); color: var(--on-primary); }
+.step-btn:disabled { opacity: 0.35; }
+.stepper-main { flex: 1; min-width: 0; cursor: text; text-align: center; }
+.stepper-label { font-size: var(--fs-label); font-weight: 600; line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepper-value { display: flex; align-items: baseline; justify-content: center; font-family: var(--font-num); font-weight: 800; font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stepper-value .stepper-input { width: auto; max-width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; font: inherit; text-align: center; color: inherit; }
+.stepper-value .stepper-input:focus { outline: none; border: 0; background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
+.stepper-value .unit { margin-left: 2px; font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--muted); }
+.stepper.big .stepper-value { font-size: 38px; }
+.stepper.big .step-btn { width: 56px; height: 56px; }
+.set-card .stepper { border: 0; border-radius: 0; background: none; }
+.set-card > * + *, .set-card > .stepper + .stepper, .set-card > div + .stepper { border-top: 1px solid var(--line); }
+.set-pair { display: grid; grid-template-columns: 1fr 1fr; }
+.set-pair .stepper + .stepper { border-left: 1px solid var(--line); }
+.set-pair .stepper { padding-inline: 8px; }
+.set-pair .step-btn { width: 44px; height: 44px; position: relative; }
+/* Tippfläche bleibt 48 px, auch wenn der Kreis kleiner ist */
+.set-pair .step-btn::after { content: ""; position: absolute; inset: -4px; }
+.set-pair .stepper-value { font-size: 22px; }
+@media (max-width: 380px) {
+  .set-pair .stepper { padding-inline: 5px; gap: 0; }
+  .set-pair .step-btn { width: 40px; height: 40px; }
+  .set-pair .stepper-value { font-size: 19px; }
+  .set-pair .stepper-label { margin-inline: -4px; font-size: 12px; text-overflow: clip; }
+}
+.set-card > .change-line { padding: 10px 14px; }
+.yield-foot { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: 8px 14px; font-size: var(--fs-meta); }
+.yield-foot .num:first-of-type { margin-left: auto; }
+.yield-foot .off { color: var(--warn); font-weight: 700; }
+.weigh { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-weight: 700; color: var(--warn); }
+.weigh.done { color: var(--good); }
+.weigh.done .icon { animation: pop 0.3s var(--ease); }
+@keyframes pop { from { transform: scale(0.3); } }
+
+/* Hinweis: Werte, kurzer Grund, Knopf, ✕ aussen */
+.coach { background: var(--crema-soft); border-radius: var(--radius); color: var(--fg); }
+.coach-fresh { background: var(--warn-soft); }
+.coach-row { display: flex; align-items: center; gap: var(--sp-1); min-height: 60px; padding: 4px 2px 4px 14px; }
+.coach-icon { flex: none; margin-right: 6px; color: var(--crema-ink); }
+.coach-fresh .coach-icon { color: var(--warn); }
+.coach-text { flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 4px 0; border: 0; background: none; color: inherit; text-align: left; }
+.coach-value { font-family: var(--font-num); font-weight: 700; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.coach-fresh .coach-value, .coach-backup .coach-value { font-family: var(--font); font-size: 15px; font-weight: 600; }
+.coach-label { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.coach-label .icon { display: inline-block; vertical-align: -3px; margin-left: 3px; }
+.coach-btn { flex: none; min-height: 48px; padding: 0 8px; border: 0; background: none; color: var(--primary); font-weight: 700; font-size: 15px; }
+.coach-btn:active { opacity: 0.6; }
+.coach-x { flex: none; width: 44px; height: 48px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); }
+.coach-detail { display: grid; gap: var(--sp-1); padding: 0 14px 12px 48px; font-size: var(--fs-meta); line-height: 1.45; color: var(--muted); }
+
+.advice { display: flex; gap: var(--sp-3); padding: 14px 14px 6px; border-radius: var(--radius); background: var(--crema-soft); }
+.advice-icon { flex: none; color: var(--crema-ink); }
+.advice-main { flex: 1; min-width: 0; display: grid; gap: var(--sp-1); }
+.advice-head { font-size: 13px; font-weight: 600; color: var(--muted); }
+.advice-main p { line-height: 1.45; }
+.advice .why summary { min-height: 40px; font-weight: 700; }
+
+/* Getränk */
+.prep-sheet, .rate-sheet { display: flex; flex-direction: column; gap: var(--sp-4); }
+.drink-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+.drink-tile {
+  position: relative; min-width: 0; display: grid; justify-items: center; gap: 4px; padding: 10px 4px 9px; border: 1.5px solid var(--line); border-radius: 16px;
+  background: var(--surface); font-size: 14px; font-weight: 600; transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+}
+.drink-tile:active { transform: scale(0.96); }
+.drink-tile.on { background: var(--accent-soft); border-color: var(--primary); }
+.tile-check { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: var(--on-primary); transform: scale(0); transition: transform 0.22s var(--ease); }
+.tile-check .icon { stroke-width: 3; }
+.drink-tile.on .tile-check { transform: none; }
+.prep-sheet > .reveal:not(.open) { margin-bottom: calc(-1 * var(--sp-4)); }
+.milk-field .set-card { margin-top: var(--sp-1); }
+
+/* Bohne wählen */
+.line-list { list-style: none; margin: 0 0 var(--sp-3); padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); overflow: hidden; }
+.line-list li + li { border-top: 1px solid var(--line); }
+.pick-row { align-items: flex-start; padding-block: 14px; }
+.pick-row .badge { margin-top: 4px; }
+.pick-row.on { background: var(--accent-soft); }
+.pick-check { flex: none; align-self: center; color: var(--primary); }
+.pick-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+
+/* Bewerten */
+.taste { display: grid; padding: 14px; }
+.taste-part + .taste-part, .switch-row + .reveal .taste-part { margin-top: 0; }
+.taste .field-label { margin-bottom: var(--sp-2); }
+.taste-part { padding-bottom: 14px; }
+.line-card .taste, .note-body { border-top: 1px solid var(--line); }
+.note-body { padding: 14px; }
+.card.taste-card { padding: 0; display: block; }
+.taste .reveal .taste-part { padding-top: 14px; border-top: 1px solid var(--line); }
+.rate-what { display: flex; align-items: center; gap: var(--sp-3); }
+.slider-track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); height: 48px; align-items: center; touch-action: pan-y; }
+.slider-track::before {
+  content: ""; position: absolute; left: 6%; right: 6%; height: 12px; border-radius: 9px; opacity: 0.55;
+  background: linear-gradient(90deg, var(--taste-sour), color-mix(in srgb, var(--taste-sour) 55%, var(--taste-ok)) 25%, var(--taste-ok) 50%, color-mix(in srgb, var(--taste-ok) 55%, var(--taste-bitter)) 75%, var(--taste-bitter));
+}
+.slider-track button { position: relative; height: 48px; display: grid; place-items: center; border: 0; background: none; border-radius: var(--radius-s); }
+.slider-track button::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--surface); }
+.slider-knob { position: absolute; left: 0; width: 20%; height: 48px; display: grid; place-items: center; pointer-events: none; transition: transform 0.3s var(--ease), opacity 0.2s ease; }
+.slider-knob::before { content: ""; width: 34px; height: 34px; border-radius: 50%; background: #fffaf5; border: 5px solid var(--bal, var(--line)); box-shadow: 0 3px 10px rgb(40 20 5 / 0.3); transition: border-color 0.3s ease; }
+.slider-words { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; min-height: 24px; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.slider-words span { transition: opacity 0.2s ease; }
+.slider-words span:last-child { text-align: right; }
+.slider.bal-m2 .slider-words span:first-child, .slider.bal-p2 .slider-words span:last-child { opacity: 0; }
+.slider-words strong { font-size: 16px; color: var(--fg); }
+.switch-row { width: 100%; min-height: 52px; display: flex; align-items: center; gap: var(--sp-3); padding: 4px 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font-weight: 600; text-align: left; -webkit-tap-highlight-color: transparent; }
+.taste > .switch-row:last-child, .taste .reveal .switch-row { margin-bottom: -10px; }
+.switch-icon { flex: none; color: var(--crema); }
+.switch-label { flex: 1; }
+.switch { flex: none; position: relative; width: 50px; height: 30px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 45%, var(--surface)); transition: background 0.2s ease; }
+.switch .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); transition: transform 0.24s var(--ease); }
+[aria-checked="true"] > .switch { background: var(--primary); }
+[aria-checked="true"] > .switch .knob { transform: translateX(20px); }
+
+.btn.primary.saved { border-color: transparent; background: var(--good); color: var(--surface); box-shadow: none; }
+.btn.primary { transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease; }
+/* Neuere WebViews messen die Zahl selbst, die Breite aus Stepper.jsx gilt nur für ältere. */
+@supports (field-sizing: content) { .stepper-value .stepper-input { field-sizing: content; width: auto !important; min-width: 1ch; } }

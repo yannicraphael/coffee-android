@@ -1,7 +1,7 @@
 // Bezug erfassen (oder bearbeiten). Ziel: unter 20 Sekunden, einhändig.
 // Zweistufig: erst Bezug speichern, nach dem Probieren bewerten (die Bewertung hier ist optional).
 // Werte kommen aus dem letzten Bezug derselben Bohne oder aus dem übernommenen Hinweis; Zahlen nur über Stepper.
-// Reihenfolge wie an der Maschine: Vorher (Mahlgrad, Dosis, Temperatur, Zeit), Nachher (Ertrag = Messwert), Bewertung.
+// Drei Karten, Reihenfolge wie an der Maschine: Bohne und Getränk, Einstellungen, Ertrag (Messwert). Danach Bewertung und Notiz.
 // Der Ertrag ist vorbelegt, gilt aber erst als gewogen, wenn du ihn berührst (yieldTouched).
 import Icon from '../components/Icon.jsx';
 import { ratingWord } from '../components/ratingText.js';
@@ -15,8 +15,9 @@ import CheckPanel from '../components/CheckPanel.jsx';
 import RateSheet from '../components/RateSheet.jsx';
 import CoachLine from '../components/CoachLine.jsx';
 import PrepSummary from '../components/PrepSummary.jsx';
+import Reveal from '../components/Reveal.jsx';
 import { startText } from '../components/startText.js';
-import ChangeLine, { useLeverText } from '../components/ChangeLine.jsx';
+import ChangeLine, { signed, useLeverText } from '../components/ChangeLine.jsx';
 import TipList from '../components/TipList.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -109,6 +110,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const [rateOpen, setRateOpen] = useState(Boolean(editShot && isRated(editShot)));
   const [issues, setIssues] = useState(null); // offene Plausibilitätsfragen
   const [yieldTouched, setYieldTouched] = useState(Boolean(editShot && !editShot.quick)); // beim Bearbeiten ist der Ertrag schon gewogen
+  const [saved, setSaved] = useState(false); // Knopf nach dem Speichern kurz grün
+  const savedTimer = useRef(null);
+  useEffect(() => () => clearTimeout(savedTimer.current), []);
   const [batchOpen, setBatchOpen] = useState(false);
   const [rating, setRating] = useState(null); // Bezug, der gerade nachträglich bewertet wird
   const [coachOff, setCoachOff] = useState({ beanId: null, kinds: [] }); // mit ✕ ausgeblendet: gilt bis zum nächsten Bezug oder zur nächsten Bohne
@@ -185,7 +189,6 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     { shots: data.shots, shot: { ...editShot, ...f, grinderId: grinder?.id, authorId: editShot?.authorId || me }, data }); };
   const tips = (yieldOnlyFor(form) ? form.rating : form.balance != null || form.channel) ? adviceFor(form) : [];
   const win = yieldWindow(form.drink, form.dose, data.recipe);
-  const inYieldRange = form.yield >= win.min && form.yield <= win.max;
   const isMilk = MILK_DRINKS.includes(form.drink);
   const timed = form.dosing === 'timed';
   const previous = lastShotOf(sameGrinder(learn.shots.filter((s) => s.id !== editShot?.id), grinder?.id), form.beanId);
@@ -217,23 +220,26 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     dismissed: coachOff.beanId === form.beanId ? coachOff.kinds : [],
   });
   const hideCoach = (kind) => setCoachOff((c) => ({ beanId: form.beanId, kinds: [...(c.beanId === form.beanId ? c.kinds : []), kind] }));
-  // Alle Hinweise haben dieselbe Form (Audit 2026-12-23, A2): kleine Überschrift, Aussage gross, ein Knopf, ✕.
+  // Alle Hinweise haben dieselbe Form: Aussage gross, kurzer Grund, ein Knopf, ✕.
   const planLevers = coach?.kind === 'plan' ? changedLevers(previous, form).filter((c) => ['grind', 'temperature', 'time', 'yield', 'dose'].includes(c.key)) : [];
+  // Ein geänderter Wert steht mit Namen da, mehrere kurz wie beim Vorschlag: «Stufe 12 · +1 · 25 s».
+  const shortValues = (levers) => (levers.length === 1 && levers[0].key !== 'grind' ? leverText(levers[0])
+    : levers.map((c) => (c.key === 'grind' ? t('coach.drift', { n: c.to }) : c.key === 'temperature' ? signed(c.to) : c.key === 'time' ? `${c.to}\u00a0s` : `${c.to}\u00a0g`)).join(' · '));
   const coachItem = !coach ? null : coach.kind === 'plan' ? {
     kind: 'plan',
     label: t('coach.planL'),
-    text: planLevers.length ? planLevers.map(leverText).join(' · ') : t(coach.plan.tipKey, coach.plan.tipVars),
-    detail: planLevers.length ? t(coach.plan.tipKey, coach.plan.tipVars) : null,
-    actions: [{ label: t('plan.reset'), onClick: () => resetPlan(), outline: true }],
+    text: planLevers.length ? shortValues(planLevers) : t(coach.plan.tipKey, coach.plan.tipVars),
+    detail: planLevers.length ? [planLevers.map(leverText).join(' · '), t(coach.plan.tipKey, coach.plan.tipVars)] : null,
+    action: { label: t('plan.reset'), onClick: () => resetPlan() },
   } : coach.kind === 'drift' ? {
     kind: 'drift',
-    label: t('coach.driftL'),
+    label: t(`coach.driftL.${coach.drift.dir}`),
     text: coach.drift.yields.map((y) => `${y}`).join(' → ') + '\u00a0g',
-    actions: [{ label: t(`coach.drift.${coach.drift.dir}`, { n: driftGrind }), onClick: () => set('grind')(driftGrind), outline: true }],
+    action: { label: t('coach.drift', { n: driftGrind }), onClick: () => set('grind')(driftGrind) },
   } : coach.kind === 'start' ? {
     kind: 'start',
     ...startText(t, locale, coach.suggestion, batch, data.people),
-    actions: [{ label: t('start.apply'), onClick: applySuggestion, outline: true }],
+    action: { label: t('start.apply'), onClick: applySuggestion },
   } : coach.kind === 'fresh' ? {
     kind: 'fresh',
     label: t('coach.freshL'),
@@ -243,14 +249,14 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     kind: 'rate',
     label: t('coach.rateL'),
     text: t('coach.rateV', { n: coach.shots.length }),
-    actions: [{ label: t('open.rate'), onClick: () => setRating(coach.shots[0]), outline: true }],
+    action: { label: t('open.rate'), onClick: () => setRating(coach.shots[0]) },
   } : {
     kind: 'backup',
     label: t('coach.backupL'),
     text: synced
       ? (prefs.lastBackupAt ? t('backup.synced.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.synced.never'))
       : (prefs.lastBackupAt ? t('backup.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.never')),
-    actions: [{ label: t('backup.now'), onClick: () => goTo('more'), outline: true }],
+    action: { label: t('backup.now'), onClick: () => goTo('more') },
   };
   // ✕: Plan und Bewerten bis zum nächsten Bezug ausblenden; Frische für diese Packung (prefs.freshOff);
   // Startvorschlag = «Nein danke» für diese Röstung; Backup = später.
@@ -290,6 +296,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     if (editShot) onDone?.();
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     if (!editShot) {
+      setSaved(true);
+      clearTimeout(savedTimer.current);
+      savedTimer.current = setTimeout(() => setSaved(false), 1100);
       setRateOpen(false);
       setYieldTouched(false);
       setCoachOff({ beanId: null, kinds: [] });
@@ -332,9 +341,16 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     setForm((f) => ({ ...templateFor(learn, f.beanId, { ...prefs, next: null }, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing }));
   };
 
+  const openNote = () => {
+    setNoteOpen((v) => !v);
+    if (!noteOpen) setTimeout(() => document.getElementById(`${px}note`)?.focus({ preventScroll: true }), 60);
+  };
+
+  const grinders = data.devices.filter((d) => d.kind === 'grinder' && !d.retired);
+  const offTarget = form.yield < win.min || form.yield > win.max;
   return (
     <div className="shot-form">
-      <section className="field">
+      <section className="card line-card">
         <BeanPicker beans={activeBeans} value={form.beanId} batch={batch} onChange={chooseBean} lastUse={lastUse}
           at={editShot?.createdAt} onNewBean={() => goTo('beans', { newBean: true })}
           onNewBatch={editShot ? null : () => setBatchOpen(true)}
@@ -342,84 +358,68 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
           note={!editShot && form.template
             ? `${t('shot.template', { date: new Date(form.template.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) })}${form.template.rating ? t('shot.templateRating', { n: ratingWord(t, form.template.rating) }) : ''}`
             : null} />
-        <BatchSheet open={batchOpen} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)}
-          onAdd={(date, extra) => {
-            actions.addBatch(bean.id, date, undefined, extra);
-            setBatchOpen(false);
-            toast(t('toast.batchAdded'));
-          }} />
+        <PrepSummary idPrefix={px} form={form} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
       </section>
+      <BatchSheet open={batchOpen} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)}
+        onAdd={(date, extra) => {
+          actions.addBatch(bean.id, date, undefined, extra);
+          setBatchOpen(false);
+          toast(t('toast.batchAdded'));
+        }} />
 
       <CoachLine key={coachItem ? `${coachItem.kind}-${form.beanId}` : 'none'} item={coachItem}
         onDismiss={dismissCoach} dismissLabel={coachItem?.kind === 'start' ? t('start.dismiss') : coachItem?.kind === 'fresh' ? t('coach.fresh.dismiss') : coachItem?.kind === 'backup' ? t('backup.later') : null} />
 
-      <PrepSummary idPrefix={px} form={form} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
-
-      <div className="phase-label field-label" id={`${px}phase-before`}>{t('shot.before')}</div>
-      <section className="field grind-field" aria-labelledby={`${px}phase-before`}>
-        <Stepper id={`${px}grind`} label={`${t('shot.grind')} · ${grinder?.name || t('shot.grinderFallback')}`} value={form.grind} onChange={set('grind')}
+      <section className="card set-card" aria-label={t('shot.settings')}>
+        <Stepper big id={`${px}grind`} label={grinders.length > 1 && grinder ? `${t('shot.grind')} · ${grinder.name}` : t('shot.grind')} value={form.grind} onChange={set('grind')}
           step={grind.step || 1} min={grind.min ?? 0} max={grind.max ?? 100} />
         {timed && (
           <Stepper id={`${px}grindtime`} label={t('dosing.time')} value={form.grindTime} onChange={set('grindTime')} step={0.2} min={1} max={40} unit="s" />
         )}
-      </section>
-
-      <section className={tempRange ? 'pair' : 'field'}>
-        <Stepper id={`${px}dose`} label={t('shot.dose')} value={form.dose} onChange={set('dose')} step={0.1} min={5} max={30} unit="g" />
-        {tempRange && (
-          <Stepper id={`${px}temp`} label={t('shot.temp')} value={form.temperature} onChange={set('temperature')} step={1}
-            min={tempRange.min} max={tempRange.max} format={(n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')} />
-        )}
-      </section>
-
-      <section className="field">
+        <div className={tempRange ? 'set-pair' : undefined}>
+          <Stepper id={`${px}dose`} label={t('shot.dose')} value={form.dose} onChange={set('dose')} step={0.1} min={5} max={30} unit="g" />
+          {tempRange && (
+            <Stepper id={`${px}temp`} label={t('shot.temp')} value={form.temperature} onChange={set('temperature')} step={1}
+              min={tempRange.min} max={tempRange.max} format={signed} />
+          )}
+        </div>
         <Stepper id={`${px}time`} label={t('shot.time')} value={form.time} onChange={set('time')} step={1} min={5} max={90} unit="s" />
+        {coachItem?.kind !== 'plan' && <ChangeLine prev={previous} cur={form} />}
       </section>
 
-      {coachItem?.kind !== 'plan' && <ChangeLine prev={previous} cur={form} />}
-
-      <div className="phase-label field-label" id={`${px}phase-after`}>{t('shot.after')}</div>
-      <section className="field" aria-labelledby={`${px}phase-after`}>
-        <Stepper id={`${px}yield`} label={t('shot.yield')} value={form.yield} onChange={set('yield')} step={0.5} min={5} max={120} unit="g"
-          measure touched={yieldTouched} onTouch={() => setYieldTouched(true)}
-          hint={yieldTouched ? null : t('shot.notWeighed')} />
-        <div className={`ratio-line ${inYieldRange ? '' : 'off'}`}>
-          <span>{t('shot.ratio')} <strong>{formatRatio(r)}</strong></span>
-          <span className="muted">{t('shot.window', { drink: t(`drink.${form.drink}`), min: win.min, max: win.max })}</span>
+      <section className="card set-card">
+        <Stepper big id={`${px}yield`} label={t('shot.yield')} value={form.yield} onChange={set('yield')} step={0.5} min={5} max={120} unit="g"
+          describedBy={`${px}yield-state`} onTouch={() => setYieldTouched(true)} />
+        <div className="yield-foot" id={`${px}yield-state`}>
+          <span className={`weigh ${yieldTouched ? 'done' : ''}`} key={String(yieldTouched)}>
+            <Icon name={yieldTouched ? 'check' : 'scale'} size={18} />{t(yieldTouched ? 'shot.weighed' : 'shot.notWeighed')}
+          </span>
+          <span className="num muted">{formatRatio(r)}</span>
+          <span className={`num ${offTarget ? 'off' : 'muted'}`}>{t('shot.window', { min: win.min, max: win.max })}</span>
         </div>
       </section>
 
-      <section className="field" ref={ratingRef}>
-        <button type="button" className="rate-toggle" aria-expanded={rateOpen} onClick={() => setRateOpen((v) => !v)}>
-          <span>
-            <strong>{t('shot.rating')}</strong>
-            <span className="muted small">{form.rating ? ` · ${ratingWord(t, form.rating)}` : ` · ${t('rate.later')}`}</span>
-          </span>
-          <Icon name="down" size={20} className={`turn ${rateOpen ? 'up' : ''}`} />
+      <section className="card line-card" ref={ratingRef}>
+        <button type="button" className="line-row rate-toggle" aria-expanded={rateOpen} onClick={() => setRateOpen((v) => !v)}>
+          <span className="line-title">{t('shot.rating')}</span>
+          <span className="line-value">{form.rating ? ratingWord(t, form.rating) : t('rate.later')}</span>
+          <Icon name="down" size={20} className={`line-go turn ${rateOpen ? 'up' : ''}`} />
         </button>
-        {rateOpen && (
-          <div className="rate-body">
-            <TasteBlock drink={form.drink} form={form} set={set} />
-          </div>
-        )}
+        <Reveal open={rateOpen}><TasteBlock drink={form.drink} form={form} set={set} /></Reveal>
       </section>
 
-      {tips.length > 0 && (
-        <aside className="advice" aria-live="polite">
-          <div className="advice-head">{t('shot.nextShot')} <span className="tag-rule">{t('common.ruleOfThumb')}</span></div>
-          <TipList tips={tips} />
-        </aside>
-      )}
+      <TipList tips={tips} />
 
-      <section className="field">
-        {noteOpen ? (
-          <>
-            <label className="field-label" htmlFor={`${px}note`}>{t('shot.note')}</label>
-            <textarea id={`${px}note`} rows={3} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
-          </>
-        ) : (
-          <button type="button" className="btn ghost" onClick={() => setNoteOpen(true)}><Icon name="plus" size={18} />{t('shot.addNote')}</button>
-        )}
+      <section className="card line-card">
+        <button type="button" className="line-row note-toggle" aria-expanded={noteOpen} onClick={openNote}>
+          <span className="line-title">{t('shot.note')}</span>
+          <Icon name={noteOpen ? 'down' : 'plus'} size={20} className={`line-go ${noteOpen ? 'turn up' : ''}`} />
+        </button>
+        <Reveal open={noteOpen}>
+          <div className="note-body">
+            <textarea id={`${px}note`} rows={3} aria-label={t('shot.note')} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
+          </div>
+        </Reveal>
       </section>
 
       <div className={`save-bar ${issues ? 'checking' : ''}`}>
@@ -431,8 +431,8 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
             {!editShot && bean && (
               <button type="button" className="btn outline quick-btn" aria-label={t('quick.aria', { g: form.dose })} onClick={() => quick({ bean, dose: form.dose, drink: form.drink })}>{t('quick.button', { g: form.dose })}</button>
             )}
-            <button type="button" className="btn primary big" onClick={save}>
-              {editShot ? t('shot.saveEdit') : t('shot.saveNew')}
+            <button type="button" className={`btn primary big ${saved ? 'saved' : ''}`} onClick={() => !saved && save()}>
+              {saved ? <><Icon name="check" size={20} />{t('shot.saved')}</> : editShot ? t('shot.saveEdit') : t('shot.saveNew')}
             </button>
           </>
         )}
