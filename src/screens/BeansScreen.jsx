@@ -3,7 +3,11 @@
 // ausdrücklich «Datum unbekannt» (roastUnknown im Formular, roastDate null in den Daten).
 // Liste nach letzter Nutzung. Antippen öffnet die Bohnen-Seite (Lesen), dort «Bearbeiten» öffnet das Formular.
 import { enterPage } from '../components/motion.js';
+import { Bag } from '../components/Drawings.jsx';
+import FoldRow from '../components/FoldRow.jsx';
+import GoRow from '../components/GoRow.jsx';
 import Icon from '../components/Icon.jsx';
+import RatingBadge from '../components/RatingBadge.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Sheet from '../components/Sheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -16,13 +20,13 @@ import Segmented from '../components/Segmented.jsx';
 import InfoLink from '../components/InfoLink.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { batchesOf, costPerShot, currentBatch, daysSince, findSameBean, freshness, roastGroup, todayIso } from '../data/coffee.js';
+import { batchesOf, costPerShot, currentBatch, findSameBean, stockLeft, todayIso } from '../data/coffee.js';
 import { PROCESSES, uid } from '../data/model.js';
 import RoastScale from '../components/RoastScale.jsx';
 import { sortBeansByUse } from '../data/beanStats.js';
 import BeanDetailScreen from './BeanDetailScreen.jsx';
 import TrashIcon from '../components/TrashIcon.jsx';
-import { formatMoney } from '../data/format.js';
+import { formatMoney, joinParts } from '../data/format.js';
 import FilterBar from '../components/FilterBar.jsx';
 import { beanRanking, stockLow } from '../data/extras.js';
 
@@ -34,7 +38,6 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const [editing, setEditing] = useState(null); // null = zu, ohne id = neu, mit id = bearbeiten
   const [ignoreDupe, setIgnoreDupe] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [pageId, setPageId] = useState(intent?.page || null); // offene Bohnen-Seite
   // Von einem Bezug im Verlauf hierher gesprungen: «Zurück» führt dorthin statt in die Bohnenliste.
   const [jumped, setJumped] = useState(Boolean(intent?.page && goBack));
@@ -71,7 +74,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const count = (id) => data.shots.filter((s) => s.beanId === id).length;
   const countBatch = (id) => data.shots.filter((s) => s.batchId === id).length;
 
-  const close = () => { setEditing(null); setIgnoreDupe(false); setDetailsOpen(false); };
+  const close = () => { setEditing(null); setIgnoreDupe(false); };
   const openEdit = (b) => { setEditing({ ...b, batches: batchesOf(b).map((x) => ({ ...x, roastUnknown: !x.roastDate })) }); setIgnoreDupe(false); };
   // Formular → Daten: «unbekannt» wird zu roastDate null, das Hilfsfeld roastUnknown fällt weg.
   const cleanBatch = ({ roastUnknown, ...x }) => ({ ...x, roastDate: roastUnknown ? null : x.roastDate });
@@ -113,37 +116,39 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     const cur = currentBatch(b);
     const cost = costPerShot(cur, data.recipe.dose);
     const low = stockLow(b, data.shots, data.recipe.dose);
+    const stock = b.archived ? null : stockLeft(cur, data.shots, data.recipe.dose);
+    const ratings = data.shots.filter((s) => s.beanId === b.id && s.rating).map((s) => s.rating);
+    // In der Rangliste zählen die besten drei Noten, sonst der Durchschnitt aller.
+    const score = rank ? rank.score : ratings.length ? ratings.reduce((a, n) => a + n, 0) / ratings.length : null;
     return (
       <li key={b.id}>
-        <button type="button" className="bean-card" onClick={() => setPageId(b.id)}>
-          <span className="bean-top">
-            <span className="bean-name">{b.name}</span>
-            {cur && !cur.roastDate
-              ? <span className="badge badge-plain">{t('bean.noDate')}</span>
-              : <FreshnessBadge roastDate={cur?.roastDate} roastLevel={b.roastLevel} />}
+        <button type="button" className="card bean-card" onClick={() => setPageId(b.id)}>
+          <span className="bean-card-top">
+            {rank?.place && <span className="rank-place">{rank.place}</span>}
+            <Bag beanId={b.id} size={48} />
+            <span className="line-main">
+              <span className="line-title">{b.name}</span>
+              <span className="line-sub">{joinParts([b.roaster, rank ? t('rank.score', { n: rank.n }) : t('beans.shots', { n: count(b.id) })])}</span>
+              <span className="badge-row">
+                {score != null && <RatingBadge rating={Math.round(score)} />}
+                {!b.archived && (cur && !cur.roastDate
+                  ? <span className="badge badge-plain">{t('bean.noDate')}</span>
+                  : <FreshnessBadge roastDate={cur?.roastDate} roastLevel={b.roastLevel} />)}
+                {b.archived && b.rebuy && <span className={`badge rebuy-${b.rebuy}`}>{t(`rebuy.short.${b.rebuy}`)}</span>}
+              </span>
+            </span>
+            <Icon name="right" size={20} className="line-go" />
           </span>
-          <span className="bean-meta">
-            {[
-              rank && rank.score != null && t('rank.score', { score: rank.score, n: rank.n }),
-              b.roaster,
-              !rank && t('beans.shots', { n: count(b.id) }),
-              !rank && cost != null && t('beans.cost', { money: formatMoney(cost, data.currency) }),
-            ].filter(Boolean).join(' · ')}
-          </span>
-          {(low || b.rebuy) && (
-            <span className="bean-flags">
-              {low && <span className="bean-low">{low.shots === 0 ? t('stock.empty') : t('stock.low', { n: low.shots })}</span>}
-              {b.rebuy && <span className={`rebuy-tag rebuy-${b.rebuy}`}>{t(`rebuy.short.${b.rebuy}`)}</span>}
+          {stock && !rank && (
+            <span className={`stock ${low ? 'low' : ''}`}>
+              <span className="stock-bar"><span style={{ width: `${Math.min(100, Math.round((stock.left / cur.grams) * 100))}%` }} /></span>
+              {low ? (low.shots === 0 ? t('stock.empty') : t('stock.low', { n: low.shots })) : joinParts([t('stock.short', { left: stock.left }), cost != null && t('beans.cost', { money: formatMoney(cost, data.currency) })])}
             </span>
           )}
         </button>
       </li>
     );
   };
-
-  const firstDate = editing?.batches?.[0]?.roastDate;
-  const previewDays = firstDate ? daysSince(firstDate) : null;
-  const previewLevel = freshness(previewDays, roastGroup(editing?.roastLevel));
 
   const sheet = (
       <Sheet open={Boolean(editing)} title={t(editing?.id ? 'beans.editTitle' : 'beans.newTitle')} onClose={close}
@@ -157,14 +162,19 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
           </button>
         ))}>
         {editing && (
-          <form className="form" onSubmit={(e) => { e.preventDefault(); save(); }}>
-            <label htmlFor="bean-name">{t('beans.name')}</label>
-            <input id="bean-name" autoFocus={!editing.id} value={editing.name} autoComplete="off" placeholder={t('beans.namePh')}
-              onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
-            <label htmlFor="bean-roaster">{t('beans.roaster')}</label>
-            <input id="bean-roaster" value={editing.roaster} autoComplete="off" placeholder={t('common.optional')}
-              onChange={(e) => setEditing({ ...editing, roaster: e.target.value })} />
-            <NameSuggest beans={data.beans} field="roaster" value={editing.roaster} selfId={editing.id} onPick={(v) => setEditing({ ...editing, roaster: v })} />
+          <form className="form form-cards" onSubmit={(e) => { e.preventDefault(); save(); }}>
+            <section className="card form-card">
+              <label htmlFor="bean-name">{t('beans.name')}</label>
+              <input id="bean-name" autoFocus={!editing.id} value={editing.name} autoComplete="off" placeholder={t('beans.namePh')}
+                onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+              <label htmlFor="bean-roaster">{t('beans.roaster')}</label>
+              <input id="bean-roaster" value={editing.roaster} autoComplete="off" placeholder={t('common.optional')}
+                onChange={(e) => setEditing({ ...editing, roaster: e.target.value })} />
+              <NameSuggest beans={data.beans} field="roaster" value={editing.roaster} selfId={editing.id} onPick={(v) => setEditing({ ...editing, roaster: v })} />
+              <label htmlFor="bean-note">{t('beans.note')}</label>
+              <textarea id="bean-note" rows={1} value={editing.note} placeholder={t('beans.notePh')}
+                onChange={(e) => setEditing({ ...editing, note: e.target.value })} />
+            </section>
 
             {dupe && (
               <div className="dupe-box" role="status">
@@ -174,37 +184,30 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
               </div>
             )}
 
-            <label htmlFor={`bean-date-${editing.batches[0]?.id}`}>{editing.id ? t('beans.roasts') : t('beans.roastDate')}</label>
             {editing.batches.map((b, i) => (
-              <div key={b.id} className="batch-edit">
+              <section key={b.id} className="card form-card">
+                <div className="form-card-head">
+                  <label htmlFor={`bean-date-${b.id}`}>{t('beans.roastDate')}</label>
+                  {b.roastDate && !b.roastUnknown && <FreshnessBadge roastDate={b.roastDate} roastLevel={editing.roastLevel} />}
+                </div>
                 <DateField id={`bean-date-${b.id}`} value={b.roastDate || ''} max={todayIso()} onChange={setBatchDate(b.id)} showToday={!b.roastDate || i === 0}
                   unknown={Boolean(b.roastUnknown)} onUnknown={setBatchUnknown(b.id)} />
                 {i === 0 && (
                   <BatchExtras id={`bean-extra-${b.id}`} price={b.price} grams={b.grams} currency={data.currency} onChange={setBatchExtra(b.id)} />
                 )}
-                {(b.roastDate || b.roastUnknown) && editing.id && (
+                {editing.id && editing.batches.length > 1 && (
                   <div className="batch-meta">
-                    <span>{b.roastDate ? `${t('common.days', { n: daysSince(b.roastDate) })} · ` : ''}{t('beans.batchHasShots', { n: countBatch(b.id) })}</span>
-                    {editing.batches.length > 1 && countBatch(b.id) === 0 && (
+                    <span>{t('beans.batchHasShots', { n: countBatch(b.id) })}</span>
+                    {countBatch(b.id) === 0 && (
                       <button type="button" className="link-btn danger-text" onClick={() => removeBatchRow(b.id)}><TrashIcon />{t('beans.removeBatch')}</button>
                     )}
                   </div>
                 )}
-              </div>
+              </section>
             ))}
-            {previewLevel && !editing.id && (
-              <div className={`fresh-line fresh-${previewLevel}`}>
-                <span className="badge-dot" aria-hidden="true" />
-                <span><strong>{t('common.days', { n: previewDays })}</strong> · {t(`fresh.${previewLevel}.label`)}. {t(`fresh.${previewLevel}.text`)}</span>
-              </div>
-            )}
 
-            <button type="button" className="rate-toggle" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((v) => !v)}>
-              <span><strong>{t('beans.details')}</strong><span className="muted small"> · {t('common.optional')}</span></span>
-              <Icon name="down" size={20} className={`turn ${detailsOpen ? 'up' : ''}`} />
-            </button>
-            {detailsOpen && (
-              <div className="rate-body">
+            <section className="card line-card">
+              <FoldRow title={t('beans.details')} value={t('common.optional')}>
                 <label htmlFor="bean-origin">{t('beans.origin')}</label>
                 <input id="bean-origin" value={editing.origin || ''} autoComplete="off" placeholder={t('beans.originPh')} onChange={(e) => setEditing({ ...editing, origin: e.target.value })} />
                 <NameSuggest beans={data.beans} field="origin" value={editing.origin} selfId={editing.id} onPick={(v) => setEditing({ ...editing, origin: v })} />
@@ -218,25 +221,21 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
                 <label htmlFor="bean-shop">{t('beans.shop')}</label>
                 <input id="bean-shop" type="url" inputMode="url" value={editing.shopUrl || ''} autoComplete="off" placeholder={t('beans.shopPh')}
                   onChange={(e) => setEditing({ ...editing, shopUrl: e.target.value })} />
-              </div>
-            )}
+              </FoldRow>
+            </section>
 
-
-            <label htmlFor="bean-note">{t('beans.note')}</label>
-            <textarea id="bean-note" rows={2} value={editing.note} placeholder={t('beans.notePh')}
-              onChange={(e) => setEditing({ ...editing, note: e.target.value })} />
             {editing.id && (
-              <div className="row-actions">
-                <button type="button" className="btn" onClick={() => { actions.setBeanArchived(editing.id, !editing.archived); close(); toast(t(editing.archived ? 'toast.beanActive' : 'toast.beanArchived')); }}>
-                  {t(editing.archived ? 'beans.reactivate' : 'beans.archiveBtn')}
-                </button>
+              <section className="card line-card">
+                <GoRow icon="box" title={t(editing.archived ? 'beans.reactivate' : 'beans.archiveBtn')}
+                  sub={!editing.archived && count(editing.id) > 0 ? t('beans.deleteHint') : null}
+                  onClick={() => { actions.setBeanArchived(editing.id, !editing.archived); close(); toast(t(editing.archived ? 'toast.beanActive' : 'toast.beanArchived')); }} />
                 {/* Mit Bezügen löschen geht erst im Archiv: Ein Fehltipp soll keinen ganzen Verlauf kosten. */}
-                {(editing.archived || count(editing.id) === 0) && <button type="button" className="btn ghost danger-text" onClick={() => { actions.deleteBean(editing.id); close(); }}>
-                  <TrashIcon />{count(editing.id) === 0 ? t('common.delete') : count(editing.id) === 1 ? t('beans.deleteWithOne') : t('beans.deleteWith', { n: count(editing.id) })}
-                </button>}
-              </div>
+                {(editing.archived || count(editing.id) === 0) && (
+                  <GoRow danger icon="trash" onClick={() => { actions.deleteBean(editing.id); close(); }}
+                    title={count(editing.id) === 0 ? t('common.delete') : count(editing.id) === 1 ? t('beans.deleteWithOne') : t('beans.deleteWith', { n: count(editing.id) })} />
+                )}
+              </section>
             )}
-            {editing.id && !editing.archived && count(editing.id) > 0 && <p className="muted small">{t('beans.deleteHint')}</p>}
           </form>
         )}
       </Sheet>
@@ -259,21 +258,21 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   return (
     <div className="stack" ref={rootRef}>
       {(active.length > 0 || archived.length > 0) && rankedAny && (
-        <div className="filter-bar">
-          <Segmented label={t('rank.order')} value={order} onChange={setOrder}
-            options={[{ id: 'recent', label: t('rank.recent') }, { id: 'best', label: t('rank.best') }]} />
-          {ranking && <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} />}
-        </div>
+        <Segmented label={t('rank.order')} value={order} onChange={setOrder}
+          options={[{ id: 'recent', label: t('rank.recent') }, { id: 'best', label: t('rank.best') }]} />
       )}
 
       {ranking ? (
         <>
-          <p className="muted small">{t('rank.hint', { n: 3 })}</p>
+          <div className="rank-head">
+            <p className="muted small">{t('rank.hint')}</p>
+            <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} />
+          </div>
           {ranking.ranked.length
-            ? <ol className="bean-list ranked">{ranking.ranked.map((r) => card(r.bean, r))}</ol>
+            ? <ol className="bean-list">{ranking.ranked.map((r, i) => card(r.bean, { ...r, place: i + 1 }))}</ol>
             : <p className="muted">{t('rank.none')}</p>}
           {ranking.few.length > 0 && (
-            <section className="stack">
+            <section className="day-group">
               <h2 className="day-title">{t('rank.few')}</h2>
               <ul className="bean-list archived">{ranking.few.map((r) => card(r.bean, r))}</ul>
             </section>
@@ -286,12 +285,17 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
       )}
 
       {!ranking && archived.length > 0 && (
-        <section className="stack">
-          <button type="button" className="btn ghost" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)}>
-            {t('beans.archive', { n: archived.length })} <Icon name="down" size={18} className={`turn ${showArchived ? 'up' : ''}`} />
-          </button>
+        <>
+          <section className="card line-card">
+            <button type="button" className="line-row" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)}>
+              <span className="line-pic"><Icon name="box" /></span>
+              <span className="line-title">{t('beans.archive')}</span>
+              <span className="line-value">{archived.length}</span>
+              <Icon name="down" size={20} className={`line-go turn ${showArchived ? 'up' : ''}`} />
+            </button>
+          </section>
           {showArchived && <ul className="bean-list archived">{archived.map((b) => card(b))}</ul>}
-        </section>
+        </>
       )}
 
       {sheet}

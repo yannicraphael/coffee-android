@@ -3,6 +3,7 @@
 // solange es unvollständig oder ungültig ist einen leeren Text.
 // Mit onUnknown (nur Röstdatum): Schalter «Datum unbekannt». Dann ist das Feld ausgeblendet und unknown = true.
 import Icon from './Icon.jsx';
+import SwitchRow from './SwitchRow.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 import { toIso } from '../data/coffee.js';
@@ -89,17 +90,13 @@ export default function DateField({ id, value, onChange, max, showToday = true, 
   const complete = text.replace(/\D/g, '').length >= 8;
   const invalid = (touched || complete) && text && !textToIso(text);
   const unknownSwitch = onUnknown && (
-    <button type="button" role="switch" aria-checked={unknown} className={`date-unknown ${unknown ? 'on' : ''}`}
-      onClick={() => { setTouched(false); onUnknown(!unknown); }}>
-      <span className="date-unknown-box" aria-hidden="true">{unknown && <Icon name="check" size={16} />}</span>
-      <span>{t('date.unknown')}</span>
-    </button>
+    <SwitchRow checked={unknown} label={t('date.unknown')} onChange={(on) => { setTouched(false); onUnknown(on); }} />
   );
   if (unknown) {
     return (
       <div className="date-field">
         {unknownSwitch}
-        <p className="muted small date-unknown-note">{t('date.unknownNote')}</p>
+        <p className="muted small">{t('date.unknownNote')}</p>
       </div>
     );
   }
@@ -114,9 +111,7 @@ export default function DateField({ id, value, onChange, max, showToday = true, 
           </button>
         )}
         <label className="date-cal" title={t('date.calendar')}>
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-            <rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" />
-          </svg>
+          <Icon name="calendar" size={24} />
           <span className="visually-hidden">{t('date.calendar')}</span>
           {/* Unsichtbares Kalenderfeld über dem Knopf: Tippen öffnet den Kalender des Systems. */}
           <input type="date" className="date-native" value={value || ''} max={max} tabIndex={-1}
