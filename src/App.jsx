@@ -212,6 +212,8 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
     <>
       <header className="topbar">
         <div className="topbar-inner">
+          {/* Eine Unterseite (z. B. eine Bohne) setzt hier «Zurück» und ihre Knöpfe ein, der Titel macht dann Platz. */}
+          <div id="page-slot" className="page-slot" />
           <h1 className="screen-title">{editShot && tab === 'shot' ? t('title.editShot') : t(`title.${tab}`)}</h1>
           {!persistent && <button type="button" className="badge warn-badge badge-btn" onClick={() => goTo('more')}>{t('badge.notSaved')}</button>}
           {sync.attention && (

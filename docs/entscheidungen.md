@@ -14,6 +14,7 @@ Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge si
   - **Paket 3, Verlauf (gebaut):** Eine Karte pro Tag mit «Heute» und «Gestern». Die Note steht als Wort auf einem Schild (`RatingBadge.jsx`), Farbe von Rostrot bis Grün. Dieselbe Zeile (`ShotRow.jsx`) gilt für «Beste Bezüge». Der Geschmack steht in der Zeile nur, wenn er nicht ausgewogen war.
   - **«Wartet auf Bewertung»:** Für Bezüge von heute nur in der Zeile («wartet»), das Band oben meldet nur noch ältere.
   - **Vergleich:** Zeigt zuerst nur, was anders ist. Gleiche Werte sind zugeklappt, «Zubereitung» erscheint nur bei alten Bezügen mit WDT oder Leveler.
+- **Paket 4, Bohnen und Formulare** (Punkte 25 bis 30). Liste: Packung in der Farbe der Bohne, Note als Wort, Vorrat als Balken. Bohnen-Seite: Packung gross, vier Werte in einer Karte, ein Hauptknopf; «Zurück» und «Bearbeiten» stehen in der Kopfzeile. Alles Weitere sind Zeilen in einer Karte (`FoldRow`, `GoRow`). Formulare: Gruppen in Karten, Beispielwerte statt «–», Archivieren und Löschen als Zeilen am Ende. «Wieder kaufen» steht in der Liste nur noch bei archivierten Bohnen.
 
 ## 2026-12-27 (Milchgetränke bewerten)
 - **Bei Milchgetränken nur die Note.** Regler und «Sauer und bitter zugleich» erscheinen erst mit dem Schalter «Espresso pur probiert» (`shot.pure`). Grund: Milch dämpft sauer und bitter, Proteinmilch ist selbst süss und hebt die Note.

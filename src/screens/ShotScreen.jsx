@@ -360,7 +360,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
             : null} />
         <PrepSummary idPrefix={px} form={form} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
       </section>
-      <BatchSheet open={batchOpen} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)}
+      <BatchSheet open={batchOpen} beanId={bean?.id} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)}
         onAdd={(date, extra) => {
           actions.addBatch(bean.id, date, undefined, extra);
           setBatchOpen(false);

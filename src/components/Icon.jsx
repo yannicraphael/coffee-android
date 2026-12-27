@@ -20,6 +20,8 @@ const PATHS = {
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z',
   trash: 'M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5',
   compare: 'M8 4L4 8l4 4M4 8h13M16 12l4 4-4 4M20 16H7',
+  box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',
+  out: 'M10 14l8.5-8.5M12.5 5H19v6.5M17 14v5H5V7h5',
   note: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
 };

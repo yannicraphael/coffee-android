@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 
-function NumField({ id, label, value, max, unit, decimal, onChange }) {
+function NumField({ id, label, example, value, max, unit, decimal, onChange }) {
   const [draft, setDraft] = useState(null);
   const shown = draft ?? (value ? String(value) : '');
   const commit = (text) => {
@@ -14,7 +14,7 @@ function NumField({ id, label, value, max, unit, decimal, onChange }) {
     <div className="num-field">
       <label htmlFor={id}>{label}</label>
       <div className="num-field-row">
-        <input id={id} type="text" inputMode={decimal ? 'decimal' : 'numeric'} autoComplete="off" placeholder="–" value={shown}
+        <input id={id} type="text" inputMode={decimal ? 'decimal' : 'numeric'} autoComplete="off" placeholder={example} value={shown}
           onChange={(e) => { setDraft(e.target.value); commit(e.target.value); }} onBlur={() => setDraft(null)} />
         {unit && <span className="num-field-unit" aria-hidden="true">{unit}</span>}
       </div>
@@ -26,8 +26,8 @@ export default function BatchExtras({ id, price, grams, currency, onChange }) {
   const { t } = useI18n();
   return (
     <div className="pair batch-extras">
-      <NumField id={`${id}-price`} label={t('batch.price', { cur: currency })} value={price} max={200} decimal onChange={(v) => onChange({ price: v, grams })} />
-      <NumField id={`${id}-grams`} label={t('batch.grams')} value={grams} max={2000} unit="g" onChange={(v) => onChange({ price, grams: v })} />
+      <NumField id={`${id}-price`} label={t('batch.price', { cur: currency })} example={t('batch.priceEx')} value={price} max={200} decimal onChange={(v) => onChange({ price: v, grams })} />
+      <NumField id={`${id}-grams`} label={t('batch.grams')} example={t('batch.gramsEx')} value={grams} max={2000} unit="g" onChange={(v) => onChange({ price, grams: v })} />
     </div>
   );
 }

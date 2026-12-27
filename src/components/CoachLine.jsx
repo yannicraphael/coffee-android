@@ -26,7 +26,7 @@ export default function CoachLine({ item, onDismiss, dismissLabel = null }) {
         {detail
           ? <button type="button" className="coach-text" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{lines}</button>
           : <p className="coach-text">{lines}</p>}
-        {action && <button type="button" className="coach-btn" onClick={action.onClick}>{action.label}</button>}
+        {action && <button type="button" className="coach-btn" aria-label={action.aria} onClick={action.onClick}>{action.label}</button>}
         {onDismiss && (
           <button type="button" className="coach-x" aria-label={dismissLabel || t('coach.dismiss')} title={dismissLabel || undefined} onClick={onDismiss}>
             <Icon name="close" size={18} />

@@ -26,7 +26,7 @@ export default function Repeatability({ shots, className = 'card', hideTitle = f
         ))}
       </ul>
       {r.doseSd != null && <p className="small">{t('repeat.dose', { n: r.doseN, mean: r.doseMean, sd: r.doseSd })}</p>}
-      {r.same.length > 0 && <p className="rule-note"><span className="tag-rule">{t('common.ruleOfThumb')}</span> {t(noisy ? 'repeat.noisy' : 'repeat.steady')}</p>}
+      {r.same.length > 0 && <p className="muted small">{t(noisy ? 'repeat.noisy' : 'repeat.steady')}</p>}
     </section>
   );
 }
