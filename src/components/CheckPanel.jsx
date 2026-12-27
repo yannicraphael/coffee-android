@@ -1,4 +1,5 @@
 // Plausibilitätsfragen vor dem Speichern: Hinweise, nie ein Speicherverbot.
+import { ratingWord } from './ratingText.js';
 import { useI18n } from '../i18n/i18n.jsx';
 import { balanceKey } from './BalanceSlider.jsx';
 
@@ -6,7 +7,7 @@ export default function CheckPanel({ issues, rating, onFix, onOk, idPrefix = '' 
   const { t } = useI18n();
   const text = (i) => {
     switch (i.type) {
-      case 'balanceHigh': return t('check.balanceHigh', { side: t(`balance.${balanceKey(i.balance)}`), rating });
+      case 'balanceHigh': return t('check.balanceHigh', { side: t(`balance.${balanceKey(i.balance)}`), rating: ratingWord(t, rating) });
       case 'grindJump': return t('check.grindJump', i);
       default: return t(`check.${i.type}`, i);
     }

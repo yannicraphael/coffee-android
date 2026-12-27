@@ -1,4 +1,5 @@
 // Was hat sich gegenüber dem vorigen Bezug geändert? Dezent, mit Hinweis bei mehreren Änderungen gleichzeitig.
+import { ratingWord } from './ratingText.js';
 import { changedLevers } from '../data/coffee.js';
 import { balanceKey } from './BalanceSlider.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
@@ -26,7 +27,7 @@ export default function ChangeLine({ prev, cur, mode = 'live', title }) {
   const results = [];
   if (mode === 'detail') {
     if (prev.yield != null && cur.yield != null && prev.yield !== cur.yield) results.push(t('change.res.yield', { a: prev.yield, b: cur.yield }));
-    if (prev.rating && cur.rating && prev.rating !== cur.rating) results.push(t('change.res.rating', { a: prev.rating, b: cur.rating }));
+    if (prev.rating && cur.rating && prev.rating !== cur.rating) results.push(t('change.res.rating', { a: ratingWord(t, prev.rating), b: ratingWord(t, cur.rating) }));
     if (prev.balance != null && cur.balance != null && prev.balance !== cur.balance) results.push(t('change.res.balance', { a: t(`balance.${balanceKey(prev.balance)}`), b: t(`balance.${balanceKey(cur.balance)}`) }));
   }
   const many = levers.length >= 2;

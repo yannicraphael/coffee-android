@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, changedLevers, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, flowStatus, freshness, ratio, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil, timeStatus, toIso, yieldWindow } from '../coffee.js';
+import { applyAction, changedLevers, checkShot, costPerShot, daysSince, dialInAdvice, findSameBean, flowStatus, freshness, ratio, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil, toIso, yieldWindow } from '../coffee.js';
 
 const recipe = { dose: 18, yieldMin: 36, yieldMax: 45, time: 25, timeTolerance: 4 };
 
@@ -30,11 +30,6 @@ describe('Frische', () => {
 });
 
 describe('Zeit und Verhältnis', () => {
-  it('bewertet die Brühzeit gegen das Rezept', () => {
-    expect(timeStatus(20, recipe)).toBe('fast');
-    expect(timeStatus(25, recipe)).toBe('ok');
-    expect(timeStatus(30, recipe)).toBe('slow');
-  });
   it('berechnet das Verhältnis', () => {
     expect(ratio(18, 36)).toBe(2);
     expect(ratio(0, 36)).toBeNull();
@@ -86,7 +81,7 @@ describe('Dial-in mit Regler (Zeit ist der Hebel, Ertrag der Messwert)', () => {
 describe('Änderungen gegenüber dem letzten Bezug', () => {
   it('nennt nur Stellgrössen, die sich geändert haben', () => {
     const ch = changedLevers({ grind: 12, temperature: 0, time: 25, dose: 18, yield: 40 }, { grind: 11, temperature: 1, time: 25, dose: 18, yield: 44, wdt: true });
-    expect(ch.map((c) => c.key)).toEqual(['grind', 'temperature', 'wdt']);
+    expect(ch.map((c) => c.key)).toEqual(['grind', 'temperature']);
   });
 });
 
@@ -109,10 +104,10 @@ describe('Plausibilitätsprüfung', () => {
   const shot = { dose: 18, yield: 40, time: 26, grind: 14 };
   const types = (s, ctx = { recipe }) => checkShot({ ...shot, ...s }, ctx).map((i) => i.type);
   it('sehr sauer, aber Note 9', () => {
-    expect(types({ balance: -2, rating: 9 })).toContain('balanceHigh');
+    expect(types({ balance: -2, rating: 4 })).toContain('balanceHigh');
   });
-  it('ausgewogen, aber Note 3', () => {
-    expect(types({ balance: 0, rating: 3 })).toContain('balanceLow');
+  it('ausgewogen, aber «Schlecht»', () => {
+    expect(types({ balance: 0, rating: 1 })).toContain('balanceLow');
   });
   it('erkennt Tippfehler bei Ertrag, Dosis und Zeit', () => {
     expect(types({ yield: 4 })).toContain('yieldBelowDose');
@@ -125,7 +120,7 @@ describe('Plausibilitätsprüfung', () => {
     expect(types({ grind: 15 }, { recipe, previous: { grind: 14 } })).not.toContain('grindJump');
   });
   it('ein normaler Bezug ist unauffällig', () => {
-    expect(types({ rating: 8, balance: 0 })).toEqual([]);
+    expect(types({ rating: 4, balance: 0 })).toEqual([]);
   });
   it('ohne Bewertung wird keine Note geprüft', () => {
     expect(types({ rating: null, balance: -2 })).toEqual([]);

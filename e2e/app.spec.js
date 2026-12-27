@@ -48,10 +48,10 @@ test('Bezug speichern, bewerten, löschen und zurückholen', async ({ page }) =>
   await page.getByRole('dialog').getByRole('button', { name: 'Bewerten' }).tap();
   const rate = page.getByRole('dialog', { name: 'Bezug bewerten' });
   await rate.getByRole('radio', { name: 'Ausgewogen' }).tap();
-  await rate.getByRole('radio', { name: '8', exact: true }).tap();
+  await rate.getByRole('radio', { name: 'Sehr gut', exact: true }).tap();
   await rate.getByRole('button', { name: 'Bewertung speichern' }).tap();
   await expect(rate).toHaveCount(0);
-  await expect(newest.locator('.score')).toHaveText('8');
+  await expect(newest.locator('.score')).toHaveText('4');
 
   const remove = async () => {
     await newest.tap();
@@ -61,13 +61,13 @@ test('Bezug speichern, bewerten, löschen und zurückholen', async ({ page }) =>
   await remove();
   await page.getByRole('button', { name: 'Rückgängig' }).tap();
   await expect(rows).toHaveCount(count);
-  await expect(newest.locator('.score')).toHaveText('8');
+  await expect(newest.locator('.score')).toHaveText('4');
 
   // Gespeichert heisst: auch nach einem Neustart noch da. Gelöscht ohne «Rückgängig» heisst: weg.
   await page.reload();
   await tab(page, 'Verlauf').tap();
   await expect(rows).toHaveCount(count);
-  await expect(newest.locator('.score')).toHaveText('8');
+  await expect(newest.locator('.score')).toHaveText('4');
   await remove();
   await expect(page.getByRole('button', { name: 'Rückgängig' })).toHaveCount(0, { timeout: 10000 });
   await page.reload();
@@ -103,4 +103,32 @@ test('alle Bildschirme öffnen', async ({ page, colorScheme }) => {
 
   await tab(page, 'Bezug').tap();
   await expect(page.getByRole('button', { name: 'Bezug speichern' })).toBeVisible();
+});
+
+// Alltags-Audit 2026-12-27: Americano, Note in Worten, «Sauer und bitter zugleich», keine WDT/Leveler-Schalter mehr.
+test('Americano erfassen und mit «Sauer und bitter zugleich» bewerten', async ({ page }) => {
+  await page.locator('.prep-summary').tap();
+  const prep = page.getByRole('dialog', { name: 'Getränk und Zubereitung' });
+  await expect(prep.getByRole('checkbox', { name: 'WDT' })).toHaveCount(0);
+  await prep.getByRole('radio', { name: 'Americano' }).tap();
+  await prep.getByRole('button', { name: 'Schliessen' }).tap().catch(() => page.keyboard.press('Escape'));
+  await expect(page.locator('.prep-drink')).toHaveText('Americano');
+
+  await page.locator('#yield').fill('41');
+  await page.getByRole('button', { name: 'Bezug speichern' }).tap();
+  await expect(page.getByText(/^Bezug gespeichert/)).toBeVisible();
+
+  await tab(page, 'Verlauf').tap();
+  const newest = page.locator('.shot-row').first();
+  await expect(newest).toContainText('Americano');
+  await newest.tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bewerten' }).tap();
+  const rate = page.getByRole('dialog', { name: 'Bezug bewerten' });
+  await rate.getByRole('checkbox', { name: 'Sauer und bitter zugleich' }).tap();
+  await expect(rate).toContainText('Puck gleichmässiger vorbereiten');
+  await rate.getByRole('radio', { name: 'Gut', exact: true }).tap();
+  await rate.getByRole('button', { name: 'Bewertung speichern' }).tap();
+  await expect(rate).toHaveCount(0);
+  await expect(newest.locator('.score')).toHaveText('3');
+  await expect(newest).toContainText('Gut · Sauer und bitter zugleich');
 });

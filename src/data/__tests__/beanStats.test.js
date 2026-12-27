@@ -8,10 +8,10 @@ const beans = [
   { id: 'd', name: 'Nie benutzt, alt', createdAt: 4, batches: [{ id: 'd1', roastDate: '2026-10-01' }] },
 ];
 const shots = [
-  { id: 's1', beanId: 'a', batchId: 'a1', authorId: 'p_yz', rating: 8, createdAt: 100 },
-  { id: 's2', beanId: 'b', batchId: 'b1', authorId: 'p_pg', rating: 9, createdAt: 300 },
+  { id: 's1', beanId: 'a', batchId: 'a1', authorId: 'p_yz', rating: 4, createdAt: 100 },
+  { id: 's2', beanId: 'b', batchId: 'b1', authorId: 'p_pg', rating: 4, createdAt: 300 },
   { id: 's3', beanId: 'b', batchId: 'b1', authorId: 'p_yz', rating: null, createdAt: 400 },
-  { id: 's4', beanId: 'b', batchId: 'b0', authorId: 'p_yz', rating: 9, createdAt: 500 },
+  { id: 's4', beanId: 'b', batchId: 'b0', authorId: 'p_yz', rating: 4, createdAt: 500 },
   { id: 's5', beanId: 'a', batchId: 'a1', authorId: 'p_yz', rating: null, createdAt: 200 },
 ];
 

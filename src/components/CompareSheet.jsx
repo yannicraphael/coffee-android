@@ -1,9 +1,9 @@
 // Zwei Bezüge nebeneinander (aus dem Bezug-Detail). Links der gewählte Vergleich, rechts dieser Bezug.
 // Abweichende Werte sind hervorgehoben; darunter die Stellgrössen-Zeile wie bei «Gegenüber dem Bezug davor».
+import { ratingWord, tasteText } from './ratingText.js';
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
 import ChangeLine from './ChangeLine.jsx';
-import { balanceKey } from './BalanceSlider.jsx';
 import { milkLevels } from './PrepSummary.jsx';
 import { compareCandidates } from '../data/compare.js';
 import { formatRatio, tempLabel } from '../data/coffee.js';
@@ -33,8 +33,8 @@ export default function CompareSheet({ shot, data, onClose }) {
     { key: 'time', label: t('detail.time'), get: (s) => `${s.time} s` },
     { key: 'prep', label: t('detail.prep'), get: prep },
     { key: 'milk', label: t('detail.milk'), get: milk, show: Boolean(shot.milkType || other?.milkType) },
-    { key: 'rating', label: t('detail.rating'), get: (s) => (s.rating ? `${s.rating} / 10` : '–') },
-    { key: 'balance', label: t('balance.title'), get: (s) => (s.balance != null ? t(`balance.${balanceKey(s.balance)}`) : '–') },
+    { key: 'rating', label: t('detail.rating'), get: (s) => ratingWord(t, s.rating) },
+    { key: 'balance', label: t('balance.title'), get: (s) => tasteText(t, s) || '–' },
     { key: 'note', label: t('detail.note'), get: (s) => s.note || '–', show: Boolean(shot.note || other?.note), long: true },
   ].filter((r) => r.show !== false);
 
@@ -79,7 +79,7 @@ export default function CompareSheet({ shot, data, onClose }) {
                 onClick={() => { setOtherId(s.id); setPicking(false); }}>
                 <span className="num">{date(s)}{tag(s) ? ` · ${tag(s)}` : ''}</span>
                 <span className="muted small num">
-                  {[who(s.authorId)?.initials, t('detail.grindN', { n: s.grind }), `${s.time} s`, s.yield != null ? `${s.yield} g` : null, s.rating ? `${s.rating}/10` : null].filter(Boolean).join(' · ')}
+                  {[who(s.authorId)?.initials, t('detail.grindN', { n: s.grind }), `${s.time} s`, s.yield != null ? `${s.yield} g` : null, s.rating ? ratingWord(t, s.rating) : null].filter(Boolean).join(' · ')}
                 </span>
               </button>
             </li>

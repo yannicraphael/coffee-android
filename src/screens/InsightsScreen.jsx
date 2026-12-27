@@ -1,5 +1,6 @@
 // «Zahlen»: Auswertungen aus euren eigenen Einträgen (Bilanz, Tassen und Ausgaben pro Monat, Packungen, Noten, Geschmack, Monate).
 // Öffnet im Verlauf als eigene Ebene (Zurücktaste schliesst sie). Rechnet in data/insights.js und data/trends.js, alles aus vorhandenen Daten.
+import { ratingWord } from '../components/ratingText.js';
 import { useEffect, useRef, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
@@ -54,7 +55,7 @@ export default function InsightsScreen({ data, me, onBack }) {
           m.avgRating != null && t('month.avg', { n: m.avgRating.toLocaleString(locale) }),
         ])}</p>
         {m.topBean && <p className="muted small">{t('month.top', { name: m.topBean.name, n: m.topBeanCount })}</p>}
-        {m.best && <p className="muted small num-line">{t('month.best', { rating: m.best.rating, name: names.get(m.best.beanId) || t('history.deletedBean'), grind: m.best.grind, time: m.best.time })}</p>}
+        {m.best && <p className="muted small num-line">{t('month.best', { rating: ratingWord(t, m.best.rating), name: names.get(m.best.beanId) || t('history.deletedBean'), grind: m.best.grind, time: m.best.time })}</p>}
       </li>
     );
   };

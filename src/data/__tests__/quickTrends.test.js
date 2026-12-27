@@ -15,7 +15,7 @@ import { makeT } from '../../i18n/i18n.jsx';
 const DAY = 86400000;
 const NOW = new Date(2026, 11, 20, 12).getTime();
 let n = 0;
-const shot = (o) => ({ id: `q${n++}`, beanId: 'a', batchId: 'a1', authorId: 'y', createdAt: NOW - DAY, dose: 18, yield: 40, time: 26, grind: 13, temperature: 0, drink: 'espresso', rating: 8, balance: 0, daysSinceRoast: 10, ...o });
+const shot = (o) => ({ id: `q${n++}`, beanId: 'a', batchId: 'a1', authorId: 'y', createdAt: NOW - DAY, dose: 18, yield: 40, time: 26, grind: 13, temperature: 0, drink: 'espresso', rating: 4, balance: 0, daysSinceRoast: 10, ...o });
 const bean = { id: 'a', name: 'A', roastLevel: 5, batches: [{ id: 'a1', roastDate: '2026-12-01', price: 25, grams: 250, createdAt: 1 }] };
 const quick = (o) => ({ id: `q${n++}`, createdAt: NOW, daysSinceRoast: 19, ...quickEntry({ bean, dose: 18, drink: 'espresso', authorId: 'y' }), ...o });
 
@@ -33,7 +33,7 @@ describe('Nur Verbrauch', () => {
     expect(recentUnrated([quick()], 'y', { now: NOW })).toEqual([]);
   });
   it('ändert den Startvorschlag nicht', () => {
-    const bad = shot({ rating: 4 });
+    const bad = shot({ rating: 2 });
     expect(startWanted([bad, quick()], { beanId: 'a', batchId: 'a1', me: 'y' })).toBe(true);
     expect(startWanted([shot(), quick()], { beanId: 'a', batchId: 'a1', me: 'y' })).toBe(false);
     // Faustregel nach Röstgrad: Mahlgrad vom letzten vollständigen Bezug.
@@ -51,7 +51,7 @@ describe('Nur Verbrauch', () => {
     expect(compareCandidates([quick()], shot()).list).toEqual([]);
   });
   it('zählt in der Bilanz als Tasse, aber nicht für die Note', () => {
-    expect(insights([shot(), quick()], [bean]).totals).toMatchObject({ shots: 2, grams: 36, cost: 3.6, avgRating: 8 });
+    expect(insights([shot(), quick()], [bean]).totals).toMatchObject({ shots: 2, grams: 36, cost: 3.6, avgRating: 4 });
   });
   it('Verlauf: vollständige Bezüge und Verbrauch getrennt', () => {
     const d = splitDay([shot(), quick(), quick({ dose: 9.5 })]);
@@ -92,9 +92,9 @@ describe('Diagramme', () => {
   });
   it('Notenverlauf braucht zwei Monate mit je 5 Noten', () => {
     const month = (mo, r, k = 5) => Array.from({ length: k }, (_, i) => shot({ createdAt: new Date(2026, mo, 2 + i).getTime(), rating: r }));
-    expect(ratingTrend([...month(10, 6), ...month(11, 8, 4)], { now: NOW })).toEqual([]);
-    const r = ratingTrend([...month(10, 6), ...month(11, 8)], { now: NOW });
-    expect(r[0].points.map((p) => [p.avg, p.good])).toEqual([[6, 0], [8, 100]]);
+    expect(ratingTrend([...month(10, 2), ...month(11, 4, 4)], { now: NOW })).toEqual([]);
+    const r = ratingTrend([...month(10, 2), ...month(11, 4)], { now: NOW });
+    expect(r[0].points.map((p) => [p.avg, p.good])).toEqual([[2, 0], [4, 100]]);
   });
   it('Packungsdauer nur aus fertigen, mindestens halb erfassten Packungen', () => {
     const batches = ['p1', 'p2', 'p3', 'p4'].map((id, i) => ({ id, grams: 250, roastDate: `2026-0${i + 1}-01` }));

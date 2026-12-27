@@ -344,7 +344,7 @@ export const knowledgeDe = {
       id: 'taste',
       title: 'Geschmack beschreiben',
       lead: 'Säure, Süsse, Bitterkeit, Körper, Nachhall.',
-      minutes: 4,
+      minutes: 6,
       blocks: [
         ['p', 'Um besser einzustellen, hilft eine Sprache für das, was du schmeckst. Probiere bewusst, nicht nebenbei.'],
         ['ul', [
@@ -361,9 +361,18 @@ export const knowledgeDe = {
         ['ul', [
           'Zuerst Geruch, dann ein kleiner Schluck, dann nachspüren',
           'Immer dasselbe Gefäss und dieselbe Menge',
-          'Aufschreiben: eine Note von 1 bis 10 und den Regler von sauer bis bitter',
+          'Aufschreiben: den Regler von sauer bis bitter und eine Note von «Schlecht» bis «Top»',
+          'Schmeckt es vorne sauer und hinten bitter und trocken, ist es beides zugleich: Dann wählst du «Sauer und bitter zugleich»',
         ]],
         ['device', 'Die App prüft, ob Note und Regler zusammenpassen, z. B. wenn der Regler auf «Sauer» steht und du eine hohe Note gibst. Das soll dich nur erinnern, es hindert dich nicht.'],
+        ['h', 'Schmecken üben'],
+        ['p', 'Sauer und bitter sicher zu unterscheiden, lernt man am schnellsten im direkten Vergleich. Drei Übungen für zu Hause, je etwa zehn Minuten:'],
+        ['ul', [
+          'Drei Shots nebeneinander: einer bewusst 3 Stufen gröber (läuft schnell, sauer), einer normal, einer 3 Stufen feiner (läuft langsam, bitter). So kennst du die beiden Enden des Reglers an deiner eigenen Bohne.',
+          'Eichen ohne Kaffee: Wasser mit ein paar Tropfen Zitrone (sauer) und ein Stück sehr dunkle Schokolade oder Tonic Water (bitter). Achte darauf, wo und wann du es spürst: Sauer kommt sofort und vorne auf der Zunge, bitter später und hinten.',
+          'Sauer und bitter zugleich: Einmal ohne Verteilen und bewusst schief tampen. Meist schmeckst du dann beides, und oft siehst du am Puck nasse Stellen oder kleine Löcher.',
+        ]],
+        ['tip', 'Probiere immer gleich: gleiche Tasse, gleiche Menge, nach 20 bis 30 Sekunden Abkühlen. Bei Milch oder Wasser im Getränk schmeckst du «sauer» schwächer. Dann lieber den Espresso vorher kurz probieren.'],
         ['tip', 'Das «Coffee Taster’s Flavor Wheel» der SCA hilft bei der Wortsuche: von der Mitte (z. B. fruchtig) zum Aussenrand (Blaubeere, Zitrone).'],
       ],
     },
@@ -429,9 +438,10 @@ export const knowledgeDe = {
         ['ul', [
           'Bohne anlegen mit Name, Rösterei und Röstdatum',
           'Pro Bezug: Mahlgrad, Dosis, Ausbeute, Zeit, Temperatur, Getränk',
-          'Regler sauer bis bitter, Note von 1 bis 10, optional Notiz',
+          'Regler sauer bis bitter, «Sauer und bitter zugleich», Note von «Schlecht» bis «Top», optional Notiz',
           'Verlauf: Filter «Ich · Beide» und Bohne, oben deine noch offenen Bewertungen',
           'Bohnen-Seite (Bohne antippen): Start für den nächsten Bezug, beste Bezüge und Mahlgrad über Ruhezeit',
+          'Der Hinweis merkt sich, was du an einer Packung schon probiert hast, und meldet sich, wenn der Ertrag bei gleicher Einstellung wandert',
         ]],
         ['rule', 'Je mehr Bezüge du pro Bohne einträgst, desto aussagekräftiger werden die Muster. Ab etwa 5 bis 8 Bezügen sieht man oft, wo der Mahlgrad mit dem Alter wandert.'],
         ['tip', 'Trage lieber einen Bezug zu viel ein als zu wenig. Auch schlechte Bezüge zeigen, wo die Grenze ist.'],

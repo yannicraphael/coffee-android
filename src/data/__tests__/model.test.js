@@ -54,8 +54,8 @@ describe('Schema 7: Röstdatum «unbekannt»', () => {
   it('Daten aus Schema 6 bleiben vollständig und unverändert', () => {
     const before = schema6();
     const after = migrate(JSON.parse(JSON.stringify(before)));
-    expect(SCHEMA_VERSION).toBe(7);
-    expect(after.schemaVersion).toBe(7);
+    expect(SCHEMA_VERSION).toBe(8);
+    expect(after.schemaVersion).toBe(8);
     const { schemaVersion: _a, ...restAfter } = after;
     const { schemaVersion: _b, ...restBefore } = JSON.parse(JSON.stringify(before));
     expect(restAfter).toEqual(restBefore);
@@ -74,7 +74,7 @@ describe('Schema 7: Röstdatum «unbekannt»', () => {
     });
     expect(d.beans[0].batches[0].roastDate).toBeNull();
     expect(d.shots[0].daysSinceRoast).toBeNull();
-    expect(d.shots[0]).toMatchObject({ grind: 14, rating: 8, batchId: 'x' });
+    expect(d.shots[0]).toMatchObject({ grind: 14, rating: 4, batchId: 'x' });
   });
 
   it('gibt einer Bohne ohne Röstung eine Röstung mit unbekanntem Datum', () => {
@@ -103,5 +103,17 @@ describe('Backup', () => {
     expect(parseBackupJson('kein json').error).toBe('err.notJson');
     expect(validateImport({ app: 'anders' })).toBe('err.notBarista');
     expect(validateImport({ app: 'barista', data: {} })).toBe('err.missing');
+  });
+});
+
+describe('Schema 8: Note in fünf Wörtern', () => {
+  it('rechnet alte Noten 1 bis 10 um und lässt neue unverändert', () => {
+    const d = migrate({ shots: [
+      { id: 'a', rating: 3 }, { id: 'b', rating: 5 }, { id: 'c', rating: 7 }, { id: 'd', rating: 9 }, { id: 'e', rating: 10 },
+      { id: 'f', rating: 2, rs: 5 }, { id: 'g', rating: null },
+    ] });
+    expect(d.shots.map((s) => s.rating)).toEqual([1, 2, 3, 4, 5, 2, null]);
+    expect(d.shots.slice(0, 5).every((s) => s.rs === 5)).toBe(true);
+    expect(migrate(d).shots.map((s) => s.rating)).toEqual([1, 2, 3, 4, 5, 2, null]); // zweimal laden ändert nichts
   });
 });

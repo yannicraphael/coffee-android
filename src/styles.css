@@ -1208,3 +1208,8 @@ details[open] > .month-more::after { content: "▴"; }
 .chart .trend-line { fill: none; stroke: var(--who); stroke-width: 2; stroke-linejoin: round; }
 .chart .trend-dot { fill: var(--who); stroke: var(--surface); stroke-width: 2; }
 .trend-text { display: block; color: var(--fg); margin-bottom: var(--sp-1); }
+
+/* Audit 2026-12-27: Note in fünf Wörtern, Chip «Sauer und bitter zugleich» */
+.rating5 { gap: 6px; }
+.rating5 .rate { min-height: 56px; padding: 4px 2px; font-family: var(--font); font-size: 13px; line-height: 1.15; }
+.channel-chip { margin-top: var(--sp-2); }

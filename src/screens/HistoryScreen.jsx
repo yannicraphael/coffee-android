@@ -1,4 +1,5 @@
 // Verlauf aller Bezüge, neueste zuerst, nach Tag gruppiert, in Etappen von 30 Tagen (data/historyPages.js). Oben «Noch bewerten» mit deinen offenen Bezügen.
+import { ratingWord, scoreClass, tasteText } from '../components/ratingText.js';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import ShotDetailSheet from '../components/ShotDetailSheet.jsx';
@@ -9,7 +10,6 @@ import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { isRated } from '../data/coffee.js';
-import { balanceKey } from '../components/BalanceSlider.jsx';
 import { planAfterRating } from '../data/plan.js';
 import { joinParts } from '../data/format.js';
 import { shotsUpToStage } from '../data/historyPages.js';
@@ -32,7 +32,6 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   const here = (extra) => ({ tab: 'history', intent: { bean: filter, person, stages, scroll: window.scrollY, ...extra } });
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
   const who = (id) => data.people.find((p) => p.id === id);
-  const balanceText = (b) => (b == null ? null : t(`balance.${balanceKey(b)}`));
 
   const pickPerson = (p) => { setPerson(p); setStages(1); };
   const pickBean = (b) => { setFilter(b); setStages(1); };
@@ -109,14 +108,14 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
             {g.full.map((s) => (
               <li key={s.id}>
                 <button type="button" className="shot-row" onClick={() => setOpenId(s.id)}>
-                  <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)} ${isRated(s) ? '' : 'open'}`}>{s.rating || '–'}</span>
+                  <span className={`score ${scoreClass(s.rating)} ${isRated(s) ? '' : 'open'}`}>{s.rating || '–'}</span>
                   <span className="shot-main">
                     {whoTag(s)}
                     <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}{s.daysSinceRoast != null && <span className="shot-day"> · {t('history.dayN', { n: s.daysSinceRoast })}</span>}</span>
                     <span className="shot-meta num-line">
                       {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}
                     </span>
-                    {s.balance != null && <span className="shot-tags">{balanceText(s.balance)}</span>}
+                    {(s.rating || tasteText(t, s)) && <span className="shot-tags">{[s.rating && ratingWord(t, s.rating), tasteText(t, s)].filter(Boolean).join(' · ')}</span>}
                     {!isRated(s) && <span className="open-chip">{t('open.chip')}</span>}
                   </span>
                 </button>

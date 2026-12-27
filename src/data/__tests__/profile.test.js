@@ -3,14 +3,14 @@ import { agingCurve, beanProfile, bestShot, repeatability, similarity, suggestSt
 
 const recipe = { dose: 18, yieldMin: 36, yieldMax: 45, time: 25 };
 let n = 0;
-const shot = (beanId, o) => ({ id: `s${n++}`, beanId, createdAt: 100 + n, dose: 18, yield: 40, time: 25, temperature: 0, grind: 14, rating: 8, balance: 0, ...o });
+const shot = (beanId, o) => ({ id: `s${n++}`, beanId, createdAt: 100 + n, dose: 18, yield: 40, time: 25, temperature: 0, grind: 14, rating: 4, balance: 0, ...o });
 
 describe('bestShot', () => {
   it('nimmt die höchste Note, bei Gleichstand den ausgewogensten', () => {
-    const a = shot('b', { rating: 9, balance: 1 });
-    const b = shot('b', { rating: 9, balance: 0 });
+    const a = shot('b', { rating: 4, balance: 1 });
+    const b = shot('b', { rating: 4, balance: 0 });
     expect(bestShot([a, b])).toBe(b);
-    expect(bestShot([shot('b', { rating: 5 })])).toBeNull();
+    expect(bestShot([shot('b', { rating: 2 })])).toBeNull();
   });
 });
 
@@ -40,7 +40,7 @@ describe('beanProfile', () => {
 
 describe('suggestStart', () => {
   const rated = { id: 'old', name: 'Alt', roastLevel: 4, origin: 'Brasilien', process: 'natural' };
-  const shots = [shot('old', { rating: 9, grind: 13, temperature: -1, time: 24 })];
+  const shots = [shot('old', { rating: 4, grind: 13, temperature: -1, time: 24 })];
   it('nimmt den besten eigenen Bezug', () => {
     const s = suggestStart(rated, { beans: [rated], shots, recipe });
     expect(s.kind).toBe('own');
@@ -67,7 +67,7 @@ describe('suggestStart', () => {
 
 describe('agingCurve', () => {
   const bean = { id: 'a' };
-  const mk = (days, grind) => shot('a', { daysSinceRoast: days, grind, rating: 8 });
+  const mk = (days, grind) => shot('a', { daysSinceRoast: days, grind, rating: 4 });
   it('braucht vier gute Bezüge über sechs Tage', () => {
     expect(agingCurve(bean, [mk(5, 14), mk(8, 13)])).toBeNull();
     expect(agingCurve(bean, [mk(5, 14), mk(6, 14), mk(7, 14), mk(8, 14)])).toBeNull();

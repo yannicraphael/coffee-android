@@ -7,10 +7,10 @@ const fmt = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 export default function BeanProfile({ bean, data, showAging = true, showGrind = true, hideTitle = false, title, shots = data.shots, className = 'info-box' }) {
   const { t } = useI18n();
   const grinder = data.devices.find((d) => d.id === data.active.grinder);
-  const p = beanProfile(bean, shots, { recipe: data.recipe, finerIsLower: grinder?.grind?.finerIsLower !== false });
+  const p = beanProfile(bean, shots, { recipe: data.recipe, finerIsLower: grinder?.grind?.finerIsLower !== false, grinderId: data.active.grinder });
   const b = p.best;
   const finerIsLower = grinder?.grind?.finerIsLower !== false;
-  const aging = agingCurve(bean, shots, { finerIsLower });
+  const aging = agingCurve(bean, shots, { finerIsLower, grinderId: data.active.grinder });
   const tend = p.tendency;
   const lines = tend ? ['grind', 'time', 'temperature'].filter((k) => tend[k] && (showGrind || k !== 'grind')).map((k) => t(`profile.${k}.${tend[k].dir}`, { own: k === 'temperature' ? fmt(tend[k].own) : tend[k].own, base: tend[k].base })) : [];
   return (

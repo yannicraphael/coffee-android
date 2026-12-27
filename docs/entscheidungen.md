@@ -2,6 +2,16 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-27 (Alltags-Audit)
+Entscheid Yannic nach `docs/audit-2026-12-alltag.md`: «Alles gemäss Empfehlung».
+- **Note in fünf Wörtern** (Schlecht · Geht so · Gut · Sehr gut · Top) statt 1–10. Gut ab «Gut». Alte Noten werden umgerechnet (1–3, 4–5, 6–7, 8–9, 10), Schema 8. Ersetzt den Entscheid vom 2026-10-23.
+- **Chip «Sauer und bitter zugleich»** neben dem Regler. Hinweis: Puck, nicht Mahlgrad.
+- **Americano** als Getränk, ohne Wassermenge (Wasser kommt aus dem Kocher, mal vor, mal nach dem Espresso).
+- **WDT und Leveler werden nicht mehr erfasst:** Leveler immer, WDT selten, mit der nächsten Mühle gar nicht. Ersetzt «erfasst werden nur WDT und Leveler» vom 2026-10-23.
+- **Lernen nur aus derselben Getränke-Gruppe und Mühle.** Gedächtnis beim Hinweis und «Ertrag wandert» laufen über die bestehende Hinweis-Zeile.
+- **Wenig Hinweistexte:** Yannic will nicht überall Erklärungen. Neue Funktionen kommen ohne zusätzlichen Text aus.
+- **Diagramme 8–11, 13 und Wissen-Reihenfolge erst nach 2–3 Wochen echter Nutzung** (Daten-Audit).
+
 ## 2026-12-25 (Optimierung)
 Entscheid Yannic nach `docs/optimierung-2026-12-25.md` und dem neuen `docs/backlog.md`: alles nach Empfehlung, mit diesen Abweichungen.
 - **Bauen:** O1 bis O8 (O5 nach den schnellen Fixes). Reihenfolge im Backlog.

@@ -7,10 +7,10 @@ import { agingCurve } from '../profile.js';
 
 describe('isRated', () => {
   it('gilt mit Note, mit Regler oder mit beidem', () => {
-    expect(isRated({ rating: 7, balance: null })).toBe(true);
+    expect(isRated({ rating: 3, balance: null })).toBe(true);
     expect(isRated({ rating: null, balance: -1 })).toBe(true);
     expect(isRated({ rating: null, balance: 0 })).toBe(true); // «ausgewogen» ist eine Bewertung
-    expect(isRated({ rating: 8, balance: 1 })).toBe(true);
+    expect(isRated({ rating: 4, balance: 1 })).toBe(true);
   });
   it('gilt nicht ohne beides', () => {
     expect(isRated({ rating: null, balance: null })).toBe(false);
@@ -52,7 +52,7 @@ describe('Röstdatum unbekannt', () => {
     expect(roastsWithCounts(bean, []).map((b) => b.id)).toEqual(['neu', 'alt']);
   });
   it('Bezüge ohne Datum erscheinen nicht in der Mahlgrad-Kurve', () => {
-    const shot = (id, days, grind) => ({ id, beanId: 'b', rating: 8, grind, daysSinceRoast: days, createdAt: 1 });
+    const shot = (id, days, grind) => ({ id, beanId: 'b', rating: 4, grind, daysSinceRoast: days, createdAt: 1 });
     const dated = [shot('1', 5, 15), shot('2', 8, 14), shot('3', 12, 13), shot('4', 16, 12)];
     const curve = agingCurve(bean, dated);
     expect(curve.n).toBe(4);

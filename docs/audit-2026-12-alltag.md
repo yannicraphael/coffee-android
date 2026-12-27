@@ -68,7 +68,7 @@ Jetzt ist der richtige Zeitpunkt: Du hast noch keine echten Bezüge. Die Umstell
 
 Der Regler bleibt. Er ist das, womit die App den nächsten Bezug vorschlägt, und fünf Stufen sind richtig.
 
-Eine Lücke lohnt sich: **«Sauer und bitter zugleich»** als ein zusätzlicher Chip. Das passiert, wenn das Wasser ungleichmässig durch den Puck fliesst (Fachwort: Channeling). Dann helfen WDT oder Leveler, nicht der Mahlgrad. Genau diese zwei wechselst du. Ohne diesen Chip kann die App nie zeigen, ob WDT bei dir etwas bringt.
+Eine Lücke lohnt sich: **«Sauer und bitter zugleich»** als ein zusätzlicher Chip. Das passiert, wenn das Wasser ungleichmässig durch den Puck fliesst (Fachwort: Channeling). Dann helfen WDT oder Leveler, nicht der Mahlgrad. Der Chip verhindert vor allem einen falschen Hinweis zum Mahlgrad.
 
 «Dünn» oder «schwer» lasse ich weg. Bei deinem festen Rezept zeigt sich das in der Note.
 
@@ -100,3 +100,103 @@ Das bleibt, weil es im Moment hilft: «⚖ noch nicht gewogen», «Ziel für Esp
 Alles zusammen passt in einen PR, getrennt ist es leichter zu prüfen. Das entscheidest du.
 
 Quellen: kaffeemacher.ch, Espresso-Verkostungsprotokoll.
+
+---
+
+# Teil 2 · Mitdenken und Diagramme
+
+Frage: Die App soll mitdenken, mit den Erfassungen etwas anfangen und im Alltag helfen. Dazu mehr interessante und hilfreiche Diagramme.
+
+## 5 · Schmecken üben (Wissen)
+
+Neuer Abschnitt im Kapitel «Geschmack beschreiben», Deutsch und Englisch. Kein Quiz, nur eine Anleitung für zu Hause:
+- Drei Shots nebeneinander: bewusst zu grob, normal, bewusst zu fein
+- Eichen ohne Kaffee: Zitronenwasser (sauer) gegen sehr dunkle Schokolade oder Tonic Water (bitter)
+- Einmal ohne WDT und schief getampt: so schmeckt «sauer und bitter zugleich»
+
+Der Satz «Note von 1 bis 10» im Kapitel wird angepasst, falls Nummer 3 kommt.
+
+## Was die App heute schon macht
+
+Mehr, als man auf den ersten Blick sieht: Plan nach der Bewertung, Startvorschlag (aus deinem besten Bezug, aus einer ähnlichen Bohne oder nach Röstgrad), Mahlgrad nach Bohnenalter, Tendenzen der Bohne, Wiederholbarkeit, Vorrat, Frische. Auf «Zahlen»: Tassen pro Monat, Kosten, Packungsdauer, Anteil im Sweet Spot, Anteil sauer/bitter, Notentrend, Noten nach Röstgrad und Aufbereitung.
+
+Die Lücke: **Die App denkt immer nur einen Bezug weit.** Der Hinweis für morgen kommt allein aus dem letzten Bezug. Was du an dieser Bohne schon probiert hast und was gewirkt hat, weiss sie nicht. Und fast alle Diagramme zählen Tassen und Geld, kaum eines hilft beim Einstellen.
+
+## 6 · Gedächtnis beim Hinweis (Bild F1)
+
+Der Hinweis schaut auf die letzten Bezüge dieser Packung, nicht nur auf den letzten:
+- **Pendeln:** Wenn du zwischen zwei Werten hin und her springst (Temperatur 0 → +1 → 0 → +1), schlägt die App vor, beim besseren Wert zu bleiben und den nächsten Hebel zu nehmen.
+- **Nichts wiederholen, was schlechter war:** Hat «Temperatur +1» an dieser Bohne schon einmal geschadet, kommt stattdessen der nächste Hebel.
+- **Zurück zum Besten:** Waren die letzten zwei Bezüge schlechter als der beste dieser Packung, schlägt die App dessen Einstellung vor.
+
+Alles läuft über die bestehende Hinweis-Zeile oben im Bezug. Es kommt kein neuer Text dazu.
+
+## 7 · Ertrag sinkt oder steigt (Bild F1)
+
+Gleiche Einstellung, aber der Ertrag wandert über drei Bezüge um 3 g oder mehr (zum Beispiel 42 → 40 → 38 g). Dann meldet die App das, bevor der Ertrag aus dem Zielfenster fällt: «1 Stufe gröber» oder «1 Stufe feiner», mit einem Tipp übernommen. Heute kommt ein Hinweis erst, wenn der Ertrag schon ausserhalb liegt.
+
+## Neue Diagramme
+
+Bei 250 g Bohnen gibt es rund 13 Bezüge pro Packung. Darum zwei Arten: Diagramme pro Packung (Bohnen-Seite) funktionieren schon nach wenigen Bezügen. Diagramme über alle Bohnen (Zahlen) erscheinen erst nach einigen Wochen, wenn genug Daten da sind.
+
+**8 · Einstellweg der Packung** (Bohnen-Seite, Bild F2): Jeder Bezug ist ein Punkt in der Farbe des Reglers, die Linie zeigt die Note, darunter steht, was du geändert hast. Man sieht auf einen Blick, welche Änderung geholfen hat. Ab 3 Bezügen.
+
+**9 · Wo deine guten Bezüge liegen** (Bohnen-Seite, Bild F2): Zeit gegen Ertrag, Farbe = Regler, Grösse = Note. Der Bereich der guten Bezüge ist markiert. Das passt zu deinem Ablauf, denn die Zeit ist dein Hebel und der Ertrag der Messwert. Ab 5 Bezügen.
+
+**10 · Was hat gewirkt?** (Zahlen, Bild F3): Für jede Art von Änderung (Temperatur +1, Stufe feiner, …): wie oft der nächste Bezug besser, gleich oder schlechter war. Gezählt wird nur, wenn genau eine Sache geändert wurde. Ab 3 Fällen pro Zeile.
+
+**11 · Note nach Tagen seit Röstung** (Zahlen, Bild F3): über alle Bohnen. Zeigt deinen eigenen besten Bereich, zum Beispiel Tag 10 bis 19. Sobald genug Daten da sind (etwa 20 bewertete Bezüge aus 3 Packungen), nimmt der Frische-Hinweis («Sweet Spot») diesen Bereich statt der allgemeinen 7 bis 28 Tage.
+
+**12 · gestrichen** (2026-12-27): «Bringt WDT etwas?» Der Leveler ist immer dabei, WDT selten und mit der nächsten Mühle gar nicht mehr. Daraus lässt sich nichts Verlässliches ablesen.
+
+## 13 · Zahlen aufräumen
+
+Der Dezember steht heute dreimal auf der Seite: im Balken «Tassen pro Monat», in der Zeile darunter und unter «Monate». Vorschlag: «Monate» fällt weg. Ein Tipp auf einen Balken zeigt die Details dieses Monats (Tassen, Kosten, Ø Note, meiste Bohne, bester Bezug). So entsteht Platz für die neuen Diagramme, ohne dass die Seite länger wird.
+
+## 14 · WDT und Leveler aus dem Formular
+
+Entscheid 2026-12-27: Der Leveler ist jedes Mal dabei, WDT selten, und mit einer neuen Mühle fällt WDT weg. Beide Schalter kommen aus dem Fenster «Getränk und Zubereitung» und aus der Zeile im Bezug. Bei älteren Bezügen bleiben die Angaben gespeichert und erscheinen im Detail und im CSV. Der Hinweis zum Chip «Sauer und bitter zugleich» (Nummer 3) lautet dann: «Puck gleichmässiger vorbereiten», nicht «Mahlgrad ändern».
+
+## Bewusst nicht vorgeschlagen
+
+- Benachrichtigungen, Widget, Shortcuts: hast du abgelehnt
+- «Eingestellt nach X Bezügen»: abgelehnt (G5). Nummer 8 zeigt den Weg, nicht die Anzahl.
+- Koffein, Uhrzeit-Auswertung: abgelehnt
+- Extraktionsgrad (TDS): braucht ein Refraktometer
+
+## Empfehlung für Teil 2
+
+Zuerst **6 und 7**: Dort denkt die App im Alltag spürbar mit, jeden Morgen. Dann **8 und 9**, weil sie schon mit der ersten Packung etwas zeigen. **10 und 11** wirken erst nach Wochen und können später kommen. **13** gleich mit 10 und 11. **14** passt zu Nummer 3.
+
+---
+
+# Teil 3 · Restliche Bildschirme und Abschluss
+
+Geprüft: Bohnen-Liste, Bohne anlegen, Verlauf und Detail, Wissen, Mehr (alle Bereiche offen).
+
+## 15 · Neue Mühle: Die App würde falsch lernen (wichtig)
+
+Du hast eine neue Mühle erwähnt. Heute vergleicht die App Mahlgrade über alle Mühlen hinweg: Startvorschlag, bester Bezug, ähnliche Bohne, Tendenzen, Alterungskurve, Wiederholbarkeit und die Prüfung «grosser Sprung beim Mahlgrad». Nach einem Wechsel würde sie dir also Stufen der Smart Grinder Pro für die neue Mühle vorschlagen, und deren Skala ist eine ganz andere.
+
+Lösung: Alles, was mit dem Mahlgrad rechnet, nimmt nur Bezüge der aktiven Mühle. Zeit, Temperatur und Ertrag gelten weiter über alle Mühlen. Für die ersten Bezüge mit der neuen Mühle kommt der Startvorschlag dann aus der Faustregel nach Röstgrad, ohne Mahlgrad. Das sollte vor dem Mühlenkauf gebaut sein.
+
+## 16 · Standardrezept: Zielzeit ohne Wirkung
+
+Unter Mehr → Standardrezept stehen «Zielzeit» und «Zielfenster Zeit: 21–29 s. Für die Zeit-Hinweise». Diese Hinweise gibt es nicht mehr, seit die Zeit dein Hebel ist (die Rechnung dafür wird nirgends mehr aufgerufen). Vorschlag: Das Feld heisst «Startzeit für neue Bohnen», der Satz zum Zielfenster fällt weg. Das passt zu Nummer 4.
+
+## 17 · Wissen: Reihenfolge nach Nutzen
+
+14 Kapitel, rund 70 Minuten Lesezeit. Die zwei, die du im Alltag brauchst, stehen weit unten: «Geschmack beschreiben» an 12. und «Fehlersuche und Dial-in» an 13. Stelle. «Druck, Vorinfusion und Profile» (7 Min.) betrifft deine Maschine kaum. Vorschlag: «So arbeitest du mit Barista», «Fehlersuche» und «Geschmack» nach oben, «Druck» und «Andere Zubereitungen» ans Ende. Kein Text wird gestrichen.
+
+## Was gut ist und so bleibt
+
+Bohnen-Liste (Zuletzt/Beste, Frische auf einen Blick), Verlauf mit Tagen und Personen, Bezug-Detail mit Vergleich, Bohne anlegen mit wenigen Pflichtfeldern, Sicherung und Export.
+
+## Ist das Audit abgeschlossen?
+
+Ja, für den Moment. Am Schreibtisch habe ich jetzt alle Bildschirme und die Rechenlogik dahinter geprüft. Was noch fehlt, lässt sich nur mit echten Daten finden: welche Hinweise im Alltag stimmen, welche nerven, wie gut die Startvorschläge wirklich sind. Davon gibt es heute keine.
+
+Empfehlung:
+1. Bauen: **1, 2, 3, 4, 5, 6, 7, 14, 15, 16** (Fehler, Alltag, weniger Text, Mühle)
+2. Zwei bis drei Wochen benutzen, beide Handys, mindestens zwei Packungen
+3. Dann ein kurzes Daten-Audit mit euren echten Bezügen. Danach entscheiden wir über **8 bis 11, 13 und 17**.
