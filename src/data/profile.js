@@ -204,32 +204,3 @@ export function agingCurve(bean, allShots, { finerIsLower = true, grinderId = nu
     at: (day) => round1(my + slope * (day - mx)),
   };
 }
-
-// Wiederholbarkeit: Wie stark streut der Ertrag bei identischer Einstellung? Zeigt, ob Unterschiede von der Zubereitung kommen.
-// Stichproben-Standardabweichung (durch n−1): bei wenigen Bezügen ehrlicher als durch n.
-const sd = (list) => {
-  if (list.length < 2) return 0;
-  const m = mean(list);
-  return Math.sqrt(list.reduce((a, v) => a + (v - m) ** 2, 0) / (list.length - 1));
-};
-export function repeatability(allShots) {
-  const shots = fullShots(allShots);
-  const groups = new Map();
-  for (const s of shots) {
-    if (s.grind == null || !s.yield) continue;
-    const key = [s.drink || 'espresso', s.grind, s.temperature || 0, s.time, s.dose].join('|');
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(s);
-  }
-  const same = [...groups.values()].filter((g) => g.length >= 2).sort((a, b) => b.length - a.length).slice(0, 3).map((g) => {
-    const ys = g.map((s) => Number(s.yield));
-    const ratings = g.map((s) => s.rating).filter(Boolean);
-    return {
-      n: g.length, grind: g[0].grind, temperature: g[0].temperature || 0, time: g[0].time, dose: g[0].dose, drink: g[0].drink,
-      yieldMean: round1(mean(ys)), yieldSd: round1(sd(ys)),
-      ratingMin: ratings.length ? Math.min(...ratings) : null, ratingMax: ratings.length ? Math.max(...ratings) : null,
-    };
-  });
-  const doses = shots.map((s) => Number(s.dose)).filter(Boolean);
-  return { same, doseN: doses.length, doseMean: doses.length ? round1(mean(doses)) : null, doseSd: doses.length >= 5 ? round1(sd(doses)) : null };
-}

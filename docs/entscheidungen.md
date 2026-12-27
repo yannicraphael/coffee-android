@@ -2,6 +2,15 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-27 (Für wen? und Auswertung neu)
+- **«Für wen?»** im Getränk-Fenster: *Für mich · Für Paloma · Von Paloma*. Ein Bezug kennt jetzt `maker` und `drinker` (`data/who.js`), gespeichert nur, wenn sie von `authorId` abweichen. Alte Bezüge brauchen keine Umrechnung. Nach dem Speichern gilt wieder «für mich».
+- **Wer zählt wo:** Noten, Tassen und Kosten beim Trinker, Einstellungen, Rezept und Hinweise beim Macher. Bewerten soll, wer getrunken hat; ohne Abgleich, wer erfasst hat.
+- **Auswertung, Einstellen:** Dein Rezept, So reagiert dein Ertrag, Wann kippt der Geschmack, Wie konstant bist du, Einstellweg. Ersetzt «Wo deine guten Bezüge liegen» und «Was hat gewirkt?». Die Wiederholbarkeit zieht von der Bohnen-Seite hierher.
+- **Geschmack:** Wann eine Packung am besten ist (ab dem ersten «Gut», gegen den Schnitt derselben Packung, ab 4 Packungen), Temperatur pro Röstgrad (ab 3 Bohnen), Welche Bohne wofür, Lohnt sich die Bohne. Noten als Anteil «Sehr gut» oder «Top» statt als Durchschnitt, weil der Durchschnitt fast immer «Gut» oder «Sehr gut» hiess.
+- **Verbrauch:** Was trinken wir, Wann nachbestellen, Tassen und Ausgaben in einer Karte mit Umschalter.
+- **Gestrichen:** Notenverlauf, «Wie schmeckt es?», Röstgrad- und Aufbereitungs-Vergleich, Milch pro Woche.
+- Keine Nummern und möglichst keine Erklärtexte auf den Karten (Wunsch Yannic).
+
 ## 2026-12-27 (Neues Aussehen)
 - **Neues Aussehen in fünf Paketen** (`docs/audit-ui-2026-12-27.md`, Yannic: «Alles, Paket 1 bis 5»). Farben und Schriften bleiben.
   - **Paket 1, Fundament (gebaut):** Alle Symbole kommen aus `components/Icon.jsx`, keine Textzeichen mehr (▼ ✎ ✕). Gesperrte Knöpfe sind überall grau. Gewählt heisst überall: zarte Fläche und Rand in der Hauptfarbe. Umschalter füllen ihre Breite, die helle Fläche gleitet (`--seg`, im Dunkeln heller statt dunkler).

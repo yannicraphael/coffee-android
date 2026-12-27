@@ -1,9 +1,8 @@
-// Diagramme auf der Seite «Zahlen» (docs/audit-2026-12-verbrauch.md, B1 bis B4). Reine Funktionen, keine neuen Daten.
-// Tassen, Gramm und Kosten zählen auch «Nur Verbrauch»; Noten nur bewertete Bezüge.
+// Verbrauch in der Auswertung (docs/audit-2026-12-verbrauch.md, B1, B2, B4). Reine Funktionen, keine neuen Daten.
+// Tassen, Gramm und Kosten zählen auch «Nur Verbrauch».
 import { batchesOf, costPerShot, freshness, roastGroup } from './coffee.js';
 import { filterShots } from './beanStats.js';
 import { drinkerOf } from './who.js';
-import { GOOD_RATING } from './profile.js';
 
 const DAY = 86400000;
 const mean = (l) => l.reduce((a, b) => a + b, 0) / l.length;
@@ -14,7 +13,6 @@ const dayStart = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); retur
 const daysBetween = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY); // gerundet wegen Sommerzeit
 
 export const MONTHS_MAX = 12;
-export const RATING_MIN = 5;   // so viele Noten braucht ein Monat, sonst springt die Linie
 export const PACKS_MIN = 2;    // so viele fertige Packungen braucht ein Durchschnitt
 export const FRESH_MIN = 5;
 
@@ -77,28 +75,6 @@ export function costOutlook(shots, beans, { person = 'all', now = Date.now() } =
     perYear: since >= 28 ? Math.round((sum(recent) / days) * 365) : null,
     perYearPartial: recent.some((x) => x.cost == null),
   };
-}
-
-// B3: Ø Note und Anteil Bezüge ab Note 7 pro Monat und Person. Nur Monate mit genug Noten,
-// eine Person erscheint ab zwei solchen Monaten.
-export function ratingTrend(shots, { person = 'all', now = Date.now() } = {}) {
-  const last = monthIndex(now);
-  const groups = new Map();
-  for (const s of filterShots(shots, { person })) {
-    const i = monthIndex(s.createdAt);
-    if (!s.rating || s.createdAt > now || i <= last - MONTHS_MAX) continue;
-    if (!groups.has(s.authorId)) groups.set(s.authorId, new Map());
-    const g = groups.get(s.authorId);
-    if (!g.has(i)) g.set(i, []);
-    g.get(i).push(s.rating);
-  }
-  return [...groups.entries()].map(([id, g]) => ({
-    id,
-    points: [...g.entries()].filter(([, l]) => l.length >= RATING_MIN).sort((a, b) => a[0] - b[0]).map(([key, l]) => ({
-      key, year: Math.floor(key / 12), month: key % 12, n: l.length,
-      avg: round1(mean(l)), good: Math.round((l.filter((r) => r >= GOOD_RATING).length / l.length) * 100),
-    })),
-  })).filter((x) => x.points.length >= 2);
 }
 
 // B4: Wie lange hält eine Packung? Nur fertige Packungen (eine neuere angefangen oder Bohne archiviert), von denen

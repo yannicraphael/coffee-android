@@ -14,7 +14,6 @@ import { dayText } from '../components/when.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import GrindChart from '../components/GrindChart.jsx';
-import Repeatability from '../components/Repeatability.jsx';
 import BeanProfile from '../components/BeanProfile.jsx';
 import { agingCurve } from '../data/profile.js';
 import { startText } from '../components/startText.js';
@@ -26,7 +25,7 @@ import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { pushLayer } from '../platform/backStack.js';
 import { currentBatch, daysSince, drinkGroup, sameGrinder, freshness, parseDate, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil } from '../data/coffee.js';
-import { repeatability, suggestStart } from '../data/profile.js';
+import { suggestStart } from '../data/profile.js';
 import { filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
 import { joinParts } from '../data/format.js';
 import { drinkerOf } from '../data/who.js';
@@ -82,12 +81,10 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const startShot = () => goTo('shot', { useBean: bean.id });
   const ratedAll = own.filter((s) => s.rating);
   const avg = ratedAll.length ? Math.round((ratedAll.reduce((a, s) => a + s.rating, 0) / ratedAll.length) * 10) / 10 : null;
-  const rep = repeatability(shots);
   // Start für den nächsten Bezug: bester Bezug (zuerst deiner), Mahlgrad ans heutige Bohnenalter angepasst.
   const grind = grinder?.grind || null;
   const start = suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me, grind, finerIsLower: grind?.finerIsLower !== false, drink: lastDrink, grinderId: data.active.grinder });
   const ownStart = start?.kind === 'own' && !bean.archived ? { values: start.values, ...startText(t, locale, start, cur, data.people) } : null;
-  const hasRep = rep.same.length > 0 || rep.doseSd != null;
   const curve = agingCurve(bean, shots, { finerIsLower: grinder?.grind?.finerIsLower !== false, grinderId: data.active.grinder });
 
   const slot = document.getElementById('page-slot');
@@ -187,7 +184,6 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
             {/* Die Liste zählt beide Personen, darum öffnet der Verlauf ohne Personen-Filter. */}
             <GoRow icon="list" title={t('bean.allShots')} value={own.length} onClick={() => goTo('history', { bean: bean.id, from: here() })} />
             <GoRow icon="bars" title={t('bean.toAnalysis')} onClick={() => goTo('analysis', { bean: bean.id, from: here() })} />
-            {hasRep && <FoldRow icon="scale" title={t('repeat.title')}><Repeatability shots={shots} className="" hideTitle /></FoldRow>}
             <FoldRow icon="bulb" title={t('bean.tendency')}>
               <BeanProfile bean={bean} data={data} shots={shots} showAging={false} showGrind={false} hideTitle className="" />
             </FoldRow>

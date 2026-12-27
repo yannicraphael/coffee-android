@@ -1,5 +1,7 @@
 # Audit Auswertung und «Für wen?» (2026-12-27)
 
+**Entscheid Yannic (2026-12-27):** «Alles ausser die 10», dazu «Welche Bohne wofür?». Abgelehnt: 10 Milch pro Woche, «Der erste Kaffee des Tages», «Bis es passt». Der Filter bleibt «Ich · Beide». Umsetzung: `docs/entscheidungen.md`.
+
 Auftrag Yannic: Auswertungen kritisch prüfen (was fehlt, was macht wenig Sinn) und eine Möglichkeit, einen Kaffee **für Paloma** zu machen oder einen **von Paloma** zu bekommen.
 
 Geprüft mit Build von `main` nach PR 46, Testdaten über 5 Wochen (2 Personen, 3 Bohnen, 91 Tassen, 64 Noten), Handy-Grösse 390 px.

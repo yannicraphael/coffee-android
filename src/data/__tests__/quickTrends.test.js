@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { drinkCounts, steadiness } from '../analysis.js';
 import { fullShots, quickEntry, splitDay, stockAfter } from '../quick.js';
-import { costOutlook, cupsPerDay, freshShare, monthlySeries, packDuration, ratingTrend } from '../trends.js';
+import { costOutlook, cupsPerDay, freshShare, monthlySeries, packDuration } from '../trends.js';
 import { openToRate } from '../beanStats.js';
 import { recentUnrated, startWanted } from '../coach.js';
 import { planAfterRating } from '../plan.js';
 import { compareCandidates } from '../compare.js';
-import { repeatability, suggestStart } from '../profile.js';
+import { suggestStart } from '../profile.js';
 import { stockLeft } from '../coffee.js';
 import { insights } from '../insights.js';
 import { emptyData, migrate } from '../model.js';
@@ -46,8 +47,9 @@ describe('Nur Verbrauch', () => {
     const data = { devices: [], active: {} };
     expect(planAfterRating({ shots: [rated, quick()], shot: rated, tip, data, me: 'y', current: null, now: NOW })).toMatchObject({ beanId: 'a' });
   });
-  it('zählt nicht für Wiederholbarkeit und Vergleich', () => {
-    expect(repeatability([quick(), quick(), quick(), quick(), quick()])).toMatchObject({ same: [], doseN: 0 });
+  it('zählt nicht für Konstanz und Vergleich, aber bei «Was trinken wir?»', () => {
+    expect(steadiness([quick(), quick(), quick()], { beanId: 'a' })).toBeNull();
+    expect(drinkCounts([quick(), shot()])).toEqual([{ drink: 'espresso', n: 2, parts: { y: 2 } }]);
     expect(compareCandidates([quick()], shot()).list).toEqual([]);
   });
   it('zählt in der Bilanz als Tasse, aber nicht für die Note', () => {
@@ -89,12 +91,6 @@ describe('Diagramme', () => {
     expect(costOutlook(days(10), [bean], { now: NOW })).toMatchObject({ year: 18, perYear: null });
     expect(costOutlook(days(30), [bean], { now: NOW }).perYear).toBe(657);
     expect(costOutlook([shot({ batchId: 'x' })], [bean], { now: NOW })).toBeNull();
-  });
-  it('Notenverlauf braucht zwei Monate mit je 5 Noten', () => {
-    const month = (mo, r, k = 5) => Array.from({ length: k }, (_, i) => shot({ createdAt: new Date(2026, mo, 2 + i).getTime(), rating: r }));
-    expect(ratingTrend([...month(10, 2), ...month(11, 4, 4)], { now: NOW })).toEqual([]);
-    const r = ratingTrend([...month(10, 2), ...month(11, 4)], { now: NOW });
-    expect(r[0].points.map((p) => [p.avg, p.good])).toEqual([[2, 0], [4, 100]]);
   });
   it('Packungsdauer nur aus fertigen, mindestens halb erfassten Packungen', () => {
     const batches = ['p1', 'p2', 'p3', 'p4'].map((id, i) => ({ id, grams: 250, roastDate: `2026-0${i + 1}-01` }));

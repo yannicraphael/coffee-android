@@ -90,7 +90,7 @@ test('alle Bildschirme öffnen', async ({ page, colorScheme }) => {
   await page.getByRole('radio', { name: 'Geschmack' }).tap();
   await expect(page.getByRole('heading', { name: 'Note pro Getränk' })).toBeVisible();
   await page.getByRole('radio', { name: 'Verbrauch' }).tap();
-  await expect(page.getByText('Tassen', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Was trinken wir?' })).toBeVisible();
 
   await tab(page, 'Bohnen').tap();
   await expect(title).toContainText('Bohnen');
@@ -108,6 +108,26 @@ test('alle Bildschirme öffnen', async ({ page, colorScheme }) => {
 
   await tab(page, 'Bezug').tap();
   await expect(page.getByRole('button', { name: 'Bezug speichern' })).toBeVisible();
+});
+
+// «Für wen?» (2026-12-27): Kaffee für Paloma, im Verlauf als «YZ → PG», der nächste ist wieder für mich.
+test('Kaffee für Paloma erfassen', async ({ page }) => {
+  const mine = await page.locator('.prep-drink').textContent();
+  await page.locator('.prep-summary').tap();
+  const prep = page.getByRole('dialog', { name: 'Getränk und Zubereitung' });
+  await expect(prep.getByRole('radiogroup', { name: 'Für wen?' }).getByRole('radio')).toHaveText(['Für mich', 'Für Paloma', 'Von Paloma']);
+  await prep.getByRole('radio', { name: 'Für Paloma' }).tap();
+  await prep.getByRole('button', { name: 'Schliessen' }).tap().catch(() => page.keyboard.press('Escape'));
+  await expect(page.locator('.prep-parts')).toContainText('für Paloma');
+  await page.locator('#yield').fill('41');
+  await page.getByRole('button', { name: 'Bezug speichern' }).tap();
+  await expect(page.getByText(/^Bezug gespeichert/)).toBeVisible();
+  await expect(page.locator('.prep-parts')).not.toContainText('Paloma');
+  await expect(page.locator('.prep-drink')).toHaveText(mine);
+  await tab(page, 'Verlauf').tap();
+  await expect(page.locator('.shot-row').first()).toContainText('YZ → PG');
+  await page.locator('.shot-row').first().tap();
+  await expect(page.getByRole('dialog')).toContainText('Von Yannic für Paloma');
 });
 
 // Alltags-Audit 2026-12-27: Americano, Note in Worten, «Sauer und bitter zugleich», keine WDT/Leveler-Schalter mehr.

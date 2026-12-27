@@ -73,7 +73,10 @@ Bericht: `docs/audit-2026-12-alltag.md`, Bilder in den Projektdateien unter `ux-
 
 Entschieden 2026-12-27: Paket 1 (1–7, 14–16) gebaut. Jetzt 2–3 Wochen benutzen, dann Daten-Audit mit echten Bezügen für 8–11, 13, 17.
 
-## F. Audit Auswertung + «Für wen?» 2026-12-27 · Auswahl offen
+## F. Audit Auswertung + «Für wen?» 2026-12-27 · erledigt
+
+**Stand:** Gebaut sind P1–P4, die Karten 1 bis 9, «Welche Bohne wofür?», F1–F3 und das Aufräumen A1–A8. Gestrichen: 10 (Milch pro Woche), «Der erste Kaffee des Tages», A3 («Bis es passt»).
+Später, erst ab etwa 10 Bohnen und nur auf Wunsch: welche Rösterei und welche Herkunft euch am besten schmeckt.
 
 Bericht: docs/audit-auswertung-2026-12-27.md
 - **P1–P4 Für wen?** Feld *Für mich · Für Paloma · Von Paloma*, Trinker bewertet auf seinem Handy, Noten und Tassen zählen beim Trinker, Einstellen beim Macher.

@@ -1,31 +1,30 @@
 // Tab «Auswertung» (2026-12-27, ersetzt die Seite «Zahlen» im Verlauf): drei Bereiche.
-//  Einstellen: pro Bohne Einstellweg (8), gute Bezüge (9) und Was hat gewirkt (10), Rechnung in data/analysis.js.
-//  Geschmack: Note nach Röstalter (11), Ihr zwei (A), Note pro Getränk (B), dazu Notenverlauf, Regler und Vorlieben.
-//  Verbrauch: Bilanz, Tassen und Ausgaben pro Monat (Antippen zeigt den Monat, Nr. 13), Packungen und Frische.
+//  Einstellen (pro Bohne): 1 Dein Rezept, 2 So reagiert dein Ertrag, 3 Wann kippt der Geschmack, 4 Wie konstant, Einstellweg.
+//  Geschmack: 5 Wann eine Packung am besten ist, 6 Temperatur, Welche Bohne wofür, 7 Lohnt sich die Bohne, Ihr zwei, Note pro Getränk.
+//  Verbrauch: Bilanz, 8 Was trinken wir, 9 Wann nachbestellen, Tassen oder Franken pro Monat, Packungen und Frische.
+// Rechnung in data/analysis.js. Einstellen zählt für den Macher, alles andere für den Trinker (data/who.js).
 import { useEffect, useState } from 'react';
 import EmptyState from '../components/EmptyState.jsx';
 import FilterBar from '../components/FilterBar.jsx';
-import RatingBadge from '../components/RatingBadge.jsx';
-import { ratingWord } from '../components/ratingText.js';
 import Segmented from '../components/Segmented.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { insights } from '../data/insights.js';
 import { formatMoney, joinParts } from '../data/format.js';
 import { monthlySummary } from '../data/extras.js';
-import { costOutlook, cupsPerDay, freshShare, monthlySeries, packDuration, ratingTrend } from '../data/trends.js';
-import { goodZone, packPath, pairCompare, ratingByAge, ratingByDrink, whatWorked } from '../data/analysis.js';
+import { costOutlook, cupsPerDay, freshShare, monthlySeries, packDuration } from '../data/trends.js';
+import { beanDrinks, beanValue, drinkCounts, packAge, packPath, pairCompare, ratingByDrink, recipeOf, reorder, steadiness, tasteByRatio, tempByRoast, yieldReaction } from '../data/analysis.js';
 import { sortBeansByUse } from '../data/beanStats.js';
 import { fullShots } from '../data/quick.js';
 import ShareBar from '../components/ShareBar.jsx';
-import MonthBars from '../components/MonthBars.jsx';
-import RatingTrend from '../components/RatingTrend.jsx';
-import { AgeCurve, DrinkBars, GoodZone, PackPath, PairCompare, WhatWorked } from '../components/AnalysisCharts.jsx';
+import MonthBars, { Legend } from '../components/MonthBars.jsx';
+import { BeanDrinks, DrinkBars, DrinkCounts, PackAge, PackPath, PairCompare, RecipeCard, Steady, TasteRatio, TempRows, ValueRow, YieldReaction } from '../components/AnalysisCharts.jsx';
 
 export const SECTIONS = ['tune', 'taste', 'use'];
 
 export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) {
   const { t, locale } = useI18n();
   const [person, setPerson] = useState('all');
+  const [unit, setUnit] = useState('cups'); // Monatsbalken: Tassen oder Geld
   const [section, setSection] = useState(intent?.section || 'tune');
   // Bohne für «Einstellen»: vom Auftrag (Bohnen-Seite) oder die zuletzt benutzte.
   const used = sortBeansByUse(data.beans.filter((b) => fullShots(data.shots).some((s) => s.beanId === b.id)), data.shots);
@@ -39,41 +38,35 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
   const beanId = bean === 'all' || used.some((b) => b.id === bean) ? bean : used[0]?.id || 'all';
   const finerIsLower = data.devices?.find?.((d) => d.id === data.active?.grinder)?.grind?.finerIsLower !== false;
 
-  const r = insights(data.shots, data.beans, { person });
-  const { totals, taste, byRoast, byProcess } = r;
-  const nothingYet = !taste && !byRoast.length && !byProcess.length;
+  const { totals } = insights(data.shots, data.beans, { person });
   const months = monthlySummary(data.shots, data.beans, { person });
-  const names = new Map(data.beans.map((b) => [b.id, b.name]));
   // Diagramme. Jede Person behält ihre Farbe, auch wenn nur eine angezeigt wird.
   const series = data.people.map((p, i) => ({ id: p.id, name: p.name, cls: i === 0 ? 'who-a' : 'who-b' })).filter((p) => person === 'all' || p.id === person);
   const bars = monthlySeries(data.shots, data.beans, { person });
   const stacked = series.filter((s) => bars.some((m) => m.parts[s.id]));
   const perDay = cupsPerDay(data.shots, { person });
   const cost = costOutlook(data.shots, data.beans, { person });
-  const trend = ratingTrend(data.shots, { person });
   const pack = packDuration(data.shots, data.beans);
   const fresh = freshShare(data.shots, data.beans, { person });
   const n1 = (v) => v.toLocaleString(locale, { maximumFractionDigits: 1 });
   const weight = (g) => (g >= 1000 ? `${(g / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })}\u00a0kg` : `${Math.round(g)}\u00a0g`);
   const money = (v, partial) => `${formatMoney(v, data.currency)}${partial ? '*' : ''}`;
   const money2 = (v) => v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const word = (avg) => ratingWord(t, Math.round(avg));
-  // Teile einer Karte «Was am besten schmeckt»: Name, Anzahl, Note als Schild.
-  const likes = (title, rows, name) => rows.length > 0 && (
-    <>
-      <h4 className="line-label">{title}</h4>
-      {rows.map((x) => (
-        <div key={x.key} className="line-row flat">
-          <span className="line-main"><span className="line-title">{name(x.key)}</span><span className="line-sub">{t('beans.shots', { n: x.n })}</span></span>
-          <RatingBadge rating={Math.round(x.avg)} />
-        </div>
-      ))}
-    </>
-  );
   const path = beanId !== 'all' ? packPath(data.shots, { beanId, person, finerIsLower }) : null;
-  const zone = beanId !== 'all' ? goodZone(data.shots, { beanId, person }) : null;
-  const worked = whatWorked(data.shots, { person, bean: beanId, finerIsLower });
-  const age = ratingByAge(data.shots, { person });
+  const tune = { beanId, person, grinderId: data.active?.grinder, finerIsLower, dose: data.recipe?.dose };
+  const one = beanId !== 'all';
+  const recipe = one ? recipeOf(data.shots, tune) : null;
+  const react = yieldReaction(data.shots, tune);
+  const tip = one ? tasteByRatio(data.shots, tune) : null;
+  const steady = one ? steadiness(data.shots, tune) : null;
+  const age = packAge(data.shots, { person });
+  const temps = tempByRoast(data.shots, data.beans, { person });
+  const value = beanValue(data.shots, data.beans, { person });
+  const beanFit = beanDrinks(data.shots, data.beans, { person });
+  const cups = drinkCounts(data.shots, { person });
+  const refill = reorder(data.shots, data.beans, { dose: data.recipe?.dose });
+  const tempRange = data.devices?.find?.((d) => d.id === data.active?.machine)?.params?.temperature;
+  const shortDate = (d) => d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
   const pair = person === 'all' ? pairCompare(data.shots, data.beans, data.people) : null;
   const drinks = ratingByDrink(data.shots, { person });
   const beanOptions = used.map((b) => ({ id: b.id, label: b.name }));
@@ -83,10 +76,7 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
   const monthExtra = (m) => {
     const x = monthOf(m);
     if (!x) return '';
-    return joinParts([
-      x.avgRating != null && t('month.avg', { word: word(x.avgRating) }),
-      x.topBean && t('month.top', { name: x.topBean.name, n: x.topBeanCount }),
-    ]);
+    return x.topBean ? t('month.top', { name: x.topBean.name, n: x.topBeanCount }) : '';
   };
 
   if (!data.shots.length) {
@@ -106,25 +96,37 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
 
       {section === 'tune' && (
         <>
+          {recipe && (
+            <section className="card line-card">
+              <h3 className="card-title line-head">{t('recipe.title')}</h3>
+              <RecipeCard r={recipe} />
+            </section>
+          )}
+          {react && (
+            <section className="card line-card">
+              <h3 className="card-title line-head">{t('react.title')}</h3>
+              <YieldReaction data={react} />
+            </section>
+          )}
+          {tip && (
+            <section className="card">
+              <h3 className="card-title">{t('tip.title')}</h3>
+              <TasteRatio data={tip} />
+            </section>
+          )}
+          {steady && (
+            <section className="card">
+              <h3 className="card-title">{t('steady.title')}</h3>
+              <Steady data={steady} min={data.recipe.yieldMin} max={data.recipe.yieldMax} />
+            </section>
+          )}
           {path && (
             <section className="card">
               <h3 className="card-title">{t('path.title')}</h3>
               <PackPath path={path} />
             </section>
           )}
-          {zone && (
-            <section className="card">
-              <h3 className="card-title">{t('zone.title')}</h3>
-              <GoodZone data={zone} />
-            </section>
-          )}
-          {worked && (
-            <section className="card line-card">
-              <h3 className="card-title line-head">{t('worked.title')}</h3>
-              <WhatWorked rows={worked} />
-            </section>
-          )}
-          {!path && !zone && !worked && <EmptyState title={t('ana.few')} text={t('ana.tuneEmpty')} />}
+          {!recipe && !react && !tip && !steady && !path && <EmptyState title={t('ana.few')} text={t('ana.tuneEmpty')} />}
         </>
       )}
 
@@ -133,7 +135,31 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
           {age && (
             <section className="card">
               <h3 className="card-title">{t('age.title')}</h3>
-              <AgeCurve data={age} />
+              <PackAge data={age} />
+            </section>
+          )}
+          {temps && (
+            <section className="card line-card">
+              <h3 className="card-title line-head">{t('temp.title')}</h3>
+              <TempRows rows={temps} range={tempRange} />
+            </section>
+          )}
+          {beanFit && (
+            <section className="card line-card">
+              <h3 className="card-title line-head">{t('fit.title')}</h3>
+              <BeanDrinks rows={beanFit} />
+              <p className="line-foot muted">{t('share.top')}</p>
+            </section>
+          )}
+          {value && (
+            <section className="card line-card">
+              <h3 className="card-title line-head">{t('value.title')}</h3>
+              {value.map((v) => (
+                <ValueRow key={v.beanId} title={v.name} sub={t('value.cost', { money: formatMoney(v.cost, data.currency) })} value={`${v.share}\u00a0%`}>
+                  <span className="drink-track" aria-hidden="true"><span className="drink-fill" style={{ width: `${v.share}%` }} /></span>
+                </ValueRow>
+              ))}
+              <p className="line-foot muted">{t('share.top')}</p>
             </section>
           )}
           {pair && (
@@ -146,38 +172,10 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
             <section className="card line-card">
               <h3 className="card-title line-head">{t('drinks.title')}</h3>
               <DrinkBars rows={drinks} />
+              <p className="line-foot muted">{t('share.top')}</p>
             </section>
           )}
-
-        {trend.length > 0 && (
-          <section className="card">
-            <h3 className="card-title">{t('trend.title')}</h3>
-            <RatingTrend trend={trend} series={series} />
-          </section>
-        )}
-
-        {taste && (
-          <section className="card">
-            <h3 className="card-title">{t('ins.taste')}</h3>
-            <ShareBar parts={[
-              { label: t('balance.m2'), n: taste.sour, tone: 'sour' },
-              { label: t('balance.z'), n: taste.ok, tone: 'ok' },
-              { label: t('balance.p2'), n: taste.bitter, tone: 'bitter' },
-            ]} />
-            {taste.sour / taste.n >= 0.4 && <p className="small">{t('ins.tasteSour')}</p>}
-            {taste.bitter / taste.n >= 0.4 && <p className="small">{t('ins.tasteBitter')}</p>}
-          </section>
-        )}
-
-        {(byRoast.length > 0 || byProcess.length > 0) && (
-          <section className="card line-card">
-            <h3 className="card-title line-head">{t('ins.likes')}</h3>
-            {likes(t('beans.roastLevel'), byRoast, (k) => t(`ins.roast.${k}`))}
-            {likes(t('beans.process'), byProcess, (k) => t(`process.${k}`))}
-            <p className="line-foot muted">{t('ins.likesHint')}</p>
-          </section>
-        )}
-          {nothingYet && !age && !pair && !drinks && <EmptyState title={t('ana.few')} text={t('ins.more')} />}
+          {!age && !temps && !value && !beanFit && !pair && !drinks && <EmptyState title={t('ana.few')} text={t('ins.more')} />}
         </>
       )}
 
@@ -187,30 +185,52 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
           <dl className={`value-four ${totals.avgCost == null ? 'three' : ''}`}>
             <div><dt>{t('ins.shots')}</dt><dd>{totals.shots}</dd></div>
             <div><dt>{t('tab.beans')}</dt><dd>{weight(totals.grams)}</dd></div>
-            <div><dt>{t('bean.kpi.avg')}</dt><dd>{totals.avgRating != null ? word(totals.avgRating) : '–'}</dd></div>
-            {totals.avgCost != null && <div><dt>{t('ins.perShot')}</dt><dd>{money2(totals.avgCost)}</dd></div>}
+            <div><dt>{t('ins.perDay')}</dt><dd>{perDay ? n1(perDay.avg) : '–'}</dd></div>
+            {totals.avgCost != null && <div><dt>{t('ins.perShot', { cur: data.currency || 'CHF' })}</dt><dd>{money2(totals.avgCost)}</dd></div>}
           </dl>
         </section>
 
-        {bars.length > 0 && (
+        {cups && (
           <section className="card">
-            <h3 className="card-title">{t('cups.title')}</h3>
-            <MonthBars months={bars} series={stacked} label={t('cups.title')} value={(m, id) => m.parts[id]?.count || 0} axis={n1}
-              total={(m) => t('month.count', { n: m.count })} extra={(m) => (bars.length > 1 ? joinParts([weight(m.grams), monthExtra(m)]) : '')} />
-            {perDay && <p className="muted small">{t('cups.perDay', { days: perDay.days, avg: n1(perDay.avg) })}</p>}
+            <h3 className="card-title">{t('cups.what')}</h3>
+            <DrinkCounts rows={cups} series={series} />
+            <Legend series={series} />
           </section>
         )}
 
-        {cost && (
+        {refill && (
+          <section className="card line-card">
+            <h3 className="card-title line-head">{t('refill.title')}</h3>
+            {refill.map((x) => (
+              <ValueRow key={x.beanId} title={x.name} value={t('refill.empty', { date: shortDate(x.empty) })}
+                sub={[t('refill.left', { g: x.left, n: x.cups }), x.roast && t('refill.roast', { date: shortDate(x.roast) })].filter(Boolean).join(' · ')} />
+            ))}
+          </section>
+        )}
+
+        {bars.length > 0 && (
           <section className="card">
-            <h3 className="card-title">{t('cost.title')}</h3>
-            <MonthBars months={bars} series={stacked} label={t('cost.title')} value={(m, id) => m.parts[id]?.cost || 0} axis={n1} fmt={money2}
-              total={(m) => money(m.cost, m.costPartial)} />
-            <p className="muted small num-line">{joinParts([
-              t('cost.year', { money: money(cost.year, cost.partial) }),
-              cost.perYear != null && t('cost.perYear', { money: `${data.currency || 'CHF'} ${cost.perYear}${cost.perYearPartial ? '*' : ''}` }),
-            ])}</p>
-            {(cost.partial || cost.perYearPartial || bars.some((m) => m.costPartial)) && <p className="muted small">{t('month.costPartial')}</p>}
+            {cost ? (
+              <Segmented label={t('month.unit')} value={unit} onChange={setUnit}
+                options={[{ id: 'cups', label: t('cups.title') }, { id: 'cost', label: t('cost.title') }]} />
+            ) : <h3 className="card-title">{t('cups.title')}</h3>}
+            {cost && unit === 'cost' ? (
+              <>
+                <MonthBars key="cost" months={bars} series={stacked} label={t('cost.title')} value={(m, id) => m.parts[id]?.cost || 0} axis={n1} fmt={money2}
+                  total={(m) => money(m.cost, m.costPartial)} />
+                <p className="muted small num-line">{joinParts([
+                  t('cost.year', { money: money(cost.year, cost.partial) }),
+                  cost.perYear != null && t('cost.perYear', { money: `${data.currency || 'CHF'} ${cost.perYear}${cost.perYearPartial ? '*' : ''}` }),
+                ])}</p>
+                {(cost.partial || cost.perYearPartial || bars.some((m) => m.costPartial)) && <p className="muted small">{t('month.costPartial')}</p>}
+              </>
+            ) : (
+              <>
+                {/* Ohne feste Leerzeichen, damit lange Bohnennamen umbrechen statt rechts hinauszulaufen (F2). */}
+                <MonthBars key="cups" months={bars} series={stacked} label={t('cups.title')} value={(m, id) => m.parts[id]?.count || 0} axis={n1}
+                  total={(m) => t('month.count', { n: m.count })} extra={(m) => (bars.length > 1 ? [weight(m.grams), monthExtra(m)].filter(Boolean).join(' · ') : '')} />
+              </>
+            )}
           </section>
         )}
 

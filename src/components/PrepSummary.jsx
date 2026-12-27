@@ -41,7 +41,7 @@ export default function PrepSummary({ form, onChange, onWho, me = null, people =
         <span className="line-pic"><Cup drink={form.drink} size={38} /></span>
         <span className="line-main">
           <span className="line-title prep-drink">{t(`drink.${form.drink}`)}</span>
-          <span className="line-sub prep-parts">{parts.join(' · ')}{other && whoNow !== 'me' && <> · <strong className="prep-who">{t(`who.${whoNow}.short`, { name: other.name })}</strong></>}</span>
+          <span className="line-sub prep-parts"><span>{parts.join(' · ')}{other && whoNow !== 'me' && <> · <strong className="prep-who">{t(`who.${whoNow}.short`, { name: other.name })}</strong></>}</span></span>
         </span>
         <span className="visually-hidden">, {t('prep.edit')}</span>
         <Icon name="down" size={20} className="line-go" />
