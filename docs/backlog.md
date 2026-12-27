@@ -57,16 +57,19 @@ Bericht: `docs/audit-2026-12-alltag.md`, Bilder in den Projektdateien unter `ux-
 5. ~~Schmecken üben~~ · erledigt
 6. ~~Gedächtnis beim Hinweis~~ · erledigt (`data/memory.js`)
 7. ~~Ertrag wandert~~ · erledigt (`yieldDrift` in `data/coach.js`)
-8. **Einstellweg der Packung** (Diagramm, Bohnen-Seite) · nach Daten-Audit
-9. **Wo deine guten Bezüge liegen** (Zeit gegen Ertrag, Bohnen-Seite) · nach Daten-Audit
-10. **Was hat gewirkt?** (Diagramm, Zahlen) · nach Daten-Audit
-11. **Note nach Tagen seit Röstung**, danach persönlicher Sweet Spot · nach Daten-Audit
+8. ~~Einstellweg der Packung~~ · erledigt (Tab «Auswertung»)
+9. ~~Wo deine guten Bezüge liegen~~ · erledigt (Tab «Auswertung»)
+10. ~~Was hat gewirkt?~~ · erledigt (Tab «Auswertung»)
+11. ~~Note nach Tagen seit Röstung~~ · Diagramm erledigt. Offen: persönlicher Sweet Spot im Frische-Hinweis, nach Daten-Audit
 12. ~~Bringt WDT etwas?~~ gestrichen
-13. **Zahlen aufräumen:** «Monate» in die Balken · nach Daten-Audit
+13. ~~«Monate» in die Balken~~ · erledigt
 14. ~~WDT und Leveler aus dem Formular~~ · erledigt (alte Angaben bleiben)
 15. ~~Neue Mühle~~ · erledigt
 16. ~~Standardrezept~~ · erledigt
 17. **Wissen:** Kapitel nach Nutzen ordnen · nach Daten-Audit
+18. ~~Tab «Auswertung»~~ mit Einstellen, Geschmack, Verbrauch · erledigt (ersetzt «Zahlen» im Verlauf)
+19. ~~A Ihr zwei im Vergleich, B Note pro Getränk~~ · erledigt
+20. ~~Wissen: Die Getränke~~ · erledigt
 
 Entschieden 2026-12-27: Paket 1 (1–7, 14–16) gebaut. Jetzt 2–3 Wochen benutzen, dann Daten-Audit mit echten Bezügen für 8–11, 13, 17.
 

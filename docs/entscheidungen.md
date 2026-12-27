@@ -2,6 +2,11 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-27 (Auswertung)
+- **Eigener Tab «Auswertung»** (Wunsch Yannic): fünf Tabs. Bereiche Einstellen (pro Bohne), Geschmack, Verbrauch. Ersetzt die Seite «Zahlen» hinter dem Symbol im Verlauf und weicht B1 (Auswertung nur in der Bohnen-Seite) auf. Die Bohnen-Seite behält Mahlgrad-Kurve, Wiederholbarkeit und Tendenzen und verlinkt in die Auswertung.
+- **Diagramme 8 bis 11, 13, A und B jetzt gebaut**, nicht erst nach dem Daten-Audit. Jedes erscheint erst ab einer Mindestmenge (`data/analysis.js`, MIN).
+- **Wissen «Die Getränke»** als eigenes Kapitel, die kurze Liste im Kapitel Espresso fällt weg.
+
 ## 2026-12-27 (Alltags-Audit)
 Entscheid Yannic nach `docs/audit-2026-12-alltag.md`: «Alles gemäss Empfehlung».
 - **Note in fünf Wörtern** (Schlecht · Geht so · Gut · Sehr gut · Top) statt 1–10. Gut ab «Gut». Alte Noten werden umgerechnet (1–3, 4–5, 6–7, 8–9, 10), Schema 8. Ersetzt den Entscheid vom 2026-10-23.

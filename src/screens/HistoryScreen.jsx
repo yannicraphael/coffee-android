@@ -14,7 +14,6 @@ import { planAfterRating } from '../data/plan.js';
 import { joinParts } from '../data/format.js';
 import { shotsUpToStage } from '../data/historyPages.js';
 import { filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
-import InsightsScreen from './InsightsScreen.jsx';
 
 export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, updatePrefs, intent, clearIntent }) {
   const toast = useToast();
@@ -25,7 +24,6 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   const [stages, setStages] = useState(intent?.stages || 1);
   const [openId, setOpenId] = useState(intent?.openShot || null);
   const [rateId, setRateId] = useState(null);
-  const [insightsOpen, setInsightsOpen] = useState(false);
   useLayoutEffect(() => { if (intent?.scroll) window.scrollTo(0, intent.scroll); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (intent) clearIntent(); }, [intent, clearIntent]);
   // Dieser Stand des Verlaufs, damit «Zurück» genau hier landet.
@@ -58,8 +56,6 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
     );
   }
 
-  if (insightsOpen) return <InsightsScreen data={data} me={me} onBack={() => setInsightsOpen(false)} />;
-
   const open = data.shots.find((s) => s.id === openId);
   const close = () => setOpenId(null);
   const usedBeans = sortBeansByUse(data.beans.filter((b) => data.shots.some((s) => s.beanId === b.id)), data.shots);
@@ -81,9 +77,6 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
     <div className="stack">
       <div className="history-top">
         <FilterBar people={data.people} me={me} person={person} onPerson={pickPerson} bean={beanFilter} onBean={pickBean} beanOptions={beanOptions} />
-        <button type="button" className="icon-btn insights-btn" aria-label={t('ins.open')} title={t('ins.open')} onClick={() => setInsightsOpen(true)}>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
-        </button>
       </div>
 
       {toRate.length > 0 && (

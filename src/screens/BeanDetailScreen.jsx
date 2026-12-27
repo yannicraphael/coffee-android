@@ -212,6 +212,11 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
             {charted.length >= 2 ? <GrindChart shots={charted} curve={curve} /> : <p className="muted">{t(rated.length >= 2 ? 'bean.chartNoDate' : 'bean.needTwo')}</p>}
           </section>
 
+          <button type="button" className="go-band" onClick={() => goTo('analysis', { bean: bean.id, from: here() })}>
+            <span>{t('bean.toAnalysis')}</span>
+            <span className="row-go" aria-hidden="true">›</span>
+          </button>
+
           {hasRep && (
             <details className="card fold">
               <summary>{t('repeat.title')}</summary>
