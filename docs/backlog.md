@@ -81,7 +81,8 @@ Bericht: docs/audit-auswertung-2026-12-27.md
 - **A1** Anteil «Sehr gut/Top» statt Schnitt-Wort · **A2** Röstalter pro Packung, ab erstem «Gut» · **A3** «Werden wir besser?» streichen · **A4** Röstgrad/Aufbereitung erst ab 3 Bohnen · **A5** «Wie schmeckt es?» streichen · **A6** Tassen/Franken ein Diagramm · **A7** Kachel «pro Tag» statt Ø Note · **A8** «Was hat gewirkt?» durch W2 ersetzen.
 - **W1** Dein Rezept · **W2** So reagiert dein Ertrag (pro Stufe, pro Sekunde) · **W3** Wann kippt der Geschmack? · **W4** Wie konstant bist du?
 - Abgelehnt: «Bis es passt», Filter «Ich getrunken / Ich gemacht».
-- Empfehlung: PR 1 = P1–P4, PR 2 = W + A8, PR 3 = F + A1–A7.
+- **Top 10:** 1 Dein Rezept · 2 So reagiert dein Ertrag · 3 Wann kippt der Geschmack? · 4 Wie konstant bist du? · 5 Wann eine Packung am besten ist · 6 Welche Temperatur passt? · 7 Lohnt sich die Bohne? · 8 Was trinken wir? · 9 Wann nachbestellen? · 10 Milch pro Woche (1–4 = W1–W4, 5 = A2).
+- Empfehlung: PR 1 = P1–P4, PR 2 = Nr. 1–4, 8, 9, 10 + A8, PR 3 = Nr. 5–7 + F + A.
 
 ## D. Geparkt (kommt später von selbst wieder)
 

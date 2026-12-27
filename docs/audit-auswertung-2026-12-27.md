@@ -78,9 +78,29 @@ Einstellweg (So hast du die Packung eingestellt), Ihr zwei im Vergleich, Packung
 
 ---
 
+## Top 10 (Wunsch Yannic, 2026-12-27 abends)
+
+Bilder mit Nummern: `top10-1-einstellen.png`, `top10-2-geschmack.png`, `top10-3-verbrauch.png` (Beispielzahlen).
+
+| Nr. | Karte | Daten schon da? | erscheint ab |
+|---|---|---|---|
+| 1 | **Dein Rezept** (W1) | ja | 3 Bezügen «Sehr gut»/«Top» der Bohne |
+| 2 | **So reagiert dein Ertrag** (W2) | ja | 3 Paaren mit nur einer Änderung |
+| 3 | **Wann kippt der Geschmack?** (W3) | ja | 5 Bezügen mit Regler |
+| 4 | **Wie konstant bist du?** (W4) | ja | 3 Bezügen mit gleicher Einstellung |
+| 5 | **Wann eine Packung am besten ist** (A2) | ja | 4 Packungen |
+| 6 | **Welche Temperatur passt?** Mitte der Temperatur guter Bezüge pro Röstgrad | ja | 3 Bohnen pro Röstgrad |
+| 7 | **Lohnt sich die Bohne?** Preis pro Tasse neben Anteil «Sehr gut»/«Top» | ja, wenn Preis und Grösse erfasst | 5 Noten pro Bohne, 2 Bohnen |
+| 8 | **Was trinken wir?** Tassen pro Getränk, nach Person gefärbt, auch «Nur 18 g» | ja, richtig erst mit P1 | sofort |
+| 9 | **Wann nachbestellen?** Restmenge durch Verbrauch pro Tag = Datum «leer». Dazu das späteste Röstdatum, damit die neue Packung dann gleich im Sweet Spot ist (Faustregel der App) | ja, wenn Grösse erfasst | 7 Tagen Verbrauch |
+| 10 | **Milch pro Woche** Liter pro Sorte | ja (Milchmenge) | 2 Wochen |
+
+Nr. 6 und 7 waren früher geparkt oder brauchen viele Bohnen; sie bleiben lange unsichtbar. Nr. 9 rechnet grob: Ausschuss und Reinigung zählen nicht, und bei zwei offenen Bohnen zählt der Verbrauch pro Bohne.
+Damit die Seite nicht wächst, fallen weg: «Wo deine guten Bezüge liegen», «Was hat gewirkt?», «Werden wir besser?», «Wie schmeckt es?», «Was am besten schmeckt» (A4, Nr. 6 und 7 decken das besser ab) und das zweite Balkendiagramm (A6).
+
 ## Empfehlung
 
 Drei PRs, nacheinander:
 1. **P1–P4** (Für wen?) zuerst, weil es die Zahlen richtig macht. Datenänderung, beide Handys gleichzeitig aktualisieren.
-2. **W1–W4 und A8** (Bereich Einstellen neu).
-3. **F1–F3, A1–A7** (aufräumen, nur Anzeige).
+2. **Nr. 1–4, 8, 9, 10** mit A8: brauchen wenig Daten, nützen sofort.
+3. **Nr. 5–7, F1–F3, A1–A7**: Umbau und Aufräumen.
