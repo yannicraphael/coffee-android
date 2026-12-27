@@ -3,6 +3,7 @@
 // Werte kommen aus dem letzten Bezug derselben Bohne oder aus dem übernommenen Hinweis; Zahlen nur über Stepper.
 // Reihenfolge wie an der Maschine: Vorher (Mahlgrad, Dosis, Temperatur, Zeit), Nachher (Ertrag = Messwert), Bewertung.
 // Der Ertrag ist vorbelegt, gilt aber erst als gewogen, wenn du ihn berührst (yieldTouched).
+import { ratingWord } from '../components/ratingText.js';
 import { haptic } from '../platform/haptics.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Stepper from '../components/Stepper.jsx';
@@ -11,7 +12,6 @@ import BalanceSlider from '../components/BalanceSlider.jsx';
 import BeanPicker from '../components/BeanPicker.jsx';
 import BatchSheet from '../components/BatchSheet.jsx';
 import CheckPanel from '../components/CheckPanel.jsx';
-import InfoLink from '../components/InfoLink.jsx';
 import RateSheet from '../components/RateSheet.jsx';
 import CoachLine from '../components/CoachLine.jsx';
 import PrepSummary from '../components/PrepSummary.jsx';
@@ -23,8 +23,9 @@ import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { MILK_DRINKS, MILK_FROTH_DEFAULT, MILK_TEMP_DEFAULT } from '../data/model.js';
 import { planAfterRating } from '../data/plan.js';
-import { batchesOf, changedLevers, checkShot, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, tempLabel, yieldWindow } from '../data/coffee.js';
-import { backupDue, backupSnoozeUntil, freshHidden, pickCoach, recentUnrated, startWanted } from '../data/coach.js';
+import { rememberAdvice } from '../data/memory.js';
+import { applyAction, batchesOf, changedLevers, checkShot, sameGrinder, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, yieldWindow } from '../data/coffee.js';
+import { backupDue, backupSnoozeUntil, freshHidden, pickCoach, recentUnrated, startWanted, yieldDrift } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
 import { fullShots } from '../data/quick.js';
@@ -42,6 +43,10 @@ function templateFor(data, beanId, prefs, me) {
   const mine = me ? data.shots.filter((s) => s.authorId === me) : [];
   const last = lastShotOf(mine, beanId) || lastShotOf(data.shots, beanId);
   const anyLast = lastShotOf(mine) || lastShotOf(data.shots);
+  // Mahlgrad nur von Bezügen der aktiven Mühle: Nach einem Mühlenwechsel passen die alten Stufen nicht mehr (Nr. 15).
+  const g = data.active?.grinder;
+  const grindFrom = lastShotOf(sameGrinder(mine, g), beanId) || lastShotOf(sameGrinder(data.shots, g), beanId)
+    || lastShotOf(sameGrinder(mine, g)) || lastShotOf(sameGrinder(data.shots, g));
   const byTime = (a, b) => b.createdAt - a.createdAt;
   const lastMilk = mine.filter((s) => s.milkType).sort(byTime)[0] || data.shots.filter((s) => s.milkType).sort(byTime)[0];
   const r = data.recipe;
@@ -51,21 +56,20 @@ function templateFor(data, beanId, prefs, me) {
     beanId,
     batchId: null, // null = aktuelle (jüngste) Röstung der Bohne
     drink: last?.drink || anyLast?.drink || 'espresso',
-    grind: plan?.grind ?? last?.grind ?? anyLast?.grind ?? FALLBACK_GRIND,
+    grind: plan?.grind ?? grindFrom?.grind ?? FALLBACK_GRIND,
     dose: last?.dose ?? r.dose,
     yield: plan?.yield ?? last?.yield ?? Math.round((r.yieldMin + r.yieldMax) / 2),
     time: plan?.time ?? last?.time ?? r.time,
     temperature: plan?.temperature ?? last?.temperature ?? 0,
     dosing: prefs?.dosing || 'single',
     grindTime: last?.grindTime ?? 8,
-    wdt: prefs?.wdt ?? false,
-    leveler: prefs?.leveler ?? false,
     milkType: lastMilk?.milkType || 'whole',
     milkMl: lastMilk?.milkMl ?? 140,
     milkTemp: lastMilk?.milkTemp ?? MILK_TEMP_DEFAULT,
     milkFroth: lastMilk?.milkFroth ?? MILK_FROTH_DEFAULT,
     rating: null,
     balance: null,
+    channel: false,
     note: '',
     template: last,
     plan,
@@ -100,10 +104,10 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
   const startBean = editShot?.beanId || (activeBeans.some((b) => b.id === data.lastBeanId) ? data.lastBeanId : activeBeans[0]?.id) || null;
   const [form, setForm] = useState(() => (editShot?.quick ? completeQuick(learn, editShot, prefs) : editShot
-    ? { dosing: 'single', grindTime: 8, wdt: false, leveler: false, milkType: 'whole', milkMl: 140, balance: null, ...editShot, rating: editShot.rating ?? null, template: null, plan: null }
+    ? { dosing: 'single', grindTime: 8, milkType: 'whole', milkMl: 140, balance: null, channel: false, ...editShot, rating: editShot.rating ?? null, template: null, plan: null }
     : templateFor(learn, startBean, prefs, me)));
   const [noteOpen, setNoteOpen] = useState(Boolean(editShot?.note));
-  const [rateOpen, setRateOpen] = useState(Boolean(editShot && (editShot.rating || editShot.balance != null)));
+  const [rateOpen, setRateOpen] = useState(Boolean(editShot && isRated(editShot)));
   const [issues, setIssues] = useState(null); // offene Plausibilitätsfragen
   const [yieldTouched, setYieldTouched] = useState(Boolean(editShot && !editShot.quick)); // beim Bearbeiten ist der Ertrag schon gewogen
   const [batchOpen, setBatchOpen] = useState(false);
@@ -124,12 +128,12 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     if (firstNext.current) { firstNext.current = false; return; }
     if (editShot) return;
     if (!prefs?.next) { // Plan wurde aufgehoben: auch hier wieder vom letzten Bezug ausgehen
-      setForm((f) => (f.plan ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler } : f));
+      setForm((f) => (f.plan ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, dosing: f.dosing } : f));
       return;
     }
     if (form.beanId === prefs.next.beanId) setYieldTouched(false);
     setForm((f) => (f.beanId === prefs.next.beanId
-      ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }
+      ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, dosing: f.dosing }
       : f));
   }, [nextKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -140,7 +144,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const chooseBean = (id) => {
     if (editShot) return set('beanId')(id);
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(learn, id, prefs, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
+    setForm((f) => ({ ...templateFor(learn, id, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, dosing: f.dosing }));
   };
 
   // Von der Bohnen-Seite: «Bezug erfassen» lädt diese Bohne, «Als Start verwenden» zusätzlich die Werte des besten Bezugs.
@@ -176,19 +180,19 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const grind = grinder?.grind || { type: 'stepped', min: 1, max: 60, step: 1 };
   const tempRange = machine?.params?.temperature;
   const r = ratio(form.dose, form.yield);
-  const flow = form.time ? form.yield / form.time : null;
-  const adviceFor = (f) => dialInAdvice({ balance: f.balance, drink: f.drink, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange });
-  const tips = form.balance != null ? adviceFor(form) : [];
+  const adviceFor = (f) => rememberAdvice(dialInAdvice({ balance: f.balance, channel: f.channel, drink: f.drink, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange }),
+    { shots: data.shots, shot: { ...editShot, ...f, grinderId: grinder?.id, authorId: editShot?.authorId || me }, data });
+  const tips = form.balance != null || form.channel ? adviceFor(form) : [];
   const win = yieldWindow(form.drink, form.dose, data.recipe);
   const inYieldRange = form.yield >= win.min && form.yield <= win.max;
   const isMilk = MILK_DRINKS.includes(form.drink);
   const timed = form.dosing === 'timed';
-  const previous = lastShotOf(learn.shots.filter((s) => s.id !== editShot?.id), form.beanId);
+  const previous = lastShotOf(sameGrinder(learn.shots.filter((s) => s.id !== editShot?.id), grinder?.id), form.beanId);
   // Startvorschlag nur bei neuer Bohne/Röstung oder nach einem nicht guten Bezug; «Nein danke» gilt pro Röstung (prefs.startOff).
   const startOff = (b) => updatePrefs({ startOff: { ...(prefs?.startOff || {}), [b.id]: batch?.id ?? 'none' } });
   const suggestion = !editShot && bean && !form.plan
     && startWanted(data.shots, { beanId: bean.id, batchId: batch?.id ?? null, me, off: prefs?.startOff })
-    ? suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me, grind, finerIsLower: grind.finerIsLower !== false })
+    ? suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me, grind, finerIsLower: grind.finerIsLower !== false, drink: form.drink, grinderId: grinder?.id })
     : null;
   const suggestionNew = suggestion && ['grind', 'temperature', 'time'].some((k) => suggestion.values[k] != null && Number(suggestion.values[k]) !== Number(form[k]));
   const applySuggestion = () => {
@@ -200,8 +204,11 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   // Coach-Zeile: höchstens ein Hinweis (Reihenfolge in data/coach.js). Beim Bearbeiten keiner.
   const synced = Boolean(sync?.available && prefs?.syncOn && sync?.user);
   const freshDays = batch ? daysSince(batch.roastDate) : null;
+  const drift = editShot || form.plan ? null : yieldDrift(learn.shots, { beanId: bean?.id, batchId: batch?.id ?? null, me, drink: form.drink, grinderId: grinder?.id, form });
+  const driftGrind = drift ? applyAction({ grind: { dir: drift.dir, steps: 1 } }, form, { grind, finerIsLower: grind.finerIsLower !== false }).grind : null;
   const coach = editShot ? null : pickCoach({
     plan: form.plan,
+    drift: drift && driftGrind !== form.grind ? drift : null,
     suggestion: suggestionNew ? suggestion : null,
     freshLevel: freshHidden(prefs?.freshOff, bean?.id, batch?.id) ? null : freshness(freshDays, roastGroup(bean?.roastLevel)),
     unratedRecent,
@@ -217,6 +224,11 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     text: planLevers.length ? planLevers.map(leverText).join(' · ') : t(coach.plan.tipKey, coach.plan.tipVars),
     detail: planLevers.length ? t(coach.plan.tipKey, coach.plan.tipVars) : null,
     actions: [{ label: t('plan.reset'), onClick: () => resetPlan(), outline: true }],
+  } : coach.kind === 'drift' ? {
+    kind: 'drift',
+    label: t('coach.driftL'),
+    text: coach.drift.yields.map((y) => `${y}`).join(' → ') + '\u00a0g',
+    actions: [{ label: t(`coach.drift.${coach.drift.dir}`, { n: driftGrind }), onClick: () => set('grind')(driftGrind), outline: true }],
   } : coach.kind === 'start' ? {
     kind: 'start',
     ...startText(t, locale, coach.suggestion, batch, data.people),
@@ -263,9 +275,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     // Mit Bewertung entsteht der Plan für den nächsten Bezug automatisch, wie im Bewerten-Sheet.
     // Beim Bearbeiten nur, wenn sich der Regler geändert hat.
     const tip = isRated(form) ? adviceFor(form).find((x) => x.action) : null;
-    const rerated = !editShot || (editShot.balance ?? null) !== (form.balance ?? null);
+    const rerated = !editShot || (editShot.balance ?? null) !== (form.balance ?? null) || Boolean(editShot.channel) !== Boolean(form.channel);
     const next = rerated ? planAfterRating({ shots: data.shots, shot: full, tip, data, me, current: prefs?.next }) : undefined;
-    updatePrefs({ dosing: form.dosing, wdt: form.wdt, leveler: form.leveler, ...(next !== undefined ? { next } : {}) });
+    updatePrefs({ dosing: form.dosing, ...(next !== undefined ? { next } : {}) });
     toast(t(editShot ? 'toast.shotUpdated' : isRated(form) ? 'toast.shotSaved' : 'toast.shotSavedOpen'), {
       detail: next ? t('toast.planSaved') : undefined,
     });
@@ -278,7 +290,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       setRateOpen(false);
       setYieldTouched(false);
       setCoachOff({ beanId: null, kinds: [] });
-      setForm((f) => ({ ...f, rating: null, balance: null, note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
+      setForm((f) => ({ ...f, rating: null, balance: null, channel: false, note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
     }
   };
 
@@ -314,7 +326,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const resetPlan = () => {
     updatePrefs({ next: null });
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(learn, f.beanId, { ...prefs, next: null }, me), rating: f.rating, balance: f.balance, note: f.note, dosing: f.dosing, wdt: f.wdt, leveler: f.leveler }));
+    setForm((f) => ({ ...templateFor(learn, f.beanId, { ...prefs, next: null }, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, dosing: f.dosing }));
   };
 
   return (
@@ -325,7 +337,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
           onNewBatch={editShot ? null : () => setBatchOpen(true)}
           info={editShot ? [] : batchInfo(t, locale, bean, batch, data.shots, data.recipe)}
           note={!editShot && form.template
-            ? `${t('shot.template', { date: new Date(form.template.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) })}${form.template.rating ? t('shot.templateRating', { n: form.template.rating }) : ''}`
+            ? `${t('shot.template', { date: new Date(form.template.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) })}${form.template.rating ? t('shot.templateRating', { n: ratingWord(t, form.template.rating) }) : ''}`
             : null} />
         <BatchSheet open={batchOpen} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)}
           onAdd={(date, extra) => {
@@ -353,8 +365,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         <Stepper id={`${px}dose`} label={t('shot.dose')} value={form.dose} onChange={set('dose')} step={0.1} min={5} max={30} unit="g" />
         {tempRange && (
           <Stepper id={`${px}temp`} label={t('shot.temp')} value={form.temperature} onChange={set('temperature')} step={1}
-            min={tempRange.min} max={tempRange.max} format={(n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')}
-            hint={tempLabel(form.temperature, t)} />
+            min={tempRange.min} max={tempRange.max} format={(n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')} />
         )}
       </section>
 
@@ -370,7 +381,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
           measure touched={yieldTouched} onTouch={() => setYieldTouched(true)}
           hint={yieldTouched ? null : t('shot.notWeighed')} />
         <div className={`ratio-line ${inYieldRange ? '' : 'off'}`}>
-          <span>{t('shot.ratio')} <strong>{formatRatio(r)}</strong>{flow ? <> · {t('shot.flow', { v: flow.toLocaleString(locale, { maximumFractionDigits: 1 }) })}</> : null}</span>
+          <span>{t('shot.ratio')} <strong>{formatRatio(r)}</strong></span>
           <span className="muted">{t('shot.window', { drink: t(`drink.${form.drink}`), min: win.min, max: win.max })}</span>
         </div>
       </section>
@@ -379,15 +390,15 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         <button type="button" className="rate-toggle" aria-expanded={rateOpen} onClick={() => setRateOpen((v) => !v)}>
           <span>
             <strong>{t('shot.rating')}</strong>
-            <span className="muted small">{form.rating ? ` · ${form.rating}/10` : ` · ${t('rate.later')}`}</span>
+            <span className="muted small">{form.rating ? ` · ${ratingWord(t, form.rating)}` : ` · ${t('rate.later')}`}</span>
           </span>
           <span aria-hidden="true">{rateOpen ? '▴' : '▾'}</span>
         </button>
         {rateOpen && (
           <div className="rate-body">
-            <div className="field-label">{t('balance.title')} <InfoLink goTo={goTo} chapter="troubleshooting" label={t('knowledge.why')} /></div>
-            <BalanceSlider value={form.balance} onChange={set('balance')} />
-            <div className="field-label">{t('shot.rating')}</div>
+            <div className="field-label">{t('balance.title')}</div>
+            <BalanceSlider value={form.balance} onChange={set('balance')} channel={form.channel} onChannel={set('channel')} />
+            <div className="field-label">{t('rate.howGood')}</div>
             <RatingPicker value={form.rating} onChange={set('rating')} />
           </div>
         )}
@@ -397,7 +408,6 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         <aside className="advice" aria-live="polite">
           <div className="advice-head">{t('shot.nextShot')} <span className="tag-rule">{t('common.ruleOfThumb')}</span></div>
           <TipList tips={tips} />
-          <InfoLink goTo={goTo} chapter="troubleshooting" />
         </aside>
       )}
 

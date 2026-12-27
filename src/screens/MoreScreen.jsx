@@ -98,7 +98,6 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         <div className="field-label">{t('more.haptics')}</div>
         <Chips label={t('more.haptics')} value={prefs.haptics === false ? 'off' : 'on'} onChange={(v) => updatePrefs({ haptics: v === 'on' })}
           options={[{ id: 'on', label: t('more.hapticsOn') }, { id: 'off', label: t('more.hapticsOff') }]} />
-        <p className="muted small">{t('more.hapticsHint')}</p>
         <button type="button" className="btn" onClick={onIntro}>{t('intro.again')}</button>
       </section>
 
@@ -144,7 +143,6 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         </div>
         <div className="field-label">{t('more.currency')}</div>
         <Chips label={t('more.currency')} value={data.currency || 'CHF'} onChange={actions.setCurrency} options={CURRENCIES.map((c) => ({ id: c, label: c }))} />
-        <p className="muted small">{t('more.timeWindow', { a: data.recipe.time - data.recipe.timeTolerance, b: data.recipe.time + data.recipe.timeTolerance })}</p>
         </div>
       </details>
 

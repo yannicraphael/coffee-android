@@ -1,5 +1,7 @@
 // Streudiagramm Mahlgrad vs. Tage seit Röstung, als schlankes SVG ohne Chart-Bibliothek.
 // Punktfarbe = Bewertung (hell = schwach, kräftig = gut). Linie = linearer Trend.
+import { ratingWord } from './ratingText.js';
+import { RATING_MAX } from '../data/model.js';
 import { useI18n } from '../i18n/i18n.jsx';
 
 function ticks(min, max, count = 5) {
@@ -51,16 +53,15 @@ export default function GrindChart({ shots, curve = null }) {
           <line x1={sx(curve.min)} y1={sy(curve.at(curve.min))} x2={sx(curve.max)} y2={sy(curve.at(curve.max))} className="trend" />
         )}
         {pts.map((p) => (
-          <circle key={p.id} cx={sx(p.x)} cy={sy(p.y)} r={4 + p.r * 0.45}
-            className="dot" style={{ fillOpacity: 0.25 + (p.r / 10) * 0.75 }}>
-            <title>{t('chart.tip', { x: p.x, y: p.y, r: p.r || '–' })}</title>
+          <circle key={p.id} cx={sx(p.x)} cy={sy(p.y)} r={4 + p.r * 0.9}
+            className="dot" style={{ fillOpacity: 0.25 + (p.r / RATING_MAX) * 0.75 }}>
+            <title>{t('chart.tip', { x: p.x, y: p.y, r: ratingWord(t, p.r) })}</title>
           </circle>
         ))}
       </svg>
       <figcaption>
-        {t('chart.caption')}{' '}
-        {curve ? (curve.dir === 'finer' ? t('chart.finer', { n: perWeek }) : curve.dir === 'coarser' ? t('chart.coarser', { n: perWeek }) : t('chart.flat')) : t('chart.needTrend')}
-        {curve && ' ' + t('aging.at', { d1: curve.min, g1: curve.at(curve.min), d2: curve.max, g2: curve.at(curve.max) })}
+        {t('chart.caption')}
+        {curve && <><br />{curve.dir === 'finer' ? t('chart.finer', { n: perWeek }) : curve.dir === 'coarser' ? t('chart.coarser', { n: perWeek }) : t('chart.flat')}</>}
       </figcaption>
     </figure>
   );

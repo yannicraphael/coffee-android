@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { storage } from '../storage/storage.js';
 import { currentBatch, daysSince } from './coffee.js';
-import { demoData, emptyData, uid } from './model.js';
+import { RATING_MAX, demoData, emptyData, uid } from './model.js';
 import { backupFilesNext, fileBackupDue, toBackupJson } from './exportImport.js';
 import { isNative } from '../platform/native.js';
 import { writeDocument } from '../platform/files.js';
@@ -105,6 +105,7 @@ export function useBarista() {
         const batch = bean?.batches?.find((b) => b.id === shot.batchId) || currentBatch(bean);
         const full = {
           ...shot,
+          ...(shot.rating ? { rs: RATING_MAX } : {}),
           id: shot.id || uid('shot'),
           createdAt: shot.createdAt || Date.now(),
           updatedAt: Date.now(),
@@ -132,7 +133,7 @@ export function useBarista() {
     rateShot(id, rating) {
       update((d) => ({
         ...d,
-        shots: d.shots.map((s) => (s.id === id ? { ...s, ...rating, ratedAt: Date.now(), updatedAt: Date.now() } : s)),
+        shots: d.shots.map((s) => (s.id === id ? { ...s, ...rating, ...(rating.rating ? { rs: RATING_MAX } : {}), ratedAt: Date.now(), updatedAt: Date.now() } : s)),
       }));
     },
     setCurrency(currency) {

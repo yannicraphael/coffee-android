@@ -30,10 +30,26 @@ export function roastKnown(batch) {
   return Boolean(batch?.roastDate);
 }
 
-// Bewertet ist ein Bezug, sobald Note ODER Regler (sauer bis bitter) gesetzt ist.
-// Der Regler allein genügt, weil nur er den Hinweis für den nächsten Bezug auslöst.
+// Bewertet ist ein Bezug, sobald Note ODER Regler (sauer bis bitter) ODER «Sauer und bitter zugleich» gesetzt ist.
+// Regler und Chip genügen allein, weil sie den Hinweis für den nächsten Bezug auslösen.
 export function isRated(shot) {
-  return Boolean(shot) && (Boolean(shot.rating) || (shot.balance != null && shot.balance !== ''));
+  return Boolean(shot) && (Boolean(shot.rating) || (shot.balance != null && shot.balance !== '') || Boolean(shot.channel));
+}
+
+// Getränke-Gruppen fürs Lernen (Audit 2026-12-27, Nr. 1): Nur Bezüge derselben Gruppe sagen etwas über die Einstellung.
+// Espresso, Americano und Milchgetränke haben denselben Espresso; Ristretto und Lungo sind eigene Bezüge.
+export function drinkGroup(drink) {
+  return drink === 'ristretto' || drink === 'lungo' ? drink : 'espresso';
+}
+export function sameDrinkGroup(shots, drink) {
+  const g = drinkGroup(drink);
+  return shots.filter((s) => drinkGroup(s.drink) === g);
+}
+
+// Mahlgrade lassen sich nur innerhalb derselben Mühle vergleichen (Nr. 15). Ohne Angabe zählt der Bezug mit.
+export function sameGrinder(shots, grinderId) {
+  if (!grinderId) return shots;
+  return shots.filter((s) => !s.grinderId || s.grinderId === grinderId);
 }
 
 export function currentBatch(bean) {
@@ -95,14 +111,6 @@ export function tempLabel(level, t) {
   return n < 0 ? t('temp.low', { n: Math.abs(n) }) : t('temp.high', { n });
 }
 
-export function timeStatus(time, recipe) {
-  const s = Number(time);
-  if (!s) return 'unknown';
-  if (s < recipe.time - recipe.timeTolerance) return 'fast';
-  if (s > recipe.time + recipe.timeTolerance) return 'slow';
-  return 'ok';
-}
-
 // Regler "sauer bis bitter": -2 sehr sauer, -1 leicht sauer, 0 ausgewogen, 1 leicht bitter, 2 sehr bitter.
 export const BALANCE_LEVELS = [-2, -1, 0, 1, 2];
 
@@ -114,6 +122,7 @@ export const BALANCE_LEVELS = [-2, -1, 0, 1, 2];
 // Bei Blends mit Robusta-Anteil oder dunkler Röstung kann Bitterkeit auch von der Bohne kommen.
 // Rückgabe: Liste von { key, vars, action? } für t(). action sagt, was sich für den nächsten Bezug ändert:
 //   { grind: { dir: 'finer' | 'coarser', steps } } | { temperature: ±1 } | { time: ±2 } | { yield: ±3 }
+//   | { set: { grind?, temperature?, time? }, time?: ±1 } (aus data/memory.js)
 // Zielfenster für den Ertrag je Getränk (Faustregeln): Ristretto kurz, Lungo lang, alles andere wie dein Rezept.
 // Das Fenster wird mit der Dosis skaliert.
 export const DRINK_RATIOS = { ristretto: [1.0, 1.7], lungo: [3.0, 4.0] };
@@ -135,7 +144,9 @@ export function flowStatus(dose, out, recipe, drink = 'espresso') {
   return 'ok';
 }
 
-export function dialInAdvice({ balance = null, dose, out, recipe, drink = 'espresso', temperature = 0, tempRange = null }) {
+export function dialInAdvice({ balance = null, channel = false, dose, out, recipe, drink = 'espresso', temperature = 0, tempRange = null }) {
+  // Sauer und bitter zugleich: ungleichmässiger Fluss (Kanalbildung). Der Puck ist das Problem, nicht der Mahlgrad.
+  if (channel) return [{ key: 'advice.channel' }];
   if (balance === null || balance === undefined) return [];
   const flow = flowStatus(dose, out, recipe, drink);
   const canTemp = (d) => !tempRange || (d > 0 ? temperature < tempRange.max : temperature > tempRange.min);
@@ -160,6 +171,10 @@ export function dialInAdvice({ balance = null, dose, out, recipe, drink = 'espre
 export function applyAction(action, values, { grind, tempRange, finerIsLower = true } = {}) {
   if (!action) return {};
   const out = {};
+  // set: feste Werte (Gedächtnis beim Hinweis, data/memory.js), z. B. zurück zum besten Bezug.
+  if (action.set) {
+    for (const [k, v] of Object.entries(action.set)) if (v != null) out[k] = v;
+  }
   if (action.grind) {
     const sign = (action.grind.dir === 'finer') === finerIsLower ? -1 : 1;
     const step = grind?.step || 1;
@@ -184,8 +199,8 @@ export function checkShot(shot, { recipe, previous = null, yieldTouched } = {}) 
   const { rating, balance } = shot;
   if (yieldTouched === false && shot.yield != null) issues.push({ type: 'yieldUntouched', out: Number(shot.yield) });
   if (rating && balance != null) {
-    if (Math.abs(balance) === 2 && rating >= 8) issues.push({ type: 'balanceHigh', balance });
-    else if (balance === 0 && rating <= 4) issues.push({ type: 'balanceLow', rating });
+    if (Math.abs(balance) === 2 && rating >= 4) issues.push({ type: 'balanceHigh', balance });
+    else if (balance === 0 && !shot.channel && rating <= 1) issues.push({ type: 'balanceLow', rating });
   }
   const dose = Number(shot.dose);
   const out = Number(shot.yield);
@@ -195,7 +210,7 @@ export function checkShot(shot, { recipe, previous = null, yieldTouched } = {}) 
   if (recipe?.dose && dose && Math.abs(dose - recipe.dose) / recipe.dose > 0.25) issues.push({ type: 'doseOdd', dose, usual: recipe.dose });
   const time = Number(shot.time);
   if (time && (time < 12 || time > 60)) issues.push({ type: 'timeOdd', time });
-  if (previous && previous.grind != null && Math.abs(Number(shot.grind) - Number(previous.grind)) > 6) {
+  if (previous && previous.grind != null && (!previous.grinderId || !shot.grinderId || previous.grinderId === shot.grinderId) && Math.abs(Number(shot.grind) - Number(previous.grind)) > 6) {
     issues.push({ type: 'grindJump', from: previous.grind, to: shot.grind, n: Math.abs(Number(shot.grind) - Number(previous.grind)) });
   }
   return issues;
@@ -211,15 +226,16 @@ export function costPerShot(batch, dose) {
 
 // Was wurde gegenüber dem vorigen Bezug geändert? Nur die Stellgrössen, nicht das Ergebnis.
 // Eine Variable pro Bezug ist die wichtigste Dial-in-Regel: nur dann weiss man, was gewirkt hat.
-export const LEVERS = ['grind', 'temperature', 'time', 'dose', 'wdt', 'leveler'];
+// WDT und Leveler werden seit 2026-12-27 nicht mehr erfasst (Nr. 14), darum keine Hebel mehr.
+export const LEVERS = ['grind', 'temperature', 'time', 'dose'];
 export function changedLevers(prev, cur) {
   if (!prev || !cur) return [];
   const out = [];
   for (const key of LEVERS) {
-    const a = prev[key] ?? (key === 'wdt' || key === 'leveler' ? false : null);
-    const b = cur[key] ?? (key === 'wdt' || key === 'leveler' ? false : null);
+    const a = prev[key] ?? null;
+    const b = cur[key] ?? null;
     if (a === null || b === null) continue;
-    if (typeof a === 'boolean' ? a !== Boolean(b) : Number(a) !== Number(b)) out.push({ key, from: a, to: b });
+    if (Number(a) !== Number(b)) out.push({ key, from: a, to: b });
   }
   return out;
 }

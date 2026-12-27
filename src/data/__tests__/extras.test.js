@@ -10,8 +10,8 @@ const shot = (id, beanId, extra = {}) => ({ id, beanId, batchId: `b_${beanId}`, 
 describe('A · Startvorschlag pro Person', () => {
   const beans = [bean('x')];
   const shots = [
-    shot('1', 'x', { authorId: 'p_pg', rating: 9, grind: 10 }),
-    shot('2', 'x', { authorId: 'p_yz', rating: 7, grind: 14 }),
+    shot('1', 'x', { authorId: 'p_pg', rating: 4, grind: 10 }),
+    shot('2', 'x', { authorId: 'p_yz', rating: 3, grind: 14 }),
   ];
   it('nimmt zuerst den eigenen besten Bezug, auch wenn der andere besser bewertet ist', () => {
     const s = suggestStart(beans[0], { beans, shots, recipe: {}, me: 'p_yz' });
@@ -85,7 +85,7 @@ describe('D · Rangliste', () => {
     const shots = [
       ...[9, 8, 8, 4].map((r, i) => shot(`a${i}`, 'a', { rating: r })),
       ...[7, 7, 7].map((r, i) => shot(`b${i}`, 'b', { rating: r, authorId: 'p_pg' })),
-      shot('c0', 'c', { rating: 10 }),
+      shot('c0', 'c', { rating: 5 }),
     ];
     const all = beanRanking(beans, shots);
     expect(all.ranked.map((r) => [r.bean.id, r.score])).toEqual([['a', 8.3], ['b', 7]]);
@@ -100,13 +100,13 @@ describe('F · Monatsübersicht', () => {
     const nov = new Date(2026, 10, 15).getTime();
     const dec = new Date(2026, 11, 3).getTime();
     const shots = [
-      shot('1', 'a', { createdAt: nov, rating: 8 }),
-      shot('2', 'a', { createdAt: dec, rating: 6 }),
-      shot('3', 'n', { createdAt: dec, rating: 9 }),
+      shot('1', 'a', { createdAt: nov, rating: 4 }),
+      shot('2', 'a', { createdAt: dec, rating: 2 }),
+      shot('3', 'n', { createdAt: dec, rating: 4 }),
     ];
     const m = monthlySummary(shots, beans);
     expect(m.map((x) => x.key)).toEqual(['2026-12', '2026-11']);
-    expect(m[0]).toMatchObject({ count: 2, cost: 1.44, costPartial: true, avgRating: 7.5 });
+    expect(m[0]).toMatchObject({ count: 2, cost: 1.44, costPartial: true, avgRating: 3 });
     expect(m[0].best.id).toBe('3');
     expect(m[1]).toMatchObject({ count: 1, costPartial: false, topBeanCount: 1 });
   });

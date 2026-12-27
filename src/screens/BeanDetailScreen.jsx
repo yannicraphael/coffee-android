@@ -1,6 +1,7 @@
 // Bohnen-Seite (Lesen): alles zu einer Bohne an einem Ort. Frische, Vorrat, Start, beste Bezüge,
 // Mahlgrad über Ruhezeit, Wiederholbarkeit, Tendenzen und Röstungen. Ersetzt den früheren Tab «Auswertung».
 // Eigene Ebene: die Android-Zurücktaste schliesst sie (pushLayer). «Bearbeiten» öffnet das Formular-Sheet.
+import { ratingWord, scoreClass, tasteText } from '../components/ratingText.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import GrindChart from '../components/GrindChart.jsx';
@@ -12,11 +13,10 @@ import BatchSheet from '../components/BatchSheet.jsx';
 import ShotDetailSheet from '../components/ShotDetailSheet.jsx';
 import PackEmptySheet from '../components/PackEmptySheet.jsx';
 import { RoastBeans } from '../components/RoastScale.jsx';
-import { balanceKey } from '../components/BalanceSlider.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { pushLayer } from '../platform/backStack.js';
-import { currentBatch, daysSince, formatRatio, freshness, parseDate, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil, tempLabel } from '../data/coffee.js';
+import { currentBatch, daysSince, drinkGroup, formatRatio, sameGrinder, freshness, parseDate, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil, tempLabel } from '../data/coffee.js';
 import { repeatability, suggestStart } from '../data/profile.js';
 import { filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
 import { joinParts } from '../data/format.js';
@@ -62,7 +62,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const shots = filterShots(own, { person });
   const rated = shots.filter((s) => s.rating);
   // Mahlgrad-Kurve: nur Bezüge mit bekanntem Röstdatum (ohne Datum keine Tage seit Röstung).
-  const charted = rated.filter((s) => s.daysSinceRoast != null);
+  const charted = sameGrinder(rated, data.active.grinder).filter((s) => s.daysSinceRoast != null && drinkGroup(s.drink) === 'espresso');
   const top = topShots(shots);
 
   const grinder = data.devices.find((d) => d.id === data.active.grinder);
@@ -89,10 +89,10 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const rep = repeatability(shots);
   // Start für den nächsten Bezug: bester Bezug (zuerst deiner), Mahlgrad ans heutige Bohnenalter angepasst.
   const grind = grinder?.grind || null;
-  const start = suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me, grind, finerIsLower: grind?.finerIsLower !== false });
+  const start = suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me, grind, finerIsLower: grind?.finerIsLower !== false, drink: lastDrink, grinderId: data.active.grinder });
   const ownStart = start?.kind === 'own' && !bean.archived ? { values: start.values, ...startText(t, locale, start, cur, data.people) } : null;
   const hasRep = rep.same.length > 0 || rep.doseSd != null;
-  const curve = agingCurve(bean, shots, { finerIsLower: grinder?.grind?.finerIsLower !== false });
+  const curve = agingCurve(bean, shots, { finerIsLower: grinder?.grind?.finerIsLower !== false, grinderId: data.active.grinder });
 
   return (
     <div className="stack bean-page">
@@ -191,12 +191,12 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
                 {top.map((s, i) => (
                   <li key={s.id} className={i === 0 ? 'first' : ''}>
                     <button type="button" className="best-row" onClick={() => setOpenId(s.id)}>
-                    <span className={`score score-${Math.ceil((s.rating || 0) / 2.5)}`}>{s.rating}</span>
+                    <span className={`score ${scoreClass(s.rating)}`}>{s.rating}</span>
                     <span className="shot-main">
                       <span className="shot-title num-line">{joinParts([t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}</span>
                       <span className="shot-meta num-line">
                         {joinParts([formatRatio(s.yield / s.dose), t('history.dayN', { n: s.daysSinceRoast ?? '–' }), tempLabel(s.temperature, t), t(`drink.${s.drink}`)])}
-                        {s.balance != null ? ` · ${t(`balance.${balanceKey(s.balance)}`)}` : ''}
+                        {` · ${[ratingWord(t, s.rating), tasteText(t, s)].filter(Boolean).join(' · ')}`}
                       </span>
                     </span>
                     <span className="row-go" aria-hidden="true">›</span>
@@ -210,7 +210,6 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
           <section className="card">
             <h3 className="card-title">{t('bean.grindTitle')}</h3>
             {charted.length >= 2 ? <GrindChart shots={charted} curve={curve} /> : <p className="muted">{t(rated.length >= 2 ? 'bean.chartNoDate' : 'bean.needTwo')}</p>}
-            <p className="rule-note"><span className="tag-rule">{t('common.ruleOfThumb')}</span> {t('bean.rule')}</p>
           </section>
 
           {hasRep && (

@@ -24,7 +24,7 @@ describe('mergeRemote', () => {
   it('übernimmt neue Einträge und bevorzugt die neuere Änderung', () => {
     const d = { ...base(), shots: [shot('s1', 10, { rating: 5 })] };
     const out = mergeRemote(d, { shots: [shot('s1', 20, { rating: 8 }), shot('s2', 5)] });
-    expect(out.shots.find((s) => s.id === 's1').rating).toBe(8);
+    expect(out.shots.find((s) => s.id === 's1').rating).toBe(4); // alte Note 8 von 10 = «Sehr gut» (Schema 8)
     expect(out.shots).toHaveLength(2);
     const keep = mergeRemote(d, { shots: [shot('s1', 3, { rating: 1 })] });
     expect(keep.shots[0].rating).toBe(5);
@@ -118,7 +118,7 @@ describe('Sync nach «Alles löschen» und Backup (Brief Schritt 3)', () => {
     const sync = freshSync();
     const merged = pull(backup, sync);
     expect(merged.beans.find((b) => b.id === 'b2').name).toBe('Neu');
-    expect(merged.shots.find((s) => s.id === 's2').rating).toBe(5);
+    expect(merged.shots.find((s) => s.id === 's2').rating).toBe(2); // alte Note 5 von 10 = «Geht so»
     expect(merged.shots.some((s) => s.id === 's3')).toBe(false); // auf dem Server später gelöscht
     expect(pendingPushes(merged, sync.pushed).map((p) => p.key)).toEqual(['shots/s9']);
   });

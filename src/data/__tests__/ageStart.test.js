@@ -7,7 +7,7 @@ const NOW = new Date(2026, 11, 17, 12).getTime();
 const roastedDaysAgo = (d) => toIso(new Date(NOW - d * DAY));
 const grind = { min: 1, max: 60, step: 1 };
 let n = 0;
-const shot = (beanId, o) => ({ id: `a${n++}`, beanId, createdAt: 100 + n, dose: 18, yield: 40, time: 25, temperature: 0, grind: 14, rating: 8, balance: 0, ...o });
+const shot = (beanId, o) => ({ id: `a${n++}`, beanId, createdAt: 100 + n, dose: 18, yield: 40, time: 25, temperature: 0, grind: 14, rating: 4, balance: 0, ...o });
 const bean = (id, days, o = {}) => ({ id, name: id, roastLevel: 3, batches: [{ id: `${id}-b`, roastDate: days == null ? null : roastedDaysAgo(days) }], ...o });
 
 describe('ageShift (Faustregel)', () => {

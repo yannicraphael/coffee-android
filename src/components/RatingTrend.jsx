@@ -1,5 +1,6 @@
 // «Werden wir besser?»: Ø Note pro Monat, eine Linie pro Person. Der Anteil ab Note 7 steht als Text darunter,
 // nicht als zweite Linie: zwei verschiedene Skalen in einem Diagramm führen in die Irre.
+import { RATING_MAX } from '../data/model.js';
 import { useI18n } from '../i18n/i18n.jsx';
 import { Legend } from './MonthBars.jsx';
 
@@ -8,7 +9,7 @@ export default function RatingTrend({ trend, series }) {
   const all = trend.flatMap((x) => x.points);
   const x0 = Math.min(...all.map((p) => p.key)); const x1 = Math.max(...all.map((p) => p.key));
   const y0 = Math.max(1, Math.floor(Math.min(...all.map((p) => p.avg))) - 1);
-  const y1 = Math.min(10, Math.ceil(Math.max(...all.map((p) => p.avg))) + 1);
+  const y1 = Math.min(RATING_MAX, Math.ceil(Math.max(...all.map((p) => p.avg))) + 1);
   const W = 340, H = 170, L = 28, R = 20, T = 12, B = 26;
   const sx = (k) => L + ((k - x0) / (x1 - x0)) * (W - L - R);
   const sy = (v) => T + ((y1 - v) / (y1 - y0)) * (H - T - B);

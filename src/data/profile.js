@@ -1,13 +1,20 @@
 // Die App lernt mit: Bohnenprofil (bester Bezug, Tendenzen) und Startvorschlag aus ähnlichen Bohnen.
 // Alles hier sind Auswertungen deiner eigenen Bezüge und Faustregeln, keine Messungen. Je mehr bewertete Bezüge, desto besser.
-import { currentBatch, daysSince, roastGroup } from './coffee.js';
+import { currentBatch, daysSince, roastGroup, sameDrinkGroup, sameGrinder } from './coffee.js';
 import { fullShots } from './quick.js';
 import { countryKey, fold } from './names.js';
 
-export const GOOD_RATING = 7;
+// Note in fünf Wörtern (Schlecht · Geht so · Gut · Sehr gut · Top, Audit 2026-12-27 Nr. 3): ab «Gut» ist ein Bezug gut.
+export const GOOD_RATING = 3;
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 const num = (x) => (x == null || x === '' ? null : Number(x));
 const round1 = (n) => Math.round(n * 10) / 10;
+
+// Woraus die App lernt (Audit 2026-12-27, Nr. 1 und 15): nur vollständige Bezüge derselben Getränke-Gruppe
+// und, sobald es um den Mahlgrad geht, derselben Mühle.
+export function learnPool(shots, { drink = 'espresso', grinderId = null } = {}) {
+  return sameGrinder(sameDrinkGroup(fullShots(shots || []), drink), grinderId);
+}
 
 // Bester Bezug: höchste Note, bei Gleichstand der ausgewogenste (Regler nahe 0), dann der neueste.
 export function bestShot(shots) {
@@ -19,7 +26,8 @@ export function bestShot(shots) {
 
 // Tendenzen einer Bohne aus ihren guten Bezügen, verglichen mit deinen guten Bezügen anderer Bohnen
 // (beim Mahlgrad) bzw. mit dem Rezept (Zeit) und der Standardtemperatur. Mindestens zwei gute Bezüge nötig.
-export function beanProfile(bean, shots, { recipe, finerIsLower = true } = {}) {
+export function beanProfile(bean, allShots, { recipe, finerIsLower = true, grinderId = null } = {}) {
+  const shots = learnPool(allShots, { grinderId });
   const own = shots.filter((s) => s.beanId === bean.id && s.rating);
   const good = own.filter((s) => s.rating >= GOOD_RATING);
   const profile = { ratedCount: own.length, goodCount: good.length, best: bestShot(own), tendency: null, group: bean.roastLevel ? roastGroup(bean.roastLevel) : null };
@@ -120,8 +128,8 @@ const settings = (s) => ({ grind: s.grind, temperature: s.temperature ?? 0, time
 //  rule    : nur Faustregel nach Röstgrad (hell: wärmer und etwas länger, dunkel: kühler und kürzer)
 //  age     : Mahlgrad nach Bohnenalter angepasst (siehe ageShift), sonst null. values.grind ist dann schon angepasst.
 // grind: Mühlen-Einstellung { min, max, step }, finerIsLower: kleinere Zahl = feiner (Smart Grinder Pro).
-export function suggestStart(bean, { beans, shots: allShots, recipe, me = null, grind = null, finerIsLower = true, at = Date.now() }) {
-  const shots = fullShots(allShots);
+export function suggestStart(bean, { beans, shots: allShots, recipe, me = null, grind = null, finerIsLower = true, at = Date.now(), drink = 'espresso', grinderId = null }) {
+  const shots = learnPool(allShots, { drink, grinderId });
   const mine = me ? shots.filter((s) => s.authorId === me) : shots;
   const by = (shot) => (me && shot.authorId && shot.authorId !== me ? shot.authorId : null);
   const beanShots = shots.filter((s) => s.beanId === bean.id);
@@ -129,7 +137,7 @@ export function suggestStart(bean, { beans, shots: allShots, recipe, me = null, 
   const batch = currentBatch(bean);
   const nowDays = batch?.roastDate ? daysSince(batch.roastDate, at) : null;
   if (own) {
-    const age = ageShift(own, nowDays, { curve: agingCurve(bean, shots, { finerIsLower }), finerIsLower, grind });
+    const age = ageShift(own, nowDays, { curve: agingCurve(bean, shots, { finerIsLower, drink, grinderId }), finerIsLower, grind });
     return withAge({ kind: 'own', values: settings(own), shot: own, by: by(own) }, age, grind);
   }
 
@@ -162,8 +170,8 @@ export function suggestStart(bean, { beans, shots: allShots, recipe, me = null, 
 
 // Alterungskurve einer Bohne: welcher Mahlgrad bei welchem Alter (Tage seit Röstung) gut war.
 // Gerade durch die guten Bezüge (kleinste Quadrate). Nur mit mindestens 4 Bezügen über mindestens 6 Tage Spanne.
-export function agingCurve(bean, shots, { finerIsLower = true } = {}) {
-  const pts = shots
+export function agingCurve(bean, allShots, { finerIsLower = true, grinderId = null, drink = 'espresso' } = {}) {
+  const pts = learnPool(allShots, { drink, grinderId })
     .filter((s) => s.beanId === bean.id && s.rating >= GOOD_RATING && s.daysSinceRoast != null && s.grind != null)
     .map((s) => ({ x: Number(s.daysSinceRoast), y: Number(s.grind) }));
   if (pts.length < 4) return null;

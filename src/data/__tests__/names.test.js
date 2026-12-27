@@ -70,7 +70,7 @@ describe('Ähnliche Bohne nutzt dieselben Regeln', () => {
 
 describe('Bezüge vergleichen', () => {
   const s = (id, createdAt, rating = null) => ({ id, beanId: 'x', createdAt, rating });
-  const shots = [s('1', 1, 6), s('2', 2, 9), s('3', 3, 7), s('4', 4), { ...s('o', 5, 10), beanId: 'y' }];
+  const shots = [s('1', 1, 2), s('2', 2, 4), s('3', 3, 3), s('4', 4), { ...s('o', 5, 10), beanId: 'y' }];
   it('vorgewählt ist der beste, wenn er besser ist', () => {
     const c = compareCandidates(shots, shots[3]);
     expect(c.initial.id).toBe('2');
@@ -81,7 +81,7 @@ describe('Bezüge vergleichen', () => {
     expect(compareCandidates(shots, shots[1]).initial.id).toBe('1');
   });
   it('erster Bezug der Bohne: der neueste andere', () => {
-    expect(compareCandidates(shots, { ...shots[0], rating: 10 }).initial.id).toBe('4');
+    expect(compareCandidates(shots, { ...shots[0], rating: 5 }).initial.id).toBe('4');
   });
 });
 

@@ -14,7 +14,7 @@ Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrich
 4. ~~**O6 · Fenster nach unten wegziehen**~~ · erledigt (`components/sheetDrag.js`, alle Fenster).
 5. ~~**D4 · Hell oder dunkel in der App wählen**~~ · erledigt (`platform/theme.js`, `ThemePlugin.java` für die Leisten).
 6. ~~**O8 · Klicktest bei jedem PR**~~ · erledigt (`e2e/app.spec.js`, läuft in der Prüfung «build»).
-7. **O5 · Sicherungen als eigene Dateien** · Brief: `docs/brief-sicherungen-2026-12.md`
+7. ~~**O5 · Sicherungen als eigene Dateien**~~ · erledigt (Paket 1)
    - `[BAU: Schritt 1 aus docs/brief-sicherungen-2026-12.md]`: «Zuletzt abgeglichen» seltener speichern. Sofort möglich.
    - `[BAU: Schritt 2 aus docs/brief-sicherungen-2026-12.md]`: Sicherungen als Dateien, mit Umzug. Erst nach T7: unter 200 KB parken, sonst bauen.
 
@@ -46,29 +46,29 @@ Ohne diese Punkte kann ich einiges nicht beurteilen. Reihenfolge = Wichtigkeit.
 
 ---
 
-## E. Alltags-Audit 2026-12-27 · Auswahl offen
+## E. Alltags-Audit 2026-12-27 · Paket 1 gebaut
 
 Bericht: `docs/audit-2026-12-alltag.md`, Bilder in den Projektdateien unter `ux-umbau/alltag/`.
 
-1. **Lernen nach Getränk** (Fehler): Startvorschlag und bester Bezug nur aus derselben Getränke-Gruppe.
-2. **Americano** als Chip, sonst nichts (Wasser kommt aus dem Kocher).
-3. **Bewertung:** 5 Wörter statt 1 bis 10, plus Chip «Sauer und bitter zugleich».
-4. **Weniger Text:** sieben Stellen streichen oder kürzen.
-5. **Schmecken üben** im Wissen (gewählt 2026-12-27).
-6. **Gedächtnis beim Hinweis:** Pendeln erkennen, Schlechteres nicht wiederholen, zurück zum Besten.
-7. **Ertrag wandert** bei gleicher Einstellung: früh melden.
-8. **Einstellweg der Packung** (Diagramm, Bohnen-Seite).
-9. **Wo deine guten Bezüge liegen** (Diagramm Zeit gegen Ertrag, Bohnen-Seite).
-10. **Was hat gewirkt?** (Diagramm, Zahlen).
-11. **Note nach Tagen seit Röstung**, danach persönlicher Sweet Spot.
-12. ~~Bringt WDT etwas?~~ gestrichen (Leveler immer, WDT selten).
-13. **Zahlen aufräumen:** «Monate» in die Balken.
-14. **WDT und Leveler aus dem Formular** (entschieden 2026-12-27), alte Angaben bleiben.
-15. **Neue Mühle:** Mahlgrad-Lernen nur aus Bezügen der aktiven Mühle (vor dem Mühlenkauf).
-16. **Standardrezept:** «Startzeit» statt Zielzeit, Satz zum Zielfenster weg.
-17. **Wissen:** Kapitel nach Nutzen ordnen.
+1. ~~Lernen nach Getränk~~ · erledigt
+2. ~~Americano~~ · erledigt
+3. ~~Bewertung in 5 Wörtern, «Sauer und bitter zugleich»~~ · erledigt
+4. ~~Weniger Text~~ · erledigt
+5. ~~Schmecken üben~~ · erledigt
+6. ~~Gedächtnis beim Hinweis~~ · erledigt (`data/memory.js`)
+7. ~~Ertrag wandert~~ · erledigt (`yieldDrift` in `data/coach.js`)
+8. **Einstellweg der Packung** (Diagramm, Bohnen-Seite) · nach Daten-Audit
+9. **Wo deine guten Bezüge liegen** (Zeit gegen Ertrag, Bohnen-Seite) · nach Daten-Audit
+10. **Was hat gewirkt?** (Diagramm, Zahlen) · nach Daten-Audit
+11. **Note nach Tagen seit Röstung**, danach persönlicher Sweet Spot · nach Daten-Audit
+12. ~~Bringt WDT etwas?~~ gestrichen
+13. **Zahlen aufräumen:** «Monate» in die Balken · nach Daten-Audit
+14. ~~WDT und Leveler aus dem Formular~~ · erledigt (alte Angaben bleiben)
+15. ~~Neue Mühle~~ · erledigt
+16. ~~Standardrezept~~ · erledigt
+17. **Wissen:** Kapitel nach Nutzen ordnen · nach Daten-Audit
 
-Empfehlung: zuerst 1–7, 14–16 bauen, dann 2–3 Wochen benutzen, dann Daten-Audit für 8–11, 13, 17.
+Entschieden 2026-12-27: Paket 1 (1–7, 14–16) gebaut. Jetzt 2–3 Wochen benutzen, dann Daten-Audit mit echten Bezügen für 8–11, 13, 17.
 
 ## D. Geparkt (kommt später von selbst wieder)
 

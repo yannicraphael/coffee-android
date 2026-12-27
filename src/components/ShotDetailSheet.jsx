@@ -1,12 +1,12 @@
 // Ein Bezug mit allen Angaben. Gleiches Fenster im Verlauf und bei «Beste Bezüge» auf der Bohnen-Seite.
 // onRate und onBean sind optional: ohne onBean ist der Bohnenname nur Text (z. B. auf der Bohnen-Seite selbst).
+import { ratingWord, tasteText } from './ratingText.js';
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
 import { fullShots } from '../data/quick.js';
 import CompareSheet from './CompareSheet.jsx';
 import ChangeLine from './ChangeLine.jsx';
 import TrashIcon from './TrashIcon.jsx';
-import { balanceKey } from './BalanceSlider.jsx';
 import { milkLevels } from './PrepSummary.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { costPerShot, currentBatch, formatRatio, freshness, isRated, roastGroup, tempLabel } from '../data/coffee.js';
@@ -51,8 +51,8 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
         {(shot.wdt != null || shot.leveler != null) && (<><dt>{t('detail.prep')}</dt><dd>{[shot.wdt && t('prep.wdt'), shot.leveler && t('prep.leveler')].filter(Boolean).join(', ') || t('detail.none')}</dd></>)}
         {shot.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${shot.milkType}`)}{shot.milkMl ? `, ${shot.milkMl} ml` : ''}{shot.milkTemp != null || shot.milkFroth != null ? `, ${milkLevels(shot, t)}` : ''}</dd></>)}
         {(() => { const c = costPerShot((bean?.batches || []).find((b) => b.id === shot.batchId) || currentBatch(bean), shot.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd className="num">{formatMoney(c, data.currency)}</dd></>) : null; })()}
-        <dt>{t('detail.rating')}</dt><dd className={shot.rating ? 'num' : undefined}>{shot.rating ? `${shot.rating} / 10` : isRated(shot) ? t('detail.noScore') : t('open.chip')}</dd>
-        {shot.balance != null && (<><dt>{t('balance.title')}</dt><dd>{t(`balance.${balanceKey(shot.balance)}`)}</dd></>)}
+        <dt>{t('detail.rating')}</dt><dd className={shot.rating ? 'num' : undefined}>{shot.rating ? ratingWord(t, shot.rating) : isRated(shot) ? t('detail.noScore') : t('open.chip')}</dd>
+        {tasteText(t, shot) && (<><dt>{t('balance.title')}</dt><dd>{tasteText(t, shot)}</dd></>)}
         {shot.note && (<><dt>{t('detail.note')}</dt><dd>{shot.note}</dd></>)}
       </dl>
       {prev && <ChangeLine mode="detail" prev={prev} cur={shot} title={t('change.detail')} />}

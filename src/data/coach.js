@@ -1,14 +1,14 @@
 // Coach-Zeile auf dem Bezug-Bildschirm: Es erscheint immer nur der wichtigste Hinweis.
 // Reine Funktionen ohne Oberfläche (Texte macht ShotScreen), darum gut testbar.
 
-import { isRated } from './coffee.js';
+import { drinkGroup, isRated } from './coffee.js';
 import { GOOD_RATING } from './profile.js';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 
-// Reihenfolge = Priorität (Brief 3.1): Plan, Startvorschlag, Frische-Warnung, offene Bewertung, Backup.
-export const COACH_ORDER = ['plan', 'start', 'fresh', 'rate', 'backup'];
+// Reihenfolge = Priorität (Brief 3.1): Plan, Ertrag wandert (Audit 2026-12-27, Nr. 7), Startvorschlag, Frische-Warnung, offene Bewertung, Backup.
+export const COACH_ORDER = ['plan', 'drift', 'start', 'fresh', 'rate', 'backup'];
 
 // Offene Bewertungen zeigt der Bezug-Bildschirm nur 24 Stunden lang, danach nur noch der Verlauf.
 export const RATE_WINDOW_MS = DAY;
@@ -41,10 +41,11 @@ export function recentUnrated(shots, me, { now = Date.now(), exceptId = null } =
 
 // Wählt den einen Hinweis. dismissed = Liste der Arten, die du mit ✕ ausgeblendet hast.
 // Ergebnis: { kind, ... } oder null.
-export function pickCoach({ plan = null, suggestion = null, freshLevel = null, unratedRecent = [], backupDue: due = false, dismissed = [] } = {}) {
+export function pickCoach({ plan = null, drift = null, suggestion = null, freshLevel = null, unratedRecent = [], backupDue: due = false, dismissed = [] } = {}) {
   const off = new Set(dismissed);
   const items = {
     plan: plan ? { kind: 'plan', plan } : null,
+    drift: drift ? { kind: 'drift', drift } : null,
     start: suggestion ? { kind: 'start', suggestion } : null,
     fresh: freshLevel === 'young' || freshLevel === 'old' ? { kind: 'fresh', level: freshLevel } : null,
     rate: unratedRecent?.length ? { kind: 'rate', shots: unratedRecent } : null,
@@ -76,6 +77,28 @@ export function startWanted(shots, { beanId, batchId = null, me = null, off = nu
   const last = (own.length ? own : pool).reduce((a, b) => (b.createdAt > a.createdAt ? b : a));
   if (!isRated(last)) return false;
   const goodRating = last.rating == null || last.rating >= GOOD_RATING;
-  const balanced = last.balance == null || Number(last.balance) === 0;
+  const balanced = (last.balance == null || Number(last.balance) === 0) && !last.channel;
   return !(goodRating && balanced);
+}
+
+// Ertrag wandert (Nr. 7): Deine letzten drei Bezüge dieser Packung hatten dieselbe Einstellung (Mahlgrad, Temperatur,
+// Zeit, Dosis), aber der Ertrag sinkt oder steigt stetig um zusammen mindestens 3 g. Dann lieber jetzt eine Stufe
+// ändern, bevor er aus dem Zielfenster fällt. Sinkt der Ertrag, fliesst es langsamer: gröber. Steigt er: feiner.
+// form = aktuelle Werte im Formular; hat man dort schon etwas geändert, kommt kein Hinweis.
+export const DRIFT_MIN_G = 3;
+export function yieldDrift(shots, { beanId, batchId = null, me = null, drink = 'espresso', grinderId = null, form = null } = {}) {
+  if (!beanId) return null;
+  const same = (a, b) => ['grind', 'temperature', 'time', 'dose'].every((k) => Number(a[k] ?? 0) === Number(b[k] ?? 0));
+  const last3 = (shots || [])
+    .filter((s) => !s.quick && s.beanId === beanId && (!batchId || s.batchId === batchId) && (!me || s.authorId === me)
+      && drinkGroup(s.drink) === drinkGroup(drink) && (!grinderId || !s.grinderId || s.grinderId === grinderId) && Number(s.yield))
+    .sort((a, b) => a.createdAt - b.createdAt)
+    .slice(-3);
+  if (last3.length < 3 || !same(last3[0], last3[1]) || !same(last3[1], last3[2])) return null;
+  if (form && !same(form, last3[2])) return null;
+  const ys = last3.map((s) => Number(s.yield));
+  const down = ys[0] > ys[1] && ys[1] > ys[2];
+  const up = ys[0] < ys[1] && ys[1] < ys[2];
+  if (!(down || up) || Math.abs(ys[2] - ys[0]) < DRIFT_MIN_G) return null;
+  return { dir: down ? 'coarser' : 'finer', yields: ys, at: last3[2].id };
 }

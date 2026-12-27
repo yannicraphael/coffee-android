@@ -2,10 +2,10 @@
 // schemaVersion erlaubt spätere Änderungen am Modell, ohne alte Daten zu verlieren (siehe migrate).
 import { parseDate, toIso } from './coffee.js';
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 // Gespeichert werden nur die IDs, die Anzeige kommt aus i18n (drink.<id>).
-export const DRINKS = ['espresso', 'ristretto', 'lungo', 'flatwhite', 'cappuccino', 'cortado', 'latte', 'other'];
+export const DRINKS = ['espresso', 'americano', 'ristretto', 'lungo', 'flatwhite', 'cappuccino', 'cortado', 'latte', 'other'];
 
 // Getränke mit Milch: hier werden Milchart und Menge erfasst.
 export const MILK_DRINKS = ['flatwhite', 'cappuccino', 'cortado', 'latte'];
@@ -24,6 +24,19 @@ export const CURRENCIES = ['CHF', 'EUR'];
 
 // Version 1 hat das Getränk als deutschen Text gespeichert.
 const OLD_DRINKS = { Espresso: 'espresso', 'Flat White': 'flatwhite', Cappuccino: 'cappuccino', Cortado: 'cortado', Latte: 'latte', Andere: 'other' };
+
+// Schema 8 (Audit 2026-12-27, Nr. 3): Note in fünf Wörtern statt 1 bis 10. Neue Noten tragen rs: 5.
+// Ältere Noten (ohne rs) werden beim Laden und beim Abgleich umgerechnet, auch wenn ein Handy noch die alte Version hat.
+export const RATING_MAX = 5;
+export function to5(r) {
+  const n = Number(r);
+  if (!n) return null;
+  return n <= 3 ? 1 : n <= 5 ? 2 : n <= 7 ? 3 : n <= 9 ? 4 : 5;
+}
+export function normalizeShot(s) {
+  if (!s || s.rs === RATING_MAX || s.rating == null || s.rating === '') return s;
+  return { ...s, rating: to5(s.rating), rs: RATING_MAX };
+}
 
 export function uid(prefix = 'id') {
   return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -98,6 +111,7 @@ export function migrate(input) {
     tombstones: { ...base.tombstones, ...(input.tombstones || {}) },
   };
   data.shots = data.shots.map((s) => (OLD_DRINKS[s.drink] ? { ...s, drink: OLD_DRINKS[s.drink] } : s));
+  data.shots = data.shots.map(normalizeShot);
   data.beans = data.beans.map((b) => (OLD_ROAST[b.roastLevel] ? { ...b, roastLevel: OLD_ROAST[b.roastLevel] } : b));
   // Version 1/2: Röstdatum direkt an der Bohne. Neu: Bohne hat Röstungen (batches), Bezüge verweisen per batchId.
   data.beans = data.beans.map((b) => {
@@ -163,7 +177,7 @@ export function demoData(t, today = new Date()) {
     return {
       id: `demo_shot_${i}`, beanId, batchId: bean.batches[0].id, authorId: i % 3 === 2 ? 'p_pg' : 'p_yz', createdAt, updatedAt: createdAt, daysSinceRoast: days,
       grinderId: 'dev_sgp', machineId: 'dev_bt', basketId: 'dev_nc',
-      drink, grind, dose, yield: out, time, temperature: temp, rating, balance: tags.includes('sauer') ? -1 : tags.includes('bitter') ? 1 : 0, note: '', demo: true,
+      drink, grind, dose, yield: out, time, temperature: temp, rating: to5(rating), rs: RATING_MAX, balance: tags.includes('sauer') ? -1 : tags.includes('bitter') ? 1 : 0, note: '', demo: true,
     };
   });
   // Ein Bezug ohne Bewertung, damit die zweistufige Erfassung ("später bewerten") sichtbar ist.

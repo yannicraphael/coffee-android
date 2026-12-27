@@ -1,4 +1,4 @@
-// Getränk, Dosierung der Mühle, Zubereitung und Milch als eine Zeile. Ändern sich selten,
+// Getränk, Dosierung der Mühle und Milch als eine Zeile (WDT und Leveler seit 2026-12-27 nicht mehr, Nr. 14). Ändern sich selten,
 // darum stehen sie nicht mehr als einzelne Felder im Formular, sondern in einem Sheet (✎).
 // Mahlzeit (Dosierung «Nach Zeit») bleibt im Formular, weil sie bei jedem Bezug eingestellt wird.
 import { useState } from 'react';
@@ -13,8 +13,6 @@ export function prepParts(form, t) {
   const parts = [];
   if (MILK_DRINKS.includes(form.drink) && form.milkType) parts.push(`${t(`milk.${form.milkType}`)} ${form.milkMl} ml`);
   parts.push(t(form.dosing === 'timed' ? 'dosing.timed' : 'dosing.single'));
-  if (form.wdt) parts.push(t('prep.wdt'));
-  if (form.leveler) parts.push(t('prep.leveler'));
   return parts;
 }
 
@@ -27,7 +25,6 @@ export default function PrepSummary({ form, onChange, idPrefix = '' }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const isMilk = MILK_DRINKS.includes(form.drink);
-  const prep = [form.wdt && 'wdt', form.leveler && 'leveler'].filter(Boolean);
   const parts = prepParts(form, t);
   return (
     <>
@@ -63,12 +60,6 @@ export default function PrepSummary({ form, onChange, idPrefix = '' }) {
             <Chips label={t('dosing.label')} value={form.dosing} onChange={(dosing) => onChange({ dosing })}
               options={[{ id: 'single', label: t('dosing.single') }, { id: 'timed', label: t('dosing.timed') }]} />
           </div>
-          <div className="field">
-            <div className="field-label">{t('prep.title')}</div>
-            <Chips multiple label={t('prep.title')} value={prep} onChange={(v) => onChange({ wdt: v.includes('wdt'), leveler: v.includes('leveler') })}
-              options={[{ id: 'wdt', label: t('prep.wdt') }, { id: 'leveler', label: t('prep.leveler') }]} />
-          </div>
-          <p className="muted small">{t('prep.sheetHint')}</p>
         </div>
       </Sheet>
     </>

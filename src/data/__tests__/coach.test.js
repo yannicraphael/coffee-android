@@ -61,7 +61,7 @@ describe('recentUnrated', () => {
   const shots = [
     { id: 'a', authorId: 'p_yz', createdAt: NOW - 2 * 3600000 },
     { id: 'b', authorId: 'p_yz', createdAt: NOW - RATE_WINDOW_MS - 1 },
-    { id: 'c', authorId: 'p_yz', createdAt: NOW - 3600000, rating: 7 },
+    { id: 'c', authorId: 'p_yz', createdAt: NOW - 3600000, rating: 3 },
     { id: 'd', authorId: 'p_pg', createdAt: NOW - 600000 },
     { id: 'e', authorId: 'p_yz', createdAt: NOW - 600000 },
   ];
@@ -106,18 +106,18 @@ describe('startWanted (A1: Startvorschlag nur wenn nötig)', () => {
   const shot = (o) => ({ beanId: 'b1', batchId: 'r1', authorId: 'p_yz', createdAt: NOW, ...o });
   it('neue Bohne oder neue Röstung: ja', () => {
     expect(startWanted([], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
-    expect(startWanted([shot({ batchId: 'r0', rating: 8 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
+    expect(startWanted([shot({ batchId: 'r0', rating: 4 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
   });
   it('letzter Bezug gut und ausgewogen: nein', () => {
-    expect(startWanted([shot({ rating: 7, balance: 0 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(false);
+    expect(startWanted([shot({ rating: 3, balance: 0 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(false);
     expect(startWanted([shot({ balance: 0 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(false);
   });
   it('letzter Bezug nicht gut (Note oder Regler): ja', () => {
-    expect(startWanted([shot({ rating: 5 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
-    expect(startWanted([shot({ rating: 8, balance: -1 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
+    expect(startWanted([shot({ rating: 2 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
+    expect(startWanted([shot({ rating: 4, balance: -1 })], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(true);
   });
   it('nimmt den neuesten eigenen Bezug, unbewertet zählt nicht als schlecht', () => {
-    const shots = [shot({ rating: 4, createdAt: NOW - DAY }), shot({ rating: 8, balance: 0 }), shot({ authorId: 'p_pg', rating: 3, createdAt: NOW + 1 })];
+    const shots = [shot({ rating: 2, createdAt: NOW - DAY }), shot({ rating: 4, balance: 0 }), shot({ authorId: 'p_pg', rating: 1, createdAt: NOW + 1 })];
     expect(startWanted(shots, { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(false);
     expect(startWanted([shot({})], { beanId: 'b1', batchId: 'r1', me: 'p_yz' })).toBe(false);
   });

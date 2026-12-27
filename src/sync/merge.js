@@ -2,6 +2,8 @@
 // - Jeder Eintrag (Bohne, Bezug, Gerät) hat einen Zeitstempel (stamp). Die neuere Änderung gewinnt.
 // - Gelöschtes wird als Löschmarker (tombstone) gemerkt, sonst kämen Einträge vom anderen Handy zurück.
 // - Beispieldaten (demo) werden nie abgeglichen.
+import { normalizeShot } from '../data/model.js';
+
 export const KINDS = ['beans', 'shots', 'devices'];
 
 export const stamp = (e) => (e && (e.updatedAt || e.createdAt)) || 0;
@@ -58,7 +60,8 @@ export function mergeRemote(data, remote) {
       }
       const tomb = tombs[doc.id];
       if (tomb && tomb >= stamp(doc)) continue;
-      const entity = { ...doc };
+      // Noten vom anderen Handy auf die Fünferskala bringen (model.js, Schema 8).
+      const entity = kind === 'shots' ? normalizeShot({ ...doc }) : { ...doc };
       if (!local) {
         list = [...list, entity];
         changed = true;

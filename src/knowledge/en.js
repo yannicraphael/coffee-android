@@ -343,7 +343,7 @@ export const knowledgeEn = {
       id: 'taste',
       title: 'Describing taste',
       lead: 'Acidity, sweetness, bitterness, body, finish.',
-      minutes: 4,
+      minutes: 6,
       blocks: [
         ['p', 'To dial in better, it helps to have words for what you taste. Taste consciously, not on the side.'],
         ['ul', [
@@ -360,9 +360,18 @@ export const knowledgeEn = {
         ['ul', [
           'Smell first, then a small sip, then pay attention to the aftertaste',
           'Always the same cup and the same amount',
-          'Write it down: a score from 1 to 10 and the slider from sour to bitter',
+          'Write it down: the slider from sour to bitter and a rating from "Bad" to "Top"',
+          'If it tastes sour at the front and bitter and dry at the back, it is both at once: then pick "Sour and bitter at once"',
         ]],
         ['device', 'The app checks whether score and slider fit together, for example when the slider is on "Sour" and you give a high score. It is only a reminder and does not stop you.'],
+        ['h', 'Practise tasting'],
+        ['p', 'You learn to tell sour from bitter fastest by comparing side by side. Three exercises for home, about ten minutes each:'],
+        ['ul', [
+          'Three shots side by side: one deliberately 3 steps coarser (runs fast, sour), one normal, one 3 steps finer (runs slow, bitter). This way you know both ends of the slider with your own bean.',
+          'Calibrate without coffee: water with a few drops of lemon (sour) and a piece of very dark chocolate or tonic water (bitter). Notice where and when you feel it: sour comes at once and at the front of the tongue, bitter later and at the back.',
+          'Sour and bitter at once: make one shot without distributing and tamp it crooked on purpose. You will usually taste both, and the puck often shows wet spots or small holes.',
+        ]],
+        ['tip', 'Always taste the same way: same cup, same amount, after 20 to 30 seconds of cooling. With milk or water in the drink, sourness is weaker. Then briefly taste the espresso first.'],
         ['tip', 'The SCA "Coffee Taster’s Flavor Wheel" helps you find words: from the center (for example fruity) to the outer rim (blueberry, lemon).'],
       ],
     },
@@ -428,9 +437,10 @@ export const knowledgeEn = {
         ['ul', [
           'Create a bean with name, roaster and roast date',
           'Per shot: grind size, dose, yield, time, temperature, drink',
-          'Slider from sour to bitter, score from 1 to 10, optional note',
+          'Slider from sour to bitter, "Sour and bitter at once", rating from "Bad" to "Top", optional note',
           'History: filter "Me · Both" and bean, your shots still to rate at the top',
           'Bean page (tap a bean): start for the next shot, best shots and grind over rest time',
+          'The hint remembers what you already tried with a bag and speaks up when the yield drifts with the same setting',
         ]],
         ['rule', 'The more shots you log per bean, the more meaningful the patterns get. From about 5 to 8 shots you can often see where the grind size drifts with age.'],
         ['tip', 'Better to log one shot too many than too few. Even bad shots show where the limit is.'],
