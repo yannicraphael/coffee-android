@@ -10,7 +10,7 @@ export default function PackEmptySheet({ open, bean, onRebuy, onNewPack, onArchi
   const { t } = useI18n();
   if (!bean) return null;
   return (
-    <Sheet open={open} title={t('pack.title')} onClose={onClose} hideClose>
+    <Sheet open={open} title={t('pack.title')} onClose={onClose}>
       <div className="form">
         <p className="muted small">{t('pack.hint', { name: bean.name })}</p>
         <div className="field-label">{t('rebuy.title')}</div>

@@ -1,7 +1,8 @@
 // Getränk, Dosierung der Mühle und Milch als eine Zeile (WDT und Leveler seit 2026-12-27 nicht mehr, Nr. 14). Ändern sich selten,
-// darum stehen sie nicht mehr als einzelne Felder im Formular, sondern in einem Sheet (✎).
+// darum stehen sie nicht mehr als einzelne Felder im Formular, sondern in einem Sheet.
 // Mahlzeit (Dosierung «Nach Zeit») bleibt im Formular, weil sie bei jedem Bezug eingestellt wird.
 import { useState } from 'react';
+import Icon from './Icon.jsx';
 import Chips from './Chips.jsx';
 import Sheet from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
@@ -29,9 +30,9 @@ export default function PrepSummary({ form, onChange, idPrefix = '' }) {
         <span className="prep-drink">{t(`drink.${form.drink}`)}</span>{' '}
         <span className="prep-parts">{parts.join(' · ')}</span>
         <span className="visually-hidden">, {t('prep.edit')}</span>
-        <span className="prep-edit" aria-hidden="true">✎</span>
+        <Icon name="down" size={20} className="prep-edit" />
       </button>
-      <Sheet open={open} title={t('prep.sheetTitle')} onClose={() => setOpen(false)} hideClose>
+      <Sheet open={open} title={t('prep.sheetTitle')} onClose={() => setOpen(false)}>
         <div className="prep-sheet">
           <div className="field">
             <div className="field-label">{t('shot.drink')}</div>

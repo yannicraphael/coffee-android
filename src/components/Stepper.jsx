@@ -5,6 +5,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../platform/haptics.js';
 import { useI18n } from '../i18n/i18n.jsx';
+import Icon from './Icon.jsx';
+import { tick } from './motion.js';
 import { createPress } from './press.js';
 
 function decimalsOf(step) {
@@ -28,6 +30,7 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
     // Erreicht der Wert die Grenze (z. B. Temperatur +4), einmal spürbar anstossen. Danach ist die Taste gesperrt.
     if (next !== before && (next === min || next === max)) haptic.limit();
     onChange(next);
+    if (next !== before) tick(inputRef.current, dir);
   };
 
   const bumpRef = useRef(bump);
@@ -66,7 +69,7 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
         <button type="button" className="step-btn" aria-label={t('stepper.dec', { label })} disabled={value <= min}
           {...pressHandlers(-1)}
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(-1)} onContextMenu={(e) => e.preventDefault()}>
-          −
+          <Icon name="minus" />
         </button>
         <div className="stepper-value" onClick={(e) => { if (e.target === e.currentTarget) inputRef.current?.focus(); }}>
           <input id={id} ref={inputRef} className="stepper-input" type="text" inputMode={min < 0 ? 'text' : 'decimal'} enterKeyHint="done" autoComplete="off"
@@ -79,10 +82,10 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
         <button type="button" className="step-btn" aria-label={t('stepper.inc', { label })} disabled={value >= max}
           {...pressHandlers(1)}
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(1)} onContextMenu={(e) => e.preventDefault()}>
-          +
+          <Icon name="plus" />
         </button>
       </div>
-      {hint && <div className="stepper-hint" id={`${id}-hint`}>{hint}</div>}
+      {hint && <div className="stepper-hint" id={`${id}-hint`}>{measure && !touched && <Icon name="scale" size={16} />}{hint}</div>}
     </div>
   );
 }

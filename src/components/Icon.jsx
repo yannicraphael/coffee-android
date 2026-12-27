@@ -1,0 +1,34 @@
+// Alle Symbole der App aus einem Satz (Audit 2026-12-27, Nr. 1): gleiche Linienstärke, Farbe vom Text (currentColor).
+// Keine Textzeichen wie ▼ oder ✎ verwenden, die sehen je nach Handy anders aus.
+const PATHS = {
+  cup: 'M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3',
+  list: 'M4 6h16M4 12h16M4 18h10',
+  bean: 'M7.5 4.2A6 9 -30 1 1 16.5 19.8A6 9 -30 1 1 7.5 4.2zM14.5 4.5c-3 3 1 6-2 9s-1 4-2.5 6',
+  bars: 'M5 20V11M12 20V4M19 20v-6',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h6',
+  cloud: 'M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18zM12 9.5v3.5M12 15.6v.01',
+  down: 'M6 9l6 6 6-6',
+  right: 'M9 6l6 6-6 6',
+  left: 'M15 6l-6 6 6 6',
+  close: 'M6 6l12 12M18 6L6 18',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  pen: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  scale: 'M4 10h16v9H4zM6 10V6h12v4M10 14.5h4',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z',
+  trash: 'M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5',
+  compare: 'M8 4L4 8l4 4M4 8h13M16 12l4 4-4 4M20 16H7',
+  note: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+};
+
+export default function Icon({ name, size = 22, className = '' }) {
+  return (
+    <svg className={`icon ${className}`} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor"
+      strokeWidth={name === 'more' ? 3.4 : 1.9} strokeLinecap="round" strokeLinejoin="round">
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

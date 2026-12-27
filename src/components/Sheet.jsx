@@ -1,15 +1,17 @@
 // Bottom Sheet: Dialog, der von unten einfährt (gut mit dem Daumen erreichbar).
-// Schliessen: Griff oder Titel nach unten ziehen (sheetDrag.js), ✕ oben, "Abbrechen" unten,
+// Schliessen: Griff oder Titel nach unten ziehen (sheetDrag.js), ✕ oben,
 // Tippen auf den dunklen Hintergrund, Zurücktaste oder Escape. Immer mit kurzer Bewegung nach unten.
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import Icon from './Icon.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { pushLayer } from '../platform/backStack.js';
 import { createSheetDrag } from './sheetDrag.js';
 
-const CLOSE_MS = 180;
+const CLOSE_MS = 200;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function Sheet({ open, title, onClose, children, footer, closeLabel, hideClose = false }) {
+export default function Sheet({ open, title, onClose, children, footer, closeLabel }) {
   const { t } = useI18n();
   const ref = useRef(null);
   // onClose ist bei jedem Rendern eine neue Funktion. Über eine Ref gelesen, damit der Effekt
@@ -98,24 +100,26 @@ export default function Sheet({ open, title, onClose, children, footer, closeLab
   }, [open]);
 
   if (!open) return null;
-  return (
+  // Direkt am body: So bleibt das Fenster fest stehen, auch wenn sich die Seite darunter gerade bewegt.
+  return createPortal(
     <div className="sheet-backdrop" ref={backdropRef} onClick={(e) => e.target === e.currentTarget && dismiss()}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
         <div className="sheet-drag" ref={dragAreaRef} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}>
           <div className="sheet-grip" aria-hidden="true" />
           <div className="sheet-head">
             <h2>{title}</h2>
-            <button type="button" className="icon-btn" aria-label={t('common.close')} onClick={dismiss}>✕</button>
+            <button type="button" className="icon-btn" aria-label={t('common.close')} onClick={dismiss}><Icon name="close" /></button>
           </div>
         </div>
         <div className="sheet-body">{children}</div>
-        {(!hideClose || footer) && (
+        {(closeLabel || footer) && (
           <div className="sheet-foot">
-            {!hideClose && <button type="button" className="btn" onClick={dismiss}>{closeLabel || t('common.cancel')}</button>}
+            {closeLabel && <button type="button" className="btn" onClick={dismiss}>{closeLabel}</button>}
             {footer}
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -1,4 +1,5 @@
 // Verlauf aller Bezüge, neueste zuerst, nach Tag gruppiert, in Etappen von 30 Tagen (data/historyPages.js). Oben «Noch bewerten» mit deinen offenen Bezügen.
+import Icon from '../components/Icon.jsx';
 import { ratingWord, scoreClass, tasteText } from '../components/ratingText.js';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
@@ -69,7 +70,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
     <button type="button" className="quick-row" onClick={() => setOpenId(s.id)}>
       <span className="quick-text num-line">{title && <><strong>{title}</strong>{' · '}</>}{joinParts([`${s.dose} g`, clock(s.createdAt)])}<span className="quick-bean">{beans[s.beanId]?.name || t('history.deletedBean')}</span></span>
       {whoTag(s)}
-      <span className="row-go" aria-hidden="true">›</span>
+      <Icon name="right" size={18} className="row-go" />
     </button>
   );
 
@@ -83,7 +84,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
         <button type="button" className="to-rate-band" onClick={() => setRateId(toRate[0].id)}>
           <span className="open-chip-dot" aria-hidden="true" />
           <span>{t('history.toRateBand', { n: toRate.length })}</span>
-          <span className="row-go" aria-hidden="true">›</span>
+          <Icon name="right" size={18} className="row-go" />
         </button>
       )}
 

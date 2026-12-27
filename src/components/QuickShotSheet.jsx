@@ -8,7 +8,7 @@ export default function QuickShotSheet({ shot, data, onClose, onDelete, onComple
   if (!shot) return null;
   const who = data.people.find((p) => p.id === shot.authorId);
   return (
-    <Sheet open title={t('quick.title')} onClose={onClose} hideClose
+    <Sheet open title={t('quick.title')} onClose={onClose}
       footer={(
         <>
           <button type="button" className="btn danger-outline" onClick={() => onDelete(shot)}><TrashIcon />{t('common.delete')}</button>
