@@ -46,6 +46,16 @@ Ohne diese Punkte kann ich einiges nicht beurteilen. Reihenfolge = Wichtigkeit.
 
 ---
 
+## E. Alltags-Audit 2026-12-27 · Auswahl offen
+
+Bericht: `docs/audit-2026-12-alltag.md`, Bilder in den Projektdateien unter `ux-umbau/alltag/`.
+
+1. **B1 · Lernen nach Getränk** (Fehler): Startvorschlag und bester Bezug nur aus derselben Getränke-Gruppe.
+2. **A1 + A2 · Americano** mit Wasser 180/240/360 ml, Ertrag-Hinweis und «Heute nicht gewogen».
+3. **B2 + B4 + B5 · Bewerten mit «Ausserdem?»**: sauer und bitter zugleich, dünn, schwer.
+4. **B3 · Anker für die Note** (1–3 weg damit · 4–6 trinkbar · 7–8 gut · 9–10 top).
+5. **C1 · «Für Paloma»** nur auf Wunsch.
+
 ## D. Geparkt (kommt später von selbst wieder)
 
 - **F1 Bluetooth-Waage:** warten, bis eine unterstützbare Waage da ist (z. B. Decent, Bookoo, Acaia, Felicita; die Mahlkönig-Waage geht nicht, sie läuft über WLAN und Cloud). Dann als Einstellung unter Mehr → Geräte, eigener `[BRIEF]`.
