@@ -189,6 +189,7 @@ export default {
   'milk.amount': 'Milchmenge',
   'milk.whole': 'Vollmilch',
   'milk.lowfat': 'Fettarm',
+  'milk.protein': 'Protein',
   'milk.oat': 'Hafer',
   'milk.soy': 'Soja',
   'milk.almond': 'Mandel',
@@ -406,9 +407,6 @@ export default {
   'detail.noScore': 'keine Note',
   // Erweiterungen (docs/audit-features-2026-12.md)
   'start.by': 'Der Bezug ist von {person}. Von dir gibt es noch keinen guten Bezug mit dieser Bohne.',
-  'milk.temp': 'Milchtemperatur',
-  'milk.froth': 'Schaumstufe',
-  'milk.frothN': 'Schaum {n}',
   'snap.status': 'Automatische Sicherung im Handy: {n} Stände, neuester vom {date}.',
   'snap.status.one': 'Automatische Sicherung im Handy: 1 Stand vom {date}.',
   'snap.none': 'Automatische Sicherung im Handy: die erste entsteht beim nächsten Start.',

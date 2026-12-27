@@ -9,13 +9,10 @@ export const DRINKS = ['espresso', 'americano', 'ristretto', 'lungo', 'flatwhite
 
 // Getränke mit Milch: hier werden Milchart und Menge erfasst.
 export const MILK_DRINKS = ['flatwhite', 'cappuccino', 'cortado', 'latte'];
-export const MILK_TYPES = ['whole', 'lowfat', 'oat', 'soy', 'almond', 'other'];
-// Milch an der Barista Touch: Temperatur in °C (Maschine ca. 43–77 °C, 110–170 °F) und Schaumstufe 1–8.
-// Quelle: Whole Latte Love, Testbericht Barista Touch; Bedienungsanleitung zeigt «65°» und Schaum «4» als Beispiel.
-export const MILK_TEMP = { min: 40, max: 77, step: 1 };
-export const MILK_FROTH = { min: 1, max: 8, step: 1 };
-export const MILK_TEMP_DEFAULT = 60;
-export const MILK_FROTH_DEFAULT = 4;
+// Nur noch die drei Milchsorten, die Yannic und Paloma nutzen (2026-12-27). Ältere Bezüge mit Fettarm, Soja, Mandel
+// oder Andere behalten ihre Sorte und zeigen sie weiter an (Texte milk.<id> bleiben in i18n).
+// Temperatur und Schaumstufe der Maschine werden nicht mehr erfasst: beide schäumen von Hand.
+export const MILK_TYPES = ['whole', 'protein', 'oat'];
 export const PROCESSES = ['washed', 'natural', 'honey', 'other'];
 // Röstgrad wie auf Packungen: 1 (hell) bis 5 (dunkel). Ältere Daten hatten hell/mittel/dunkel.
 export const ROAST_LEVELS = [1, 2, 3, 4, 5];

@@ -305,10 +305,11 @@ export const knowledgeDe = {
         ['ul', [
           'Kalte Milch, kalter Krug: mehr Zeit zum Schäumen',
           'Vollmilch (3,5 % Fett) gelingt am leichtesten',
+          'Proteinmilch: viel Eiweiss, wenig Fett, schäumt leicht und stabil, der Schaum wird aber eher fest und trocken',
           'Zuerst Luft (kurz), dann den Wirbel (Whirlpool) formen',
           'Dampflanze sofort nach dem Gebrauch abwischen und kurz freiblasen',
         ]],
-        ['device', 'Deine Barista Touch kann die Milch automatisch texturieren. Temperatur lässt sich zwischen 40 und 75 °C einstellen und die Schaumstruktur in 8 Stufen. Wähle für den Anfang eine Temperatur um 60 °C.'],
+        ['device', 'Ihr schäumt an der Barista Touch von Hand. Ohne Thermometer hilft die Hand am Krug: Wird er zu heiss, um ihn länger zu halten, hat die Milch etwa 60 °C. Dann aufhören.'],
         ['h', 'Pflanzliche Milch'],
         ['ul', [
           'Hafer (Barista-Qualität): am besten zum Schäumen, leicht süsslich',

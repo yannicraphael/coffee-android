@@ -6,7 +6,7 @@ import Chips from './Chips.jsx';
 import Sheet from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { DRINKS, MILK_DRINKS, MILK_FROTH, MILK_FROTH_DEFAULT, MILK_TEMP, MILK_TEMP_DEFAULT, MILK_TYPES } from '../data/model.js';
+import { DRINKS, MILK_DRINKS, MILK_TYPES } from '../data/model.js';
 
 // Teile der Zusammenfassung (ohne Getränk), z. B. ['Einzeldosis', 'WDT'] oder ['Hafer 140 ml', 'Nach Zeit'].
 export function prepParts(form, t) {
@@ -16,16 +16,13 @@ export function prepParts(form, t) {
   return parts;
 }
 
-// «60° · Schaum 4» (Temperatur und Schaumstufe der Maschine).
-export function milkLevels(s, t) {
-  return [s.milkTemp != null && `${s.milkTemp}°`, s.milkFroth != null && t('milk.frothN', { n: s.milkFroth })].filter(Boolean).join(' · ');
-}
-
 export default function PrepSummary({ form, onChange, idPrefix = '' }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const isMilk = MILK_DRINKS.includes(form.drink);
   const parts = prepParts(form, t);
+  // Beim Bearbeiten eines älteren Bezugs (z. B. Soja) bleibt dessen Sorte als Chip sichtbar.
+  const milkTypes = form.milkType && !MILK_TYPES.includes(form.milkType) ? [...MILK_TYPES, form.milkType] : MILK_TYPES;
   return (
     <>
       <button type="button" className="prep-summary" onClick={() => setOpen(true)}>
@@ -45,14 +42,8 @@ export default function PrepSummary({ form, onChange, idPrefix = '' }) {
             <div className="field">
               <div className="field-label">{t('milk.title')}</div>
               <Chips label={t('milk.title')} value={form.milkType} onChange={(milkType) => onChange({ milkType })}
-                options={MILK_TYPES.map((m) => ({ id: m, label: t(`milk.${m}`) }))} />
+                options={milkTypes.map((m) => ({ id: m, label: t(`milk.${m}`) }))} />
               <Stepper id={`${idPrefix}milkml`} label={t('milk.amount')} value={form.milkMl} onChange={(milkMl) => onChange({ milkMl })} step={10} min={20} max={400} unit="ml" />
-              <div className="pair">
-                <Stepper id={`${idPrefix}milktemp`} label={t('milk.temp')} value={form.milkTemp ?? MILK_TEMP_DEFAULT} onChange={(milkTemp) => onChange({ milkTemp })}
-                  step={MILK_TEMP.step} min={MILK_TEMP.min} max={MILK_TEMP.max} unit="°C" />
-                <Stepper id={`${idPrefix}milkfroth`} label={t('milk.froth')} value={form.milkFroth ?? MILK_FROTH_DEFAULT} onChange={(milkFroth) => onChange({ milkFroth })}
-                  step={MILK_FROTH.step} min={MILK_FROTH.min} max={MILK_FROTH.max} />
-              </div>
             </div>
           )}
           <div className="field">

@@ -7,7 +7,6 @@ import { fullShots } from '../data/quick.js';
 import CompareSheet from './CompareSheet.jsx';
 import ChangeLine from './ChangeLine.jsx';
 import TrashIcon from './TrashIcon.jsx';
-import { milkLevels } from './PrepSummary.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { costPerShot, currentBatch, formatRatio, freshness, isRated, roastGroup, tempLabel } from '../data/coffee.js';
 import { formatMoney } from '../data/format.js';
@@ -49,7 +48,7 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
         <dt>{t('detail.time')}</dt><dd className="num">{shot.time} s</dd>
         {shot.dosing === 'timed' && shot.grindTime != null && (<><dt>{t('detail.grindTime')}</dt><dd className="num">{Number(shot.grindTime).toFixed(1)} s</dd></>)}
         {(shot.wdt != null || shot.leveler != null) && (<><dt>{t('detail.prep')}</dt><dd>{[shot.wdt && t('prep.wdt'), shot.leveler && t('prep.leveler')].filter(Boolean).join(', ') || t('detail.none')}</dd></>)}
-        {shot.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${shot.milkType}`)}{shot.milkMl ? `, ${shot.milkMl} ml` : ''}{shot.milkTemp != null || shot.milkFroth != null ? `, ${milkLevels(shot, t)}` : ''}</dd></>)}
+        {shot.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${shot.milkType}`)}{shot.milkMl ? `, ${shot.milkMl} ml` : ''}</dd></>)}
         {(() => { const c = costPerShot((bean?.batches || []).find((b) => b.id === shot.batchId) || currentBatch(bean), shot.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd className="num">{formatMoney(c, data.currency)}</dd></>) : null; })()}
         <dt>{t('detail.rating')}</dt><dd className={shot.rating ? 'num' : undefined}>{shot.rating ? ratingWord(t, shot.rating) : isRated(shot) ? t('detail.noScore') : t('open.chip')}</dd>
         {tasteText(t, shot) && (<><dt>{t('balance.title')}</dt><dd>{tasteText(t, shot)}</dd></>)}

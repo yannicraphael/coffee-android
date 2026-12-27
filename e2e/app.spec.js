@@ -132,3 +132,25 @@ test('Americano erfassen und mit «Sauer und bitter zugleich» bewerten', async 
   await expect(newest.locator('.score')).toHaveText('3');
   await expect(newest).toContainText('Gut · Sauer und bitter zugleich');
 });
+
+// 2026-12-27: Nur noch Vollmilch, Protein und Hafer; Milchtemperatur und Schaumstufe entfallen (von Hand geschäumt).
+test('Flat White mit Proteinmilch erfassen, ohne Temperatur und Schaumstufe', async ({ page }) => {
+  await page.locator('.prep-summary').tap();
+  const prep = page.getByRole('dialog', { name: 'Getränk und Zubereitung' });
+  await prep.getByRole('radio', { name: 'Flat White' }).tap();
+  const milk = prep.getByRole('radiogroup', { name: 'Milch' });
+  await expect(milk.getByRole('radio')).toHaveText(['Vollmilch', 'Protein', 'Hafer']);
+  await expect(prep.getByText('Milchtemperatur')).toHaveCount(0);
+  await expect(prep.getByText('Schaumstufe')).toHaveCount(0);
+  await milk.getByRole('radio', { name: 'Protein' }).tap();
+  await prep.getByRole('button', { name: 'Schliessen' }).tap().catch(() => page.keyboard.press('Escape'));
+  await expect(page.locator('.prep-parts')).toContainText('Protein 140 ml');
+
+  await page.locator('#yield').fill('40');
+  await page.getByRole('button', { name: 'Bezug speichern' }).tap();
+  await expect(page.getByText(/^Bezug gespeichert/)).toBeVisible();
+
+  await tab(page, 'Verlauf').tap();
+  await page.locator('.shot-row').first().tap();
+  await expect(page.getByRole('dialog')).toContainText('Protein, 140 ml');
+});
