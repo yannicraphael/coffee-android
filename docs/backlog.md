@@ -54,6 +54,15 @@ Bericht: `docs/audit-2026-12-alltag.md`, Bilder in den Projektdateien unter `ux-
 2. **Americano** als Chip, sonst nichts (Wasser kommt aus dem Kocher).
 3. **Bewertung:** 5 Wörter statt 1 bis 10, plus Chip «Sauer und bitter zugleich».
 4. **Weniger Text:** sieben Stellen streichen oder kürzen.
+5. **Schmecken üben** im Wissen (gewählt 2026-12-27).
+6. **Gedächtnis beim Hinweis:** Pendeln erkennen, Schlechteres nicht wiederholen, zurück zum Besten.
+7. **Ertrag wandert** bei gleicher Einstellung: früh melden.
+8. **Einstellweg der Packung** (Diagramm, Bohnen-Seite).
+9. **Wo deine guten Bezüge liegen** (Diagramm Zeit gegen Ertrag, Bohnen-Seite).
+10. **Was hat gewirkt?** (Diagramm, Zahlen).
+11. **Note nach Tagen seit Röstung**, danach persönlicher Sweet Spot.
+12. **Bringt WDT etwas?** (braucht Nr. 3).
+13. **Zahlen aufräumen:** «Monate» in die Balken.
 
 ## D. Geparkt (kommt später von selbst wieder)
 

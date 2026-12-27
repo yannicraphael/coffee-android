@@ -100,3 +100,66 @@ Das bleibt, weil es im Moment hilft: «⚖ noch nicht gewogen», «Ziel für Esp
 Alles zusammen passt in einen PR, getrennt ist es leichter zu prüfen. Das entscheidest du.
 
 Quellen: kaffeemacher.ch, Espresso-Verkostungsprotokoll.
+
+---
+
+# Teil 2 · Mitdenken und Diagramme
+
+Frage: Die App soll mitdenken, mit den Erfassungen etwas anfangen und im Alltag helfen. Dazu mehr interessante und hilfreiche Diagramme.
+
+## 5 · Schmecken üben (Wissen)
+
+Neuer Abschnitt im Kapitel «Geschmack beschreiben», Deutsch und Englisch. Kein Quiz, nur eine Anleitung für zu Hause:
+- Drei Shots nebeneinander: bewusst zu grob, normal, bewusst zu fein
+- Eichen ohne Kaffee: Zitronenwasser (sauer) gegen sehr dunkle Schokolade oder Tonic Water (bitter)
+- Einmal ohne WDT und schief getampt: so schmeckt «sauer und bitter zugleich»
+
+Der Satz «Note von 1 bis 10» im Kapitel wird angepasst, falls Nummer 3 kommt.
+
+## Was die App heute schon macht
+
+Mehr, als man auf den ersten Blick sieht: Plan nach der Bewertung, Startvorschlag (aus deinem besten Bezug, aus einer ähnlichen Bohne oder nach Röstgrad), Mahlgrad nach Bohnenalter, Tendenzen der Bohne, Wiederholbarkeit, Vorrat, Frische. Auf «Zahlen»: Tassen pro Monat, Kosten, Packungsdauer, Anteil im Sweet Spot, Anteil sauer/bitter, Notentrend, Noten nach Röstgrad und Aufbereitung.
+
+Die Lücke: **Die App denkt immer nur einen Bezug weit.** Der Hinweis für morgen kommt allein aus dem letzten Bezug. Was du an dieser Bohne schon probiert hast und was gewirkt hat, weiss sie nicht. Und fast alle Diagramme zählen Tassen und Geld, kaum eines hilft beim Einstellen.
+
+## 6 · Gedächtnis beim Hinweis (Bild F1)
+
+Der Hinweis schaut auf die letzten Bezüge dieser Packung, nicht nur auf den letzten:
+- **Pendeln:** Wenn du zwischen zwei Werten hin und her springst (Temperatur 0 → +1 → 0 → +1), schlägt die App vor, beim besseren Wert zu bleiben und den nächsten Hebel zu nehmen.
+- **Nichts wiederholen, was schlechter war:** Hat «Temperatur +1» an dieser Bohne schon einmal geschadet, kommt stattdessen der nächste Hebel.
+- **Zurück zum Besten:** Waren die letzten zwei Bezüge schlechter als der beste dieser Packung, schlägt die App dessen Einstellung vor.
+
+Alles läuft über die bestehende Hinweis-Zeile oben im Bezug. Es kommt kein neuer Text dazu.
+
+## 7 · Ertrag sinkt oder steigt (Bild F1)
+
+Gleiche Einstellung, aber der Ertrag wandert über drei Bezüge um 3 g oder mehr (zum Beispiel 42 → 40 → 38 g). Dann meldet die App das, bevor der Ertrag aus dem Zielfenster fällt: «1 Stufe gröber» oder «1 Stufe feiner», mit einem Tipp übernommen. Heute kommt ein Hinweis erst, wenn der Ertrag schon ausserhalb liegt.
+
+## Neue Diagramme
+
+Bei 250 g Bohnen gibt es rund 13 Bezüge pro Packung. Darum zwei Arten: Diagramme pro Packung (Bohnen-Seite) funktionieren schon nach wenigen Bezügen. Diagramme über alle Bohnen (Zahlen) erscheinen erst nach einigen Wochen, wenn genug Daten da sind.
+
+**8 · Einstellweg der Packung** (Bohnen-Seite, Bild F2): Jeder Bezug ist ein Punkt in der Farbe des Reglers, die Linie zeigt die Note, darunter steht, was du geändert hast. Man sieht auf einen Blick, welche Änderung geholfen hat. Ab 3 Bezügen.
+
+**9 · Wo deine guten Bezüge liegen** (Bohnen-Seite, Bild F2): Zeit gegen Ertrag, Farbe = Regler, Grösse = Note. Der Bereich der guten Bezüge ist markiert. Das passt zu deinem Ablauf, denn die Zeit ist dein Hebel und der Ertrag der Messwert. Ab 5 Bezügen.
+
+**10 · Was hat gewirkt?** (Zahlen, Bild F3): Für jede Art von Änderung (Temperatur +1, Stufe feiner, …): wie oft der nächste Bezug besser, gleich oder schlechter war. Gezählt wird nur, wenn genau eine Sache geändert wurde. Ab 3 Fällen pro Zeile.
+
+**11 · Note nach Tagen seit Röstung** (Zahlen, Bild F3): über alle Bohnen. Zeigt deinen eigenen besten Bereich, zum Beispiel Tag 10 bis 19. Sobald genug Daten da sind (etwa 20 bewertete Bezüge aus 3 Packungen), nimmt der Frische-Hinweis («Sweet Spot») diesen Bereich statt der allgemeinen 7 bis 28 Tage.
+
+**12 · Bringt WDT etwas?** (Zahlen, Bild F3): mittlere Note mit und ohne WDT, dazu wie oft «sauer und bitter zugleich» vorkam. Dasselbe für den Leveler. Braucht den Chip aus Nummer 3. Ab 5 Bezügen pro Seite.
+
+## 13 · Zahlen aufräumen
+
+Der Dezember steht heute dreimal auf der Seite: im Balken «Tassen pro Monat», in der Zeile darunter und unter «Monate». Vorschlag: «Monate» fällt weg. Ein Tipp auf einen Balken zeigt die Details dieses Monats (Tassen, Kosten, Ø Note, meiste Bohne, bester Bezug). So entsteht Platz für die neuen Diagramme, ohne dass die Seite länger wird.
+
+## Bewusst nicht vorgeschlagen
+
+- Benachrichtigungen, Widget, Shortcuts: hast du abgelehnt
+- «Eingestellt nach X Bezügen»: abgelehnt (G5). Nummer 8 zeigt den Weg, nicht die Anzahl.
+- Koffein, Uhrzeit-Auswertung: abgelehnt
+- Extraktionsgrad (TDS): braucht ein Refraktometer
+
+## Empfehlung für Teil 2
+
+Zuerst **6 und 7**: Dort denkt die App im Alltag spürbar mit, jeden Morgen. Dann **8 und 9**, weil sie schon mit der ersten Packung etwas zeigen. **10 bis 12** wirken erst nach Wochen und können später kommen. **13** gleich mit 10 bis 12.
