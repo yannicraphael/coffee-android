@@ -159,3 +159,32 @@ test('Flat White mit Proteinmilch erfassen, ohne Temperatur und Schaumstufe', as
   await page.locator('.shot-row').first().tap();
   await expect(page.getByRole('dialog')).toContainText('Protein, 140 ml');
 });
+
+// 2026-12-27: Milchgetränk nur mit Note bewerten, Regler erst mit «Espresso pur probiert».
+test('Flat White nur mit Note bewerten, Regler nach Wahl', async ({ page }) => {
+  await page.locator('.prep-summary').tap();
+  const prep = page.getByRole('dialog', { name: 'Getränk und Zubereitung' });
+  await prep.getByRole('radio', { name: 'Flat White' }).tap();
+  await prep.getByRole('button', { name: 'Schliessen' }).tap().catch(() => page.keyboard.press('Escape'));
+  await page.locator('#yield').fill('40');
+  await page.getByRole('button', { name: 'Bezug speichern' }).tap();
+  await expect(page.getByText(/^Bezug gespeichert/)).toBeVisible();
+
+  await tab(page, 'Verlauf').tap();
+  const newest = page.locator('.shot-row').first();
+  await newest.tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bewerten' }).tap();
+  const rate = page.getByRole('dialog', { name: 'Bezug bewerten' });
+  await expect(rate.getByText('Wie gut war der Flat White?')).toBeVisible();
+  await expect(rate.getByRole('radiogroup', { name: 'Geschmack von sauer bis bitter' })).toHaveCount(0);
+  const pure = rate.getByRole('switch', { name: 'Espresso pur probiert' });
+  await pure.tap();
+  await expect(rate.getByRole('radiogroup', { name: 'Geschmack von sauer bis bitter' })).toBeVisible();
+  await rate.getByRole('radio', { name: 'Etwas sauer' }).tap();
+  await pure.tap(); // wieder aus: der Regler zählt nicht
+  await rate.getByRole('radio', { name: 'Sehr gut', exact: true }).tap();
+  await rate.getByRole('button', { name: 'Bewertung speichern' }).tap();
+  await expect(rate).toHaveCount(0);
+  await expect(newest.locator('.score')).toHaveText('4');
+  await expect(newest).not.toContainText('sauer');
+});

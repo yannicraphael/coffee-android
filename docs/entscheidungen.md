@@ -2,6 +2,11 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-27 (Milchgetränke bewerten)
+- **Bei Milchgetränken nur die Note.** Regler und «Sauer und bitter zugleich» erscheinen erst mit dem Schalter «Espresso pur probiert» (`shot.pure`). Grund: Milch dämpft sauer und bitter, Proteinmilch ist selbst süss und hebt die Note.
+- **Hinweis bei Milch ohne «pur probiert»** kommt nur aus dem Ertrag.
+- **Lernen:** Bester Bezug, Startvorschlag und die Diagramme «Einstellen» nehmen zuerst Bezüge mit verlässlichem Geschmack (Espresso, Americano, Ristretto, Lungo, pur probiert). Milchgetränke mit nur einer Note zählen, wenn es zu wenig andere gibt. Americano bleibt wie Espresso.
+
 ## 2026-12-27 (Auswertung)
 - **Eigener Tab «Auswertung»** (Wunsch Yannic): fünf Tabs. Bereiche Einstellen (pro Bohne), Geschmack, Verbrauch. Ersetzt die Seite «Zahlen» hinter dem Symbol im Verlauf und weicht B1 (Auswertung nur in der Bohnen-Seite) auf. Die Bohnen-Seite behält Mahlgrad-Kurve, Wiederholbarkeit und Tendenzen und verlinkt in die Auswertung.
 - **Diagramme 8 bis 11, 13, A und B jetzt gebaut**, nicht erst nach dem Daten-Audit. Jedes erscheint erst ab einer Mindestmenge (`data/analysis.js`, MIN).

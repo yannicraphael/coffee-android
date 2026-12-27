@@ -2,6 +2,7 @@
 // Alles hier sind Auswertungen deiner eigenen Bezüge und Faustregeln, keine Messungen. Je mehr bewertete Bezüge, desto besser.
 import { currentBatch, daysSince, roastGroup, sameDrinkGroup, sameGrinder } from './coffee.js';
 import { fullShots } from './quick.js';
+import { MILK_DRINKS } from './model.js';
 import { countryKey, fold } from './names.js';
 
 // Note in fünf Wörtern (Schlecht · Geht so · Gut · Sehr gut · Top, Audit 2026-12-27 Nr. 3): ab «Gut» ist ein Bezug gut.
@@ -16,10 +17,21 @@ export function learnPool(shots, { drink = 'espresso', grinderId = null } = {}) 
   return sameGrinder(sameDrinkGroup(fullShots(shots || []), drink), grinderId);
 }
 
-// Bester Bezug: höchste Note, bei Gleichstand der ausgewogenste (Regler nahe 0), dann der neueste.
+// Sagt der Geschmack etwas über den Espresso? Bei Milchgetränken nur, wenn der Espresso pur probiert wurde
+// (shot.pure, 2026-12-27): Milch dämpft sauer und bitter, süsse Proteinmilch hebt die Note.
+export const tasteReliable = (s) => !MILK_DRINKS.includes(s?.drink) || Boolean(s?.pure);
+// Pur probierte Bezüge zuerst: nur wenn es davon mindestens min gibt, sonst alle.
+export const preferReliable = (shots, min = 1) => {
+  const sure = shots.filter(tasteReliable);
+  return sure.length >= min ? sure : shots;
+};
+
+// Bester Bezug: zuerst Bezüge mit verlässlichem Geschmack (kein Milchgetränk mit nur einer Note),
+// dann höchste Note, bei Gleichstand der ausgewogenste (Regler nahe 0), dann der neueste.
 export function bestShot(shots) {
   const good = shots.filter((s) => s.rating >= GOOD_RATING);
-  return good.sort((a, b) => b.rating - a.rating
+  return good.sort((a, b) => Number(tasteReliable(b)) - Number(tasteReliable(a))
+    || b.rating - a.rating
     || Math.abs(a.balance ?? 0) - Math.abs(b.balance ?? 0)
     || b.createdAt - a.createdAt)[0] || null;
 }

@@ -7,8 +7,7 @@ import { ratingWord } from '../components/ratingText.js';
 import { haptic } from '../platform/haptics.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Stepper from '../components/Stepper.jsx';
-import RatingPicker from '../components/RatingPicker.jsx';
-import BalanceSlider from '../components/BalanceSlider.jsx';
+import TasteBlock, { cleanTaste, isMilkDrink } from '../components/TasteBlock.jsx';
 import BeanPicker from '../components/BeanPicker.jsx';
 import BatchSheet from '../components/BatchSheet.jsx';
 import CheckPanel from '../components/CheckPanel.jsx';
@@ -68,6 +67,7 @@ function templateFor(data, beanId, prefs, me) {
     rating: null,
     balance: null,
     channel: false,
+    pure: false,
     note: '',
     template: last,
     plan,
@@ -126,12 +126,12 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     if (firstNext.current) { firstNext.current = false; return; }
     if (editShot) return;
     if (!prefs?.next) { // Plan wurde aufgehoben: auch hier wieder vom letzten Bezug ausgehen
-      setForm((f) => (f.plan ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, dosing: f.dosing } : f));
+      setForm((f) => (f.plan ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing } : f));
       return;
     }
     if (form.beanId === prefs.next.beanId) setYieldTouched(false);
     setForm((f) => (f.beanId === prefs.next.beanId
-      ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, dosing: f.dosing }
+      ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing }
       : f));
   }, [nextKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -142,7 +142,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const chooseBean = (id) => {
     if (editShot) return set('beanId')(id);
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(learn, id, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, dosing: f.dosing }));
+    setForm((f) => ({ ...templateFor(learn, id, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing }));
   };
 
   // Von der Bohnen-Seite: «Bezug erfassen» lädt diese Bohne, «Als Start verwenden» zusätzlich die Werte des besten Bezugs.
@@ -178,9 +178,11 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const grind = grinder?.grind || { type: 'stepped', min: 1, max: 60, step: 1 };
   const tempRange = machine?.params?.temperature;
   const r = ratio(form.dose, form.yield);
-  const adviceFor = (f) => rememberAdvice(dialInAdvice({ balance: f.balance, channel: f.channel, drink: f.drink, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange }),
-    { shots: data.shots, shot: { ...editShot, ...f, grinderId: grinder?.id, authorId: editShot?.authorId || me }, data });
-  const tips = form.balance != null || form.channel ? adviceFor(form) : [];
+  // Milchgetränk ohne pur probierten Espresso: Hinweis nur aus dem Ertrag (cleanTaste räumt den Regler weg).
+  const yieldOnlyFor = (f) => isMilkDrink(f.drink) && !f.pure;
+  const adviceFor = (f0) => { const f = cleanTaste(f0.drink, f0); return rememberAdvice(dialInAdvice({ balance: f.balance, channel: f.channel, drink: f.drink, dose: f.dose, out: f.yield, recipe: data.recipe, temperature: f.temperature, tempRange, yieldOnly: yieldOnlyFor(f) }),
+    { shots: data.shots, shot: { ...editShot, ...f, grinderId: grinder?.id, authorId: editShot?.authorId || me }, data }); };
+  const tips = (yieldOnlyFor(form) ? form.rating : form.balance != null || form.channel) ? adviceFor(form) : [];
   const win = yieldWindow(form.drink, form.dose, data.recipe);
   const inYieldRange = form.yield >= win.min && form.yield <= win.max;
   const isMilk = MILK_DRINKS.includes(form.drink);
@@ -258,7 +260,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     : () => hideCoach(coachItem.kind);
 
   const doSave = () => {
-    const { template, plan, ...shot } = form;
+    const { template, plan, ...shot } = cleanTaste(form.drink, form);
     // Milchtemperatur und Schaumstufe gibt es nicht mehr (manuell geschäumt): auch bei alten Bezügen beim Speichern weg.
     delete shot.milkTemp; delete shot.milkFroth;
     if (!isMilk) { delete shot.milkType; delete shot.milkMl; }
@@ -290,7 +292,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       setRateOpen(false);
       setYieldTouched(false);
       setCoachOff({ beanId: null, kinds: [] });
-      setForm((f) => ({ ...f, rating: null, balance: null, channel: false, note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
+      setForm((f) => ({ ...f, rating: null, balance: null, channel: false, pure: false, note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
     }
   };
 
@@ -326,7 +328,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const resetPlan = () => {
     updatePrefs({ next: null });
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(learn, f.beanId, { ...prefs, next: null }, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, dosing: f.dosing }));
+    setForm((f) => ({ ...templateFor(learn, f.beanId, { ...prefs, next: null }, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing }));
   };
 
   return (
@@ -396,10 +398,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         </button>
         {rateOpen && (
           <div className="rate-body">
-            <div className="field-label">{t('balance.title')}</div>
-            <BalanceSlider value={form.balance} onChange={set('balance')} channel={form.channel} onChannel={set('channel')} />
-            <div className="field-label">{t('rate.howGood')}</div>
-            <RatingPicker value={form.rating} onChange={set('rating')} />
+            <TasteBlock drink={form.drink} form={form} set={set} />
           </div>
         )}
       </section>

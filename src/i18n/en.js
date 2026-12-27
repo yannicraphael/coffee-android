@@ -601,4 +601,6 @@ export default {
   'pair.title': 'You two compared',
   'drinks.title': 'Rating by drink',
   'bean.toAnalysis': 'Dial-in path and what worked',
+  'rate.pure': 'Tasted the espresso on its own',
+  'rate.howGoodDrink': 'How good was the {drink}?',
 };
