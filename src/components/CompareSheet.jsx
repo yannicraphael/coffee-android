@@ -4,7 +4,6 @@ import { ratingWord, tasteText } from './ratingText.js';
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
 import ChangeLine from './ChangeLine.jsx';
-import { milkLevels } from './PrepSummary.jsx';
 import { compareCandidates } from '../data/compare.js';
 import { formatRatio, tempLabel } from '../data/coffee.js';
 import { useI18n } from '../i18n/i18n.jsx';
@@ -20,7 +19,7 @@ export default function CompareSheet({ shot, data, onClose }) {
   const tag = (s) => (s.id === best?.id ? t('cmp.best') : s.id === prev?.id ? t('cmp.prev') : null);
 
   const prep = (s) => (s.wdt == null && s.leveler == null ? '–' : [s.wdt && t('prep.wdt'), s.leveler && t('prep.leveler')].filter(Boolean).join(', ') || t('detail.none'));
-  const milk = (s) => (s.milkType ? [t(`milk.${s.milkType}`), s.milkMl ? `${s.milkMl} ml` : null, s.milkTemp != null || s.milkFroth != null ? milkLevels(s, t) : null].filter(Boolean).join(', ') : '–');
+  const milk = (s) => (s.milkType ? [t(`milk.${s.milkType}`), s.milkMl ? `${s.milkMl} ml` : null].filter(Boolean).join(', ') : '–');
   const rows = [
     { key: 'by', label: t('detail.by'), get: (s) => who(s.authorId)?.initials || '–', show: data.people.length > 1 },
     { key: 'days', label: t('detail.sinceRoast'), get: (s) => s.daysSinceRoast ?? '–' },

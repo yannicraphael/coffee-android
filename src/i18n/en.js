@@ -189,6 +189,7 @@ export default {
   'milk.amount': 'Milk amount',
   'milk.whole': 'Whole',
   'milk.lowfat': 'Low fat',
+  'milk.protein': 'Protein',
   'milk.oat': 'Oat',
   'milk.soy': 'Soy',
   'milk.almond': 'Almond',
@@ -406,9 +407,6 @@ export default {
   'detail.noScore': 'no score',
   // Extensions (docs/audit-features-2026-12.md)
   'start.by': "This shot is {person}'s. You have no good shot with this bean yet.",
-  'milk.temp': 'Milk temperature',
-  'milk.froth': 'Froth level',
-  'milk.frothN': 'froth {n}',
   'snap.status': 'Automatic copy on this phone: {n} versions, newest from {date}.',
   'snap.status.one': 'Automatic copy on this phone: 1 version from {date}.',
   'snap.none': 'Automatic copy on this phone: the first one is made at the next start.',

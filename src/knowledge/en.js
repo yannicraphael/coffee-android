@@ -321,10 +321,11 @@ export const knowledgeEn = {
         ['ul', [
           'Cold milk, cold jug: more time to texture',
           'Whole milk (3.5 % fat) is the easiest',
+          'Protein milk: lots of protein, little fat, froths easily and holds well, but the foam tends to be firm and dry',
           'Air first (briefly), then form the whirlpool',
           'Wipe the steam wand right after use and purge it briefly',
         ]],
-        ['device', 'Your Barista Touch can texture milk automatically. You can set the temperature between 40 and 75 °C and the foam structure in 8 levels. To start, choose a temperature around 60 °C.'],
+        ['device', 'You froth by hand on the Barista Touch. Without a thermometer, your hand on the jug helps: once it is too hot to hold for long, the milk is at about 60 °C. Stop there.'],
         ['h', 'Plant milks'],
         ['ul', [
           'Oat (barista quality): best for frothing, slightly sweet',

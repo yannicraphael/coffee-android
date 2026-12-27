@@ -21,7 +21,7 @@ import TipList from '../components/TipList.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { MILK_DRINKS, MILK_FROTH_DEFAULT, MILK_TEMP_DEFAULT } from '../data/model.js';
+import { MILK_DRINKS, MILK_TYPES } from '../data/model.js';
 import { planAfterRating } from '../data/plan.js';
 import { rememberAdvice } from '../data/memory.js';
 import { applyAction, batchesOf, changedLevers, checkShot, sameGrinder, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, yieldWindow } from '../data/coffee.js';
@@ -63,10 +63,8 @@ function templateFor(data, beanId, prefs, me) {
     temperature: plan?.temperature ?? last?.temperature ?? 0,
     dosing: prefs?.dosing || 'single',
     grindTime: last?.grindTime ?? 8,
-    milkType: lastMilk?.milkType || 'whole',
+    milkType: MILK_TYPES.includes(lastMilk?.milkType) ? lastMilk.milkType : 'whole',
     milkMl: lastMilk?.milkMl ?? 140,
-    milkTemp: lastMilk?.milkTemp ?? MILK_TEMP_DEFAULT,
-    milkFroth: lastMilk?.milkFroth ?? MILK_FROTH_DEFAULT,
     rating: null,
     balance: null,
     channel: false,
@@ -261,7 +259,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
   const doSave = () => {
     const { template, plan, ...shot } = form;
-    if (!isMilk) { delete shot.milkType; delete shot.milkMl; delete shot.milkTemp; delete shot.milkFroth; }
+    // Milchtemperatur und Schaumstufe gibt es nicht mehr (manuell geschäumt): auch bei alten Bezügen beim Speichern weg.
+    delete shot.milkTemp; delete shot.milkFroth;
+    if (!isMilk) { delete shot.milkType; delete shot.milkMl; }
     if (!timed) delete shot.grindTime;
     const full = {
       ...shot,
