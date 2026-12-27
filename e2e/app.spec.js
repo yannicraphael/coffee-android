@@ -83,8 +83,13 @@ test('alle Bildschirme öffnen', async ({ page, colorScheme }) => {
   await tab(page, 'Verlauf').tap();
   await expect(title).toContainText('Verlauf');
   await expect(page.locator('.shot-row').first()).toBeVisible();
-  await page.locator('.insights-btn').tap();
-  await expect(page.locator('.shot-row')).toHaveCount(0);
+
+  await tab(page, 'Auswertung').tap();
+  await expect(title).toContainText('Auswertung');
+  await expect(page.getByRole('heading', { name: 'So hast du die Packung eingestellt' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Geschmack' }).tap();
+  await expect(page.getByRole('heading', { name: 'Note pro Getränk' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Verbrauch' }).tap();
   await expect(page.locator('.kpi-num').first()).toBeVisible();
 
   await tab(page, 'Bohnen').tap();
