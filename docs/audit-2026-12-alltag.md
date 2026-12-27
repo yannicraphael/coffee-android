@@ -68,7 +68,7 @@ Jetzt ist der richtige Zeitpunkt: Du hast noch keine echten Bezüge. Die Umstell
 
 Der Regler bleibt. Er ist das, womit die App den nächsten Bezug vorschlägt, und fünf Stufen sind richtig.
 
-Eine Lücke lohnt sich: **«Sauer und bitter zugleich»** als ein zusätzlicher Chip. Das passiert, wenn das Wasser ungleichmässig durch den Puck fliesst (Fachwort: Channeling). Dann helfen WDT oder Leveler, nicht der Mahlgrad. Genau diese zwei wechselst du. Ohne diesen Chip kann die App nie zeigen, ob WDT bei dir etwas bringt.
+Eine Lücke lohnt sich: **«Sauer und bitter zugleich»** als ein zusätzlicher Chip. Das passiert, wenn das Wasser ungleichmässig durch den Puck fliesst (Fachwort: Channeling). Dann helfen WDT oder Leveler, nicht der Mahlgrad. Der Chip verhindert vor allem einen falschen Hinweis zum Mahlgrad.
 
 «Dünn» oder «schwer» lasse ich weg. Bei deinem festen Rezept zeigt sich das in der Note.
 
@@ -147,11 +147,15 @@ Bei 250 g Bohnen gibt es rund 13 Bezüge pro Packung. Darum zwei Arten: Diagramm
 
 **11 · Note nach Tagen seit Röstung** (Zahlen, Bild F3): über alle Bohnen. Zeigt deinen eigenen besten Bereich, zum Beispiel Tag 10 bis 19. Sobald genug Daten da sind (etwa 20 bewertete Bezüge aus 3 Packungen), nimmt der Frische-Hinweis («Sweet Spot») diesen Bereich statt der allgemeinen 7 bis 28 Tage.
 
-**12 · Bringt WDT etwas?** (Zahlen, Bild F3): mittlere Note mit und ohne WDT, dazu wie oft «sauer und bitter zugleich» vorkam. Dasselbe für den Leveler. Braucht den Chip aus Nummer 3. Ab 5 Bezügen pro Seite.
+**12 · gestrichen** (2026-12-27): «Bringt WDT etwas?» Der Leveler ist immer dabei, WDT selten und mit der nächsten Mühle gar nicht mehr. Daraus lässt sich nichts Verlässliches ablesen.
 
 ## 13 · Zahlen aufräumen
 
 Der Dezember steht heute dreimal auf der Seite: im Balken «Tassen pro Monat», in der Zeile darunter und unter «Monate». Vorschlag: «Monate» fällt weg. Ein Tipp auf einen Balken zeigt die Details dieses Monats (Tassen, Kosten, Ø Note, meiste Bohne, bester Bezug). So entsteht Platz für die neuen Diagramme, ohne dass die Seite länger wird.
+
+## 14 · WDT und Leveler aus dem Formular
+
+Entscheid 2026-12-27: Der Leveler ist jedes Mal dabei, WDT selten, und mit einer neuen Mühle fällt WDT weg. Beide Schalter kommen aus dem Fenster «Getränk und Zubereitung» und aus der Zeile im Bezug. Bei älteren Bezügen bleiben die Angaben gespeichert und erscheinen im Detail und im CSV. Der Hinweis zum Chip «Sauer und bitter zugleich» (Nummer 3) lautet dann: «Puck gleichmässiger vorbereiten», nicht «Mahlgrad ändern».
 
 ## Bewusst nicht vorgeschlagen
 
@@ -162,4 +166,4 @@ Der Dezember steht heute dreimal auf der Seite: im Balken «Tassen pro Monat», 
 
 ## Empfehlung für Teil 2
 
-Zuerst **6 und 7**: Dort denkt die App im Alltag spürbar mit, jeden Morgen. Dann **8 und 9**, weil sie schon mit der ersten Packung etwas zeigen. **10 bis 12** wirken erst nach Wochen und können später kommen. **13** gleich mit 10 bis 12.
+Zuerst **6 und 7**: Dort denkt die App im Alltag spürbar mit, jeden Morgen. Dann **8 und 9**, weil sie schon mit der ersten Packung etwas zeigen. **10 und 11** wirken erst nach Wochen und können später kommen. **13** gleich mit 10 und 11. **14** passt zu Nummer 3.

@@ -61,8 +61,9 @@ Bericht: `docs/audit-2026-12-alltag.md`, Bilder in den Projektdateien unter `ux-
 9. **Wo deine guten Bezüge liegen** (Diagramm Zeit gegen Ertrag, Bohnen-Seite).
 10. **Was hat gewirkt?** (Diagramm, Zahlen).
 11. **Note nach Tagen seit Röstung**, danach persönlicher Sweet Spot.
-12. **Bringt WDT etwas?** (braucht Nr. 3).
+12. ~~Bringt WDT etwas?~~ gestrichen (Leveler immer, WDT selten).
 13. **Zahlen aufräumen:** «Monate» in die Balken.
+14. **WDT und Leveler aus dem Formular** (entschieden 2026-12-27), alte Angaben bleiben.
 
 ## D. Geparkt (kommt später von selbst wieder)
 
