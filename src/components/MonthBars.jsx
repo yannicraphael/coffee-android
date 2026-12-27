@@ -1,4 +1,5 @@
-// Balken pro Monat, bei mehreren Reihen gestapelt. Antippen wählt einen Monat, die Zeile darüber zeigt seine Werte.
+// Werte pro Monat: oben die Zahl des Monats, darunter ein Balken pro Person, darunter die Monate.
+// Die Monatsbalken erscheinen erst ab zwei Monaten. Antippen wählt einen Monat.
 // Jeder Balken ist ein Knopf mit vollständigem Vorlesetext, darum braucht es keine eigene Tabelle.
 import { useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
@@ -15,33 +16,51 @@ export function Legend({ series }) {
   return <ul className="legend">{series.map((s) => <li key={s.id}><span className={`legend-dot ${s.cls}`} aria-hidden="true" />{s.name}</li>)}</ul>;
 }
 
-// months: aus monthlySeries. series: [{ id, name, cls }], value(m, id) = Wert dieser Reihe, line(m) = Text zum Monat.
-export default function MonthBars({ months, series, value, line, axis = (v) => v, label }) {
+// months: aus monthlySeries. series: [{ id, name, cls }], value(m, id) = Wert dieser Reihe, fmt = Wert als Text,
+// total(m) = grosse Zahl zum Monat, extra(m) = kleine Zeile darunter.
+export default function MonthBars({ months, series, value, total, fmt = String, extra = () => '', axis = (v) => v, label }) {
   const { locale } = useI18n();
   const [picked, setPicked] = useState(null);
   const cur = months.find((m) => m.key === picked) || months[months.length - 1];
-  const total = (m) => series.reduce((a, s) => a + value(m, s.id), 0);
-  const top = niceMax(Math.max(...months.map(total)));
+  const sum = (m) => series.reduce((a, s) => a + value(m, s.id), 0);
+  const top = niceMax(Math.max(...months.map(sum)));
   const name = (m, month) => new Date(m.year, m.month, 1).toLocaleDateString(locale, month === 'long' ? { month, year: 'numeric' } : { month });
-  const text = (m) => `${name(m, 'long')}: ${line(m)}`;
+  const split = (m) => (series.length > 1 ? series.map((s) => `${s.name} ${fmt(value(m, s.id))}`) : []);
+  const text = (m) => [`${name(m, 'long')}: ${total(m)}`, ...split(m), extra(m)].filter(Boolean).join(', ');
+  const most = Math.max(...series.map((s) => value(cur, s.id)), 0);
   return (
     <div className="bars-wrap">
-      <p className="bars-line num-line" aria-live="polite"><strong>{name(cur, 'long')}</strong><br />{line(cur)}</p>
-      <div className="bars" role="group" aria-label={label}>
-        <span className="bars-grid" aria-hidden="true"><span className="num">{axis(top)}</span></span>
-        <span className="bars-grid half" aria-hidden="true"><span className="num">{axis(top / 2)}</span></span>
-        {months.map((m) => (
-          <button key={m.key} type="button" className={`bar-col ${m.key === cur.key ? 'on' : ''}`} aria-pressed={m.key === cur.key} aria-label={text(m)} onClick={() => setPicked(m.key)}>
-            <span className="bar-area">
-              {/* Letzte Reihe zuerst im Markup, damit die erste Person unten steht. */}
-              {[...series].reverse().map((s) => (value(m, s.id) > 0
-                ? <span key={s.id} className={`bar-part ${s.cls}`} style={{ height: `${(value(m, s.id) / top) * 100}%` }} /> : null))}
-            </span>
-            <span className="bar-label">{months.length > 6 ? name(m, 'narrow') : name(m, 'short')}</span>
-          </button>
-        ))}
+      <div aria-live="polite">
+        <div className="bars-now"><strong>{total(cur)}</strong><span>{name(cur, 'long')}</span></div>
+        {extra(cur) && <p className="muted small">{extra(cur)}</p>}
       </div>
-      <Legend series={series} />
+      {series.length > 1 && (
+        <ul className="who-bars">
+          {series.map((s) => (
+            <li key={s.id} className={s.cls}>
+              <span className="who-bar-name">{s.name}</span>
+              <span className="who-bar"><span style={{ width: `${most ? (value(cur, s.id) / most) * 100 : 0}%` }} /></span>
+              <span className="num">{fmt(value(cur, s.id))}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {months.length > 1 && (
+        <div className="bars" role="group" aria-label={label}>
+          <span className="bars-grid" aria-hidden="true"><span className="num">{axis(top)}</span></span>
+          <span className="bars-grid half" aria-hidden="true"><span className="num">{axis(top / 2)}</span></span>
+          {months.map((m) => (
+            <button key={m.key} type="button" className={`bar-col ${m.key === cur.key ? 'on' : ''}`} aria-pressed={m.key === cur.key} aria-label={text(m)} onClick={() => setPicked(m.key)}>
+              <span className="bar-area">
+                {/* Letzte Reihe zuerst im Markup, damit die erste Person unten steht. */}
+                {[...series].reverse().map((s) => (value(m, s.id) > 0
+                  ? <span key={s.id} className={`bar-part ${s.cls}`} style={{ height: `${(value(m, s.id) / top) * 100}%` }} /> : null))}
+              </span>
+              <span className="bar-label">{months.length > 6 ? name(m, 'narrow') : name(m, 'short')}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

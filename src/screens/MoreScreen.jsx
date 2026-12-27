@@ -1,9 +1,13 @@
-// Geräte, Standardrezept, Backup (JSON/CSV) und Datenverwaltung.
+// Mehr: Konto, Geräte, Standardrezept, Einstellungen und Daten. Eine Liste mit Gruppen, das Weitere auf Unterseiten.
 import Icon from '../components/Icon.jsx';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { THEMES, cleanTheme } from '../platform/theme.js';
-import Chips from '../components/Chips.jsx';
+import GoRow from '../components/GoRow.jsx';
+import { enterPage } from '../components/motion.js';
+import Segmented from '../components/Segmented.jsx';
 import Sheet from '../components/Sheet.jsx';
+import SubPage from '../components/SubPage.jsx';
+import SwitchRow from '../components/SwitchRow.jsx';
 import Stepper from '../components/Stepper.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n, LANGUAGES, makeT } from '../i18n/i18n.jsx';
@@ -11,8 +15,8 @@ import { CURRENCIES } from '../data/model.js';
 import SyncSection from '../components/SyncSection.jsx';
 import { backupFileName, parseBackupJson, toBackupJson, toShotsCsv } from '../data/exportImport.js';
 import { readFileAsText, saveFile } from '../platform/files.js';
-import TrashIcon from '../components/TrashIcon.jsx';
 import NameMerge from '../components/NameMerge.jsx';
+import { allDuplicateGroups } from '../data/names.js';
 import { missingFrom } from '../data/extras.js';
 
 const KINDS = ['grinder', 'machine']; // Sieb: ihr nutzt immer dasselbe, es bleibt nur in den Daten
@@ -31,6 +35,14 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
   const [importOpen, setImportOpen] = useState(false);
   const [pendingImport, setPendingImport] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [page, setPage] = useState(null); // offene Unterseite
+  // Zurück aus einer Unterseite: Die Liste kommt von links.
+  const mainRef = useRef(null);
+  const wasPage = useRef(null);
+  useLayoutEffect(() => {
+    if (!page && wasPage.current) { window.scrollTo(0, 0); enterPage(mainRef.current, -28); }
+    wasPage.current = page;
+  }, [page]);
   const [snapsOpen, setSnapsOpen] = useState(false);
   const [confirmSnap, setConfirmSnap] = useState(null); // Zeitpunkt der Sicherung, die zurückgeholt werden soll
   // Mit Sync würde «Alles löschen» nur dieses Handy leeren und alles käme zurück: Knopf ausblenden.
@@ -72,122 +84,154 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
     setDevice(null);
   };
 
-  return (
-    <div className="stack">
-      {!persistent && <div className="status warn" role="status">{t('more.persistWarn')}</div>}
+  const person = data.people.find((p) => p.id === (account || me));
+  const active = KINDS.map((k) => data.devices.find((d) => d.id === data.active[k])?.name).filter(Boolean);
+  const doubles = allDuplicateGroups(data.beans).length;
+  const syncText = !syncActive ? t('more.onlyHere') : sync.attention ? t('sync.attention') : t(`sync.status.${sync.status}`);
+  const r = data.recipe;
+  const titles = { account: t('sync.title'), devices: t('more.devices'), recipe: t('more.recipe'), names: t('more.names'), backup: t('more.backup') };
+  // Sind keine doppelten Namen mehr da, schliesst sich deren Seite von selbst.
+  const shown = page === 'names' && !doubles ? null : page;
 
-      <SyncSection sync={sync} prefs={prefs} updatePrefs={updatePrefs} person={account ? data.people.find((p) => p.id === account) : null} />
-
-      {/* Profil nur ohne Konto-Zuordnung: Mit Anmeldung ergibt sich die Person aus dem Konto (Brief Schritt 7). */}
-      {!account && (
-        <section className="card">
-          <h2 className="card-title">{t('more.profile')}</h2>
-          <p className="muted small">{t('more.profileHint')}</p>
-          <Chips label={t('more.profile')} value={me} onChange={(id) => { setMe(id); toast(t('toast.profile', { name: data.people.find((p) => p.id === id)?.name })); }}
-            options={data.people.map((p) => ({ id: p.id, label: `${p.name} (${p.initials})` }))} />
-        </section>
-      )}
-
-      <section className="card">
-        <h2 className="card-title">{t('more.settings')}</h2>
-        <div className="field-label">{t('more.language')}</div>
-        <Chips label={t('more.language')} value={lang} onChange={(l) => { setLang(l); toast(makeT(l)('toast.language')); }}
-          options={LANGUAGES.map((l) => ({ id: l.id, label: l.label }))} />
-        <div className="field-label">{t('more.theme')}</div>
-        <Chips label={t('more.theme')} value={cleanTheme(prefs.theme)} onChange={(v) => updatePrefs({ theme: v })}
-          options={THEMES.map((id) => ({ id, label: t(`more.theme.${id}`) }))} />
-        <div className="field-label">{t('more.haptics')}</div>
-        <Chips label={t('more.haptics')} value={prefs.haptics === false ? 'off' : 'on'} onChange={(v) => updatePrefs({ haptics: v === 'on' })}
-          options={[{ id: 'on', label: t('more.hapticsOn') }, { id: 'off', label: t('more.hapticsOff') }]} />
-        <button type="button" className="btn" onClick={onIntro}>{t('intro.again')}</button>
-      </section>
-
-      <details className="card fold">
-        <summary>{t('more.devices')}</summary>
-        <div className="fold-body">
-        <p className="muted small">{t('more.devicesHint')}</p>
-        {KINDS.map((k) => (
-          <div key={k} className="device-group">
-            <div className="field-label">{kindLabel(k)}</div>
-            <Chips label={kindLabel(k)} value={data.active[k]} onChange={(id) => { actions.setActiveDevice(k, id); toast(t('toast.switched', { kind: kindLabel(k) })); }}
-              options={devicesOf(k).map((d) => ({ id: d.id, label: d.name }))} />
-            {(() => {
-              const cur = data.devices.find((d) => d.id === data.active[k]);
-              return cur ? (
-                <div className="device-meta">
-                  {cur.grind && <span>{t('more.grindRange', { type: t(cur.grind.type === 'stepped' ? 'more.stepped' : 'more.stepless'), min: cur.grind.min, max: cur.grind.max, step: cur.grind.step })}</span>}
-                  {cur.params?.temperature && <span>{t('more.tempRange', { min: cur.params.temperature.min, max: cur.params.temperature.max })}</span>}
-                  {cur.note && <span>{cur.note}</span>}
-                  <button type="button" className="link-btn" onClick={() => setDevice(structuredClone(cur))}>{t('common.edit')}</button>
-                </div>
-              ) : null;
-            })()}
+  const pages = {
+    account: () => (
+      <>
+        <SyncSection sync={sync} prefs={prefs} updatePrefs={updatePrefs} person={account ? person : null} />
+        {/* Profil nur ohne Konto-Zuordnung: Mit Anmeldung ergibt sich die Person aus dem Konto (Brief Schritt 7). */}
+        {!account && (
+          <section className="card">
+            <h2 className="card-title">{t('who.title')}</h2>
+            <Segmented label={t('more.profile')} value={me} onChange={(id) => { setMe(id); toast(t('toast.profile', { name: data.people.find((p) => p.id === id)?.name })); }}
+              options={data.people.map((p) => ({ id: p.id, label: p.name }))} />
+          </section>
+        )}
+      </>
+    ),
+    devices: () => KINDS.map((k) => {
+      const list = devicesOf(k);
+      const cur = data.devices.find((d) => d.id === data.active[k]);
+      const range = (d) => (d.grind ? t('more.grindRange', { type: t(d.grind.type === 'stepped' ? 'more.stepped' : 'more.stepless'), min: d.grind.min, max: d.grind.max, step: d.grind.step })
+        : d.params?.temperature ? t('more.tempRange', { min: d.params.temperature.min, max: d.params.temperature.max }) : null);
+      return (
+        <section key={k} className="day-group">
+          <h2 className="day-title">{kindLabel(k)}</h2>
+          <div className="card line-card">
+            <div role="radiogroup" aria-label={kindLabel(k)}>
+              {list.map((d) => (
+                <button key={d.id} type="button" role="radio" aria-checked={d.id === data.active[k]} className={`line-row ${list.length > 1 && d.id === data.active[k] ? 'on' : ''}`}
+                  onClick={() => { if (d.id !== data.active[k]) { actions.setActiveDevice(k, d.id); toast(t('toast.switched', { kind: kindLabel(k) })); } }}>
+                  <span className="line-main"><span className="line-title">{d.name}</span>{range(d) && <span className="line-sub">{range(d)}</span>}</span>
+                  {d.id === data.active[k] && <Icon name="check" className="pick-check" />}
+                </button>
+              ))}
+            </div>
+            {cur && <GoRow icon="pen" title={t('common.edit')} onClick={() => setDevice(structuredClone(cur))} />}
+            <GoRow icon="plus" title={t('more.addDevice')} onClick={() => setDevice(newDevice(k))} />
           </div>
-        ))}
-        <div className="row-actions wrap">
-          {KINDS.map((k) => (
-            <button key={k} type="button" className="btn" onClick={() => setDevice(newDevice(k))}><Icon name="plus" size={18} />{t('more.addKind', { kind: kindLabel(k) })}</button>
-          ))}
-        </div>
-        </div>
-      </details>
-
-      <details className="card fold">
-        <summary>{t('more.recipe')}</summary>
-        <div className="fold-body">
-        <p className="muted small">{t('more.recipeHint')}</p>
-        <div className="pair">
-          <Stepper id="r-dose" label={t('shot.dose')} value={data.recipe.dose} onChange={(v) => actions.setRecipe({ dose: v })} step={0.5} min={5} max={30} unit="g" />
-          <Stepper id="r-time" label={t('more.targetTime')} value={data.recipe.time} onChange={(v) => actions.setRecipe({ time: v })} step={1} min={10} max={60} unit="s" />
-          <Stepper id="r-ymin" label={t('more.yieldFrom')} value={data.recipe.yieldMin} onChange={(v) => actions.setRecipe({ yieldMin: Math.min(v, data.recipe.yieldMax) })} step={1} min={10} max={100} unit="g" />
-          <Stepper id="r-ymax" label={t('more.yieldTo')} value={data.recipe.yieldMax} onChange={(v) => actions.setRecipe({ yieldMax: Math.max(v, data.recipe.yieldMin) })} step={1} min={10} max={120} unit="g" />
-        </div>
-        <div className="field-label">{t('more.currency')}</div>
-        <Chips label={t('more.currency')} value={data.currency || 'CHF'} onChange={actions.setCurrency} options={CURRENCIES.map((c) => ({ id: c, label: c }))} />
-        </div>
-      </details>
-
-
-      <details className="card fold">
-        <summary>{t('more.backup')}</summary>
-        <div className="fold-body">
-        <p className="muted small">{t('more.backupHint')}</p>
-        <p className="muted small">{prefs.lastBackupAt ? t('backup.last', { date: new Date(prefs.lastBackupAt).toLocaleDateString(locale) }) : t('backup.neverShort')}</p>
-        <div className="row-actions wrap">
-          <button type="button" className="btn primary" onClick={() => exportFile('json')}>{t('more.makeBackup')}</button>
-          <button type="button" className="btn" onClick={() => exportFile('csv')}>{t('more.csv')}</button>
-          <button type="button" className="btn" onClick={() => setImportOpen(true)}>{t('more.import')}</button>
-        </div>
+        </section>
+      );
+    }),
+    recipe: () => (
+      <>
+        <section className="card set-card">
+          <div className="set-pair">
+            <Stepper id="r-dose" label={t('shot.dose')} value={r.dose} onChange={(v) => actions.setRecipe({ dose: v })} step={0.5} min={5} max={30} unit="g" />
+            <Stepper id="r-time" label={t('more.targetTime')} value={r.time} onChange={(v) => actions.setRecipe({ time: v })} step={1} min={10} max={60} unit="s" />
+          </div>
+          <div className="set-pair">
+            <Stepper id="r-ymin" label={t('more.yieldFrom')} value={r.yieldMin} onChange={(v) => actions.setRecipe({ yieldMin: Math.min(v, r.yieldMax) })} step={1} min={10} max={100} unit="g" />
+            <Stepper id="r-ymax" label={t('more.yieldTo')} value={r.yieldMax} onChange={(v) => actions.setRecipe({ yieldMax: Math.max(v, r.yieldMin) })} step={1} min={10} max={120} unit="g" />
+          </div>
+        </section>
+        <section className="card">
+          <h2 className="card-title">{t('more.currency')}</h2>
+          <Segmented label={t('more.currency')} value={data.currency || 'CHF'} onChange={actions.setCurrency} options={CURRENCIES.map((c) => ({ id: c, label: c }))} />
+        </section>
+      </>
+    ),
+    names: () => <NameMerge beans={data.beans} actions={actions} />,
+    backup: () => (
+      <>
+        <button type="button" className="btn primary big" onClick={() => exportFile('json')}><Icon name="upload" size={20} />{t('more.makeBackup')}</button>
+        <p className="muted small center-note">{prefs.lastBackupAt ? t('backup.last', { date: new Date(prefs.lastBackupAt).toLocaleDateString(locale) }) : t('backup.neverShort')}</p>
+        <section className="card line-card">
+          <GoRow icon="download" title={t('more.import')} onClick={() => setImportOpen(true)} />
+          <GoRow icon="clock" title={t('snap.open')} sub={snapshots.length ? t('snap.status', { n: snapshots.length, date: new Date(snapshots[0].at).toLocaleDateString(locale) }) : t('snap.none')}
+            go={snapshots.length ? 'right' : null} onClick={() => snapshots.length && setSnapsOpen(true)} />
+          <GoRow icon="list" title={t('more.csv')} sub={t('more.csvSub')} onClick={() => exportFile('csv')} />
+        </section>
         {prefs.fileBackup?.at && <p className="muted small">{t('file.status', { date: new Date(prefs.fileBackup.at).toLocaleDateString(locale) })}</p>}
         {prefs.fileBackup?.failed && <p className="small">{t('file.failed')}</p>}
-        <p className="muted small">{snapshots.length ? t('snap.status', { n: snapshots.length, date: new Date(snapshots[0].at).toLocaleDateString(locale) }) : t('snap.none')}</p>
-        {snapshots.length > 0 && <button type="button" className="btn" onClick={() => setSnapsOpen(true)}>{t('snap.open')}</button>}
-        </div>
-      </details>
+      </>
+    ),
+  };
 
-      <NameMerge beans={data.beans} actions={actions} />
+  const main = (
+    <div className="stack" ref={mainRef}>
+      {!persistent && <div className="status warn" role="status">{t('more.persistWarn')}</div>}
 
-      <details className="card fold">
-        <summary>{t('more.data')}</summary>
-        <div className="fold-body">
-        <div className="row-actions wrap">
-          {hasDemo
-            ? <button type="button" className="btn" onClick={() => { actions.removeDemo(); toast(t('toast.demoRemoved')); }}>{t('more.removeDemo')}</button>
-            : <button type="button" className="btn" onClick={() => { actions.loadDemo(t); toast(t('toast.demoLoaded')); }}>{t('more.loadDemo')}</button>}
-          {syncActive ? null : confirmReset ? (
-            <>
-              <button type="button" className="btn" onClick={() => setConfirmReset(false)}>{t('common.cancel')}</button>
-              <button type="button" className="btn danger" onClick={() => { actions.resetAll(t); setConfirmReset(false); toast(t('toast.allDeleted')); }}><TrashIcon />{t('more.reallyDelete')}</button>
-            </>
-          ) : (
-            <button type="button" className="btn ghost danger-text" onClick={() => setConfirmReset(true)}><TrashIcon />{t('more.deleteAll')}</button>
-          )}
+      <section className="card line-card">
+        <button type="button" className="line-row go-row" onClick={() => setPage('account')}>
+          <span className="line-pic"><span className="who-initials small">{person?.initials}</span></span>
+          <span className="line-main">
+            <span className="line-title">{person?.name}</span>
+            <span className={`line-sub ${syncActive && (sync.attention || sync.status === 'error') ? 'warn-text' : ''}`}>{syncText}</span>
+          </span>
+          <Icon name="right" size={20} className="line-go" />
+        </button>
+      </section>
+
+      <section className="day-group">
+        <h2 className="day-title">{t('more.group.coffee')}</h2>
+        <div className="card line-card">
+          <GoRow icon="grinder" title={t('more.devices')} sub={active.join(', ')} onClick={() => setPage('devices')} />
+          <GoRow icon="cup" title={t('more.recipe')} sub={`${r.dose} g → ${r.yieldMin}–${r.yieldMax} g · ${r.time} s`} onClick={() => setPage('recipe')} />
+          {doubles > 0 && <GoRow icon="tag" title={t('more.names')} value={doubles} onClick={() => setPage('names')} />}
         </div>
-        {syncActive && <p className="muted small">{t('more.deleteAllSync')}</p>}
+      </section>
+
+      <section className="day-group">
+        <h2 className="day-title">{t('more.group.app')}</h2>
+        <div className="card line-card">
+          <div className="line-field">
+            <div className="line-title">{t('more.theme')}</div>
+            <Segmented label={t('more.theme')} value={cleanTheme(prefs.theme)} onChange={(v) => updatePrefs({ theme: v })}
+              options={THEMES.map((id) => ({ id, label: t(`more.theme.${id}`) }))} />
+          </div>
+          <div className="line-field">
+            <div className="line-title">{t('more.language')}</div>
+            <Segmented label={t('more.language')} value={lang} onChange={(l) => { setLang(l); toast(makeT(l)('toast.language')); }}
+              options={LANGUAGES.map((l) => ({ id: l.id, label: l.label }))} />
+          </div>
+          <SwitchRow checked={prefs.haptics !== false} onChange={(on) => updatePrefs({ haptics: on })} label={t('more.haptics')} />
+          <GoRow title={t('intro.again')} onClick={onIntro} />
         </div>
-      </details>
+      </section>
+
+      <section className="day-group">
+        <h2 className="day-title">{t('more.group.data')}</h2>
+        <div className="card line-card">
+          <GoRow icon="upload" title={t('more.backup')} onClick={() => setPage('backup')}
+            sub={prefs.lastBackupAt ? t('backup.last', { date: new Date(prefs.lastBackupAt).toLocaleDateString(locale) }) : t('backup.neverShort')} />
+          <GoRow icon="cup" go={null} title={t(hasDemo ? 'more.removeDemo' : 'more.loadDemo')}
+            onClick={() => { if (hasDemo) actions.removeDemo(); else actions.loadDemo(t); toast(t(hasDemo ? 'toast.demoRemoved' : 'toast.demoLoaded')); }} />
+          {/* Mit Sync gibt es «Alle Daten löschen» nicht: Es würde nur dieses Handy leeren, und alles käme aus der Cloud zurück. */}
+          {!syncActive && <GoRow danger icon="trash" title={t('more.deleteAll')} onClick={() => setConfirmReset(true)} />}
+        </div>
+      </section>
 
       <p className="muted small center">{t('more.version')} · {__APP_VERSION__} · Build {__BUILD__}</p>
+    </div>
+  );
+
+  return (
+    <>
+      {shown ? <SubPage key={shown} title={titles[shown]} backLabel={t('common.back')} onBack={() => setPage(null)}>{pages[shown]()}</SubPage> : main}
+
+      <Sheet open={confirmReset} title={t('more.deleteAll')} onClose={() => setConfirmReset(false)}
+        footer={<button type="button" className="btn danger big" onClick={() => { actions.resetAll(t); setConfirmReset(false); toast(t('toast.allDeleted')); }}><Icon name="trash" size={20} />{t('more.reallyDelete')}</button>}>
+        <p>{t('more.deleteAllText', { beans: data.beans.length, shots: data.shots.length })}</p>
+      </Sheet>
 
       {/* Gerät anlegen/bearbeiten */}
       <Sheet open={Boolean(device)} title={device?.id ? t('more.editDevice') : t('more.newDevice', { kind: device ? kindLabel(device.kind) : '' })} onClose={() => setDevice(null)}
@@ -197,16 +241,16 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
           </button>
         )}>
         {device && (
-          <form className="form" onSubmit={(e) => { e.preventDefault(); saveDevice(); }}>
+          <form className="form card form-card" onSubmit={(e) => { e.preventDefault(); saveDevice(); }}>
             <label htmlFor="dev-name">{t('beans.name')}</label>
             <input id="dev-name" value={device.name} autoComplete="off" onChange={(e) => setDevice({ ...device, name: e.target.value })} />
             {device.kind === 'grinder' && (
               <>
                 <div className="field-label">{t('more.scale')}</div>
-                <Chips label={t('more.scale')} value={device.grind.type}
+                <Segmented label={t('more.scale')} value={device.grind.type}
                   onChange={(type) => setDevice({ ...device, grind: { ...device.grind, type, step: type === 'stepped' ? 1 : 0.1 } })}
                   options={[{ id: 'stepped', label: t('more.stepped') }, { id: 'stepless', label: t('more.stepless') }]} />
-                <div className="pair">
+                <div className="card set-card set-pair">
                   <Stepper id="g-min" label={t('more.from')} value={device.grind.min} onChange={(v) => setDevice({ ...device, grind: { ...device.grind, min: v } })} step={1} min={0} max={device.grind.max - 1} />
                   <Stepper id="g-max" label={t('more.to')} value={device.grind.max} onChange={(v) => setDevice({ ...device, grind: { ...device.grind, max: v } })} step={1} min={device.grind.min + 1} max={500} />
                 </div>
@@ -217,8 +261,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
             )}
             {device.kind === 'machine' && (
               <>
-                <p className="muted small">{t('more.machineHint')}</p>
-                <div className="pair">
+                <div className="card set-card set-pair">
                   <Stepper id="t-min" label={t('more.tempMin')} value={device.params.temperature.min} onChange={(v) => setDevice({ ...device, params: { ...device.params, temperature: { ...device.params.temperature, min: v } } })} step={1} min={-10} max={0} />
                   <Stepper id="t-max" label={t('more.tempMax')} value={device.params.temperature.max} onChange={(v) => setDevice({ ...device, params: { ...device.params, temperature: { ...device.params.temperature, max: v } } })} step={1} min={0} max={10} />
                 </div>
@@ -239,7 +282,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
       {/* Automatische Sicherungen: Gelöschtes zurückholen (nur Fehlendes, nichts wird überschrieben) */}
       <Sheet open={snapsOpen} title={t('snap.title')} onClose={() => { setSnapsOpen(false); setConfirmSnap(null); }}>
         <p className="muted small">{t('snap.hint')}</p>
-        <ul className="snap-list">
+        <ul className="card snap-list">
           {snapshots.map((snap) => {
             const miss = missingFrom(data, snap);
             const n = miss.beans.length + miss.shots.length;
@@ -288,6 +331,6 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
           </div>
         )}
       </Sheet>
-    </div>
+    </>
   );
 }

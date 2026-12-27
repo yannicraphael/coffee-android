@@ -1,17 +1,20 @@
 // Wissen: Kapitelliste mit Suche, Artikelansicht und Glossar. Inhalte stehen in src/knowledge/.
 import { enterPage } from '../components/motion.js';
+import { Cup } from '../components/Drawings.jsx';
+import GoRow from '../components/GoRow.jsx';
 import Icon from '../components/Icon.jsx';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import SubPage from '../components/SubPage.jsx';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 import { knowledgeDe } from '../knowledge/de.js';
 import { knowledgeEn } from '../knowledge/en.js';
-import { pushLayer } from '../platform/backStack.js';
 
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 function blockText(b) {
   const [type, body] = b;
   if (type === 'ul') return body.join(' ');
+  if (type === 'drinks') return body.map(([, name, text]) => `${name} ${text}`).join(' ');
   if (type === 'table') return [...body.head, ...body.rows.flat()].join(' ');
   return body;
 }
@@ -22,6 +25,18 @@ function Block({ block, labels }) {
   if (type === 'h') return <h3 className="k-h">{body}</h3>;
   if (type === 'p') return <p className="k-p">{body}</p>;
   if (type === 'ul') return <ul className="k-ul">{body.map((li) => <li key={li}>{li}</li>)}</ul>;
+  if (type === 'drinks') {
+    return (
+      <ul className="line-list k-drinks">
+        {body.map(([id, name, text]) => (
+          <li key={id} className="line-row flat">
+            <span className="line-pic"><Cup drink={id} size={40} /></span>
+            <span className="line-main"><span className="line-title">{name}</span><span className="k-drink-text">{text}</span></span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   if (type === 'table') {
     // Auf dem Handy als Karten: erste Spalte als Titel, der Rest mit Spaltenname.
     return (
@@ -47,103 +62,96 @@ function Block({ block, labels }) {
   );
 }
 
+// Reihenfolge und Symbole der Übersicht. «Weiter mit» folgt derselben Reihenfolge.
+const GROUPS = [
+  ['bean', [['overview', 'route'], ['beans', 'bean'], ['roast', 'flame']]],
+  ['make', [['grinding', 'grinder'], ['extraction', 'clock'], ['espresso', 'cup'], ['pressure', 'gauge'], ['temperature', 'thermo'], ['water', 'drop'], ['methods', 'scale']]],
+  ['drink', [['drinks', 'cup'], ['milk', 'drop'], ['taste', 'smile'], ['troubleshooting', 'search']]],
+  ['care', [['care', 'spark'], ['app', 'phone'], ['glossary', 'book']]],
+];
+const ORDER = GROUPS.flatMap(([, rows]) => rows.map(([id]) => id)).filter((id) => id !== 'glossary');
+
 export default function KnowledgeScreen({ initialId = null, fromLink = false, onBack }) {
   const { t, lang } = useI18n();
   const K = lang === 'en' ? knowledgeEn : knowledgeDe;
   const [openId, setOpenId] = useState(initialId);
   const [query, setQuery] = useState('');
 
-  // Android-Zurücktaste: aus dem Artikel zurück zur Liste.
-  useEffect(() => {
-    if (!openId) return undefined;
-    window.scrollTo(0, 0);
-    return pushLayer(() => (fromLink && openId === initialId ? onBack() : setOpenId(null)));
-  }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
-
   // Kam man über einen Verweis aus der App, führt "Zurück" dorthin. Sonst zur Kapitelliste.
   const back = () => (fromLink && openId === initialId ? onBack() : setOpenId(null));
   const backLabel = fromLink && openId === initialId ? t('common.back') : t('knowledge.title');
 
   const q = norm(query.trim());
-  // Kapitel kommt von rechts, die Liste beim Zurückgehen von links.
-  const rootRef = useRef(null);
-  const lastOpen = useRef(openId);
+  // Beim Zurückgehen kommt die Liste von links (Kapitel: siehe SubPage).
+  const listRef = useRef(null);
+  const wasOpen = useRef(false);
   useLayoutEffect(() => {
-    if (lastOpen.current === openId) return;
-    lastOpen.current = openId;
-    enterPage(rootRef.current, openId ? 40 : -28);
+    if (!openId && wasOpen.current) { window.scrollTo(0, 0); enterPage(listRef.current, -28); }
+    wasOpen.current = Boolean(openId);
   }, [openId]);
 
   const texts = useMemo(() => K.chapters.map((c) => [c, chapterText(c)]), [K]);
-  const chapters = q ? texts.filter(([, txt]) => txt.includes(q)).map(([c]) => c) : K.chapters;
+  const found = new Set(texts.filter(([, txt]) => !q || txt.includes(q)).map(([c]) => c.id));
   const glossary = q ? K.glossary.filter(([term, text]) => norm(`${term} ${text}`).includes(q)) : K.glossary;
-  const chapter = K.chapters.find((c) => c.id === openId);
+  if (glossary.length) found.add('glossary');
+  const byId = new Map(K.chapters.map((c) => [c.id, c]));
+  const chapter = byId.get(openId);
 
   if (openId === 'glossary') {
     return (
-      <div className="stack knowledge" ref={rootRef}>
-        <button type="button" className="btn ghost k-back" onClick={back}><Icon name="left" size={20} />{backLabel}</button>
-        <h2 className="k-title">{t('knowledge.glossary')}</h2>
-        <p className="muted">{t('knowledge.glossaryLead')}</p>
-        <dl className="k-glossary">
+      <SubPage key="glossary" className="knowledge" title={t('knowledge.glossary')} backLabel={backLabel} onBack={back}>
+        <dl className="card k-glossary">
           {K.glossary.map(([term, text]) => (
             <div key={term}><dt>{term}</dt><dd>{text}</dd></div>
           ))}
         </dl>
-      </div>
+      </SubPage>
     );
   }
 
   if (chapter) {
-    const index = K.chapters.indexOf(chapter);
-    const next = K.chapters[index + 1];
+    const index = ORDER.indexOf(chapter.id);
+    const next = byId.get(ORDER[index + 1]);
     return (
-      <article className="stack knowledge" ref={rootRef}>
-        <button type="button" className="btn ghost k-back" onClick={back}><Icon name="left" size={20} />{backLabel}</button>
-        <p className="k-kicker">{t('knowledge.chapter', { n: index + 1, total: K.chapters.length })} · {t('knowledge.minutes', { n: chapter.minutes })}</p>
+      <SubPage key={chapter.id} className="knowledge" title={t('knowledge.title')} backLabel={backLabel} onBack={back}>
+        <p className="k-kicker">{t('knowledge.chapter', { n: index + 1, total: ORDER.length })} · {t('knowledge.minutes', { n: chapter.minutes })}</p>
         <h2 className="k-title">{chapter.title}</h2>
         <p className="k-lead">{chapter.lead}</p>
         {chapter.blocks.map((b, i) => <Block key={i} block={b} labels={K.labels} />)}
         <p className="muted small k-source">{t('knowledge.source')}</p>
         {next && (
-          <button type="button" className="k-next" onClick={() => setOpenId(next.id)}>
-            <span className="k-next-label">{t('knowledge.next')}</span>
-            <span className="k-next-title">{next.title}</span>
-          </button>
+          <div className="card line-card"><button type="button" className="line-row" onClick={() => setOpenId(next.id)}>
+            <span className="line-main"><span className="line-sub">{t('knowledge.next')}</span><span className="line-title">{next.title}</span></span>
+            <Icon name="right" size={20} className="line-go" />
+          </button></div>
         )}
-      </article>
+      </SubPage>
     );
   }
 
   return (
-    <div className="stack knowledge" ref={rootRef}>
-      <p className="muted">{t('knowledge.intro')}</p>
-      <div className="k-legend" aria-label={t('knowledge.legend')}>
-        {['fact', 'rule', 'tip', 'device'].map((k) => <span key={k} className={`k-chip k-${k}`}>{K.labels[k]}</span>)}
-      </div>
-      <input type="search" className="k-search" value={query} onChange={(e) => setQuery(e.target.value)}
-        placeholder={t('knowledge.search')} aria-label={t('knowledge.search')} enterKeyHint="search" />
-      {chapters.length === 0 && glossary.length === 0 && <p className="muted">{t('knowledge.none')}</p>}
-      <ul className="k-list">
-        {chapters.map((c) => (
-          <li key={c.id}>
-            <button type="button" className="k-card" onClick={() => setOpenId(c.id)}>
-              <span className="k-card-title">{c.title}</span>
-              <span className="k-card-lead">{c.lead}</span>
-              <span className="k-card-meta">{t('knowledge.minutes', { n: c.minutes })}</span>
-            </button>
-          </li>
-        ))}
-        {glossary.length > 0 && (
-          <li>
-            <button type="button" className="k-card" onClick={() => setOpenId('glossary')}>
-              <span className="k-card-title">{t('knowledge.glossary')}</span>
-              <span className="k-card-lead">{q ? t('knowledge.glossaryHits', { n: glossary.length }) : t('knowledge.glossaryLead')}</span>
-              <span className="k-card-meta">{t('knowledge.terms', { n: K.glossary.length })}</span>
-            </button>
-          </li>
-        )}
-      </ul>
+    <div className="stack knowledge" ref={listRef}>
+      <label className="k-search">
+        <Icon name="search" size={20} />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('knowledge.search')} aria-label={t('knowledge.search')} enterKeyHint="search" />
+      </label>
+      {found.size === 0 && <p className="muted">{t('knowledge.none')}</p>}
+      {GROUPS.map(([group, rows]) => {
+        const shown = rows.filter(([id]) => found.has(id));
+        return shown.length > 0 && (
+          <section key={group} className="day-group">
+            <h2 className="day-title">{t(`knowledge.group.${group}`)}</h2>
+            <div className="card line-card">
+              {shown.map(([id, icon]) => (
+                <GoRow key={id} icon={icon} onClick={() => setOpenId(id)}
+                  title={id === 'glossary' ? t('knowledge.glossary') : byId.get(id).title}
+                  sub={id === 'glossary' ? (q ? t('knowledge.glossaryHits', { n: glossary.length }) : null) : byId.get(id).lead} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

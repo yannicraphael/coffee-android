@@ -11,7 +11,7 @@ import { createSheetDrag } from './sheetDrag.js';
 const CLOSE_MS = 200;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function Sheet({ open, title, onClose, children, footer, closeLabel }) {
+export default function Sheet({ open, title, onClose, children, footer, closeLabel, hideX = false }) {
   const { t } = useI18n();
   const ref = useRef(null);
   // onClose ist bei jedem Rendern eine neue Funktion. Über eine Ref gelesen, damit der Effekt
@@ -108,7 +108,7 @@ export default function Sheet({ open, title, onClose, children, footer, closeLab
           <div className="sheet-grip" aria-hidden="true" />
           <div className="sheet-head">
             <h2>{title}</h2>
-            <button type="button" className="icon-btn" aria-label={t('common.close')} onClick={dismiss}><Icon name="close" /></button>
+            {!hideX && <button type="button" className="icon-btn" aria-label={t('common.close')} onClick={dismiss}><Icon name="close" /></button>}
           </div>
         </div>
         <div className="sheet-body">{children}</div>
