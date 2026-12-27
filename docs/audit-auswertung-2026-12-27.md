@@ -25,7 +25,7 @@ Kurz: Die Auswertung hat ein Grundproblem. Die App kennt pro Bezug nur **eine** 
 | Tassen, Ausgaben, pro Tag | wer **getrunken** hat |
 | Einstellweg, gute Bezüge, Was hat gewirkt, Startvorschlag, Hinweis nach dem Bewerten | wer **gemacht** hat (seine Hand, seine Einstellung), mit der Note des Trinkers |
 
-Der Filter «Ich» heisst dann im Bereich Geschmack und Verbrauch «Ich getrunken», im Bereich Einstellen «Ich gemacht».
+Der Filter heisst überall weiter «Ich · Beide». Die App wählt die passende Person still nach der Tabelle, ohne eigene Wörter dafür (Rückmeldung Yannic).
 
 **P4 · Verlauf und Detail.** Im Verlauf steht beim Bezug klein «YZ → PG», im Detail «Gemacht von Yannic, für Paloma». Vergleichen zeigt beide Zeilen.
 
@@ -47,7 +47,7 @@ Nicht vorgeschlagen: «Für uns beide» mit einem Bezug. Ein Bezug ist bei euch 
 
 **A2 · «Note nach Tagen seit Röstung» misst vor allem das Einstellen.** Die ersten Bezüge jeder Packung sind schlechter, weil ihr noch einstellt, und jede Bohne liegt in einem anderen Altersbereich. Die Kurve sagt dann «älter ist besser», obwohl es «eingestellt ist besser» heisst. Vorschlag: erst ab dem ersten «Gut» einer Packung zählen und jede Note mit dem Schnitt **ihrer** Packung vergleichen. Titel «Wann eine Packung am besten ist». Erst ab 4 Packungen zeigen (heute 2).
 
-**A3 · «Werden wir besser?» kommt spät und sagt wenig.** Braucht 5 Noten pro Monat und 2 Monate. Danach steht fast immer «97 % Gut oder besser», weil «Gut» die Mitte ist. Vorschlag ersetzen durch **«Bis es passt»**: pro Packung, wie viele Bezüge es bis zum ersten «Sehr gut» gebraucht hat (Kenia 3, Brasil 5, Guji 4). Das ist «besser werden» in echt: weniger Fehlbezüge pro Packung. Zeigt sich ab 2 Packungen.
+**A3 · «Werden wir besser?» kommt spät und sagt wenig.** Braucht 5 Noten pro Monat und 2 Monate. Danach steht fast immer «97 % Gut oder besser», weil «Gut» die Mitte ist. Vorschlag: **streichen**, ohne Ersatz. («Bis es passt» ist von Yannic abgelehnt: kann auch Glück beim ersten Versuch sein.)
 
 **A4 · «Was am besten schmeckt» (Röstgrad, Aufbereitung) ist ein Bohnenvergleich.** Mit 3 Bohnen steht «Hell» für eine oder zwei Bohnen, der Satz «Kann auch an der Bohne liegen» gibt das zu. Vorschlag: eine Gruppe erst zeigen, wenn mindestens **3 verschiedene Bohnen** drin sind (heute zählt nur die Zahl der Bezüge). Satz weg. Bis dahin ist die Karte einfach nicht da.
 
@@ -57,24 +57,30 @@ Nicht vorgeschlagen: «Für uns beide» mit einem Bezug. Ein Bezug ist bei euch 
 
 **A7 · «im Schnitt Sehr gut» in den Verbrauch-Kacheln.** Gehört zu Geschmack und zeigt wegen A1 immer dasselbe. Vorschlag: Kachel ersetzen durch «pro Tag 2.5» (und in der Monatszeile «im Schnitt …» weglassen).
 
-## Teil N · Was fehlt
+**A8 · «Was hat gewirkt?» wirft zwei Fälle zusammen.** «Feiner» hilft, wenn der Kaffee sauer war, und schadet, wenn er bitter war. Die Karte zählt beides zusammen, darum steht am Ende oft «unklar» oder ein falscher Rat. Vorschlag: **ersetzen durch W2**. (Korrigiert: In der ersten Fassung stand «bleibt».)
 
-**N1 · «Bis es passt»** (siehe A3), die eine Auswertung, die euch beim Einstellen wirklich zeigt, ob ihr besser werdet.
-**N2 · Paloma allein ansehen.** Heute gibt es nur «Ich · Beide». Nach P3 braucht es das kaum: «Beide» zeigt pro Person getrennte Farben. Kein eigener Knopf vorgeschlagen.
-**N3 · Was mag wer.** Mit P1 kann «Ihr zwei» später auch zeigen, welches Getränk wer trinkt (Paloma meist Flat White mit Hafer). Erst nach 2–3 Wochen mit P1 sinnvoll, darum nur notiert.
+## Teil W · Was wirklich hilft
+
+Frage von Yannic: Was würde einem Barista-Weltmeister am meisten helfen? Er will das Rezept der Bohne kennen, wissen, was ein Dreh an der Mühle bewirkt, und sicher sein, dass er zweimal dasselbe macht. In dieser Reihenfolge. Bild: `w1-einstellen-heute-neu.png` (Beispielzahlen).
+
+**W1 · Dein Rezept.** Zuoberst pro Bohne: Stufe, Zeit, Temperatur und Ertrag als Mitte (Median) deiner Bezüge «Sehr gut» oder «Top». Ab 3 solchen Bezügen. Ein einzelner Glückstreffer zählt so kaum. Der Startvorschlag nimmt heute nur den einen besten Bezug.
+**W2 · So reagiert dein Ertrag.** «1 Stufe feiner = − 3 g, 1 s länger = + 1.5 g», gemessen an deiner Mühle und Maschine. Aus zwei Bezügen derselben Packung, bei denen nur ein Wert anders war, höchstens 3 Tage auseinander, ab 3 solchen Paaren. Braucht keine Noten. Damit triffst du das Ziel mit einer Änderung statt mit Probieren.
+**W3 · Wann kippt der Geschmack?** Pro Bohne: bei welchem Verhältnis (Dosis zu Ertrag) sie sauer, ausgewogen oder bitter war. Ersetzt «Wo deine guten Bezüge liegen», weil es dieselben Bezüge einfacher zeigt. Nur Bezüge ohne Milch oder mit «Espresso pur probiert», ab 5.
+**W4 · Wie konstant bist du?** Wie stark der Ertrag bei gleicher Einstellung schwankt («± 1.1 g»). Rechnet die App schon, steht aber zugeklappt auf der Bohnen-Seite; zieht hierher um. Ist die Schwankung grösser als die Wirkung einer Stufe (W2), liegt es an der Zubereitung und nicht an der Mühle.
+
+Grenze: W2 und W4 stimmen nur, wenn der Ertrag gewogen ist. Später, mit mehr Bohnen: welche Temperatur zu welchem Röstgrad passt, und welches Getränk wer mag (mit P1).
 
 Bewusst nicht vorgeschlagen (früher abgelehnt oder geparkt): Koffein, «Wann gibt es Kaffee?», Packung nachwiegen, Preis gegen Note, Röstereien.
 
 ## Gut so, bleibt
 
-Einstellweg (So hast du die Packung eingestellt), Wo deine guten Bezüge liegen, Was hat gewirkt, Ihr zwei im Vergleich, Packungen und Frische. Sie haben klare Mindestmengen und zeigen etwas, das man nicht im Kopf hat.
+Einstellweg (So hast du die Packung eingestellt), Ihr zwei im Vergleich, Packungen und Frische.
 
 ---
 
 ## Empfehlung
 
-Ein Paket, zwei PRs:
+Drei PRs, nacheinander:
 1. **P1–P4** (Für wen?) zuerst, weil es die Zahlen richtig macht. Datenänderung, beide Handys gleichzeitig aktualisieren.
-2. **F1–F3, A1–A7** danach (nur Anzeige, keine neuen Daten).
-
-N3 nach 2–3 Wochen beim Daten-Audit.
+2. **W1–W4 und A8** (Bereich Einstellen neu).
+3. **F1–F3, A1–A7** (aufräumen, nur Anzeige).
