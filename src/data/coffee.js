@@ -254,6 +254,13 @@ export function sweetSpotFrom(roastDate, group = 'medium') {
   return d;
 }
 
+// Umgekehrt: Welches Röstdatum muss eine Packung spätestens haben, damit sie an diesem Tag im Sweet Spot ist?
+export function sweetSpotRoast(day, group = 'medium') {
+  const d = new Date(day);
+  d.setDate(d.getDate() - (FRESH_LIMITS[group] || FRESH_LIMITS.medium)[1] - 1);
+  return d;
+}
+
 // Sweet Spot bis: letzter Tag des Fensters «sweet» (Faustregel, siehe freshness).
 export function sweetSpotUntil(roastDate, group = 'medium') {
   const limit = (FRESH_LIMITS[group] || FRESH_LIMITS.medium)[2];

@@ -18,6 +18,7 @@ import { isRated } from '../data/coffee.js';
 import { planAfterRating } from '../data/plan.js';
 import { joinParts } from '../data/format.js';
 import { shotsUpToStage } from '../data/historyPages.js';
+import { whoTag } from '../data/who.js';
 import { filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
 
 // Mehrere «Nur Verbrauch» am selben Tag: eine Zeile, die sich aufklappen lässt.
@@ -35,7 +36,7 @@ function QuickGroup({ label, children }) {
   );
 }
 
-export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, updatePrefs, intent, clearIntent }) {
+export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, updatePrefs, sync, intent, clearIntent }) {
   const toast = useToast();
   const { t, locale } = useI18n();
   // Auftrag beim Öffnen (App.jsx, goTo/goBack): Filter von der Bohnen-Seite oder der gemerkte Stand beim Zurückgehen.
@@ -49,14 +50,14 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   // Dieser Stand des Verlaufs, damit «Zurück» genau hier landet.
   const here = (extra) => ({ tab: 'history', intent: { bean: filter, person, stages, scroll: window.scrollY, ...extra } });
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
-  const who = (id) => data.people.find((p) => p.id === id);
+  const synced = Boolean(sync?.available && prefs?.syncOn && sync?.user);
 
   const pickPerson = (p) => { setPerson(p); setStages(1); };
   const pickBean = (b) => { setFilter(b); setStages(1); };
 
   const { groups, more } = useMemo(() => {
     const bean = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
-    const list = filterShots(data.shots, { person, bean }).sort((a, b) => b.createdAt - a.createdAt);
+    const list = filterShots(data.shots, { person, bean, role: 'any' }).sort((a, b) => b.createdAt - a.createdAt);
     const page = shotsUpToStage(list, stages);
     const out = [];
     for (const s of page.shown) {
@@ -81,8 +82,8 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   const beanOptions = usedBeans.map((b) => ({ id: b.id, label: b.name, meta: t('beans.shots', { n: data.shots.filter((s) => s.beanId === b.id).length }) }));
   // Bohnen-Filter auf eine gelöschte Bohne zeigt sonst ins Leere.
   const beanFilter = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
-  const toRate = openToRate(filterShots(data.shots, { bean: beanFilter }), me).filter((s) => !isToday(s.createdAt));
-  const other = (s) => (s.authorId !== me ? who(s.authorId) : null);
+  const toRate = openToRate(filterShots(data.shots, { bean: beanFilter }), me, { synced }).filter((s) => !isToday(s.createdAt));
+  const other = (s) => whoTag(s, me, data.people);
   const quickRow = (s, grouped) => (
     <button type="button" className="line-row quick-row" onClick={() => setOpenId(s.id)}>
       <span className="line-pic">{!grouped && <Cup drink={s.drink} size={40} />}</span>

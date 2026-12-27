@@ -12,6 +12,7 @@ import TipList from './TipList.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { checkShot, dialInAdvice, isRated } from '../data/coffee.js';
 import { rememberAdvice } from '../data/memory.js';
+import { drinkerOf, makerOf } from '../data/who.js';
 
 export default function RateSheet({ shot, data, previous, onClose, onSave, onPlan, goTo }) {
   const { t } = useI18n();
@@ -32,6 +33,11 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
   const yieldOnly = Boolean(shot) && isMilkDrink(shot.drink) && !form.pure;
   const tips = shot && (!yieldOnly || form.rating) ? rememberAdvice(dialInAdvice({ balance: clean.balance, channel: clean.channel, drink: shot.drink, time: shot.time, dose: shot.dose, out: shot.yield, recipe: data.recipe, temperature: shot.temperature, tempRange, yieldOnly }), { shots: data.shots, shot: { ...shot, ...clean }, data }) : [];
   const actionable = tips.find((x) => x.action);
+
+  // Nur wenn jemand den Kaffee für jemand anderen gemacht hat.
+  const forOther = shot && makerOf(shot) !== drinkerOf(shot);
+  const maker = forOther ? data.people.find((p) => p.id === makerOf(shot))?.name : null;
+  const drinker = forOther ? data.people.find((p) => p.id === drinkerOf(shot))?.name : null;
 
   const ready = isRated(clean);
   const save = () => {
@@ -56,6 +62,7 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
             <span className="line-main">
               <span className="line-title">{[t(`drink.${shot.drink}`), bean?.name].filter(Boolean).join(' · ')}</span>
               <span className="line-sub">{t('rate.values', { grind: shot.grind, dose: shot.dose, out: shot.yield, time: shot.time })}</span>
+              {maker && drinker && <span className="line-sub">{t('who.fromTo', { from: maker, to: drinker })}</span>}
             </span>
           </div>
           <div className="card taste-card"><TasteBlock drink={shot.drink} form={form} set={set} /></div>

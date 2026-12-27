@@ -1,5 +1,6 @@
 // Bohnen-Seite, Bohnenliste und Verlauf: reine Hilfsfunktionen (ohne Oberfläche, mit Tests).
 import { batchesOf, currentBatch, isRated } from './coffee.js';
+import { isBy, ratesIt } from './who.js';
 
 // Zeitpunkt des letzten Bezugs einer Bohne (0 = noch nie).
 export function lastUse(shots, beanId) {
@@ -16,9 +17,9 @@ export function sortBeansByUse(beans, shots) {
     || (b.createdAt || 0) - (a.createdAt || 0));
 }
 
-// Filter für Verlauf und Bohnen-Seite. person: 'all' oder eine Personen-ID, bean: 'all' oder eine Bohnen-ID.
-export function filterShots(shots, { person = 'all', bean = 'all' } = {}) {
-  return shots.filter((s) => (bean === 'all' || s.beanId === bean) && (person === 'all' || s.authorId === person));
+// Filter nach Person ('all' oder ID) und Bohne ('all' oder ID). role: siehe isBy in data/who.js.
+export function filterShots(shots, { person = 'all', bean = 'all', role = 'drink' } = {}) {
+  return shots.filter((s) => (bean === 'all' || s.beanId === bean) && isBy(s, person, role));
 }
 
 // Beste bewertete Bezüge: höchste Note, bei Gleichstand der neuere.
@@ -26,9 +27,9 @@ export function topShots(shots, n = 3) {
   return shots.filter((s) => s.rating).sort((a, b) => b.rating - a.rating || b.createdAt - a.createdAt).slice(0, n);
 }
 
-// Eigene, noch nicht bewertete Bezüge (weder Note noch Regler) für «Noch bewerten», neueste zuerst.
-export function openToRate(shots, me) {
-  return shots.filter((s) => !s.quick && !isRated(s) && s.authorId === me).sort((a, b) => b.createdAt - a.createdAt);
+// Noch nicht bewertete Bezüge, die du getrunken hast (weder Note noch Regler) für «Noch bewerten», neueste zuerst.
+export function openToRate(shots, me, { synced = true } = {}) {
+  return shots.filter((s) => !s.quick && !isRated(s) && ratesIt(s, me, { synced })).sort((a, b) => b.createdAt - a.createdAt);
 }
 
 // Röstungen einer Bohne mit Anzahl Bezüge, jüngste zuerst.

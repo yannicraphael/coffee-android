@@ -4,6 +4,7 @@ import { currentBatch, daysSince, roastGroup, sameDrinkGroup, sameGrinder } from
 import { fullShots } from './quick.js';
 import { MILK_DRINKS } from './model.js';
 import { countryKey, fold } from './names.js';
+import { makerOf } from './who.js';
 
 // Note in fünf Wörtern (Schlecht · Geht so · Gut · Sehr gut · Top, Audit 2026-12-27 Nr. 3): ab «Gut» ist ein Bezug gut.
 export const GOOD_RATING = 3;
@@ -142,8 +143,8 @@ const settings = (s) => ({ grind: s.grind, temperature: s.temperature ?? 0, time
 // grind: Mühlen-Einstellung { min, max, step }, finerIsLower: kleinere Zahl = feiner (Smart Grinder Pro).
 export function suggestStart(bean, { beans, shots: allShots, recipe, me = null, grind = null, finerIsLower = true, at = Date.now(), drink = 'espresso', grinderId = null }) {
   const shots = learnPool(allShots, { drink, grinderId });
-  const mine = me ? shots.filter((s) => s.authorId === me) : shots;
-  const by = (shot) => (me && shot.authorId && shot.authorId !== me ? shot.authorId : null);
+  const mine = me ? shots.filter((s) => makerOf(s) === me) : shots;
+  const by = (shot) => (me && makerOf(shot) && makerOf(shot) !== me ? makerOf(shot) : null);
   const beanShots = shots.filter((s) => s.beanId === bean.id);
   const own = bestShot(mine.filter((s) => s.beanId === bean.id)) || bestShot(beanShots);
   const batch = currentBatch(bean);
@@ -202,33 +203,4 @@ export function agingCurve(bean, allShots, { finerIsLower = true, grinderId = nu
     dir: Math.abs(slope10) < 0.5 ? 'flat' : finer ? 'finer' : 'coarser',
     at: (day) => round1(my + slope * (day - mx)),
   };
-}
-
-// Wiederholbarkeit: Wie stark streut der Ertrag bei identischer Einstellung? Zeigt, ob Unterschiede von der Zubereitung kommen.
-// Stichproben-Standardabweichung (durch n−1): bei wenigen Bezügen ehrlicher als durch n.
-const sd = (list) => {
-  if (list.length < 2) return 0;
-  const m = mean(list);
-  return Math.sqrt(list.reduce((a, v) => a + (v - m) ** 2, 0) / (list.length - 1));
-};
-export function repeatability(allShots) {
-  const shots = fullShots(allShots);
-  const groups = new Map();
-  for (const s of shots) {
-    if (s.grind == null || !s.yield) continue;
-    const key = [s.drink || 'espresso', s.grind, s.temperature || 0, s.time, s.dose].join('|');
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(s);
-  }
-  const same = [...groups.values()].filter((g) => g.length >= 2).sort((a, b) => b.length - a.length).slice(0, 3).map((g) => {
-    const ys = g.map((s) => Number(s.yield));
-    const ratings = g.map((s) => s.rating).filter(Boolean);
-    return {
-      n: g.length, grind: g[0].grind, temperature: g[0].temperature || 0, time: g[0].time, dose: g[0].dose, drink: g[0].drink,
-      yieldMean: round1(mean(ys)), yieldSd: round1(sd(ys)),
-      ratingMin: ratings.length ? Math.min(...ratings) : null, ratingMax: ratings.length ? Math.max(...ratings) : null,
-    };
-  });
-  const doses = shots.map((s) => Number(s.dose)).filter(Boolean);
-  return { same, doseN: doses.length, doseMean: doses.length ? round1(mean(doses)) : null, doseSd: doses.length >= 5 ? round1(sd(doses)) : null };
 }

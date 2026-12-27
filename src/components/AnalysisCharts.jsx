@@ -1,7 +1,6 @@
 // Diagramme der Auswertungsseite als schlanke SVGs ohne Chart-Bibliothek (wie GrindChart).
 // Farben kommen aus dem Theme: Regler sauer–bitter über .bal-*, Personen über .who-a/.who-b.
 import { Cup } from './Drawings.jsx';
-import RatingBadge from './RatingBadge.jsx';
 import { ratingWord } from './ratingText.js';
 import { RATING_MAX } from '../data/model.js';
 import { useI18n } from '../i18n/i18n.jsx';
@@ -75,86 +74,184 @@ function ticks(min, max, step) {
   return out;
 }
 
-// 9 · Zeit gegen Ertrag: Farbe = Regler, Grösse = Note, Feld = Bereich der guten Bezüge.
-export function GoodZone({ data }) {
+// 1 · Dein Rezept
+export function RecipeCard({ r }) {
+  const { t } = useI18n();
+  const cells = [[t('recipe.grind'), r.grind], [t('detail.time'), `${r.time}\u00a0s`], [t('recipe.temp'), signed(r.temperature)], [t('cmp.yield'), `${r.yield}\u00a0g`]];
+  return (
+    <>
+      <dl className="value-four">{cells.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      <p className="line-foot muted">{t('recipe.from', { n: r.n })}</p>
+    </>
+  );
+}
+
+// Eine Zeile mit Namen links und einem kräftigen Wert rechts.
+export function ValueRow({ title, sub, value, children }) {
+  return (
+    <div className="line-row flat">
+      <span className="line-main"><span className="line-title">{title}</span>{sub && <span className="line-sub">{sub}</span>}{children}</span>
+      <span className="row-value">{value}</span>
+    </div>
+  );
+}
+
+// 2 · So reagiert dein Ertrag
+export function YieldReaction({ data }) {
+  const { t, locale } = useI18n();
+  const g = (v) => `${v > 0 ? '+' : '−'}\u00a0${Math.abs(v).toLocaleString(locale, { maximumFractionDigits: 1 })}\u00a0g`;
+  return (
+    <>
+      {data.rows.map((r) => <ValueRow key={r.lever} title={t(`react.${r.lever}`)} value={g(r.g)} />)}
+      {data.all && <p className="line-foot muted">{t('react.all')}</p>}
+    </>
+  );
+}
+
+// 3 · Wann kippt der Geschmack? Drei Reihen (sauer, ausgewogen, bitter) über dem Verhältnis.
+export function TasteRatio({ data }) {
   const { t } = useI18n();
   const { pts, zone } = data;
-  const H = 210, L = 40, R = 10, T = 22, B = 28;
-  const ts = pts.map((p) => p.time), ys = pts.map((p) => p.out);
-  const t0 = Math.floor(Math.min(...ts)) - 1, t1 = Math.ceil(Math.max(...ts)) + 1;
-  const y0 = Math.floor(Math.min(...ys)) - 1, y1 = Math.ceil(Math.max(...ys)) + 1;
-  const sx = (v) => L + ((v - t0) / (t1 - t0)) * (W - L - R);
-  const sy = (v) => T + ((y1 - v) / (y1 - y0)) * (H - T - B);
-  const tStep = t1 - t0 > 12 ? 4 : 2, yStep = y1 - y0 > 12 ? 4 : 2;
-  const pad = 6;
+  const L = 96, R = 14, row = 38, top = 24, H = 150;
+  const all = pts.map((p) => p.ratio);
+  const x0 = Math.floor((Math.min(...all) - 0.05) * 5) / 5; const x1 = Math.max(x0 + 0.8, Math.ceil((Math.max(...all) + 0.05) * 5) / 5);
+  const sx = (v) => L + ((v - x0) / (x1 - x0)) * (W - L - R);
+  const rows = [[-1, 'balance.m2', 'bal-m2'], [0, 'balance.z', 'bal-z'], [1, 'balance.p2', 'bal-p2']];
+  const fmt = (v) => `1:${v.toFixed(1)}`;
+  const text = !zone ? null : fmt(zone.from) === fmt(zone.to) ? t('tip.one', { r: fmt(zone.from), g: zone.g0 }) : t('tip.line', { a: fmt(zone.from), b: fmt(zone.to), g0: zone.g0, g1: zone.g1 });
   return (
     <figure className="chart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img"
-        aria-label={zone ? t('zone.aria', { t0: zone.t0, t1: zone.t1, y0: zone.y0, y1: zone.y1 }) : t('zone.title')}>
-        {ticks(y0, y1, yStep).map((v) => (
-          <g key={`y${v}`}>
-            <line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} className="grid" />
-            <text x={L - 6} y={sy(v)} className="tick" textAnchor="end" dominantBaseline="middle">{v}</text>
-          </g>
-        ))}
-        {ticks(t0, t1, tStep).map((v) => <text key={`x${v}`} x={sx(v)} y={H - 6} className="tick" textAnchor={sx(v) > W - 24 ? 'end' : 'middle'}>{`${v} s`}</text>)}
-        {zone && (
-          <>
-            <rect x={sx(zone.t0) - pad} y={sy(zone.y1) - pad} width={sx(zone.t1) - sx(zone.t0) + 2 * pad} height={sy(zone.y0) - sy(zone.y1) + 2 * pad}
-              rx={8} className="zone" />
-            <text x={(sx(zone.t0) + sx(zone.t1)) / 2} y={Math.max(12, sy(zone.y1) - pad - 5)} className="tick zone-label" textAnchor="middle">{t('zone.label')}</text>
-          </>
-        )}
-        {pts.map((p) => (
-          <circle key={p.id} cx={sx(p.time)} cy={sy(p.out)} r={3 + p.rating * 1.5} className={`bal-dot-svg ${balClass(p.balance)} ${p.channel ? 'is-channel' : ''}`}>
-            <title>{`${p.time} s · ${p.out} g · ${ratingWord(t, p.rating)}`}</title>
-          </circle>
-        ))}
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={text || t('tip.title')}>
+        {zone && <rect x={sx(zone.from) - 10} y={6} width={sx(zone.to) - sx(zone.from) + 20} height={top + 2 * row + 12} rx={8} className="zone" />}
+        {rows.map(([key, label, cls], i) => {
+          const y = top + i * row;
+          // Fast gleiche Werte rücken nach oben und unten, damit man jeden Punkt sieht.
+          const seen = [];
+          return (
+            <g key={key}>
+              <line x1={L - 6} x2={W - R} y1={y} y2={y} className="grid" />
+              <text x={0} y={y} className="tick" dominantBaseline="middle">{t(label)}</text>
+              {pts.filter((p) => p.row === key).sort((a, b) => a.ratio - b.ratio).map((p) => {
+                const near = seen.filter((v) => Math.abs(sx(v) - sx(p.ratio)) < 9).length;
+                seen.push(p.ratio);
+                return <circle key={p.id} cx={sx(p.ratio)} cy={y + [0, -9, 9][near % 3]} r={6} className={`bal-dot-svg ${cls}`} />;
+              })}
+            </g>
+          );
+        })}
+        {ticks(x0, x1, x1 - x0 > 1.6 ? 0.4 : 0.2).map((v) => <text key={v.toFixed(1)} x={sx(v)} y={H - 6} className="tick" textAnchor={sx(v) > W - 24 ? 'end' : 'middle'}>{fmt(v)}</text>)}
       </svg>
-      <figcaption>{t('zone.caption')}{zone ? <><br />{t('zone.line', { t0: zone.t0, t1: zone.t1, y0: zone.y0, y1: zone.y1 })}</> : null}</figcaption>
+      {text && <figcaption>{text}</figcaption>}
     </figure>
   );
 }
 
-// 10 · Was hat gewirkt? Eine Zeile pro Änderung: wie oft es danach besser oder schlechter war, und ein klares Schild.
-export function WhatWorked({ rows }) {
-  const { t } = useI18n();
-  return rows.map((r) => {
-    // Ein klares Schild erst ab 60 %, sonst wäre «7 von 13» schon ein Rat.
-    const verdict = r.better >= r.n * 0.6 ? 'yes' : r.worse >= r.n * 0.6 ? 'no' : 'open';
-    return (
-      <div key={r.key} className="line-row flat">
-        <span className="line-main">
-          <span className="line-title">{t(`worked.${r.key}`)}</span>
-          <span className="line-sub">{t(verdict === 'no' ? 'worked.nWorse' : 'worked.nBetter', { x: verdict === 'no' ? r.worse : r.better, of: r.n })}</span>
-        </span>
-        <span className={`score ${{ yes: 'score-4', no: 'score-1', open: '' }[verdict]}`}>{t(`worked.is.${verdict}`)}</span>
-      </div>
-    );
-  });
+// 4 · Wie konstant bist du? Jeder Ertrag bei derselben Einstellung, dahinter euer Zielfenster.
+export function Steady({ data, min, max }) {
+  const { t, locale } = useI18n();
+  const H = 78;
+  const x0 = Math.floor(Math.min(min, ...data.ys)) - 2, x1 = Math.ceil(Math.max(max, ...data.ys)) + 2;
+  const sx = (v) => 10 + ((v - x0) / (x1 - x0)) * (W - 20);
+  const seen = [];
+  return (
+    <>
+      <p className="steady-line"><strong>±{'\u00a0'}{data.sd.toLocaleString(locale)}{'\u00a0'}g</strong> <span className="muted">{t('steady.at', { grind: data.grind, time: data.time, n: data.n })}</span></p>
+      <figure className="chart">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={data.ys.map((y) => `${y} g`).join(', ')}>
+          <rect x={sx(min)} y={8} width={sx(max) - sx(min)} height={44} rx={8} className="zone" />
+          <line x1={10} x2={W - 10} y1={30} y2={30} className="grid" />
+          {[...data.ys].sort((a, b) => a - b).map((y, i) => {
+            const near = seen.filter((v) => Math.abs(sx(v) - sx(y)) < 9).length;
+            seen.push(y);
+            return <circle key={i} cx={sx(y)} cy={30 + [0, -11, 11][near % 3]} r={5.5} className="bal-dot-svg bal-none" />;
+          })}
+          {[min, max].map((v) => <text key={v} x={sx(v)} y={H - 6} className="tick" textAnchor="middle">{`${v} g`}</text>)}
+        </svg>
+      </figure>
+    </>
+  );
 }
 
-// 11 · Note nach Tagen seit Röstung: Linie über die Abschnitte, Feld = dein bester Bereich.
-export function AgeCurve({ data }) {
+// 5 · Wann eine Packung am besten ist: über der Linie besser als der Schnitt derselben Packung, darunter schwächer.
+export function PackAge({ data }) {
   const { t } = useI18n();
   const { bins, best } = data;
-  const H = 180, L = 66, R = 10, T = 26, B = 24;
+  const H = 180, L = 74, R = 10, T = 28, B = 24;
   const d1 = Math.max(28, bins[bins.length - 1].to + 1);
+  const lim = Math.max(0.6, ...bins.map((b) => Math.abs(b.avg)));
   const sx = (d) => L + (d / d1) * (W - L - R);
-  const y = (n) => T + ((RATING_MAX - n) / (RATING_MAX - 1)) * (H - T - B);
-  const mid = (b) => (b.from + b.to + 1) / 2;
+  const y = (v) => T + ((lim - v) / (2 * lim)) * (H - T - B);
+  const midOf = (b) => (b.from + b.to + 1) / 2;
+  const label = best ? t('age.best', { from: best.from, to: best.to }) : t('age.none');
+  // Beschriftung nie über den Rand: nahe am Rand links- oder rechtsbündig.
+  const cx = best ? (sx(best.from) + sx(best.to + 1)) / 2 : 0;
+  const end = cx > W - 80; const start = cx < L + 50;
   return (
     <figure className="chart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('age.best', { from: best.from, to: best.to })}>
-        <rect x={sx(best.from)} y={T - 4} width={sx(best.to + 1) - sx(best.from)} height={H - T - B + 8} rx={6} className="zone" />
-        <RatingAxis y={y} x0={L - 8} x1={W - R} />
-        <polyline className="path-line" points={bins.map((b) => `${sx(mid(b))},${y(b.avg)}`).join(' ')} />
-        {bins.map((b) => <circle key={b.from} cx={sx(mid(b))} cy={y(b.avg)} r={3.5} className="age-dot"><title>{t('age.tip', { from: b.from, to: b.to, n: b.n })}</title></circle>)}
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+        {best && <rect x={sx(best.from)} y={T - 4} width={sx(best.to + 1) - sx(best.from)} height={H - T - B + 8} rx={6} className="zone" />}
+        {[[lim, 'age.better'], [0, 'age.mean'], [-lim, 'age.weaker']].map(([v, key]) => (
+          <g key={key}><line x1={L - 8} x2={W - R} y1={y(v)} y2={y(v)} className="grid" /><text x={0} y={y(v)} className="tick tick-word" dominantBaseline="middle">{t(key)}</text></g>
+        ))}
+        <polyline className="path-line" points={bins.map((b) => `${sx(midOf(b))},${y(b.avg)}`).join(' ')} />
+        {bins.map((b) => <circle key={b.from} cx={sx(midOf(b))} cy={y(b.avg)} r={3.5} className="age-dot"><title>{t('age.tip', { from: b.from, to: b.to, n: b.n })}</title></circle>)}
         {ticks(0, d1, 7).map((d) => <text key={d} x={sx(d)} y={H - 6} className="tick" textAnchor={sx(d) > W - 24 ? 'end' : 'middle'}>{t('age.day', { n: d })}</text>)}
-        <text x={(sx(best.from) + sx(best.to + 1)) / 2} y={14} className="tick zone-label" textAnchor="middle">{t('age.best', { from: best.from, to: best.to })}</text>
+        {best && <text x={end ? W - 2 : start ? L - 8 : cx} y={14} className="tick zone-label" textAnchor={end ? 'end' : start ? 'start' : 'middle'}>{label}</text>}
       </svg>
-      <figcaption>{t('age.caption')}</figcaption>
+      {!best && <figcaption>{label}</figcaption>}
     </figure>
+  );
+}
+
+// 6 · Welche Temperatur passt? Pro Röstgrad ein Punkt auf der Skala der Maschine (Strich = 0).
+export function TempRows({ rows, range }) {
+  const { t } = useI18n();
+  const { min, max } = range || { min: -4, max: 4 };
+  const pos = (v) => `${((v - min) / (max - min)) * 100}%`;
+  return rows.map((r) => (
+    <div key={r.key} className="line-row flat">
+      <span className="line-main"><span className="line-title">{t(`ins.roast.${r.key}`)}</span><span className="line-sub">{t('temp.beans', { n: r.beans })}</span></span>
+      <span className="temp-scale" aria-hidden="true"><i style={{ left: pos(0) }} /><b style={{ left: pos(r.temp) }} /></span>
+      <span className="row-value temp">{signed(r.temp).replace('-', '−')}</span>
+    </div>
+  ));
+}
+
+// Welche Bohne wofür? Pro Bohne eine kleine Tabelle: Getränk, Balken, Anteil.
+export function BeanDrinks({ rows }) {
+  const { t } = useI18n();
+  return rows.map((r) => (
+    <div key={r.beanId} className="line-row flat">
+      <span className="line-main">
+        <span className="line-title">{r.name}</span>
+        {r.drinks.map((d) => (
+          <span key={d.drink} className="mini-bar">
+            <span className="line-sub">{t(`drink.${d.drink}`)}</span>
+            <span className="drink-track" aria-hidden="true"><span className="drink-fill" style={{ width: `${d.share}%` }} /></span>
+            <span className="num">{d.share}{'\u00a0'}%</span>
+          </span>
+        ))}
+      </span>
+    </div>
+  ));
+}
+
+// 8 · Was trinken wir? Ein Balken pro Getränk, in den Farben der Personen.
+export function DrinkCounts({ rows, series }) {
+  const { t } = useI18n();
+  const most = Math.max(...rows.map((r) => r.n));
+  return (
+    <ul className="cup-bars">
+      {rows.map((r) => (
+        <li key={r.drink}>
+          <span className="cup-bar-head"><span>{t(`drink.${r.drink}`)}</span><span className="num">{r.n}</span></span>
+          <span className="cup-bar" style={{ width: `${(r.n / most) * 100}%` }} aria-hidden="true">
+            {series.map((s) => (r.parts[s.id] ? <span key={s.id} className={s.cls} style={{ flex: r.parts[s.id] }} /> : null))}
+          </span>
+          {series.length > 1 && <span className="visually-hidden">{series.map((s) => `${s.name} ${r.parts[s.id] || 0}`).join(', ')}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -193,7 +290,7 @@ export function PairCompare({ rows, people }) {
   );
 }
 
-// B · Note pro Getränk: Tasse, Balken bis zur Ø Note, Note als Wort.
+// Note pro Getränk: Anteil «Sehr gut»/«Top», darunter die Verteilung von «Schlecht» bis «Top».
 export function DrinkBars({ rows }) {
   const { t } = useI18n();
   return rows.map((r) => (
@@ -202,9 +299,11 @@ export function DrinkBars({ rows }) {
       <span className="line-main">
         <span className="line-title">{t(`drink.${r.drink}`)}</span>
         <span className="line-sub">{t('beans.shots', { n: r.n })}</span>
-        <span className="drink-track" aria-hidden="true"><span className="drink-fill" style={{ width: `${(r.avg / RATING_MAX) * 100}%` }} /></span>
+        <span className="dist-bar" role="img" aria-label={r.dist.map((n, i) => (n ? `${ratingWord(t, i + 1)} ${n}` : null)).filter(Boolean).join(', ')}>
+          {r.dist.map((n, i) => (n ? <span key={i} className={`dist-${i + 1}`} style={{ flex: n }} /> : null))}
+        </span>
       </span>
-      <RatingBadge rating={Math.round(r.avg)} />
+      <span className="row-value">{r.share}{'\u00a0'}%</span>
     </div>
   ));
 }

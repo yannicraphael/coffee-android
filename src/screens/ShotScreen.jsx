@@ -25,11 +25,12 @@ import { useI18n } from '../i18n/i18n.jsx';
 import { MILK_DRINKS, MILK_TYPES } from '../data/model.js';
 import { planAfterRating } from '../data/plan.js';
 import { rememberAdvice } from '../data/memory.js';
-import { applyAction, batchesOf, changedLevers, checkShot, sameGrinder, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, yieldWindow } from '../data/coffee.js';
+import { applyAction, batchesOf, changedLevers, checkShot, sameDrinkGroup, sameGrinder, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, yieldWindow } from '../data/coffee.js';
 import { backupDue, backupSnoozeUntil, freshHidden, pickCoach, recentUnrated, startWanted, yieldDrift } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
 import { fullShots } from '../data/quick.js';
+import { cleanWho, drinkerOf, makerOf, usualDrink } from '../data/who.js';
 import { useQuickEntry } from '../components/useQuickEntry.js';
 
 const FALLBACK_GRIND = 15; // Annahme für den allerersten Bezug ohne Vorlage
@@ -38,25 +39,27 @@ function lastShotOf(shots, beanId) {
   return shots.filter((s) => !beanId || s.beanId === beanId).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
 }
 
-// Vorlage pro Person: zuerst dein letzter Bezug (dieser Bohne, sonst irgendeiner), erst dann der der anderen Person.
-// So bekommt Paloma ihren Flat White und Yannic seinen Espresso, auch wenn beide dieselbe Bohne nutzen.
+// Vorlage pro Person: dein übliches Getränk (was du zuletzt getrunken hast) mit den Werten deines letzten Bezugs dieser Bohne,
+// egal für wen er war. Erst dann der der anderen Person. So bekommt Paloma ihren Flat White und Yannic seinen Espresso.
 function templateFor(data, beanId, prefs, me) {
-  const mine = me ? data.shots.filter((s) => s.authorId === me) : [];
-  const last = lastShotOf(mine, beanId) || lastShotOf(data.shots, beanId);
-  const anyLast = lastShotOf(mine) || lastShotOf(data.shots);
+  const mine = me ? data.shots.filter((s) => makerOf(s) === me) : [];
+  const usual = me ? usualDrink(data.shots, me, beanId) : null;
+  const drink = usual?.drink || lastShotOf(data.shots, beanId)?.drink || lastShotOf(data.shots)?.drink || 'espresso';
+  const last = lastShotOf(sameDrinkGroup(mine, drink), beanId) || lastShotOf(mine, beanId) || lastShotOf(data.shots, beanId);
   // Mahlgrad nur von Bezügen der aktiven Mühle: Nach einem Mühlenwechsel passen die alten Stufen nicht mehr (Nr. 15).
   const g = data.active?.grinder;
   const grindFrom = lastShotOf(sameGrinder(mine, g), beanId) || lastShotOf(sameGrinder(data.shots, g), beanId)
     || lastShotOf(sameGrinder(mine, g)) || lastShotOf(sameGrinder(data.shots, g));
-  const byTime = (a, b) => b.createdAt - a.createdAt;
-  const lastMilk = mine.filter((s) => s.milkType).sort(byTime)[0] || data.shots.filter((s) => s.milkType).sort(byTime)[0];
+  const lastMilk = usual?.milkType ? usual : data.shots.filter((s) => s.milkType).sort((a, b) => b.createdAt - a.createdAt)[0];
   const r = data.recipe;
   // Pläne aus älteren Versionen (Hinweise mit Zeit als Messwert) werden nicht mehr angezeigt.
   const plan = prefs?.next?.beanId === beanId && !String(prefs.next.tipKey).startsWith('advice.bal.') ? prefs.next : null;
   return {
     beanId,
     batchId: null, // null = aktuelle (jüngste) Röstung der Bohne
-    drink: last?.drink || anyLast?.drink || 'espresso',
+    drink,
+    maker: me,
+    drinker: me,
     grind: plan?.grind ?? grindFrom?.grind ?? FALLBACK_GRIND,
     dose: last?.dose ?? r.dose,
     yield: plan?.yield ?? last?.yield ?? Math.round((r.yieldMin + r.yieldMax) / 2),
@@ -80,11 +83,17 @@ function templateFor(data, beanId, prefs, me) {
 // die den Kaffee gemacht hat; Zeitpunkt, Packung, Dosis und Getränk bleiben.
 function completeQuick(data, shot, prefs) {
   const { quick, ...kept } = shot;
-  return { ...templateFor(data, shot.beanId, { ...prefs, next: null }, shot.authorId), ...kept, template: null, plan: null };
+  return { ...templateFor(data, shot.beanId, { ...prefs, next: null }, makerOf(shot)), maker: makerOf(shot), drinker: drinkerOf(shot), ...kept, template: null, plan: null };
 }
 
 // Werte eines Startvorschlags fürs Formular, ohne unbekannte.
 const startFields = (v) => Object.fromEntries(['grind', 'temperature', 'time', 'dose', 'yield'].filter((k) => v[k] != null).map((k) => [k, v[k]]));
+
+// Was beim Wechsel der Vorlage stehen bleibt: Bewertung, Notiz, Dosierung und, wenn du für jemanden machst, Person und Getränk.
+const keepOf = (f) => ({
+  rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing,
+  ...(f.maker !== f.drinker ? { maker: f.maker, drinker: f.drinker, drink: f.drink, milkType: f.milkType, milkMl: f.milkMl } : {}),
+});
 
 export default function ShotScreen({ data, actions, me, prefs, updatePrefs, editShot, onDone, goTo, sync, intent, clearIntent }) {
   const toast = useToast();
@@ -104,7 +113,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
   const startBean = editShot?.beanId || (activeBeans.some((b) => b.id === data.lastBeanId) ? data.lastBeanId : activeBeans[0]?.id) || null;
   const [form, setForm] = useState(() => (editShot?.quick ? completeQuick(learn, editShot, prefs) : editShot
-    ? { dosing: 'single', grindTime: 8, milkType: 'whole', milkMl: 140, balance: null, channel: false, ...editShot, rating: editShot.rating ?? null, template: null, plan: null }
+    ? { dosing: 'single', grindTime: 8, milkType: 'whole', milkMl: 140, balance: null, channel: false, ...editShot, maker: makerOf(editShot), drinker: drinkerOf(editShot), rating: editShot.rating ?? null, template: null, plan: null }
     : templateFor(learn, startBean, prefs, me)));
   const [noteOpen, setNoteOpen] = useState(Boolean(editShot?.note));
   const [rateOpen, setRateOpen] = useState(Boolean(editShot && isRated(editShot)));
@@ -131,12 +140,12 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     if (firstNext.current) { firstNext.current = false; return; }
     if (editShot) return;
     if (!prefs?.next) { // Plan wurde aufgehoben: auch hier wieder vom letzten Bezug ausgehen
-      setForm((f) => (f.plan ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing } : f));
+      setForm((f) => (f.plan ? { ...templateFor(learn, f.beanId, prefs, me), ...keepOf(f) } : f));
       return;
     }
     if (form.beanId === prefs.next.beanId) setYieldTouched(false);
     setForm((f) => (f.beanId === prefs.next.beanId
-      ? { ...templateFor(learn, f.beanId, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing }
+      ? { ...templateFor(learn, f.beanId, prefs, me), ...keepOf(f) }
       : f));
   }, [nextKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -147,7 +156,13 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const chooseBean = (id) => {
     if (editShot) return set('beanId')(id);
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(learn, id, prefs, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing }));
+    setForm((f) => ({ ...templateFor(learn, id, prefs, me), ...keepOf(f) }));
+  };
+
+  // «Für wen?»: Beim Erfassen kommt das übliche Getränk der Person mit, die trinkt. Die Einstellungen bleiben.
+  const chooseWho = (who) => {
+    setIssues(null);
+    setForm((f) => ({ ...f, ...who, ...(!editShot && who.drinker !== f.drinker ? usualDrink(data.shots, who.drinker, f.beanId) : {}) }));
   };
 
   // Von der Bohnen-Seite: «Bezug erfassen» lädt diese Bohne, «Als Start verwenden» zusätzlich die Werte des besten Bezugs.
@@ -160,9 +175,10 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     clearIntent?.();
   }, [intent]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const synced = Boolean(sync?.available && prefs?.syncOn && sync?.user);
   const unratedRecent = useMemo(
-    () => (editShot ? [] : recentUnrated(data.shots, me)),
-    [data.shots, me, editShot],
+    () => (editShot ? [] : recentUnrated(data.shots, me, { synced })),
+    [data.shots, me, editShot, synced],
   );
 
   if (!activeBeans.length) {
@@ -206,7 +222,6 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   };
 
   // Coach-Zeile: höchstens ein Hinweis (Reihenfolge in data/coach.js). Beim Bearbeiten keiner.
-  const synced = Boolean(sync?.available && prefs?.syncOn && sync?.user);
   const freshDays = batch ? daysSince(batch.roastDate) : null;
   const drift = editShot || form.plan ? null : yieldDrift(learn.shots, { beanId: bean?.id, batchId: batch?.id ?? null, me, drink: form.drink, grinderId: grinder?.id, form });
   const driftGrind = drift ? applyAction({ grind: { dir: drift.dir, steps: 1 } }, form, { grind, finerIsLower: grind.finerIsLower !== false }).grind : null;
@@ -225,6 +240,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   // Ein geänderter Wert steht mit Namen da, mehrere kurz wie beim Vorschlag: «Stufe 12 · +1 · 25 s».
   const shortValues = (levers) => (levers.length === 1 && levers[0].key !== 'grind' ? leverText(levers[0])
     : levers.map((c) => (c.key === 'grind' ? t('coach.drift', { n: c.to }) : c.key === 'temperature' ? signed(c.to) : c.key === 'time' ? `${c.to}\u00a0s` : `${c.to}\u00a0g`)).join(' · '));
+  const rateFrom = coach?.kind === 'rate' && makerOf(coach.shots[0]) !== me ? data.people.find((p) => p.id === makerOf(coach.shots[0]))?.name : null;
   const coachItem = !coach ? null : coach.kind === 'plan' ? {
     kind: 'plan',
     label: t('coach.planL'),
@@ -247,8 +263,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     detail: t(`fresh.${coach.level}.text`),
   } : coach.kind === 'rate' ? {
     kind: 'rate',
-    label: t('coach.rateL'),
-    text: t('coach.rateV', { n: coach.shots.length }),
+    // Hat jemand anderes den Kaffee für dich gemacht, sagt der Hinweis welchen und von wem.
+    label: rateFrom ? t('coach.rateFromL') : t('coach.rateL'),
+    text: rateFrom ? t('coach.rateFrom', { drink: t(`drink.${coach.shots[0].drink}`), name: rateFrom }) : t('coach.rateV', { n: coach.shots.length }),
     action: { label: t('open.rate'), onClick: () => setRating(coach.shots[0]) },
   } : {
     kind: 'backup',
@@ -280,7 +297,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       authorId: editShot?.authorId || me,
       basketId: editShot?.basketId || data.active.basket,
     };
-    actions.saveShot(full);
+    actions.saveShot(cleanWho(full));
     // Mit Bewertung entsteht der Plan für den nächsten Bezug automatisch, wie im Bewerten-Sheet.
     // Beim Bearbeiten nur, wenn sich der Regler geändert hat.
     const tip = isRated(form) ? adviceFor(form).find((x) => x.action) : null;
@@ -302,7 +319,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       setRateOpen(false);
       setYieldTouched(false);
       setCoachOff({ beanId: null, kinds: [] });
-      setForm((f) => ({ ...f, rating: null, balance: null, channel: false, pure: false, note: '', plan: null, template: { ...shot, createdAt: Date.now() } }));
+      setForm((f) => ({ ...f, rating: null, balance: null, channel: false, pure: false, note: '', plan: null, template: { ...shot, createdAt: Date.now() },
+        // Der nächste ist wieder für dich, mit deinem üblichen Getränk.
+        ...(f.maker !== me || f.drinker !== me ? { maker: me, drinker: me, ...usualDrink(data.shots, me, f.beanId) } : {}) }));
     }
   };
 
@@ -338,7 +357,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const resetPlan = () => {
     updatePrefs({ next: null });
     setYieldTouched(false);
-    setForm((f) => ({ ...templateFor(learn, f.beanId, { ...prefs, next: null }, me), rating: f.rating, balance: f.balance, note: f.note, channel: f.channel, pure: f.pure, dosing: f.dosing }));
+    setForm((f) => ({ ...templateFor(learn, f.beanId, { ...prefs, next: null }, me), ...keepOf(f) }));
   };
 
   const openNote = () => {
@@ -358,7 +377,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
           note={!editShot && form.template
             ? `${t('shot.template', { date: new Date(form.template.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) })}${form.template.rating ? t('shot.templateRating', { n: ratingWord(t, form.template.rating) }) : ''}`
             : null} />
-        <PrepSummary idPrefix={px} form={form} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
+        <PrepSummary idPrefix={px} form={form} me={me} people={data.people} onWho={chooseWho} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
       </section>
       <BatchSheet open={batchOpen} beanId={bean?.id} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)}
         onAdd={(date, extra) => {
@@ -429,7 +448,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
           <>
             {editShot && <button type="button" className="btn" onClick={onDone}>{t('common.cancel')}</button>}
             {!editShot && bean && (
-              <button type="button" className="btn outline quick-btn" aria-label={t('quick.aria', { g: form.dose })} onClick={() => quick({ bean, dose: form.dose, drink: form.drink })}>{t('quick.button', { g: form.dose })}</button>
+              <button type="button" className="btn outline quick-btn" aria-label={t('quick.aria', { g: form.dose })} onClick={() => quick({ bean, dose: form.dose, drink: form.drink, maker: form.maker, drinker: form.drinker })}>{t('quick.button', { g: form.dose })}</button>
             )}
             <button type="button" className={`btn primary big ${saved ? 'saved' : ''}`} onClick={() => !saved && save()}>
               {saved ? <><Icon name="check" size={20} />{t('shot.saved')}</> : editShot ? t('shot.saveEdit') : t('shot.saveNew')}

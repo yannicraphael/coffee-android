@@ -3,6 +3,7 @@
 
 import { drinkGroup, isRated } from './coffee.js';
 import { GOOD_RATING } from './profile.js';
+import { makerOf, ratesIt } from './who.js';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -32,10 +33,10 @@ export function backupSnoozeUntil({ now = Date.now(), synced = false } = {}) {
   return now + (synced ? 30 : 7) * DAY;
 }
 
-// Eigene, noch nicht bewertete Bezüge der letzten 24 Stunden, neuester zuerst.
-export function recentUnrated(shots, me, { now = Date.now(), exceptId = null } = {}) {
+// Noch nicht bewertete Bezüge, die du getrunken hast, aus den letzten 24 Stunden, neuester zuerst.
+export function recentUnrated(shots, me, { now = Date.now(), exceptId = null, synced = true } = {}) {
   return (shots || [])
-    .filter((s) => !s.quick && !isRated(s) && s.authorId === me && s.id !== exceptId && now - s.createdAt < RATE_WINDOW_MS)
+    .filter((s) => !s.quick && !isRated(s) && ratesIt(s, me, { synced }) && s.id !== exceptId && now - s.createdAt < RATE_WINDOW_MS)
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
@@ -73,7 +74,7 @@ export function startWanted(shots, { beanId, batchId = null, me = null, off = nu
   if (off && off[beanId] === key) return false;
   const pool = (shots || []).filter((s) => !s.quick && s.beanId === beanId && (!batchId || s.batchId === batchId));
   if (!pool.length) return true;
-  const own = me ? pool.filter((s) => s.authorId === me) : [];
+  const own = me ? pool.filter((s) => makerOf(s) === me) : [];
   const last = (own.length ? own : pool).reduce((a, b) => (b.createdAt > a.createdAt ? b : a));
   if (!isRated(last)) return false;
   const goodRating = last.rating == null || last.rating >= GOOD_RATING;
@@ -90,7 +91,7 @@ export function yieldDrift(shots, { beanId, batchId = null, me = null, drink = '
   if (!beanId) return null;
   const same = (a, b) => ['grind', 'temperature', 'time', 'dose'].every((k) => Number(a[k] ?? 0) === Number(b[k] ?? 0));
   const last3 = (shots || [])
-    .filter((s) => !s.quick && s.beanId === beanId && (!batchId || s.batchId === batchId) && (!me || s.authorId === me)
+    .filter((s) => !s.quick && s.beanId === beanId && (!batchId || s.batchId === batchId) && (!me || makerOf(s) === me)
       && drinkGroup(s.drink) === drinkGroup(drink) && (!grinderId || !s.grinderId || s.grinderId === grinderId) && Number(s.yield))
     .sort((a, b) => a.createdAt - b.createdAt)
     .slice(-3);

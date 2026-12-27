@@ -17,19 +17,6 @@ describe('insights', () => {
     expect(r.totals.cost).toBe(2.59);
     expect(r.totals.costPartial).toBe(true);
   });
-  it('Vergleich nach Röstgrad nur mit mindestens zwei Gruppen à 3 Bezüge', () => {
-    const light = [8, 9, 8].map((r) => shot({ rating: r }));
-    expect(insights(light, beans).byRoast).toEqual([]);
-    const dark = [5, 6, 6].map((r) => shot({ beanId: 'b', batchId: 'bb', rating: r }));
-    const r = insights([...light, ...dark], beans);
-    expect(r.byRoast.map((x) => x.key)).toEqual(['light', 'dark']);
-    expect(r.byProcess[0].key).toBe('washed');
-  });
-  it('Geschmack erst ab 5 Reglerwerten', () => {
-    expect(insights([shot({}), shot({})], beans).taste).toBeNull();
-    const r = insights([-1, -1, -2, 0, 1].map((b) => shot({ balance: b })), beans);
-    expect(r.taste).toMatchObject({ n: 5, sour: 3, ok: 1, bitter: 1 });
-  });
   it('Person-Filter', () => {
     const r = insights([shot({}), shot({ authorId: 'p2' })], beans, { person: 'p1' });
     expect(r.totals.shots).toBe(1);

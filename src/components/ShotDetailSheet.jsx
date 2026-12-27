@@ -25,7 +25,6 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
   if (!shot) return null;
   const bean = data.beans.find((b) => b.id === shot.beanId);
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
-  const who = (id) => data.people.find((p) => p.id === id);
   const level = freshness(shot.daysSinceRoast, roastGroup(bean?.roastLevel));
   const others = fullShots(data.shots);
   const prev = others.filter((s) => s.beanId === shot.beanId && s.createdAt < shot.createdAt).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
@@ -60,7 +59,7 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
         </>
       )}>
       <div className="shot-detail">
-        <ShotHead shot={shot} person={who(shot.authorId)}>
+        <ShotHead shot={shot} people={data.people}>
           {shot.milkType && <span className="line-sub">{t(`milk.${shot.milkType}`)}{shot.milkMl ? `, ${shot.milkMl} ml` : ''}</span>}
           <span className="badge-row">
             {rated ? <RatingBadge rating={shot.rating} /> : <span className="score wait">{t('open.chip')}</span>}
