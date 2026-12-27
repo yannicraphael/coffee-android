@@ -14,6 +14,7 @@ import ShotScreen from './screens/ShotScreen.jsx';
 import HistoryScreen from './screens/HistoryScreen.jsx';
 import BeansScreen from './screens/BeansScreen.jsx';
 import MoreScreen from './screens/MoreScreen.jsx';
+import AnalysisScreen from './screens/AnalysisScreen.jsx';
 import KnowledgeScreen from './screens/KnowledgeScreen.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
 import LoadErrorScreen from './components/LoadErrorScreen.jsx';
@@ -30,6 +31,7 @@ const TABS = [
   { id: 'shot', icon: icon(<><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" /><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" /><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3" /></>) },
   { id: 'history', icon: icon(<><path d="M4 6h16M4 12h16M4 18h10" /></>) },
   { id: 'beans', icon: icon(<><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(-30 12 12)" /><path d="M14.5 4.5c-3 3 1 6-2 9s-1 4-2.5 6" /></>) },
+  { id: 'analysis', icon: icon(<><path d="M5 20V11M12 20V4M19 20v-6" /></>) },
   { id: 'more', icon: icon(<><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></>) },
 ];
 
@@ -166,7 +168,7 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
   backRef.current = () => {
     if (closeTopLayer()) return true;
     if (tab === 'knowledge') { leaveKnowledge(); return true; }
-    if (trail.length && tab === 'history') { goBack(); return true; }
+    if (trail.length && (tab === 'history' || tab === 'analysis')) { goBack(); return true; }
     if (tab !== 'shot') { goTo('shot'); return true; }
     if (editShot) { setEditShot(null); return true; }
     return false;
@@ -231,6 +233,7 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
         )}
         {tab === 'history' && <HistoryScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEdit={startEdit} />}
         {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEditShot={startEdit} goBack={trail.length ? goBack : null} />}
+        {tab === 'analysis' && <AnalysisScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}
         {tab === 'knowledge' && <KnowledgeScreen key={intent?.chapter || 'list'} initialId={intent?.chapter || null} fromLink={Boolean(intent?.chapter)} onBack={leaveKnowledge} />}
         {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} snapshots={snapshots} setMe={setMe} account={account} onIntro={() => setIntroOpen(true)} />}
       </main>
