@@ -1258,3 +1258,6 @@ details[open] > summary::after { transform: rotate(180deg); }
 .btn.primary { transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease; }
 /* Neuere WebViews messen die Zahl selbst, die Breite aus Stepper.jsx gilt nur für ältere. */
 @supports (field-sizing: content) { .stepper-value .stepper-input { field-sizing: content; width: auto !important; min-width: 1ch; } }
+.tip-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: var(--sp-2); line-height: 1.4; }
+.pair.batch-extras { grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.line-row .line-pic > .icon { color: var(--muted); }
