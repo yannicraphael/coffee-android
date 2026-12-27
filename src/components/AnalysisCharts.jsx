@@ -1,5 +1,7 @@
 // Diagramme der Auswertungsseite als schlanke SVGs ohne Chart-Bibliothek (wie GrindChart).
 // Farben kommen aus dem Theme: Regler sauer–bitter über .bal-*, Personen über .who-a/.who-b.
+import { Cup } from './Drawings.jsx';
+import RatingBadge from './RatingBadge.jsx';
 import { ratingWord } from './ratingText.js';
 import { RATING_MAX } from '../data/model.js';
 import { useI18n } from '../i18n/i18n.jsx';
@@ -41,7 +43,7 @@ export function changeLabel(t, c) {
 // 8 · Einstellweg: Linie = Note, Punkt = Regler, darunter die eine Änderung zum vorigen Bezug.
 export function PackPath({ path }) {
   const { t } = useI18n();
-  const H = 190, L = 66, R = 10, T = 12, B = 54;
+  const H = 190, L = 66, R = 24, T = 12, B = 54;
   const dx = path.length > 1 ? (W - L - R) / (path.length - 1) : 0;
   const x = (i) => L + i * dx;
   const y = (n) => T + ((RATING_MAX - n) / (RATING_MAX - 1)) * (H - T - B);
@@ -56,7 +58,7 @@ export function PackPath({ path }) {
           <g key={p.id}>
             <circle cx={x(i)} cy={y(p.rating)} r={7} className={`bal-dot-svg ${balClass(p.balance)} ${p.channel ? 'is-channel' : ''}`} />
             {steps[i] && (
-              <text x={x(i)} y={H - B + 18 + (i % 2) * 15} className="tick step-label" textAnchor={i === path.length - 1 && i > 0 ? 'end' : 'middle'}>{steps[i]}</text>
+              <text x={x(i)} y={H - B + 18 + (i % 2) * 15} className={`tick step-label ${path.length > 9 ? 'tight' : ''}`} textAnchor="middle">{steps[i]}</text>
             )}
             <text x={x(i)} y={H - 4} className="tick" textAnchor="middle">{i + 1}</text>
           </g>
@@ -114,30 +116,22 @@ export function GoodZone({ data }) {
   );
 }
 
-// 10 · Was hat gewirkt? Pro Änderung: besser, gleich, schlechter (gestapelter Balken mit Zahlen).
+// 10 · Was hat gewirkt? Eine Zeile pro Änderung: wie oft es danach besser oder schlechter war, und ein klares Schild.
 export function WhatWorked({ rows }) {
   const { t } = useI18n();
-  return (
-    <div className="worked">
-      <ul className="worked-rows">
-        {rows.map((r) => (
-          <li key={r.key} aria-label={t('worked.aria', { what: t(`worked.${r.key}`), better: r.better, same: r.same, worse: r.worse })}>
-            <span className="worked-name">{t(`worked.${r.key}`)}</span>
-            <span className="worked-bar" aria-hidden="true">
-              {r.better > 0 && <span className="w-better" style={{ flex: r.better }}>{r.better}</span>}
-              {r.same > 0 && <span className="w-same" style={{ flex: r.same }}>{r.same}</span>}
-              {r.worse > 0 && <span className="w-worse" style={{ flex: r.worse }}>{r.worse}</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <ul className="legend">
-        <li><span className="legend-dot w-better" aria-hidden="true" />{t('worked.better')}</li>
-        <li><span className="legend-dot w-same" aria-hidden="true" />{t('worked.same')}</li>
-        <li><span className="legend-dot w-worse" aria-hidden="true" />{t('worked.worse')}</li>
-      </ul>
-    </div>
-  );
+  return rows.map((r) => {
+    // Ein klares Schild erst ab 60 %, sonst wäre «7 von 13» schon ein Rat.
+    const verdict = r.better >= r.n * 0.6 ? 'yes' : r.worse >= r.n * 0.6 ? 'no' : 'open';
+    return (
+      <div key={r.key} className="line-row flat">
+        <span className="line-main">
+          <span className="line-title">{t(`worked.${r.key}`)}</span>
+          <span className="line-sub">{t(verdict === 'no' ? 'worked.nWorse' : 'worked.nBetter', { x: verdict === 'no' ? r.worse : r.better, of: r.n })}</span>
+        </span>
+        <span className={`score ${{ yes: 'score-4', no: 'score-1', open: '' }[verdict]}`}>{t(`worked.is.${verdict}`)}</span>
+      </div>
+    );
+  });
 }
 
 // 11 · Note nach Tagen seit Röstung: Linie über die Abschnitte, Feld = dein bester Bereich.
@@ -164,24 +158,28 @@ export function AgeCurve({ data }) {
   );
 }
 
-// A · Ihr zwei: pro Bohne zwei Punkte auf derselben Notenskala.
+// A · Ihr zwei: pro Bohne zwei Punkte auf derselben Notenskala, der Name steht darüber.
 export function PairCompare({ rows, people }) {
   const { t } = useI18n();
-  const L = 128, R = 12, row = 34, H = rows.length * row + 26;
+  const L = 24, R = 24, row = 54, H = rows.length * row + 22;
   const sx = (n) => L + ((n - 1) / (RATING_MAX - 1)) * (W - L - R);
+  const say = (n) => ratingWord(t, Math.round(n));
   return (
     <figure className="chart">
       <svg viewBox={`0 0 ${W} ${H}`} role="img"
-        aria-label={rows.map((r) => `${r.name}: ${people[0].name} ${r.a}, ${people[1].name} ${r.b}`).join('; ')}>
+        aria-label={rows.map((r) => `${r.name}: ${people[0].name} ${say(r.a)}, ${people[1].name} ${say(r.b)}`).join('; ')}>
         {rows.map((r, i) => {
-          const yy = i * row + 16;
+          const yy = i * row + 34;
+          // Liegen beide fast gleich, rücken die Punkte so weit auseinander, dass man beide sieht.
+          let xa = sx(r.a); let xb = sx(r.b);
+          if (Math.abs(xa - xb) < 10) { const mid = (xa + xb) / 2; const dir = xa > xb ? -1 : 1; xa = mid - 5 * dir; xb = mid + 5 * dir; }
           return (
             <g key={r.beanId}>
-              <text x={0} y={yy} className="pair-name" dominantBaseline="middle">{r.name.length > 17 ? `${r.name.slice(0, 16)}…` : r.name}</text>
+              <text x={0} y={yy - 20} className="pair-name" dominantBaseline="middle">{r.name.length > 40 ? `${r.name.slice(0, 39)}…` : r.name}</text>
               <line x1={sx(1)} x2={sx(RATING_MAX)} y1={yy} y2={yy} className="grid" />
-              <line x1={sx(r.a)} x2={sx(r.b)} y1={yy} y2={yy} className="pair-gap" />
-              <circle cx={sx(r.a)} cy={yy} r={7} className="pair-dot who-a"><title>{`${people[0].name}: ${r.a} (${r.na})`}</title></circle>
-              <circle cx={sx(r.b)} cy={yy} r={7} className="pair-dot who-b"><title>{`${people[1].name}: ${r.b} (${r.nb})`}</title></circle>
+              <line x1={xa} x2={xb} y1={yy} y2={yy} className="pair-gap" />
+              <circle cx={xa} cy={yy} r={8} className="pair-dot who-a" />
+              <circle cx={xb} cy={yy} r={8} className="pair-dot who-b" />
             </g>
           );
         })}
@@ -195,18 +193,18 @@ export function PairCompare({ rows, people }) {
   );
 }
 
-// B · Note pro Getränk: Balken bis zur Ø Note, daneben Anzahl.
+// B · Note pro Getränk: Tasse, Balken bis zur Ø Note, Note als Wort.
 export function DrinkBars({ rows }) {
-  const { t, locale } = useI18n();
-  return (
-    <ul className="drink-bars">
-      {rows.map((r) => (
-        <li key={r.drink}>
-          <span className="worked-name">{t(`drink.${r.drink}`)}</span>
-          <span className="drink-track"><span className="drink-fill" style={{ width: `${(r.avg / RATING_MAX) * 100}%` }} /></span>
-          <span className="drink-val num">{`${r.avg.toLocaleString(locale)} · ${r.n}×`}</span>
-        </li>
-      ))}
-    </ul>
-  );
+  const { t } = useI18n();
+  return rows.map((r) => (
+    <div key={r.drink} className="line-row flat">
+      <span className="line-pic"><Cup drink={r.drink} size={36} /></span>
+      <span className="line-main">
+        <span className="line-title">{t(`drink.${r.drink}`)}</span>
+        <span className="line-sub">{t('beans.shots', { n: r.n })}</span>
+        <span className="drink-track" aria-hidden="true"><span className="drink-fill" style={{ width: `${(r.avg / RATING_MAX) * 100}%` }} /></span>
+      </span>
+      <RatingBadge rating={Math.round(r.avg)} />
+    </div>
+  ));
 }

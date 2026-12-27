@@ -244,19 +244,19 @@ export const knowledgeEn = {
       blocks: [
         ['p', 'Every drink starts with the same coffee in the basket. They differ in how much runs into the cup and what is added afterwards. Amounts are for an 18 g dose.'],
         ['h', 'Coffee only'],
-        ['ul', [
-          'Ristretto: short, about 18 to 30 g (1:1 to 1:1.7). Thick, sweet, intense, often a little more acidic. Grind as for espresso, just stop earlier.',
-          'Espresso: about 36 to 45 g (1:2 to 1:2.5) in 25 to 30 s. The base for everything else.',
-          'Lungo: long, about 54 to 72 g (1:3 to 1:4). All the water runs through the puck. Lighter and thinner, quickly bitter. Grind a little coarser.',
-          'Americano: espresso plus about 100 to 200 ml hot water. The water does not run through the puck, so it stays cleaner than a lungo.',
+        ['drinks', [
+          ['ristretto', 'Ristretto', 'Short, about 18 to 30 g (1:1 to 1:1.7). Thick, sweet, intense, often a little more acidic. Grind as for espresso, just stop earlier.'],
+          ['espresso', 'Espresso', 'About 36 to 45 g (1:2 to 1:2.5) in 25 to 30 s. The base for everything else.'],
+          ['lungo', 'Lungo', 'Long, about 54 to 72 g (1:3 to 1:4). All the water runs through the puck. Lighter and thinner, quickly bitter. Grind a little coarser.'],
+          ['americano', 'Americano', 'Espresso plus about 100 to 200 ml hot water. The water does not run through the puck, so it stays cleaner than a lungo.'],
         ]],
         ['tip', 'Americano: if the water goes into the cup first, the crema stays on top. If it goes in afterwards, the crema breaks up and the coffee tastes a little rounder. Let water from the kettle stand briefly, about 90 °C is ideal.'],
         ['h', 'With milk'],
-        ['ul', [
-          'Cortado: espresso plus about the same amount of warm milk (40 to 60 ml), hardly any foam. Strong.',
-          'Flat white: espresso, about 120 to 150 ml milk with fine, thin foam. The coffee stays clearly in front.',
-          'Cappuccino: espresso, about 120 to 180 ml milk with more foam (a good 1 cm). Softer than a flat white.',
-          'Latte: espresso, about 200 to 300 ml milk, little foam. The mildest.',
+        ['drinks', [
+          ['cortado', 'Cortado', 'Espresso plus about the same amount of warm milk (40 to 60 ml), hardly any foam. Strong.'],
+          ['flatwhite', 'Flat white', 'Espresso, about 120 to 150 ml milk with fine, thin foam. The coffee stays clearly in front.'],
+          ['cappuccino', 'Cappuccino', 'Espresso, about 120 to 180 ml milk with more foam (a good 1 cm). Softer than a flat white.'],
+          ['latte', 'Latte', 'Espresso, about 200 to 300 ml milk, little foam. The mildest.'],
         ]],
         ['tip', 'The more milk, the stronger the espresso can be. Chocolatey, darker beans carry milk well. Light, fruity beans show best on their own or as an americano.'],
         ['fact', 'How the app learns: espresso, americano and milk drinks share the same shot and learn from each other. Ristretto and lungo are analysed separately.'],

@@ -57,3 +57,17 @@ export function Bag({ beanId, size = 36 }) {
     </svg>
   );
 }
+
+// Grosse Tasse mit Dampf: Einstieg und leere Seiten.
+export function BigCup({ width = 170 }) {
+  return (
+    <svg className="big-cup" width={width} height={width * 0.74} viewBox="0 0 190 140" aria-hidden="true">
+      <ellipse cx="92" cy="124" rx="78" ry="9" className="bc-saucer" />
+      <path d="M38 48h104l-8 44a28 28 0 0 1-28 24H74a28 28 0 0 1-28-24z" className="bc-cup" />
+      <path d="M139 58h9a15 15 0 0 1 0 32h-15" className="bc-handle" />
+      <ellipse cx="90" cy="48" rx="52" ry="11" className="bc-cup" />
+      <ellipse cx="90" cy="49" rx="45" ry="8" className="bc-crema" />
+      <path d="M72 30c-6-8 6-12 0-22M92 28c-6-8 6-14 0-24M112 30c-6-8 6-12 0-22" className="bc-steam" />
+    </svg>
+  );
+}

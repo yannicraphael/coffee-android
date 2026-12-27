@@ -1,5 +1,6 @@
 // Wissen: Kaffee von der Bohne bis zur Tasse (Deutsch).
 // Blocktypen: h (Zwischentitel), p, ul, table, und Hinweiskästen:
+//   drinks = Getränke mit Tasse: [Getränk, Name, Text],
 //   fact = gesichertes Fachwissen, rule = Faustregel (Richtwert, kein Naturgesetz),
 //   tip = Praxis-Tipp, device = gilt für deine Geräte, warn = Vorsicht.
 // Alle Zahlen sind Richtwerte. Gerätedaten: Sage-Produktseiten (abgerufen 2026-10-23).
@@ -245,19 +246,19 @@ export const knowledgeDe = {
       blocks: [
         ['p', 'Alle Getränke beginnen mit demselben Mehl im Sieb. Sie unterscheiden sich darin, wie viel in die Tasse läuft und was danach dazukommt. Die Mengen gelten für 18 g Dosis.'],
         ['h', 'Nur Kaffee'],
-        ['ul', [
-          'Ristretto: kurz, etwa 18 bis 30 g (1:1 bis 1:1,7). Dick, süss, intensiv, oft etwas säuerlicher. Mahlen wie Espresso, nur früher stoppen.',
-          'Espresso: etwa 36 bis 45 g (1:2 bis 1:2,5) in 25 bis 30 s. Die Grundlage für alles andere.',
-          'Lungo: lang, etwa 54 bis 72 g (1:3 bis 1:4). Alles Wasser läuft durch den Puck. Heller und dünner, schnell bitter. Eher gröber mahlen.',
-          'Americano: Espresso plus etwa 100 bis 200 ml heisses Wasser. Das Wasser läuft nicht durch den Puck, darum bleibt er sauberer als ein Lungo.',
+        ['drinks', [
+          ['ristretto', 'Ristretto', 'Kurz, etwa 18 bis 30 g (1:1 bis 1:1,7). Dick, süss, intensiv, oft etwas säuerlicher. Mahlen wie Espresso, nur früher stoppen.'],
+          ['espresso', 'Espresso', 'Etwa 36 bis 45 g (1:2 bis 1:2,5) in 25 bis 30 s. Die Grundlage für alles andere.'],
+          ['lungo', 'Lungo', 'Lang, etwa 54 bis 72 g (1:3 bis 1:4). Alles Wasser läuft durch den Puck. Heller und dünner, schnell bitter. Eher gröber mahlen.'],
+          ['americano', 'Americano', 'Espresso plus etwa 100 bis 200 ml heisses Wasser. Das Wasser läuft nicht durch den Puck, darum bleibt er sauberer als ein Lungo.'],
         ]],
         ['tip', 'Americano: Kommt das Wasser zuerst in die Tasse, bleibt die Crema oben. Kommt es danach, zerfällt sie und der Kaffee wirkt etwas runder. Wasser aus dem Kocher kurz stehen lassen, etwa 90 °C ist ideal.'],
         ['h', 'Mit Milch'],
-        ['ul', [
-          'Cortado: Espresso plus etwa gleich viel warme Milch (40 bis 60 ml), kaum Schaum. Kräftig.',
-          'Flat White: Espresso, etwa 120 bis 150 ml Milch mit feinem, dünnem Schaum. Der Kaffee bleibt deutlich vorn.',
-          'Cappuccino: Espresso, etwa 120 bis 180 ml Milch mit mehr Schaum (gut 1 cm). Weicher als ein Flat White.',
-          'Latte: Espresso, etwa 200 bis 300 ml Milch, wenig Schaum. Am mildesten.',
+        ['drinks', [
+          ['cortado', 'Cortado', 'Espresso plus etwa gleich viel warme Milch (40 bis 60 ml), kaum Schaum. Kräftig.'],
+          ['flatwhite', 'Flat White', 'Espresso, etwa 120 bis 150 ml Milch mit feinem, dünnem Schaum. Der Kaffee bleibt deutlich vorn.'],
+          ['cappuccino', 'Cappuccino', 'Espresso, etwa 120 bis 180 ml Milch mit mehr Schaum (gut 1 cm). Weicher als ein Flat White.'],
+          ['latte', 'Latte', 'Espresso, etwa 200 bis 300 ml Milch, wenig Schaum. Am mildesten.'],
         ]],
         ['tip', 'Je mehr Milch, desto kräftiger darf der Espresso sein. Schokoladige, dunklere Bohnen tragen Milch gut. Helle, fruchtige Bohnen zeigen sich pur oder als Americano am besten.'],
         ['fact', 'So lernt die App: Espresso, Americano und Milchgetränke haben denselben Bezug und lernen voneinander. Ristretto und Lungo werden getrennt ausgewertet.'],

@@ -167,7 +167,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
   if (!activeBeans.length) {
     return (
-      <EmptyState title={t('shot.noBean.title')} text={t('shot.noBean.text')}>
+      <EmptyState drawing="bag" title={t('shot.noBean.title')} text={t('shot.noBean.text')}>
         <button type="button" className="btn primary" onClick={() => goTo('beans', { newBean: true })}>{t('shot.addBean')}</button>
         <button type="button" className="btn" onClick={() => { actions.loadDemo(t); toast(t('toast.demoLoaded')); }}>{t('shot.demo')}</button>
       </EmptyState>

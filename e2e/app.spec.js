@@ -90,7 +90,7 @@ test('alle Bildschirme öffnen', async ({ page, colorScheme }) => {
   await page.getByRole('radio', { name: 'Geschmack' }).tap();
   await expect(page.getByRole('heading', { name: 'Note pro Getränk' })).toBeVisible();
   await page.getByRole('radio', { name: 'Verbrauch' }).tap();
-  await expect(page.locator('.kpi-num').first()).toBeVisible();
+  await expect(page.getByText('Tassen', { exact: true }).first()).toBeVisible();
 
   await tab(page, 'Bohnen').tap();
   await expect(title).toContainText('Bohnen');
@@ -99,7 +99,7 @@ test('alle Bildschirme öffnen', async ({ page, colorScheme }) => {
 
   await tab(page, 'Mehr').tap();
   await expect(title).toContainText('Mehr');
-  await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Kaffee' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Wissen' }).tap();
   await expect(title).toContainText('Wissen');

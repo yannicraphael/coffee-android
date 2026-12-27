@@ -1,5 +1,5 @@
 // Mehr: ähnliche Schreibweisen von Rösterei und Herkunft vereinheitlichen (data/names.js).
-// Erscheint nur, wenn es solche gibt. Zusammenführen geht an beide Handys, darum mit «Rückgängig».
+// Unterseite von «Mehr», die Zeile dorthin erscheint nur, wenn es solche gibt. Zusammenführen geht an beide Handys, darum mit «Rückgängig».
 import { useState } from 'react';
 import Chips from './Chips.jsx';
 import { useToast } from './Toast.jsx';
@@ -25,23 +25,19 @@ export default function NameMerge({ beans, actions }) {
   };
 
   return (
-    <details className="card fold">
-      <summary>{t('names.title', { n: groups.length })}</summary>
-      <div className="fold-body">
-      <p className="muted small">{t('names.hint')}</p>
+    <>
       {groups.map((g) => {
         const k = keyOf(g);
         const target = pick[k] || g.target;
         return (
-          <div key={k} className="name-merge-group">
-            <div className="muted small">{t(`names.field.${g.field}`)}</div>
+          <section key={k} className="card">
+            <h3 className="card-title">{t(`names.field.${g.field}`)}</h3>
             <Chips label={t(`names.field.${g.field}`)} value={target} onChange={(v) => setPick({ ...pick, [k]: v })}
               options={g.values.map((v) => ({ id: v.value, label: `${v.value} (${v.count})` }))} />
-            <button type="button" className="btn" onClick={() => merge(g)}>{t('names.mergeBtn', { name: target })}</button>
-          </div>
+            <button type="button" className="btn block" onClick={() => merge(g)}>{t('names.mergeBtn', { name: target })}</button>
+          </section>
         );
       })}
-      </div>
-    </details>
+    </>
   );
 }

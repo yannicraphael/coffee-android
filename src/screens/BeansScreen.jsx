@@ -150,6 +150,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     );
   };
 
+  const newButton = <button type="button" className="btn primary big block" onClick={() => { setEditing(blank()); setIgnoreDupe(false); }}><Icon name="plus" size={18} />{t('beans.new')}</button>;
   const sheet = (
       <Sheet open={Boolean(editing)} title={t(editing?.id ? 'beans.editTitle' : 'beans.newTitle')} onClose={close}
         footer={editing && (dupe ? (
@@ -279,7 +280,9 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
           )}
         </>
       ) : !active.length ? (
-        <EmptyState title={t('beans.empty.title')} text={t('beans.empty.text')} />
+        <EmptyState drawing="bag" title={t('beans.empty.title')} text={t('beans.empty.text')}>
+          {newButton}
+        </EmptyState>
       ) : (
         <ul className="bean-list">{active.map((b) => card(b))}</ul>
       )}
@@ -301,9 +304,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
       {sheet}
 
       {/* Hauptaktion unten in der Daumenzone, wie «Speichern» beim Bezug. */}
-      <div className="save-bar">
-        <button type="button" className="btn primary big block" onClick={() => { setEditing(blank()); setIgnoreDupe(false); }}><Icon name="plus" size={18} />{t('beans.new')}</button>
-      </div>
+      {active.length > 0 && <div className="save-bar">{newButton}</div>}
     </div>
   );
 }

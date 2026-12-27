@@ -251,9 +251,9 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
       <OnboardingSheet open={introOpen} onClose={() => { setIntroOpen(false); if (!prefs.onboarded) updatePrefs({ onboarded: true }); }} />
 
       <nav className="tabbar" aria-label={t('nav.label')}>
-        <span className="tab-pill" aria-hidden="true" style={{ transform: `translateX(${tabIndex * 100}%)` }} />
+        <span className="tab-pill" aria-hidden="true" style={{ opacity: tab === 'knowledge' ? 0 : 1, transform: `translateX(${tabIndex * 100}%)` }} />
         {TABS.map((tb) => (
-          <button key={tb.id} type="button" className={`tab ${(tab === tb.id || (tab === 'knowledge' && tb.id === (intent?.from || 'more'))) ? 'on' : ''}`} aria-current={tab === tb.id ? 'page' : undefined}
+          <button key={tb.id} type="button" className={`tab ${tab === tb.id ? 'on' : ''}`} aria-current={tab === tb.id ? 'page' : undefined}
             onClick={() => goTo(tb.id)}>
             <Icon name={tb.icon} size={24} />
             <span>{t(`tab.${tb.id}`)}</span>
