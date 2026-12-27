@@ -46,6 +46,15 @@ Ohne diese Punkte kann ich einiges nicht beurteilen. Reihenfolge = Wichtigkeit.
 
 ---
 
+## E. Alltags-Audit 2026-12-27 · Auswahl offen
+
+Bericht: `docs/audit-2026-12-alltag.md`, Bilder in den Projektdateien unter `ux-umbau/alltag/`.
+
+1. **Lernen nach Getränk** (Fehler): Startvorschlag und bester Bezug nur aus derselben Getränke-Gruppe.
+2. **Americano** als Chip, sonst nichts (Wasser kommt aus dem Kocher).
+3. **Bewertung:** 5 Wörter statt 1 bis 10, plus Chip «Sauer und bitter zugleich».
+4. **Weniger Text:** sieben Stellen streichen oder kürzen.
+
 ## D. Geparkt (kommt später von selbst wieder)
 
 - **F1 Bluetooth-Waage:** warten, bis eine unterstützbare Waage da ist (z. B. Decent, Bookoo, Acaia, Felicita; die Mahlkönig-Waage geht nicht, sie läuft über WLAN und Cloud). Dann als Einstellung unter Mehr → Geräte, eigener `[BRIEF]`.
