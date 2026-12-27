@@ -1,19 +1,26 @@
 // Ein Bezug mit allen Angaben. Gleiches Fenster im Verlauf und bei «Beste Bezüge» auf der Bohnen-Seite.
+// Oben das Wichtige (Note, Geschmack, sechs Werte), Geräte und Änderung zum Bezug davor zum Aufklappen.
 // onRate und onBean sind optional: ohne onBean ist der Bohnenname nur Text (z. B. auf der Bohnen-Seite selbst).
 import Icon from './Icon.jsx';
-import { ratingWord, tasteText } from './ratingText.js';
+import { Bag } from './Drawings.jsx';
+import RatingBadge from './RatingBadge.jsx';
+import Reveal from './Reveal.jsx';
+import ShotHead from './ShotHead.jsx';
+import { tasteText } from './ratingText.js';
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
 import { fullShots } from '../data/quick.js';
 import CompareSheet from './CompareSheet.jsx';
-import ChangeLine from './ChangeLine.jsx';
+import ChangeLine, { signed, useLeverText } from './ChangeLine.jsx';
 import TrashIcon from './TrashIcon.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { costPerShot, currentBatch, formatRatio, freshness, isRated, roastGroup, tempLabel } from '../data/coffee.js';
+import { changedLevers, costPerShot, currentBatch, formatRatio, freshness, isRated, roastGroup } from '../data/coffee.js';
 import { formatMoney } from '../data/format.js';
 
 export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit, onRate, onBean }) {
   const { t, locale } = useI18n();
+  const leverText = useLeverText();
+  const [more, setMore] = useState(false);
   const [compareId, setCompareId] = useState(null); // Bezug, für den «Vergleichen» offen ist
   if (!shot) return null;
   const bean = data.beans.find((b) => b.id === shot.beanId);
@@ -25,9 +32,26 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
   const rated = isRated(shot);
   const canCompare = others.some((s) => s.beanId === shot.beanId && s.id !== shot.id);
 
+  const taste = tasteText(t, shot);
+  const levers = prev ? changedLevers(prev, shot).slice(0, 2) : [];
+  const cost = costPerShot((bean?.batches || []).find((b) => b.id === shot.batchId) || currentBatch(bean), shot.dose);
+  const values = [
+    [t('change.dose'), `${shot.dose} g`], [t('detail.time'), `${shot.time} s`], [t('cmp.yield'), `${shot.yield} g`],
+    [t('change.grind'), shot.grind ?? '–'], [t('change.temperature'), signed(Number(shot.temperature) || 0)], [t('cmp.ratio'), formatRatio(shot.yield / shot.dose)],
+  ];
+  const beanRow = (
+    <>
+      <span className="line-pic"><Bag beanId={shot.beanId} size={32} /></span>
+      <span className="line-main">
+        <span className="line-title">{bean?.name || t('history.deletedBean')}</span>
+        {shot.daysSinceRoast != null && <span className="line-sub">{t('history.dayN', { n: shot.daysSinceRoast })}{level ? ` · ${t(`fresh.${level}.label`)}` : ''}</span>}
+      </span>
+    </>
+  );
+
   return (
     // Löschen ohne Rückfrage: die Meldung bietet 5 s «Rückgängig» (App.jsx, requestDelete).
-    <Sheet open title={t('history.shot')} onClose={onClose}
+    <Sheet open title={t(`drink.${shot.drink}`)} onClose={onClose}
       footer={(
         <>
           <button type="button" className="btn danger-outline" onClick={() => onDelete(shot)}><TrashIcon />{t('common.delete')}</button>
@@ -35,30 +59,52 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
           <button type="button" className={`btn ${rated || !onRate ? 'primary' : ''}`} onClick={() => onEdit(shot)}>{t('common.edit')}</button>
         </>
       )}>
-      <dl className="detail">
-        <dt>{t('detail.when')}</dt><dd className="num-line">{new Date(shot.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
-        {who(shot.authorId) && (<><dt>{t('detail.by')}</dt><dd>{who(shot.authorId).name} ({who(shot.authorId).initials})</dd></>)}
-        <dt>{t('detail.bean')}</dt><dd>{bean && onBean
-          ? <button type="button" className="detail-link" onClick={() => onBean(shot)}>{bean.name}<Icon name="right" size={18} /></button>
-          : bean?.name || '–'}</dd>
-        <dt>{t('detail.sinceRoast')}</dt><dd className="num-line">{shot.daysSinceRoast ?? '–'}{level ? ` (${t(`fresh.${level}.label`)})` : ''}</dd>
-        <dt>{t('detail.drink')}</dt><dd>{t(`drink.${shot.drink}`)}</dd>
-        <dt>{t('detail.grinder')}</dt><dd>{devices[shot.grinderId]?.name || '–'}, {t('detail.grindN', { n: shot.grind })}</dd>
-        <dt>{t('detail.machine')}</dt><dd>{devices[shot.machineId]?.name || '–'}, {t('detail.tempN', { t: tempLabel(shot.temperature, t) })}</dd>
-        <dt>{t('detail.doseYield')}</dt><dd className="num">{shot.dose} g → {shot.yield} g ({formatRatio(shot.yield / shot.dose)})</dd>
-        <dt>{t('detail.time')}</dt><dd className="num">{shot.time} s</dd>
-        {shot.dosing === 'timed' && shot.grindTime != null && (<><dt>{t('detail.grindTime')}</dt><dd className="num">{Number(shot.grindTime).toFixed(1)} s</dd></>)}
-        {(shot.wdt != null || shot.leveler != null) && (<><dt>{t('detail.prep')}</dt><dd>{[shot.wdt && t('prep.wdt'), shot.leveler && t('prep.leveler')].filter(Boolean).join(', ') || t('detail.none')}</dd></>)}
-        {shot.milkType && (<><dt>{t('detail.milk')}</dt><dd>{t(`milk.${shot.milkType}`)}{shot.milkMl ? `, ${shot.milkMl} ml` : ''}</dd></>)}
-        {(() => { const c = costPerShot((bean?.batches || []).find((b) => b.id === shot.batchId) || currentBatch(bean), shot.dose); return c != null ? (<><dt>{t('detail.cost')}</dt><dd className="num">{formatMoney(c, data.currency)}</dd></>) : null; })()}
-        <dt>{t('detail.rating')}</dt><dd className={shot.rating ? 'num' : undefined}>{shot.rating ? ratingWord(t, shot.rating) : isRated(shot) ? t('detail.noScore') : t('open.chip')}</dd>
-        {tasteText(t, shot) && (<><dt>{t('balance.title')}</dt><dd>{tasteText(t, shot)}</dd></>)}
-        {shot.note && (<><dt>{t('detail.note')}</dt><dd>{shot.note}</dd></>)}
-      </dl>
-      {prev && <ChangeLine mode="detail" prev={prev} cur={shot} title={t('change.detail')} />}
-      {canCompare && (
-        <button type="button" className="detail-link cmp-open" onClick={() => setCompareId(shot.id)}>{t('cmp.open')}<Icon name="right" size={18} /></button>
-      )}
+      <div className="shot-detail">
+        <ShotHead shot={shot} person={who(shot.authorId)}>
+          {shot.milkType && <span className="line-sub">{t(`milk.${shot.milkType}`)}{shot.milkMl ? `, ${shot.milkMl} ml` : ''}</span>}
+          <span className="badge-row">
+            {rated ? <RatingBadge rating={shot.rating} /> : <span className="score wait">{t('open.chip')}</span>}
+            {taste && <span className="score">{taste}</span>}
+          </span>
+        </ShotHead>
+
+        {shot.note && <p className="shot-note"><Icon name="note" size={18} />{shot.note}</p>}
+
+        <dl className="card value-grid">
+          {values.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+
+        <div className="card line-card">
+          {bean && onBean ? (
+            <button type="button" className="line-row" onClick={() => onBean(shot)}>{beanRow}<Icon name="right" size={20} className="line-go" /></button>
+          ) : <div className="line-row flat">{beanRow}</div>}
+          {canCompare && (
+            <button type="button" className="line-row cmp-open" onClick={() => setCompareId(shot.id)}>
+              <span className="line-pic"><Icon name="compare" /></span>
+              <span className="line-main">
+                <span className="line-title">{t('cmp.open')}</span>
+                {prev && <span className="line-sub">{levers.length ? levers.map(leverText).join(' · ') : t('cmp.sameAsPrev')}</span>}
+              </span>
+              <Icon name="right" size={20} className="line-go" />
+            </button>
+          )}
+          <button type="button" className="line-row" aria-expanded={more} onClick={() => setMore((v) => !v)}>
+            <span className="line-pic"><Icon name="more" /></span>
+            <span className="line-main"><span className="line-title">{t('detail.more')}</span></span>
+            <Icon name="down" size={20} className={`line-go turn ${more ? 'up' : ''}`} />
+          </button>
+          <Reveal open={more}>
+            <dl className="detail">
+              <dt>{t('detail.grinder')}</dt><dd>{devices[shot.grinderId]?.name || '–'}</dd>
+              <dt>{t('detail.machine')}</dt><dd>{devices[shot.machineId]?.name || '–'}</dd>
+              {shot.dosing === 'timed' && shot.grindTime != null && (<><dt>{t('detail.grindTime')}</dt><dd className="num">{Number(shot.grindTime).toFixed(1)} s</dd></>)}
+              {(shot.wdt || shot.leveler) && (<><dt>{t('detail.prep')}</dt><dd>{[shot.wdt && t('prep.wdt'), shot.leveler && t('prep.leveler')].filter(Boolean).join(', ')}</dd></>)}
+              {cost != null && (<><dt>{t('detail.cost')}</dt><dd className="num">{formatMoney(cost, data.currency)}</dd></>)}
+            </dl>
+            {prev && <ChangeLine mode="detail" prev={prev} cur={shot} title={t('change.detail')} />}
+          </Reveal>
+        </div>
+      </div>
       {compareId === shot.id && <CompareSheet key={shot.id} shot={shot} data={data} onClose={() => setCompareId(null)} />}
     </Sheet>
   );

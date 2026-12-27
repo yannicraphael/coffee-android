@@ -2,7 +2,8 @@
 // Mahlgrad über Ruhezeit, Wiederholbarkeit, Tendenzen und Röstungen. Ersetzt den früheren Tab «Auswertung».
 // Eigene Ebene: die Android-Zurücktaste schliesst sie (pushLayer). «Bearbeiten» öffnet das Formular-Sheet.
 import Icon from '../components/Icon.jsx';
-import { ratingWord, scoreClass, tasteText } from '../components/ratingText.js';
+import ShotRow from '../components/ShotRow.jsx';
+import { dayText } from '../components/when.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import GrindChart from '../components/GrindChart.jsx';
@@ -17,7 +18,7 @@ import { RoastBeans } from '../components/RoastScale.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { pushLayer } from '../platform/backStack.js';
-import { currentBatch, daysSince, drinkGroup, formatRatio, sameGrinder, freshness, parseDate, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil, tempLabel } from '../data/coffee.js';
+import { currentBatch, daysSince, drinkGroup, sameGrinder, freshness, parseDate, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil } from '../data/coffee.js';
 import { repeatability, suggestStart } from '../data/profile.js';
 import { filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
 import { joinParts } from '../data/format.js';
@@ -184,25 +185,13 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
             <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} />
           </div>
 
-          <section className="card jump-target" ref={bestRef}>
-            <h3 className="card-title">{t('bean.best')}</h3>
-            {!top[0] && <p className="muted">{t(person === 'all' ? 'bean.noneRated' : 'bean.noneForFilter')}</p>}
+          <section className="card line-card jump-target" ref={bestRef}>
+            <h3 className="card-title line-head">{t('bean.best')}</h3>
+            {!top[0] && <p className="muted line-note">{t(person === 'all' ? 'bean.noneRated' : 'bean.noneForFilter')}</p>}
             {top.length > 0 && (
               <ol className="best-list">
-                {top.map((s, i) => (
-                  <li key={s.id} className={i === 0 ? 'first' : ''}>
-                    <button type="button" className="best-row" onClick={() => setOpenId(s.id)}>
-                    <span className={`score ${scoreClass(s.rating)}`}>{s.rating}</span>
-                    <span className="shot-main">
-                      <span className="shot-title num-line">{joinParts([t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}</span>
-                      <span className="shot-meta num-line">
-                        {joinParts([formatRatio(s.yield / s.dose), t('history.dayN', { n: s.daysSinceRoast ?? '–' }), tempLabel(s.temperature, t), t(`drink.${s.drink}`)])}
-                        {` · ${[ratingWord(t, s.rating), tasteText(t, s)].filter(Boolean).join(' · ')}`}
-                      </span>
-                    </span>
-                    <Icon name="right" size={18} className="row-go" />
-                    </button>
-                  </li>
+                {top.map((s) => (
+                  <li key={s.id}><ShotRow shot={s} when={dayText(t, locale, s.createdAt, { short: true })} onOpen={() => setOpenId(s.id)} /></li>
                 ))}
               </ol>
             )}

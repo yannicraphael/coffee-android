@@ -1,6 +1,10 @@
-// Verlauf aller Bezüge, neueste zuerst, nach Tag gruppiert, in Etappen von 30 Tagen (data/historyPages.js). Oben «Noch bewerten» mit deinen offenen Bezügen.
+// Verlauf aller Bezüge, neueste zuerst, eine Karte pro Tag, in Etappen von 30 Tagen (data/historyPages.js).
+// Offene Bezüge: von heute steht «wartet» in der Zeile, ältere meldet das Band oben.
 import Icon from '../components/Icon.jsx';
-import { ratingWord, scoreClass, tasteText } from '../components/ratingText.js';
+import { Cup } from '../components/Drawings.jsx';
+import Reveal from '../components/Reveal.jsx';
+import ShotRow from '../components/ShotRow.jsx';
+import { clockText, dayText, isToday } from '../components/when.js';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
 import ShotDetailSheet from '../components/ShotDetailSheet.jsx';
@@ -15,6 +19,21 @@ import { planAfterRating } from '../data/plan.js';
 import { joinParts } from '../data/format.js';
 import { shotsUpToStage } from '../data/historyPages.js';
 import { filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
+
+// Mehrere «Nur Verbrauch» am selben Tag: eine Zeile, die sich aufklappen lässt.
+function QuickGroup({ label, children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="line-row quick-group" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="line-pic"><Icon name="cup" /></span>
+        <span className="line-main"><span className="line-title">{label}</span></span>
+        <Icon name="down" size={20} className={`line-go turn ${open ? 'up' : ''}`} />
+      </button>
+      <Reveal open={open}><ul className="quick-list">{children}</ul></Reveal>
+    </>
+  );
+}
 
 export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, updatePrefs, intent, clearIntent }) {
   const toast = useToast();
@@ -36,18 +55,17 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   const pickBean = (b) => { setFilter(b); setStages(1); };
 
   const { groups, more } = useMemo(() => {
-    const dayKey = (ts) => new Date(ts).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
     const bean = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
     const list = filterShots(data.shots, { person, bean }).sort((a, b) => b.createdAt - a.createdAt);
     const page = shotsUpToStage(list, stages);
     const out = [];
     for (const s of page.shown) {
-      const k = dayKey(s.createdAt);
+      const k = dayText(t, locale, s.createdAt);
       if (!out.length || out[out.length - 1].key !== k) out.push({ key: k, shots: [] });
       out[out.length - 1].shots.push(s);
     }
     return { groups: out.map((g) => ({ ...g, ...splitDay(g.shots) })), more: page.more };
-  }, [data.shots, filter, person, stages, locale]);
+  }, [data.shots, filter, person, stages, locale, t]);
 
   if (!data.shots.length) {
     return (
@@ -63,14 +81,16 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   const beanOptions = usedBeans.map((b) => ({ id: b.id, label: b.name, meta: t('beans.shots', { n: data.shots.filter((s) => s.beanId === b.id).length }) }));
   // Bohnen-Filter auf eine gelöschte Bohne zeigt sonst ins Leere.
   const beanFilter = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
-  const toRate = openToRate(filterShots(data.shots, { bean: beanFilter }), me);
-  const clock = (ts) => new Date(ts).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-  const whoTag = (s) => who(s.authorId) && s.authorId !== me && <span className="who-tag" title={who(s.authorId).name}>{who(s.authorId).initials}</span>;
-  const quickRow = (s, title) => (
-    <button type="button" className="quick-row" onClick={() => setOpenId(s.id)}>
-      <span className="quick-text num-line">{title && <><strong>{title}</strong>{' · '}</>}{joinParts([`${s.dose} g`, clock(s.createdAt)])}<span className="quick-bean">{beans[s.beanId]?.name || t('history.deletedBean')}</span></span>
-      {whoTag(s)}
-      <Icon name="right" size={18} className="row-go" />
+  const toRate = openToRate(filterShots(data.shots, { bean: beanFilter }), me).filter((s) => !isToday(s.createdAt));
+  const other = (s) => (s.authorId !== me ? who(s.authorId) : null);
+  const quickRow = (s, grouped) => (
+    <button type="button" className="line-row quick-row" onClick={() => setOpenId(s.id)}>
+      <span className="line-pic">{!grouped && <Cup drink={s.drink} size={40} />}</span>
+      <span className="line-main">
+        <span className="line-title">{grouped ? `${s.dose} g` : t('quick.title')}{other(s) && <span className="who-tag" title={other(s).name}>{other(s).initials}</span>}</span>
+        <span className="line-sub">{joinParts([!grouped && `${s.dose} g`, beans[s.beanId]?.name || t('history.deletedBean')])}</span>
+      </span>
+      <span className="shot-side"><span className="line-sub">{clockText(locale, s.createdAt)}</span></span>
     </button>
   );
 
@@ -97,33 +117,19 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
 
       {groups.map((g) => (
         <section key={g.key} className="day-group">
-          <h2 className="day-title">{g.key}</h2>
-          <ul className="shot-list">
+          <div className="day-head">
+            <h2 className="day-title">{g.key}</h2>
+            <span>{t('month.count', { n: g.full.length + g.quick.length })}</span>
+          </div>
+          <ul className="card line-card day-card">
             {g.full.map((s) => (
               <li key={s.id}>
-                <button type="button" className="shot-row" onClick={() => setOpenId(s.id)}>
-                  <span className={`score ${scoreClass(s.rating)} ${isRated(s) ? '' : 'open'}`}>{s.rating || '–'}</span>
-                  <span className="shot-main">
-                    {whoTag(s)}
-                    <span className="shot-title">{beans[s.beanId]?.name || t('history.deletedBean')}{s.daysSinceRoast != null && <span className="shot-day"> · {t('history.dayN', { n: s.daysSinceRoast })}</span>}</span>
-                    <span className="shot-meta num-line">
-                      {joinParts([t(`drink.${s.drink}`), t('history.grindN', { n: s.grind }), `${s.dose}→${s.yield} g`, `${s.time} s`])}
-                    </span>
-                    {(s.rating || tasteText(t, s)) && <span className="shot-tags">{[s.rating && ratingWord(t, s.rating), tasteText(t, s)].filter(Boolean).join(' · ')}</span>}
-                    {!isRated(s) && <span className="open-chip">{t('open.chip')}</span>}
-                  </span>
-                </button>
+                <ShotRow shot={s} beanName={beans[s.beanId]?.name || t('history.deletedBean')} who={other(s)} when={clockText(locale, s.createdAt)}
+                  waiting={!isRated(s) && isToday(s.createdAt)} onOpen={() => setOpenId(s.id)} />
               </li>
             ))}
-            {g.quick.length === 1 && <li>{quickRow(g.quick[0], t('quick.title'))}</li>}
-            {g.quick.length > 1 && (
-              <li>
-                <details className="quick-group">
-                  <summary className="num-line">{t('quick.dayLine', { n: g.quick.length, g: g.grams })}</summary>
-                  <ul>{g.quick.map((s) => <li key={s.id}>{quickRow(s)}</li>)}</ul>
-                </details>
-              </li>
-            )}
+            {g.quick.length === 1 && <li>{quickRow(g.quick[0])}</li>}
+            {g.quick.length > 1 && <li><QuickGroup label={t('quick.dayLine', { n: g.quick.length, g: g.grams })}>{g.quick.map((s) => <li key={s.id}>{quickRow(s, true)}</li>)}</QuickGroup></li>}
           </ul>
         </section>
       ))}

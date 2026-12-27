@@ -1,6 +1,7 @@
 // Filterzeile für Verlauf und Bohnen-Seite: links «Ich · Beide» (nur wenn ihr zu zweit seid),
 // rechts optional die Bohnen-Auswahl als Knopf. Die Bohnen stehen in einem Sheet, damit lange Namen ganz lesbar bleiben.
 import { useState } from 'react';
+import { Bag } from './Drawings.jsx';
 import Icon from './Icon.jsx';
 import Segmented from './Segmented.jsx';
 import Sheet from './Sheet.jsx';
@@ -28,14 +29,15 @@ export default function FilterBar({ people, me, person, onPerson, beanOptions = 
       )}
       {showBeans && (
         <Sheet open={open} title={t('filter.pickBean')} onClose={() => setOpen(false)}>
-          <ul className="pick-list" role="radiogroup" aria-label={t('filter.pickBean')}>
+          <ul className="line-list" role="radiogroup" aria-label={t('filter.pickBean')}>
             {options.map((o) => (
               <li key={o.id}>
-                <button type="button" role="radio" aria-checked={o.id === bean} className={`pick-row ${o.id === bean ? 'on' : ''}`}
+                <button type="button" role="radio" aria-checked={o.id === bean} className={`line-row ${o.id === bean ? 'on' : ''}`}
                   onClick={() => { onBean(o.id); setOpen(false); }}>
-                                    <span className="pick-main">
-                    <span className="pick-name">{o.label}</span>
-                    {o.meta && <span className="pick-meta">{o.meta}</span>}
+                  <span className="line-pic">{o.id === 'all' ? <Icon name="bean" /> : <Bag beanId={o.id} size={32} />}</span>
+                  <span className="line-main">
+                    <span className="line-title">{o.label}</span>
+                    {o.meta && <span className="line-sub">{o.meta}</span>}
                   </span>
                   {o.id === bean && <Icon name="check" className="pick-check" />}
                 </button>
