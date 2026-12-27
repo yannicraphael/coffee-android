@@ -2,7 +2,9 @@
 // Röstdatum. Das Röstdatum ist Pflicht, weil es Frische-Hinweis und Auswertung steuert, ausser man wählt
 // ausdrücklich «Datum unbekannt» (roastUnknown im Formular, roastDate null in den Daten).
 // Liste nach letzter Nutzung. Antippen öffnet die Bohnen-Seite (Lesen), dort «Bearbeiten» öffnet das Formular.
-import { useEffect, useState } from 'react';
+import { enterPage } from '../components/motion.js';
+import Icon from '../components/Icon.jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Sheet from '../components/Sheet.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import FreshnessBadge from '../components/FreshnessBadge.jsx';
@@ -53,6 +55,15 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   useEffect(() => {
     if (pageId && !pageBean) { setPageId(null); setJumped(false); }
   }, [pageId, pageBean]);
+
+  // Bohnen-Seite kommt von rechts, die Liste beim Zurückgehen von links.
+  const rootRef = useRef(null);
+  const lastPage = useRef(pageId);
+  useLayoutEffect(() => {
+    if (lastPage.current === pageId) return;
+    lastPage.current = pageId;
+    enterPage(rootRef.current, pageId ? 56 : -36);
+  }, [pageId]);
 
   const sorted = sortBeansByUse(data.beans, data.shots);
   const active = sorted.filter((b) => !b.archived);
@@ -190,7 +201,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
 
             <button type="button" className="rate-toggle" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((v) => !v)}>
               <span><strong>{t('beans.details')}</strong><span className="muted small"> · {t('common.optional')}</span></span>
-              <span aria-hidden="true">{detailsOpen ? '▴' : '▾'}</span>
+              <Icon name="down" size={20} className={`turn ${detailsOpen ? 'up' : ''}`} />
             </button>
             {detailsOpen && (
               <div className="rate-body">
@@ -233,12 +244,12 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
 
   if (pageBean) {
     return (
-      <>
+      <div ref={rootRef}>
         <BeanDetailScreen bean={pageBean} data={data} actions={actions} me={me} goTo={goTo}
           start={pageStart?.page === pageBean.id ? pageStart : null} backLabel={t(jumped ? 'bean.backHistory' : 'bean.back')} onEditShot={onEditShot}
           onEdit={() => openEdit(pageBean)} onBack={() => { if (jumped && goBack) goBack(); else { setPageId(null); window.scrollTo(0, 0); } }} />
         {sheet}
-      </>
+      </div>
     );
   }
 
@@ -246,7 +257,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const rankedAny = data.shots.some((s) => s.rating);
 
   return (
-    <div className="stack">
+    <div className="stack" ref={rootRef}>
       {(active.length > 0 || archived.length > 0) && rankedAny && (
         <div className="filter-bar">
           <Segmented label={t('rank.order')} value={order} onChange={setOrder}
@@ -277,7 +288,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
       {!ranking && archived.length > 0 && (
         <section className="stack">
           <button type="button" className="btn ghost" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)}>
-            {t('beans.archive', { n: archived.length })} {showArchived ? '▴' : '▾'}
+            {t('beans.archive', { n: archived.length })} <Icon name="down" size={18} className={`turn ${showArchived ? 'up' : ''}`} />
           </button>
           {showArchived && <ul className="bean-list archived">{archived.map((b) => card(b))}</ul>}
         </section>
@@ -287,7 +298,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
 
       {/* Hauptaktion unten in der Daumenzone, wie «Speichern» beim Bezug. */}
       <div className="save-bar">
-        <button type="button" className="btn primary big block" onClick={() => { setEditing(blank()); setIgnoreDupe(false); }}>{t('beans.new')}</button>
+        <button type="button" className="btn primary big block" onClick={() => { setEditing(blank()); setIgnoreDupe(false); }}><Icon name="plus" size={18} />{t('beans.new')}</button>
       </div>
     </div>
   );

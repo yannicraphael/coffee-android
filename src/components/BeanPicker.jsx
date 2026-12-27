@@ -1,6 +1,7 @@
 // Bohnenauswahl beim Bezug: eine Zeile mit der aktuellen Bohne (BeanLine). Antippen öffnet die Liste.
 // Die Details zur aktuellen Bohne (Frische, Sweet Spot, Vorrat, Vorlage) stehen oben im Sheet.
 import { useState } from 'react';
+import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
 import FreshnessBadge from './FreshnessBadge.jsx';
 import BeanLine from './BeanLine.jsx';
@@ -19,7 +20,7 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
     <>
       <BeanLine bean={bean} days={days} level={level} unknown={unknown} onOpen={() => setOpen(true)} />
 
-      <Sheet open={open} title={t('shot.pickBean')} onClose={() => setOpen(false)} hideClose>
+      <Sheet open={open} title={t('shot.pickBean')} onClose={() => setOpen(false)}>
         {bean && (level || unknown || info.length > 0 || note) && (
           <div className="bean-info">
             <p className="bean-info-name">{bean.name}</p>
@@ -41,7 +42,6 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
               <li key={b.id}>
                 <button type="button" role="radio" aria-checked={b.id === value} className={`pick-row ${b.id === value ? 'on' : ''}`}
                   onClick={() => { onChange(b.id); setOpen(false); }}>
-                  <span className="pick-check" aria-hidden="true">{b.id === value ? '●' : ''}</span>
                   <span className="pick-main">
                     <span className="pick-name">{b.name}</span>
                     <span className="pick-meta">
@@ -50,6 +50,7 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
                     </span>
                   </span>
                   <FreshnessBadge roastDate={currentBatch(b)?.roastDate} at={at} />
+                  {b.id === value && <Icon name="check" className="pick-check" />}
                 </button>
               </li>
             );
@@ -57,9 +58,9 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
         </ul>
         <div className="pick-actions">
           {bean && onNewBatch && (
-            <button type="button" className="btn block" onClick={() => { setOpen(false); onNewBatch(); }}>{t('shot.newBatchFor', { name: bean.name })}</button>
+            <button type="button" className="btn block" onClick={() => { setOpen(false); onNewBatch(); }}><Icon name="plus" size={18} />{t('shot.newBatchFor', { name: bean.name })}</button>
           )}
-          <button type="button" className="btn block" onClick={() => { setOpen(false); onNewBean(); }}>{t('shot.newBean')}</button>
+          <button type="button" className="btn block" onClick={() => { setOpen(false); onNewBean(); }}><Icon name="plus" size={18} />{t('shot.newBean')}</button>
         </div>
       </Sheet>
     </>

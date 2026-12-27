@@ -3,6 +3,7 @@
 // Werte kommen aus dem letzten Bezug derselben Bohne oder aus dem übernommenen Hinweis; Zahlen nur über Stepper.
 // Reihenfolge wie an der Maschine: Vorher (Mahlgrad, Dosis, Temperatur, Zeit), Nachher (Ertrag = Messwert), Bewertung.
 // Der Ertrag ist vorbelegt, gilt aber erst als gewogen, wenn du ihn berührst (yieldTouched).
+import Icon from '../components/Icon.jsx';
 import { ratingWord } from '../components/ratingText.js';
 import { haptic } from '../platform/haptics.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -394,7 +395,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
             <strong>{t('shot.rating')}</strong>
             <span className="muted small">{form.rating ? ` · ${ratingWord(t, form.rating)}` : ` · ${t('rate.later')}`}</span>
           </span>
-          <span aria-hidden="true">{rateOpen ? '▴' : '▾'}</span>
+          <Icon name="down" size={20} className={`turn ${rateOpen ? 'up' : ''}`} />
         </button>
         {rateOpen && (
           <div className="rate-body">
@@ -417,7 +418,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
             <textarea id={`${px}note`} rows={3} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
           </>
         ) : (
-          <button type="button" className="btn ghost" onClick={() => setNoteOpen(true)}>{t('shot.addNote')}</button>
+          <button type="button" className="btn ghost" onClick={() => setNoteOpen(true)}><Icon name="plus" size={18} />{t('shot.addNote')}</button>
         )}
       </section>
 

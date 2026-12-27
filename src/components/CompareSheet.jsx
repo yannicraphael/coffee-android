@@ -1,5 +1,6 @@
 // Zwei Bezüge nebeneinander (aus dem Bezug-Detail). Links der gewählte Vergleich, rechts dieser Bezug.
 // Abweichende Werte sind hervorgehoben; darunter die Stellgrössen-Zeile wie bei «Gegenüber dem Bezug davor».
+import Icon from './Icon.jsx';
 import { ratingWord, tasteText } from './ratingText.js';
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
@@ -38,14 +39,14 @@ export default function CompareSheet({ shot, data, onClose }) {
   ].filter((r) => r.show !== false);
 
   return (
-    <Sheet open title={t('cmp.title')} onClose={onClose} closeLabel={t('common.back')}>
+    <Sheet open title={t('cmp.title')} onClose={onClose}>
       {!list.length && <p className="muted">{t('cmp.none')}</p>}
       {other && !picking && (
         <>
           <div className="cmp-pick">
             <span className="muted small">{t('cmp.with')}</span>
             <button type="button" className="detail-link" onClick={() => setPicking(true)}>
-              {date(other)}{tag(other) ? ` · ${tag(other)}` : ''}<span aria-hidden="true"> ▾</span>
+              {date(other)}{tag(other) ? ` · ${tag(other)}` : ''}<Icon name="down" size={18} />
             </button>
           </div>
           <table className="cmp-table">

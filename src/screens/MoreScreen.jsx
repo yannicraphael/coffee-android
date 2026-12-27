@@ -1,4 +1,5 @@
 // Geräte, Standardrezept, Backup (JSON/CSV) und Datenverwaltung.
+import Icon from '../components/Icon.jsx';
 import { useState } from 'react';
 import { THEMES, cleanTheme } from '../platform/theme.js';
 import Chips from '../components/Chips.jsx';
@@ -125,7 +126,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         ))}
         <div className="row-actions wrap">
           {KINDS.map((k) => (
-            <button key={k} type="button" className="btn" onClick={() => setDevice(newDevice(k))}>{t('more.addKind', { kind: kindLabel(k) })}</button>
+            <button key={k} type="button" className="btn" onClick={() => setDevice(newDevice(k))}><Icon name="plus" size={18} />{t('more.addKind', { kind: kindLabel(k) })}</button>
           ))}
         </div>
         </div>
@@ -236,7 +237,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
       </Sheet>
 
       {/* Automatische Sicherungen: Gelöschtes zurückholen (nur Fehlendes, nichts wird überschrieben) */}
-      <Sheet open={snapsOpen} title={t('snap.title')} onClose={() => { setSnapsOpen(false); setConfirmSnap(null); }} hideClose>
+      <Sheet open={snapsOpen} title={t('snap.title')} onClose={() => { setSnapsOpen(false); setConfirmSnap(null); }}>
         <p className="muted small">{t('snap.hint')}</p>
         <ul className="snap-list">
           {snapshots.map((snap) => {

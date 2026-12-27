@@ -1,6 +1,7 @@
 // Filterzeile für Verlauf und Bohnen-Seite: links «Ich · Beide» (nur wenn ihr zu zweit seid),
 // rechts optional die Bohnen-Auswahl als Knopf. Die Bohnen stehen in einem Sheet, damit lange Namen ganz lesbar bleiben.
 import { useState } from 'react';
+import Icon from './Icon.jsx';
 import Segmented from './Segmented.jsx';
 import Sheet from './Sheet.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
@@ -20,23 +21,23 @@ export default function FilterBar({ people, me, person, onPerson, beanOptions = 
           options={[{ id: me, label: t('filter.me') }, { id: 'all', label: t('filter.both') }]} />
       )}
       {showBeans && (
-        <button type="button" className={`chip filter-bean ${bean !== 'all' ? 'on' : ''}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <button type="button" className="filter-bean" aria-haspopup="dialog" onClick={() => setOpen(true)}>
           <span className="filter-bean-label">{current ? current.label : t('filter.allBeans')}</span>
-          <span aria-hidden="true"> ▾</span>
+          <Icon name="down" size={18} />
         </button>
       )}
       {showBeans && (
-        <Sheet open={open} title={t('filter.pickBean')} onClose={() => setOpen(false)} hideClose>
+        <Sheet open={open} title={t('filter.pickBean')} onClose={() => setOpen(false)}>
           <ul className="pick-list" role="radiogroup" aria-label={t('filter.pickBean')}>
             {options.map((o) => (
               <li key={o.id}>
                 <button type="button" role="radio" aria-checked={o.id === bean} className={`pick-row ${o.id === bean ? 'on' : ''}`}
                   onClick={() => { onBean(o.id); setOpen(false); }}>
-                  <span className="pick-check" aria-hidden="true">{o.id === bean ? '●' : ''}</span>
-                  <span className="pick-main">
+                                    <span className="pick-main">
                     <span className="pick-name">{o.label}</span>
                     {o.meta && <span className="pick-meta">{o.meta}</span>}
                   </span>
+                  {o.id === bean && <Icon name="check" className="pick-check" />}
                 </button>
               </li>
             ))}

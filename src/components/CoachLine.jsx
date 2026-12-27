@@ -2,6 +2,7 @@
 // Text antippen zeigt die Erklärung, falls es eine gibt. ✕ blendet aus (was genau, entscheidet ShotScreen).
 // Alle Arten haben dieselbe Form: kleine Überschrift (label), Aussage gross (text), höchstens ein Knopf.
 import { useState } from 'react';
+import Icon from './Icon.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 
 export default function CoachLine({ item, onDismiss, dismissLabel = null }) {
@@ -15,7 +16,7 @@ export default function CoachLine({ item, onDismiss, dismissLabel = null }) {
         {detail ? (
           <button type="button" className="coach-text" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             {label && <span className="coach-label">{label}</span>}
-            <span className="coach-value">{text}{'\u00a0'}<span className="coach-more" aria-hidden="true">{open ? '▴' : '▾'}</span></span>
+            <span className="coach-value">{text}{'\u00a0'}<Icon name="down" size={16} className={`coach-more turn ${open ? 'up' : ''}`} /></span>
           </button>
         ) : (
           <p className="coach-text">
@@ -25,7 +26,7 @@ export default function CoachLine({ item, onDismiss, dismissLabel = null }) {
         )}
         {onDismiss && (
           <button type="button" className="coach-x" aria-label={dismissLabel || t('coach.dismiss')} title={dismissLabel || undefined} onClick={onDismiss}>
-            <span aria-hidden="true">✕</span>
+            <Icon name="close" size={18} />
           </button>
         )}
       </div>

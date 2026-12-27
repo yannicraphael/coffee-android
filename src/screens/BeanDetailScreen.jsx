@@ -1,6 +1,7 @@
 // Bohnen-Seite (Lesen): alles zu einer Bohne an einem Ort. Frische, Vorrat, Start, beste Bezüge,
 // Mahlgrad über Ruhezeit, Wiederholbarkeit, Tendenzen und Röstungen. Ersetzt den früheren Tab «Auswertung».
 // Eigene Ebene: die Android-Zurücktaste schliesst sie (pushLayer). «Bearbeiten» öffnet das Formular-Sheet.
+import Icon from '../components/Icon.jsx';
 import { ratingWord, scoreClass, tasteText } from '../components/ratingText.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import FilterBar from '../components/FilterBar.jsx';
@@ -32,7 +33,7 @@ function Kpi({ value, label, onClick, warn = false }) {
   return (
     <Tag {...(onClick ? { type: 'button', onClick } : {})} className={`kpi ${onClick ? 'kpi-btn' : ''} ${warn ? 'kpi-warn' : ''}`}>
       <span className="kpi-num num">{value}</span>
-      <span className="kpi-label">{label}{onClick && <span className="kpi-go" aria-hidden="true">{'\u00a0'}›</span>}</span>
+      <span className="kpi-label">{label}{onClick && <Icon name="right" size={13} />}</span>
     </Tag>
   );
 }
@@ -98,11 +99,11 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
     <div className="stack bean-page">
       <div className="page-head">
         <button type="button" className="icon-btn" aria-label={backLabel || t('bean.back')} onClick={onBack}>
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+          <Icon name="left" size={24} />
         </button>
         <h2 className="page-title">{bean.name}</h2>
         <button type="button" className="icon-btn page-edit" aria-label={t('common.edit')} onClick={onEdit}>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>
+          <Icon name="pen" />
         </button>
       </div>
 
@@ -199,7 +200,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
                         {` · ${[ratingWord(t, s.rating), tasteText(t, s)].filter(Boolean).join(' · ')}`}
                       </span>
                     </span>
-                    <span className="row-go" aria-hidden="true">›</span>
+                    <Icon name="right" size={18} className="row-go" />
                     </button>
                   </li>
                 ))}
@@ -214,7 +215,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
 
           <button type="button" className="go-band" onClick={() => goTo('analysis', { bean: bean.id, from: here() })}>
             <span>{t('bean.toAnalysis')}</span>
-            <span className="row-go" aria-hidden="true">›</span>
+            <Icon name="right" size={18} className="row-go" />
           </button>
 
           {hasRep && (
@@ -241,7 +242,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
               </li>
             ))}
           </ul>
-          <button type="button" className="btn block" onClick={() => setBatchOpen(true)}>{t('shot.newBatch')}</button>
+          <button type="button" className="btn block" onClick={() => setBatchOpen(true)}><Icon name="plus" size={18} />{t('shot.newBatch')}</button>
         </div>
       </details>
 

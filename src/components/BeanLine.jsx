@@ -1,6 +1,7 @@
-// Aktuelle Bohne beim Bezug, auf eine Zeile gekürzt: «Haus-Blend · 24 T · wird älter   Wechseln ▾».
+// Aktuelle Bohne beim Bezug, auf eine Zeile gekürzt: «Haus-Blend · 24 T · wird älter   Wechseln».
 // Röstdatum unbekannt: «Haus-Blend · ohne Datum» (kurz, damit der Name Platz hat), keine Frische-Meldung.
 // Antippen öffnet «Bohne wählen» mit den Details (Sweet Spot, Vorrat, Vorlage).
+import Icon from './Icon.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 
 export default function BeanLine({ bean, days, level, unknown = false, onOpen }) {
@@ -18,7 +19,7 @@ export default function BeanLine({ bean, days, level, unknown = false, onOpen })
       {bean && unknown && (
         <span className="bean-line-meta"><span className="bean-line-days" title={t('bean.roastUnknown')}>· {t('bean.noDate')}</span></span>
       )}
-      <span className="bean-line-action"><span className="bean-line-change">{t('shot.changeBean')} </span><span aria-hidden="true">▾</span></span>
+      <span className="bean-line-action"><span className="bean-line-change">{t('shot.changeBean')} </span><Icon name="down" size={20} /></span>
     </button>
   );
 }

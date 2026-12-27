@@ -12,7 +12,7 @@ export default function OnboardingSheet({ open, onClose }) {
   const step = STEPS[i];
   const finish = () => { setI(0); onClose(); };
   return (
-    <Sheet open={open} title={t('intro.title')} onClose={finish} closeLabel={t('intro.skip')} hideClose={last}
+    <Sheet open={open} title={t('intro.title')} onClose={finish} closeLabel={last ? null : t('intro.skip')}
       footer={(
         <>
           {i > 0 && <button type="button" className="btn" onClick={() => setI(i - 1)}>{t('common.back')}</button>}

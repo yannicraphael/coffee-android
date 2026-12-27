@@ -2,6 +2,7 @@
 // oder über den Kalender-Knopf wählen. Gibt das Datum als ISO-Text (JJJJ-MM-TT) zurück,
 // solange es unvollständig oder ungültig ist einen leeren Text.
 // Mit onUnknown (nur Röstdatum): Schalter «Datum unbekannt». Dann ist das Feld ausgeblendet und unknown = true.
+import Icon from './Icon.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 import { toIso } from '../data/coffee.js';
@@ -90,7 +91,7 @@ export default function DateField({ id, value, onChange, max, showToday = true, 
   const unknownSwitch = onUnknown && (
     <button type="button" role="switch" aria-checked={unknown} className={`date-unknown ${unknown ? 'on' : ''}`}
       onClick={() => { setTouched(false); onUnknown(!unknown); }}>
-      <span className="date-unknown-box" aria-hidden="true">{unknown ? '✓' : ''}</span>
+      <span className="date-unknown-box" aria-hidden="true">{unknown && <Icon name="check" size={16} />}</span>
       <span>{t('date.unknown')}</span>
     </button>
   );

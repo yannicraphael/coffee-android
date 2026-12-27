@@ -1,5 +1,6 @@
 // Ein Bezug mit allen Angaben. Gleiches Fenster im Verlauf und bei «Beste Bezüge» auf der Bohnen-Seite.
 // onRate und onBean sind optional: ohne onBean ist der Bohnenname nur Text (z. B. auf der Bohnen-Seite selbst).
+import Icon from './Icon.jsx';
 import { ratingWord, tasteText } from './ratingText.js';
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
@@ -26,7 +27,7 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
 
   return (
     // Löschen ohne Rückfrage: die Meldung bietet 5 s «Rückgängig» (App.jsx, requestDelete).
-    <Sheet open title={t('history.shot')} onClose={onClose} hideClose
+    <Sheet open title={t('history.shot')} onClose={onClose}
       footer={(
         <>
           <button type="button" className="btn danger-outline" onClick={() => onDelete(shot)}><TrashIcon />{t('common.delete')}</button>
@@ -38,7 +39,7 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
         <dt>{t('detail.when')}</dt><dd className="num-line">{new Date(shot.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
         {who(shot.authorId) && (<><dt>{t('detail.by')}</dt><dd>{who(shot.authorId).name} ({who(shot.authorId).initials})</dd></>)}
         <dt>{t('detail.bean')}</dt><dd>{bean && onBean
-          ? <button type="button" className="detail-link" onClick={() => onBean(shot)}>{bean.name}<span aria-hidden="true"> ›</span></button>
+          ? <button type="button" className="detail-link" onClick={() => onBean(shot)}>{bean.name}<Icon name="right" size={18} /></button>
           : bean?.name || '–'}</dd>
         <dt>{t('detail.sinceRoast')}</dt><dd className="num-line">{shot.daysSinceRoast ?? '–'}{level ? ` (${t(`fresh.${level}.label`)})` : ''}</dd>
         <dt>{t('detail.drink')}</dt><dd>{t(`drink.${shot.drink}`)}</dd>
@@ -56,7 +57,7 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
       </dl>
       {prev && <ChangeLine mode="detail" prev={prev} cur={shot} title={t('change.detail')} />}
       {canCompare && (
-        <button type="button" className="detail-link cmp-open" onClick={() => setCompareId(shot.id)}>{t('cmp.open')}<span aria-hidden="true"> ›</span></button>
+        <button type="button" className="detail-link cmp-open" onClick={() => setCompareId(shot.id)}>{t('cmp.open')}<Icon name="right" size={18} /></button>
       )}
       {compareId === shot.id && <CompareSheet key={shot.id} shot={shot} data={data} onClose={() => setCompareId(null)} />}
     </Sheet>

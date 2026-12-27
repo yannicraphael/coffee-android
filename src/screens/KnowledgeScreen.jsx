@@ -1,5 +1,7 @@
 // Wissen: Kapitelliste mit Suche, Artikelansicht und Glossar. Inhalte stehen in src/knowledge/.
-import { useEffect, useMemo, useState } from 'react';
+import { enterPage } from '../components/motion.js';
+import Icon from '../components/Icon.jsx';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 import { knowledgeDe } from '../knowledge/de.js';
 import { knowledgeEn } from '../knowledge/en.js';
@@ -63,6 +65,15 @@ export default function KnowledgeScreen({ initialId = null, fromLink = false, on
   const backLabel = fromLink && openId === initialId ? t('common.back') : t('knowledge.title');
 
   const q = norm(query.trim());
+  // Kapitel kommt von rechts, die Liste beim Zurückgehen von links.
+  const rootRef = useRef(null);
+  const lastOpen = useRef(openId);
+  useLayoutEffect(() => {
+    if (lastOpen.current === openId) return;
+    lastOpen.current = openId;
+    enterPage(rootRef.current, openId ? 40 : -28);
+  }, [openId]);
+
   const texts = useMemo(() => K.chapters.map((c) => [c, chapterText(c)]), [K]);
   const chapters = q ? texts.filter(([, txt]) => txt.includes(q)).map(([c]) => c) : K.chapters;
   const glossary = q ? K.glossary.filter(([term, text]) => norm(`${term} ${text}`).includes(q)) : K.glossary;
@@ -70,8 +81,8 @@ export default function KnowledgeScreen({ initialId = null, fromLink = false, on
 
   if (openId === 'glossary') {
     return (
-      <div className="stack knowledge">
-        <button type="button" className="btn ghost k-back" onClick={back}>← {backLabel}</button>
+      <div className="stack knowledge" ref={rootRef}>
+        <button type="button" className="btn ghost k-back" onClick={back}><Icon name="left" size={20} />{backLabel}</button>
         <h2 className="k-title">{t('knowledge.glossary')}</h2>
         <p className="muted">{t('knowledge.glossaryLead')}</p>
         <dl className="k-glossary">
@@ -87,8 +98,8 @@ export default function KnowledgeScreen({ initialId = null, fromLink = false, on
     const index = K.chapters.indexOf(chapter);
     const next = K.chapters[index + 1];
     return (
-      <article className="stack knowledge">
-        <button type="button" className="btn ghost k-back" onClick={back}>← {backLabel}</button>
+      <article className="stack knowledge" ref={rootRef}>
+        <button type="button" className="btn ghost k-back" onClick={back}><Icon name="left" size={20} />{backLabel}</button>
         <p className="k-kicker">{t('knowledge.chapter', { n: index + 1, total: K.chapters.length })} · {t('knowledge.minutes', { n: chapter.minutes })}</p>
         <h2 className="k-title">{chapter.title}</h2>
         <p className="k-lead">{chapter.lead}</p>
@@ -105,7 +116,7 @@ export default function KnowledgeScreen({ initialId = null, fromLink = false, on
   }
 
   return (
-    <div className="stack knowledge">
+    <div className="stack knowledge" ref={rootRef}>
       <p className="muted">{t('knowledge.intro')}</p>
       <div className="k-legend" aria-label={t('knowledge.legend')}>
         {['fact', 'rule', 'tip', 'device'].map((k) => <span key={k} className={`k-chip k-${k}`}>{K.labels[k]}</span>)}
