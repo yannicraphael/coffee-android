@@ -4,7 +4,7 @@ import { changedLevers } from '../data/coffee.js';
 import { balanceKey } from './BalanceSlider.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 
-const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
+export const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 
 export function useLeverText() {
   const { t } = useI18n();
@@ -35,12 +35,7 @@ export default function ChangeLine({ prev, cur, mode = 'live', title }) {
     <div className="change-line">
       <div className="muted small"><strong>{title || t('change.title')}</strong>{levers.length ? `: ${levers.map(text).join(' · ')}` : ': –'}</div>
       {results.length > 0 && <div className="muted small">{t('change.result')}: {results.join(' · ')}</div>}
-      {many && mode === 'live' && (
-        <details className="why">
-          <summary>{t('change.many', { n: levers.length })}</summary>
-          <p>{t('change.manyWhy')}</p>
-        </details>
-      )}
+      {many && mode === 'live' && <div className="muted small">{t('change.many', { n: levers.length })}</div>}
     </div>
   );
 }

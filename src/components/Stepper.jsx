@@ -1,6 +1,6 @@
 // Zahleneingabe mit + und − (gedrückt halten zählt schnell weiter) oder per Tastatur: auf die Zahl tippen und eintippen.
 // + und − zählen erst beim Loslassen (press.js). Wer auf einer Taste zum Scrollen ansetzt, verstellt nichts.
-// measure: Messwert (z. B. Ertrag). Solange touched=false, ist das Feld markiert (Rahmen --measure).
+// Runde Tasten aussen, Name und Zahl in der Mitte. big: die wichtigste Zahl einer Karte.
 // onTouch meldet die erste Berührung: Plus/Minus oder eine Eingabe per Tastatur (auch derselbe Wert).
 import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../platform/haptics.js';
@@ -14,7 +14,10 @@ function decimalsOf(step) {
   return s.includes('.') ? s.split('.')[1].length : 0;
 }
 
-export default function Stepper({ id, label, value, onChange, step = 1, min = 0, max = 999, unit = '', format, hint, measure = false, touched = true, onTouch }) {
+// Breite des Eingabefelds: Punkt und Vorzeichen sind schmaler als eine Ziffer, sonst rückt die Einheit weg.
+const widthOf = (text) => [...String(text)].reduce((w, c) => w + (/\d/.test(c) ? 1.02 : 0.6), 0.1) || 1;
+
+export default function Stepper({ id, label, value, onChange, step = 1, min = 0, max = 999, unit = '', format, big = false, describedBy, onTouch }) {
   const { t } = useI18n();
   const inputRef = useRef(null);
   const valueRef = useRef(value);
@@ -63,29 +66,28 @@ export default function Stepper({ id, label, value, onChange, step = 1, min = 0,
   };
   const text = draft ?? shown;
   return (
-    <div className={`stepper ${measure && !touched ? 'measure' : ''}`} role="group" aria-labelledby={`${id}-label`}>
-      <div className="stepper-label" id={`${id}-label`}>{label}</div>
-      <div className="stepper-row">
-        <button type="button" className="step-btn" aria-label={t('stepper.dec', { label })} disabled={value <= min}
-          {...pressHandlers(-1)}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(-1)} onContextMenu={(e) => e.preventDefault()}>
-          <Icon name="minus" />
-        </button>
-        <div className="stepper-value" onClick={(e) => { if (e.target === e.currentTarget) inputRef.current?.focus(); }}>
+    <div className={`stepper ${big ? 'big' : ''}`} role="group" aria-labelledby={`${id}-label`}>
+      <button type="button" className="step-btn" aria-label={t('stepper.dec', { label })} disabled={value <= min}
+        {...pressHandlers(-1)}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(-1)} onContextMenu={(e) => e.preventDefault()}>
+        <Icon name="minus" />
+      </button>
+      <div className="stepper-main" onClick={(e) => { if (e.target !== inputRef.current) inputRef.current?.focus(); }}>
+        <div className="stepper-label" id={`${id}-label`}>{label}</div>
+        <div className="stepper-value">
           <input id={id} ref={inputRef} className="stepper-input" type="text" inputMode={min < 0 ? 'text' : 'decimal'} enterKeyHint="done" autoComplete="off"
-            aria-labelledby={`${id}-label`} aria-describedby={hint ? `${id}-hint` : undefined} value={text} style={{ width: `${Math.max(2, String(text).length) + 0.2}ch` }}
+            aria-labelledby={`${id}-label`} aria-describedby={describedBy} value={text} style={{ width: `${widthOf(text)}ch` }}
             onFocus={(e) => { const el = e.target; requestAnimationFrame(() => el.select()); }}
             onChange={(e) => setDraft(e.target.value)} onBlur={commit}
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') { setDraft(null); e.currentTarget.blur(); } }} />
-          {unit && <span className="unit" onClick={() => inputRef.current?.focus()}>{unit}</span>}
+          {unit && <span className="unit">{unit}</span>}
         </div>
-        <button type="button" className="step-btn" aria-label={t('stepper.inc', { label })} disabled={value >= max}
-          {...pressHandlers(1)}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(1)} onContextMenu={(e) => e.preventDefault()}>
-          <Icon name="plus" />
-        </button>
       </div>
-      {hint && <div className="stepper-hint" id={`${id}-hint`}>{measure && !touched && <Icon name="scale" size={16} />}{hint}</div>}
+      <button type="button" className="step-btn" aria-label={t('stepper.inc', { label })} disabled={value >= max}
+        {...pressHandlers(1)}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(1)} onContextMenu={(e) => e.preventDefault()}>
+        <Icon name="plus" />
+      </button>
     </div>
   );
 }

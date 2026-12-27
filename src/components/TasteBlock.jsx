@@ -1,11 +1,14 @@
 // Geschmack und Note beim Bewerten, für das Bewerten-Fenster und das Formular (2026-12-27).
-// Espresso, Americano, Ristretto, Lungo: zuerst der Regler, dann die Note (wie bisher).
-// Milchgetränke: zuerst die Note. Regler und «Sauer und bitter zugleich» gibt es nur, wenn der Espresso
+// Immer zuerst die Note, dann der Regler (UI-Audit, Nr. 18).
+// Milchgetränke: Regler und «Sauer und bitter zugleich» gibt es nur, wenn der Espresso
 // pur probiert wurde (Schalter «Espresso pur probiert», shot.pure). Milch dämpft sauer und bitter.
 import { MILK_DRINKS } from '../data/model.js';
 import { useI18n } from '../i18n/i18n.jsx';
 import BalanceSlider from './BalanceSlider.jsx';
+import Icon from './Icon.jsx';
 import RatingPicker from './RatingPicker.jsx';
+import Reveal from './Reveal.jsx';
+import SwitchRow from './SwitchRow.jsx';
 
 export const isMilkDrink = (drink) => MILK_DRINKS.includes(drink);
 
@@ -18,37 +21,29 @@ export function cleanTaste(drink, form) {
 
 export default function TasteBlock({ drink, form, set }) {
   const { t } = useI18n();
-  const slider = <BalanceSlider value={form.balance} onChange={set('balance')} channel={form.channel} onChannel={set('channel')} />;
-  if (!isMilkDrink(drink)) {
-    return (
-      <>
-        <div className="field-label">{t('balance.title')}</div>
-        {slider}
-        <div className="field-label">{t('rate.howGood')}</div>
-        <RatingPicker value={form.rating} onChange={set('rating')} />
-      </>
-    );
-  }
+  const milk = isMilkDrink(drink);
   const on = Boolean(form.pure);
-  return (
+  const slider = (
     <>
-      <div className="field-label">{t('rate.howGoodDrink', { drink: t(`drink.${drink}`) })}</div>
-      <RatingPicker value={form.rating} onChange={set('rating')} />
-      <div className={`pure-card ${on ? 'on' : ''}`}>
-        <button type="button" role="switch" aria-checked={on} className="pure-row" onClick={() => set('pure')(!on)}>
-          <svg className="pure-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 10h10v3.5a4.5 4.5 0 0 1-4.5 4.5h-1A4.5 4.5 0 0 1 5 13.5z" /><path d="M15 11h1.5a2 2 0 0 1 0 4H15" /><path d="M9 4.5c0 1.2.8 1.2.8 2.5M12 4.5c0 1.2.8 1.2.8 2.5" />
-          </svg>
-          <span className="pure-label">{t('rate.pure')}</span>
-          <span className="switch" aria-hidden="true"><span className="knob" /></span>
-        </button>
-        {on && (
-          <div className="pure-body">
-            <div className="field-label">{t('balance.title')}</div>
-            {slider}
-          </div>
-        )}
+      <div className="taste-part">
+        <div className="field-label">{t('balance.title')}</div>
+        <BalanceSlider value={form.balance} onChange={set('balance')} />
       </div>
+      <SwitchRow checked={Boolean(form.channel)} onChange={set('channel')} label={t('balance.channel')} />
     </>
+  );
+  return (
+    <div className="taste">
+      <div className="taste-part">
+        <div className="field-label">{milk ? t('rate.howGoodDrink', { drink: t(`drink.${drink}`) }) : t('rate.howGood')}</div>
+        <RatingPicker value={form.rating} onChange={set('rating')} />
+      </div>
+      {milk ? (
+        <>
+          <SwitchRow checked={on} onChange={set('pure')} label={t('rate.pure')} icon={<Icon name="cup" className="switch-icon" />} />
+          <Reveal open={on}>{slider}</Reveal>
+        </>
+      ) : slider}
+    </div>
   );
 }

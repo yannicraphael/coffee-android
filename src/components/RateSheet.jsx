@@ -1,9 +1,10 @@
-// Zweiter Schritt der Erfassung: Bezug nach dem Probieren bewerten (Regler, Note, Notiz)
+// Zweiter Schritt der Erfassung: Bezug nach dem Probieren bewerten (Note, Regler, Notiz)
 // und den Hinweis für den nächsten Bezug sehen und übernehmen.
-// Speichern geht, sobald Regler, Chip «Sauer und bitter zugleich» ODER Note gesetzt ist (Audit 2.13): fürs Einstellen zählt der Regler mehr als die Note.
+// Speichern geht, sobald Regler, Schalter «Sauer und bitter zugleich» ODER Note gesetzt ist (Audit 2.13): fürs Einstellen zählt der Regler mehr als die Note.
 // Ohne Einleitungstext und mit nur einem «Warum?» (Audit 2026-12-27, Nr. 4).
 import { haptic } from '../platform/haptics.js';
 import { useEffect, useState } from 'react';
+import { Cup } from './Drawings.jsx';
 import Sheet from './Sheet.jsx';
 import TasteBlock, { cleanTaste, isMilkDrink } from './TasteBlock.jsx';
 import CheckPanel from './CheckPanel.jsx';
@@ -24,6 +25,7 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
 
   const set = (key) => (value) => { setIssues(null); setForm((f) => ({ ...f, [key]: value })); };
   const machine = shot && data.devices.find((d) => d.id === shot.machineId);
+  const bean = shot && data.beans.find((b) => b.id === shot.beanId);
   const tempRange = machine?.params?.temperature || null;
   // Milchgetränk ohne «Espresso pur probiert»: nur die Note zählt, der Hinweis kommt aus dem Ertrag.
   const clean = shot ? cleanTaste(shot.drink, form) : form;
@@ -48,16 +50,20 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
         </button>
       )}>
       {shot && (
-        <div className="form">
-          <TasteBlock drink={shot.drink} form={form} set={set} />
-          {tips.length > 0 && (
-            <aside className="advice" aria-live="polite">
-              <div className="advice-head">{t('shot.nextShot')} <span className="tag-rule">{t('common.ruleOfThumb')}</span></div>
-              <TipList tips={tips} />
-            </aside>
-          )}
-          <label className="field-label" htmlFor="rate-note">{t('shot.note')}</label>
-          <textarea id="rate-note" rows={2} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
+        <div className="rate-sheet">
+          <div className="rate-what">
+            <Cup drink={shot.drink} size={44} />
+            <span className="line-main">
+              <span className="line-title">{[t(`drink.${shot.drink}`), bean?.name].filter(Boolean).join(' · ')}</span>
+              <span className="line-sub">{t('rate.values', { grind: shot.grind, dose: shot.dose, out: shot.yield, time: shot.time })}</span>
+            </span>
+          </div>
+          <div className="card taste-card"><TasteBlock drink={shot.drink} form={form} set={set} /></div>
+          <TipList tips={tips} />
+          <div className="field">
+            <label className="field-label" htmlFor="rate-note">{t('shot.note')}</label>
+            <textarea id="rate-note" rows={2} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
+          </div>
           {issues && <CheckPanel issues={issues} rating={form.rating} onFix={() => setIssues(null)} onOk={done} />}
         </div>
       )}
