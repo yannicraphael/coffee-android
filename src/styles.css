@@ -1164,7 +1164,7 @@ details[open] > summary::after { transform: rotate(180deg); }
 .line-list li + li { border-top: 1px solid var(--line); }
 .pick-row { align-items: flex-start; padding-block: 14px; }
 .pick-row .badge { margin-top: 4px; }
-.pick-row.on { background: var(--accent-soft); }
+.line-row.on { background: var(--accent-soft); }
 .pick-check { flex: none; align-self: center; color: var(--primary); }
 .pick-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 
@@ -1262,3 +1262,4 @@ details[open] > summary::after { transform: rotate(180deg); }
 .cmp-row.long { font-size: var(--fs-meta); font-weight: 400; }
 .cmp-label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .cmp-none { padding: 14px; border-top: 1px solid var(--line); text-align: center; }
+.snap-row .shot-title { font-weight: 700; }

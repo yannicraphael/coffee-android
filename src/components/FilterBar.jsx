@@ -32,7 +32,7 @@ export default function FilterBar({ people, me, person, onPerson, beanOptions = 
           <ul className="line-list" role="radiogroup" aria-label={t('filter.pickBean')}>
             {options.map((o) => (
               <li key={o.id}>
-                <button type="button" role="radio" aria-checked={o.id === bean} className={`line-row pick-row ${o.id === bean ? 'on' : ''}`}
+                <button type="button" role="radio" aria-checked={o.id === bean} className={`line-row ${o.id === bean ? 'on' : ''}`}
                   onClick={() => { onBean(o.id); setOpen(false); }}>
                   <span className="line-pic">{o.id === 'all' ? <Icon name="bean" /> : <Bag beanId={o.id} size={32} />}</span>
                   <span className="line-main">
