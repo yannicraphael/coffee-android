@@ -41,7 +41,7 @@ test('Bezug speichern, bewerten, löschen und zurückholen', async ({ page }) =>
   const rows = page.locator('.shot-row');
   const newest = rows.first();
   await expect(newest).toContainText(`Stufe ${before + 1}`);
-  await expect(newest.locator('.score')).toHaveText('–');
+  await expect(newest.locator('.score')).toHaveText('wartet');
   const count = await rows.count();
 
   await newest.tap();
@@ -51,7 +51,7 @@ test('Bezug speichern, bewerten, löschen und zurückholen', async ({ page }) =>
   await rate.getByRole('radio', { name: 'Sehr gut', exact: true }).tap();
   await rate.getByRole('button', { name: 'Bewertung speichern' }).tap();
   await expect(rate).toHaveCount(0);
-  await expect(newest.locator('.score')).toHaveText('4');
+  await expect(newest.locator('.score')).toHaveText('Sehr gut');
 
   const remove = async () => {
     await newest.tap();
@@ -61,13 +61,13 @@ test('Bezug speichern, bewerten, löschen und zurückholen', async ({ page }) =>
   await remove();
   await page.getByRole('button', { name: 'Rückgängig' }).tap();
   await expect(rows).toHaveCount(count);
-  await expect(newest.locator('.score')).toHaveText('4');
+  await expect(newest.locator('.score')).toHaveText('Sehr gut');
 
   // Gespeichert heisst: auch nach einem Neustart noch da. Gelöscht ohne «Rückgängig» heisst: weg.
   await page.reload();
   await tab(page, 'Verlauf').tap();
   await expect(rows).toHaveCount(count);
-  await expect(newest.locator('.score')).toHaveText('4');
+  await expect(newest.locator('.score')).toHaveText('Sehr gut');
   await remove();
   await expect(page.getByRole('button', { name: 'Rückgängig' })).toHaveCount(0, { timeout: 10000 });
   await page.reload();
@@ -134,8 +134,8 @@ test('Americano erfassen und mit «Sauer und bitter zugleich» bewerten', async 
   await rate.getByRole('radio', { name: 'Gut', exact: true }).tap();
   await rate.getByRole('button', { name: 'Bewertung speichern' }).tap();
   await expect(rate).toHaveCount(0);
-  await expect(newest.locator('.score')).toHaveText('3');
-  await expect(newest).toContainText('Gut · Sauer und bitter zugleich');
+  await expect(newest.locator('.score')).toHaveText('Gut');
+  await expect(newest).toContainText('Sauer und bitter zugleich');
 });
 
 // 2026-12-27: Nur noch Vollmilch, Protein und Hafer; Milchtemperatur und Schaumstufe entfallen (von Hand geschäumt).
@@ -185,6 +185,6 @@ test('Flat White nur mit Note bewerten, Regler nach Wahl', async ({ page }) => {
   await rate.getByRole('radio', { name: 'Sehr gut', exact: true }).tap();
   await rate.getByRole('button', { name: 'Bewertung speichern' }).tap();
   await expect(rate).toHaveCount(0);
-  await expect(newest.locator('.score')).toHaveText('4');
+  await expect(newest.locator('.score')).toHaveText('Sehr gut');
   await expect(newest).not.toContainText('sauer');
 });
