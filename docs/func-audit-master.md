@@ -2,7 +2,7 @@
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1), Pass 5. Branch `audit/func-2027-q1`. Quellen: `docs/func-audit-claude.md` (FC-001 bis FC-079) und `docs/func-audit-gemini.md` (FG-001 bis FG-030, unverändert übernommen). Frische Claude-Session ohne Verlauf aus Pass 0 bis 4. Kein App-Code verändert.
 
-Stand: **Pass 5A erledigt**, Pass 5B Block 1 und 2 (FM-27Q1-001 bis 030) erledigt. Nächste ID: FM-27Q1-031.
+Stand: **Pass 5A erledigt**, Pass 5B Block 1 bis 3 (FM-27Q1-001 bis 045) erledigt. Nächste ID: FM-27Q1-046.
 
 ## Pass 5A: Zusammenführen
 
@@ -54,21 +54,21 @@ Sortiert nach vorläufiger Prio, dann nach Quelle. Status wird in Pass 5B gesetz
 | FM-27Q1-028 | FC-030 / FG-010 | P2 | [VERIFIZIERT] | Zahlen | Auswertung, Frische-Anteile · `ShareBar.jsx` | Die Anteile ergeben 101 % oder 99 % | Grösster-Rest-Verfahren, Summe immer 100 % | Klein |
 | FM-27Q1-029 | FC-031 / FG-012 | P2 | [VERIFIZIERT] | Daten | CSV · `exportImport.js` `toShotsCsv` | Dosis und Ertrag mit Komma, Verhältnis «1:2.2» mit Punkt | Verhältnis als Zahl mit Komma, Spalte «Verhältnis 1:x» | Klein |
 | FM-27Q1-030 | FC-035 / FG-016 | P3 (vorher P2; FC P3, FG P2) | [VERIFIZIERT] | Zahlen | Auswertung, Monatsbalken · `MonthBars.jsx` | Über den Jahreswechsel steht zweimal «J» ohne Jahr | Jahreszahl beim ersten Monat eines Jahres | Klein |
-| FM-27Q1-031 | FC-036 | P2 | offen (5B) | Zahlen | Bezug, Hinweise · `coffee.js` `yieldWindow` | Die Ränder werden auf 0,5 g gerundet. Ristretto 30,6 g bei 18 g (genau 1,7 ×) gilt als «zu viel» | Mit dem ungerundeten Fenster vergleichen, nur die Anzeige runden | Klein |
-| FM-27Q1-032 | FC-037 | P2 | offen (5B) | Daten | Bezug, Mehr → Beispieldaten entfernen · `useBarista.js` `loadDemo`/`removeDemo`, `merge.js` | Ein echter Bezug auf der vorgewählten Beispielbohne bleibt ohne Bohne zurück, auch auf dem anderen Handy | Beispielbohne mit echten Bezügen behalten, oder mitlöschen und das vorher sagen. Nicht vorwählen | Mittel |
-| FM-27Q1-033 | FC-039 | P2 | offen (5B) | Verdrahtung | Mehr → Geräte · `MoreScreen.jsx` `pages.devices` | «Ausmustern» erscheint nur bei nicht aktiven Geräten, und deren Fenster lässt sich nicht öffnen | Jede Gerätezeile bearbeitbar. Ausgemusterte eingeklappt zeigen | Mittel |
-| FM-27Q1-034 | FC-040 | P2 | offen (5B) | Daten | Ladefehler → Mit Sicherung weitermachen · `extras.js` `makeSnapshot`, `useBarista.js` `recover` | Rezept, Währung, aktive Geräte und Löschmarker fallen auf den Standard zurück. Neue Bezüge bekommen die falsche Mühle | Diese Felder in die Sicherung im Handy aufnehmen | Mittel |
-| FM-27Q1-035 | FC-043 | P2 | offen (5B) | Semantik | Bohnen-Seite «Beste Bezüge», Filter «Ich» · `BeanDetailScreen.jsx`, `extras.js` `beanRanking` | «Ich» heisst je nach Liste gemacht, getrunken oder beides. Unter «Ich» stehen auch Noten von Paloma | Für Listen mit Noten zählt der Trinker (`role: 'drink'`), oder bewusst festhalten (Frage 5) | Klein |
-| FM-27Q1-036 | FC-047 | P2 | offen (5B) | Listen | Bezug → Bohne wählen · `ShotScreen.jsx` `activeBeans` | Bei Gleichstand anders sortiert als die Bohnenliste | `sortBeansByUse` auch hier | Klein |
-| FM-27Q1-037 | FC-050 | P2 | offen (5B) | Wording | Bezug, Prüfung · `CheckPanel.jsx` | «… die Note ist aber nur «1».» | Note als Wort wie bei `balanceHigh` | Klein |
-| FM-27Q1-038 | FC-051 | P2 | offen (5B) | Wording | Bezug, Auswertung, Wissen-Suche, Startvorschlag · `stock.line`, `refill.left`, `knowledge.glossaryHits`, `start.*` | «reicht für ca. 1 Bezüge», «noch 1 Tassen», «Damals 1 Tage» | Einzahl-Texte (Output 4) | Klein |
-| FM-27Q1-039 | FC-052 | P2 | offen (5B) | Wording | Mehr → Alle Daten löschen, Sicherung einlesen · `more.deleteAllText`, `more.importSummary` | «1 Bohnen und 1 Bezüge werden … gelöscht» | Textteile mit `snap.beans`/`snap.shots` bauen | Klein |
-| FM-27Q1-040 | FC-054 / FG-023 / FG-024 | P2 | offen (5B) | Wording | Sicherung einlesen, Konto · `more.importSyncHint`, `more.importSummary`, `sync.unavailable` | «Sync», «Cloud» und «Gerät» stehen für Abgleich, Server und Handy | «Abgleich», «Server», «Handy». EN «phone» | Klein |
-| FM-27Q1-041 | FC-055 / FG-022 | P2 | offen (5B) | Wording | Einstieg, Frische, Wissen · `fresh.young.text`, `intro.hint.title`, `knowledge/de.js` 108, 372, 390 | «Shot» statt «Bezug» | «Bezug» | Klein |
-| FM-27Q1-042 | FC-056 / FG-026 | P2 | offen (5B) | Wording | Standardrezept, Prüfung, Wissen · `more.targetTime`, `check.timeOdd` | «Startzeit», «Brühzeit» und «Zeit» für dasselbe | Überall «Zeit» | Klein |
-| FM-27Q1-043 | FC-057 / FG-025 | P2 | offen (5B) | Wording | Standardrezept, Hinweise, Auswertung, Wissen · `more.tempMin` u. a. | «Temp.», «Temp», «{n} T», «Min.», «mind.» | Ausschreiben. Reicht der Platz nicht, den Aufbau ändern | Klein |
-| FM-27Q1-044 | FC-058 | P2 | offen (5B) | Wording | Wissen · `knowledge/de.js` 11 Stellen, `en.js` 201, 409 | «Ausbeute» steht für Gramm und für Prozent | «Ertrag» für Gramm, «Extraktionsausbeute» für Prozent | Klein |
-| FM-27Q1-045 | FC-059 | P2 | offen (5B) | Wording | Wissen · `knowledge/de.js` 204, 422, `en.js` 202, 420 | «Zeit stoppen», «Stoppuhr» | «Zeit einstellen, Ertrag wägen» | Klein |
+| FM-27Q1-031 | FC-036 | P2 | [VERIFIZIERT] | Zahlen | Bezug, Hinweise · `coffee.js` `yieldWindow` | Die Ränder werden auf 0,5 g gerundet. Ristretto 30,6 g bei 18 g (genau 1,7 ×) gilt als «zu viel» | Mit dem ungerundeten Fenster vergleichen, nur die Anzeige runden | Klein |
+| FM-27Q1-032 | FC-037 | P2 | [VERIFIZIERT] | Daten | Bezug, Mehr → Beispieldaten entfernen · `useBarista.js` `loadDemo`/`removeDemo`, `merge.js` | Ein echter Bezug auf der vorgewählten Beispielbohne bleibt ohne Bohne zurück, auch auf dem anderen Handy | Beispielbohne mit echten Bezügen behalten, oder mitlöschen und das vorher sagen. Nicht vorwählen | Mittel |
+| FM-27Q1-033 | FC-039 | P2 | [VERIFIZIERT] | Verdrahtung | Mehr → Geräte · `MoreScreen.jsx` `pages.devices` | «Ausmustern» erscheint nur bei nicht aktiven Geräten, und deren Fenster lässt sich nicht öffnen | Jede Gerätezeile bearbeitbar. Ausgemusterte eingeklappt zeigen | Mittel |
+| FM-27Q1-034 | FC-040 | P3 (vorher P2) | [VERIFIZIERT] | Daten | Ladefehler → Mit Sicherung weitermachen · `extras.js` `makeSnapshot`, `useBarista.js` `recover` | Rezept, Währung, aktive Geräte und Löschmarker fallen auf den Standard zurück. Neue Bezüge bekommen die falsche Mühle | Diese Felder in die Sicherung im Handy aufnehmen | Mittel |
+| FM-27Q1-035 | FC-043 | P2 | [OFFEN – Entscheid] | Semantik | Bohnen-Seite «Beste Bezüge», Filter «Ich» · `BeanDetailScreen.jsx`, `extras.js` `beanRanking` | «Ich» heisst je nach Liste gemacht, getrunken oder beides. Unter «Ich» stehen auch Noten von Paloma | Für Listen mit Noten zählt der Trinker (`role: 'drink'`), oder bewusst festhalten (Frage 5) | Klein |
+| FM-27Q1-036 | FC-047 | P3 (vorher P2) | [VERIFIZIERT] | Listen | Bezug → Bohne wählen · `ShotScreen.jsx` `activeBeans` | Bei Gleichstand anders sortiert als die Bohnenliste | `sortBeansByUse` auch hier | Klein |
+| FM-27Q1-037 | FC-050 | P2 | [VERIFIZIERT] | Wording | Bezug, Prüfung · `CheckPanel.jsx` | «… die Note ist aber nur «1».» | Note als Wort wie bei `balanceHigh` | Klein |
+| FM-27Q1-038 | FC-051 | P2 | [VERIFIZIERT] | Wording | Bezug, Auswertung, Wissen-Suche, Startvorschlag · `stock.line`, `refill.left`, `knowledge.glossaryHits`, `start.*` | «reicht für ca. 1 Bezüge», «noch 1 Tassen», «Damals 1 Tage» | Einzahl-Texte (Output 4) | Klein |
+| FM-27Q1-039 | FC-052 | P2 | [VERIFIZIERT] | Wording | Mehr → Alle Daten löschen, Sicherung einlesen · `more.deleteAllText`, `more.importSummary` | «1 Bohnen und 1 Bezüge werden … gelöscht» | Textteile mit `snap.beans`/`snap.shots` bauen | Klein |
+| FM-27Q1-040 | FC-054 / FG-023 / FG-024 | P2 | [VERIFIZIERT] | Wording | Sicherung einlesen, Konto · `more.importSyncHint`, `more.importSummary`, `sync.unavailable` | «Sync», «Cloud» und «Gerät» stehen für Abgleich, Server und Handy | «Abgleich», «Server», «Handy». EN «phone» | Klein |
+| FM-27Q1-041 | FC-055 / FG-022 | P2 | [VERIFIZIERT] | Wording | Einstieg, Frische, Wissen · `fresh.young.text`, `intro.hint.title`, `knowledge/de.js` 108, 372, 390 | «Shot» statt «Bezug» | «Bezug» | Klein |
+| FM-27Q1-042 | FC-056 / FG-026 | P2 | [VERIFIZIERT] | Wording | Standardrezept, Prüfung, Wissen · `more.targetTime`, `check.timeOdd` | «Startzeit», «Brühzeit» und «Zeit» für dasselbe | Überall «Zeit» | Klein |
+| FM-27Q1-043 | FC-057 / FG-025 | P2 | [VERIFIZIERT] | Wording | Standardrezept, Hinweise, Auswertung, Wissen · `more.tempMin` u. a. | «Temp.», «Temp», «{n} T», «Min.», «mind.» | Ausschreiben. Reicht der Platz nicht, den Aufbau ändern | Klein |
+| FM-27Q1-044 | FC-058 | P2 | [VERIFIZIERT] | Wording | Wissen · `knowledge/de.js` 11 Stellen, `en.js` 201, 409 | «Ausbeute» steht für Gramm und für Prozent | «Ertrag» für Gramm, «Extraktionsausbeute» für Prozent | Klein |
+| FM-27Q1-045 | FC-059 | P2 | [VERIFIZIERT] | Wording | Wissen · `knowledge/de.js` 204, 422, `en.js` 202, 420 | «Zeit stoppen», «Stoppuhr» | «Zeit einstellen, Ertrag wägen» | Klein |
 | FM-27Q1-046 | FC-060 | P2 | offen (5B) | Semantik | Wissen, Bohnen-Seite · `knowledge/de.js` 109, `coffee.js` `FRESH_LIMITS` | Wissen nennt 7 bis 28 Tage. Die App sagt bei mittlerer Röstung ab Tag 22 «wird älter» | Eine Grenze (Frage 4), Text oder Code angleichen | Klein |
 | FM-27Q1-047 | FC-061 | P2 | offen (5B) | Wording | Hinweise, Auswertung, Wissen · `advice.yieldHigh/Low`, `why.advice.*`, Wissen 200 | «Dein Rezept» meint Ertragsziel, Standardrezept oder die Auswertung | Hinweise sagen «Ziel», das Wissen «Standardrezept der App» | Klein |
 | FM-27Q1-048 | FC-062 | P2 | offen (5B) | Wording | Anmelden · `LoginScreen.jsx`, `sync.err.network` | Roher Code «(auth/invalid-credential)». Ohne Konto steht «Die Änderungen werden später abgeglichen» | Code nicht zeigen, eigener Text beim Anmelden | Klein |
@@ -162,25 +162,25 @@ Zeilen von Claude (IDs umgeschrieben), danach die Zeilen, die nur Gemini hat. Wo
 | FM-27Q1-003 | Sicherung einlesen · `more.importSyncHint` | P1 (vorher «Mit Sync: Danach lädt die App alles aus der Cloud neu. … Was nur in der Sicherung steht, kommt dazu und geht auch ans andere Handy.») | [VERIFIZIERT] | DE «Mit Abgleich: Danach lädt die App alles vom Server neu. Was dort neuer ist als in der Sicherung, bleibt erhalten. Was seither gelöscht wurde, bleibt gelöscht. Zurückholen kannst du es unter «Frühere Stände».» · EN «With sync: the app then reloads everything from the server. Anything newer there than in the backup is kept. Anything deleted since then stays deleted. You can bring it back under “Earlier versions”.» |
 | FM-27Q1-011 | Bohnenliste · `stock.empty`; Bohnen-Seite · `stock.emptyLong` | P2 (vorher «bald leer» (auch bei 0 g) · «Packung ist laut Schätzung leer. Zeit, nachzukaufen.» (auch bei 10 g)) | [VERIFIZIERT] | Bei 0 g: Liste DE «leer» · EN «empty», Seite bleibt `stock.emptyLong`. Unter einer Dosis: Liste bleibt «bald leer», Seite DE «Packung ist bald leer: Der Rest reicht nicht mehr für einen ganzen Bezug.» · EN «The bag is almost empty: not enough left for a full shot.» |
 | FM-27Q1-016 | «Wer bist du?», Konto · neuer Schlüssel `whoami.title` | P1 (vorher «Für wen?» / «Who is it for?») | [VERIFIZIERT] | DE «Wer bist du?» · EN «Who are you?». `who.title` bleibt «Für wen?» für das Getränk-Fenster |
-| FM-27Q1-037 | Prüfung · `check.balanceLow` | «… die Note ist aber nur «1».» | Zahl statt Wort | Text bleibt, `{rating}` als Wort: DE «… die Note ist aber nur «Schlecht». Fehlt etwas anderes, zum Beispiel Körper oder Süsse?» · EN «… but the rating is only “Bad”. Is something else missing, such as body or sweetness?» |
-| FM-27Q1-038 | Bohne beim Bezug · `stock.line.one` (neu) | «Noch ca. 20 g, reicht für ca. 1 Bezüge» | Einzahl fehlt. Bei 0 Bezügen soll `stock.lineLeft` stehen | DE «Noch ca. {left} g, reicht für ca. 1 Bezug» · EN «About {left} g left, enough for about 1 shot» |
+| FM-27Q1-037 | Prüfung · `check.balanceLow` | P2 (vorher «… die Note ist aber nur «1».») | [VERIFIZIERT] | Text bleibt, `{rating}` als Wort: DE «… die Note ist aber nur «Schlecht». Fehlt etwas anderes, zum Beispiel Körper oder Süsse?» · EN «… but the rating is only “Bad”. Is something else missing, such as body or sweetness?» |
+| FM-27Q1-038 | Bohne beim Bezug · `stock.line.one` (neu) | P2 (vorher «Noch ca. 20 g, reicht für ca. 1 Bezüge») | [VERIFIZIERT] | DE «Noch ca. {left} g, reicht für ca. 1 Bezug» · EN «About {left} g left, enough for about 1 shot» |
 | FM-27Q1-038 / FM-27Q1-055 | Wann nachbestellen · `refill.left`, `refill.left.one` (neu) | «{g} g, noch {n} Tassen» | Einzahl fehlt, anderes Wort als beim Vorrat | DE «{g} g, noch {n} Bezüge» / «{g} g, noch 1 Bezug» · EN «{g} g, {n} shots left» / «{g} g, 1 shot left» (falls «Tassen» bleibt: DE «{g} g, noch 1 Tasse» · EN «{g} g, 1 cup left») |
-| FM-27Q1-038 | Wissen-Suche · `knowledge.glossaryHits.one` (neu) | «1 passende Begriffe» | Einzahl fehlt | DE «1 passender Begriff» · EN «1 matching term» |
-| FM-27Q1-038 | Startvorschlag · `start.day`, Anfang von `start.age.rule`, `start.age.curve`, `start.age.flat` | «Damals {d} Tage nach der Röstung, jetzt {n}.» | «Damals 1 Tage» | DE «Damals Tag {d} nach der Röstung, jetzt Tag {n}.» (bei `start.day` dahinter «Mit dem Alter ändert sich der Fluss etwas.») · EN «Back then day {d} after roasting, now day {n}.» («The flow changes a little with age.») |
+| FM-27Q1-038 | Wissen-Suche · `knowledge.glossaryHits.one` (neu) | P2 (vorher «1 passende Begriffe») | [VERIFIZIERT] | DE «1 passender Begriff» · EN «1 matching term» |
+| FM-27Q1-038 | Startvorschlag · `start.day`, Anfang von `start.age.rule`, `start.age.curve`, `start.age.flat` | P2 (vorher «Damals {d} Tage nach der Röstung, jetzt {n}.») | [VERIFIZIERT] | DE «Damals Tag {d} nach der Röstung, jetzt Tag {n}.» (bei `start.day` dahinter «Mit dem Alter ändert sich der Fluss etwas.») · EN «Back then day {d} after roasting, now day {n}.» («The flow changes a little with age.») |
 | FM-27Q1-039, FM-27Q1-017, FM-27Q1-040 | Alle Daten löschen · `more.deleteAllText` | «{beans} Bohnen und {shots} Bezüge werden von diesem Handy gelöscht. …» | «1 Bohnen und 1 Bezüge» | DE «{beans} und {shots} werden von diesem Handy gelöscht. Das lässt sich nicht rückgängig machen.» · EN «{beans} and {shots} will be deleted from this phone. This cannot be undone.» (Teile aus `snap.beans`/`snap.shots`) |
 | FM-27Q1-039, FM-27Q1-017, FM-27Q1-040 | Sicherung einlesen · `more.importSummary` | «Die Sicherung enthält {beans} Bohnen und {shots} Bezüge. Es ersetzt alle Daten auf diesem Gerät (…)» | Einzahl, «Es», «Gerät» | DE «Die Sicherung enthält {beans} und {shots}. Sie ersetzt alle Daten auf diesem Handy ({curBeans}, {curShots}).» · EN «The backup contains {beans} and {shots}. It replaces all data on this phone ({curBeans}, {curShots}).» |
 | FM-27Q1-017, FM-27Q1-040 | Konto · `sync.unavailable` | «Der Sync gibt es nur in der installierten App, nicht in der Vorschau.» | Grammatik, «Sync» | DE «Den Abgleich gibt es nur in der installierten App, nicht in der Vorschau.» · EN bleibt «Sync only exists in the installed app, not in the preview.» |
-| FM-27Q1-041 | Frische · `fresh.young.text` | «… Shots laufen oft unruhig …» | «Shot» statt «Bezug» | DE «Viel CO₂ im Korn: Bezüge laufen oft unruhig, schäumig und schmecken eher sauer. Lieber noch ein paar Tage ruhen lassen.» · EN bleibt |
-| FM-27Q1-041 | Einstieg · `intro.hint.title` | «Hinweis für den nächsten Shot» | wie oben | DE «Hinweis für den nächsten Bezug» · EN bleibt «Hint for the next shot» |
-| FM-27Q1-041 | Wissen · `knowledge/de.js` 108, 372, 390 | «unruhige Shots», «eines guten Shots», «Drei Shots nebeneinander» | wie oben | DE «… liefern unruhige Bezüge mit grossen Blasen …», «Der Kern eines guten Espressos.», «Drei Bezüge nebeneinander: …» · EN bleibt |
-| FM-27Q1-042 | Standardrezept · `more.targetTime` | «Startzeit» / «Starting time» | Klingt nach Uhrzeit | DE «Zeit» · EN «Time» |
-| FM-27Q1-042 | Prüfung · `check.timeOdd` | «{time} s Brühzeit ist ungewöhnlich. Stimmt das?» | Drittes Wort für die Zeit | DE «{time} s Zeit ist ungewöhnlich. Stimmt das?» · EN «A time of {time} s is unusual. Is that right?» |
-| FM-27Q1-043 | Standardrezept · `more.tempMin`, `more.tempMax` | «Temp. tiefste», «Temp. höchste» | Abkürzung | DE «Tiefste Temperatur», «Höchste Temperatur» · EN «Lowest temperature», «Highest temperature» |
-| FM-27Q1-043 | Hinweis, Auswertung · `coach.startV.rule`, `path.temperature`, `recipe.temp` | «Temp {temp} · {time} s», «Temp {n}», «Temp» | Abkürzung | DE «Temperatur {temp} · {time} s», «Temperatur {n}», «Temperatur» · EN «Temperature {temp} · {time} s», «Temperature {n}», «Temperature» |
-| FM-27Q1-043 | Auswertung · `age.day`; Wissen · `knowledge.minutes`; `aging.need` | «{n} T», «{n} Min. Lesezeit», «mind. … mind.» | Abkürzung | DE «Tag {n}», «{n} Minuten lesen», «Alterungskurve: braucht mindestens 4 gute Bezüge über mindestens 6 Tage Ruhezeit.» · EN «Day {n}», «{n} minutes to read», bleibt |
-| FM-27Q1-044 | Wissen · `knowledge/de.js` 38, 160, 180, 188, 190, 200, 212, 218, 411, 459 | «36 g Ausbeute» | Die App sagt «Ertrag» | DE «Ertrag», z. B. 160 «Starte mit 18 g Mehl und 36 g Ertrag (1:2)», 411 «Temperatur −1, Zeit etwas kürzer, Mühle reinigen» · EN 409 «Temperature −1, slightly shorter time, clean the grinder» |
-| FM-27Q1-044 | Wissen · `knowledge/de.js` 203, `en.js` 201 | «18 bis 22 Prozent Ausbeute» | Prozent, nicht Gramm | DE «… 18 bis 22 Prozent Extraktionsausbeute …» · EN «… 18 to 22 percent extraction yield …» |
-| FM-27Q1-045 | Wissen · `knowledge/de.js` 422, 204, `en.js` 420, 202 | «Mahlgrad und Dosis notieren, abwiegen, Zeit stoppen», «die Waage und die Stoppuhr reichen» | Zeit wird eingestellt, keine Stoppuhr | DE «Mahlgrad, Dosis und Zeit einstellen, Ertrag wägen», «Deine Zunge und die Waage reichen für guten Espresso.» · EN «Set grind, dose and time, weigh the yield», «Your tongue and the scale are enough for good espresso.» |
+| FM-27Q1-041 | Frische · `fresh.young.text` | P2 (vorher «… Shots laufen oft unruhig …») | [VERIFIZIERT] | DE «Viel CO₂ im Korn: Bezüge laufen oft unruhig, schäumig und schmecken eher sauer. Lieber noch ein paar Tage ruhen lassen.» · EN bleibt |
+| FM-27Q1-041 | Einstieg · `intro.hint.title` | P2 (vorher «Hinweis für den nächsten Shot») | [VERIFIZIERT] | DE «Hinweis für den nächsten Bezug» · EN bleibt «Hint for the next shot» |
+| FM-27Q1-041 | Wissen · `knowledge/de.js` 108, 372, 390 | P2 (vorher «unruhige Shots», «eines guten Shots», «Drei Shots nebeneinander») | [VERIFIZIERT] | DE «… liefern unruhige Bezüge mit grossen Blasen …», «Der Kern eines guten Espressos.», «Drei Bezüge nebeneinander: …» · EN bleibt |
+| FM-27Q1-042 | Standardrezept · `more.targetTime` | P2 (vorher «Startzeit» / «Starting time») | [VERIFIZIERT] | DE «Zeit» · EN «Time» |
+| FM-27Q1-042 | Prüfung · `check.timeOdd` | P2 (vorher «{time} s Brühzeit ist ungewöhnlich. Stimmt das?») | [VERIFIZIERT] | DE «{time} s Zeit ist ungewöhnlich. Stimmt das?» · EN «A time of {time} s is unusual. Is that right?» |
+| FM-27Q1-043 | Standardrezept · `more.tempMin`, `more.tempMax` | P2 (vorher «Temp. tiefste», «Temp. höchste») | [VERIFIZIERT] | DE «Tiefste Temperatur», «Höchste Temperatur» · EN «Lowest temperature», «Highest temperature» |
+| FM-27Q1-043 | Hinweis, Auswertung · `coach.startV.rule`, `path.temperature`, `recipe.temp` | P2 (vorher «Temp {temp} · {time} s», «Temp {n}», «Temp») | [VERIFIZIERT] | DE «Temperatur {temp} · {time} s», «Temperatur {n}», «Temperatur» · EN «Temperature {temp} · {time} s», «Temperature {n}», «Temperature» |
+| FM-27Q1-043 | Auswertung · `age.day`; Wissen · `knowledge.minutes`; `aging.need` | P2 (vorher «{n} T», «{n} Min. Lesezeit», «mind. … mind.») | [VERIFIZIERT] | DE «Tag {n}», «{n} Minuten lesen», «Alterungskurve: braucht mindestens 4 gute Bezüge über mindestens 6 Tage Ruhezeit.» · EN «Day {n}», «{n} minutes to read», bleibt |
+| FM-27Q1-044 | Wissen · `knowledge/de.js` 38, 160, 180, 188, 190, 200, 212, 218, 411, 459 | P2 (vorher «36 g Ausbeute») | [VERIFIZIERT] | DE «Ertrag», z. B. 160 «Starte mit 18 g Mehl und 36 g Ertrag (1:2)», 411 «Temperatur −1, Zeit etwas kürzer, Mühle reinigen» · EN 409 «Temperature −1, slightly shorter time, clean the grinder» |
+| FM-27Q1-044 | Wissen · `knowledge/de.js` 203, `en.js` 201 | P2 (vorher «18 bis 22 Prozent Ausbeute») | [VERIFIZIERT] | DE «… 18 bis 22 Prozent Extraktionsausbeute …» · EN «… 18 to 22 percent extraction yield …» |
+| FM-27Q1-045 | Wissen · `knowledge/de.js` 422, 204, `en.js` 420, 202 | P2 (vorher «Mahlgrad und Dosis notieren, abwiegen, Zeit stoppen», «die Waage und die Stoppuhr reichen») | [VERIFIZIERT] | DE «Mahlgrad, Dosis und Zeit einstellen, Ertrag wägen», «Deine Zunge und die Waage reichen für guten Espresso.» · EN «Set grind, dose and time, weigh the yield», «Your tongue and the scale are enough for good espresso.» |
 | FM-27Q1-046 | Wissen · `knowledge/de.js` 109, `en.js` 107 | «… 7 bis 28 Tage …» | Passt nicht zu `FRESH_LIMITS` (gilt, falls Frage 4 «Code» ergibt) | DE «Espresso schmeckt oft am besten etwa 1 bis 3 Wochen nach dem Rösten, helle Röstungen etwas später und länger, dunkle früher. Filterkaffee etwa 5 bis 30 Tage.» · EN «Espresso often tastes best about 1 to 3 weeks after roasting, light roasts a little later and longer, dark roasts earlier. Filter coffee about 5 to 30 days.» |
 | FM-27Q1-047 | Hinweis · `advice.yieldHigh`, `advice.yieldLow` | «Ausgewogen, aber mehr / weniger Ertrag als dein Rezept: …» | Gemeint ist das Ertragsziel | DE «Ausgewogen, aber mehr Ertrag als das Ziel: Zeit um 2 s kürzen.», «Ausgewogen, aber weniger Ertrag als das Ziel: Zeit um 2 s verlängern.» · EN «Balanced, but more yield than the target: make the time 2 s shorter.», «Balanced, but less yield than the target: make the time 2 s longer.» |
 | FM-27Q1-047 | Warum? · `why.advice.sourHigh`, `why.advice.bitterLow` | «… als im Rezept …» | wie oben | DE «… als im Ziel …» · EN «… than the target …» |
@@ -279,7 +279,7 @@ Gleiche Bedingung `low.shots === 0`: `src/screens/BeansScreen.jsx:145` zeigt «b
 `src/screens/ShotScreen.jsx:374` bietet beim Bearbeiten «Neue Bohne» an; `src/screens/BeansScreen.jsx:104` springt danach mit `goTo('shot', { useBean })`; `src/App.jsx:150` beendet bei einem Sprung mit Auftrag das Bearbeiten (`setEditShot(null)`). Die Änderungen am Bezug sind still weg, die neue Bohne landet im leeren Formular. P2 bleibt.
 
 **FM-27Q1-021 · [VERIFIZIERT] · P2** (FC-010)
-`src/screens/BeansScreen.jsx:217` «Warum?» ruft `goTo('knowledge')`; `src/App.jsx:245` zeigt `BeansScreen` nur bei `tab === 'beans'`, beim Wechsel zu Wissen wird es abgebaut, das Formular (`editing`) und die offene Bohnen-Seite sind weg; `App.jsx:160` kehrt mit `intent` null zurück. P2 bleibt.
+`src/screens/BeansScreen.jsx:217` «Warum?» ruft `goTo('knowledge')`; `src/App.jsx:245` zeigt `BeansScreen` nur bei `tab === 'beans'`, beim Wechsel zu Wissen wird es abgebaut, das Formular (`editing`) und die offene Bohnen-Seite sind weg; `App.jsx:161` kehrt mit `intent` null zurück. P2 bleibt.
 
 **FM-27Q1-022 · [VERIFIZIERT] · P3** (FC-017 / FG-006)
 `src/App.jsx:244,246` geben `HistoryScreen` und `AnalysisScreen` kein `goBack` (anders als `BeansScreen`, `App.jsx:245`); `App.jsx:141` leert den Rückweg bei jedem Tab-Tipp (`App.jsx:257`). Die Android-Zurücktaste führt zurück (`App.jsx:169`). Prio P3 statt P2 (Gemini): Auf Android geht der Weg zurück immer über die Zurücktaste.
@@ -307,3 +307,50 @@ Gleiche Bedingung `low.shots === 0`: `src/screens/BeansScreen.jsx:145` zeigt «b
 
 **FM-27Q1-030 · [VERIFIZIERT] · P3** (FC-035 / FG-016)
 `src/components/MonthBars.jsx:59` beschriftet die Balken ohne Jahr; die Zeile über dem Diagramm nennt das Jahr (`MonthBars.jsx:27,34`, `year: 'numeric'`). Prio P3 statt P2 (Gemini): Das Jahr steht da, sobald man einen Balken antippt.
+
+### Block 3: FM-27Q1-031 bis 045
+
+**FM-27Q1-031 · [VERIFIZIERT] · P2** (FC-036)
+`src/data/coffee.js:132-133` rundet die Ränder auf 0,5 g, `coffee.js:143` vergleicht mit dem gerundeten Rand. Testfall: Ristretto 18 g → Rand 1,7 × 18 = 30,6 g, gerundet 30,5 g; die Waage zeigt 30,6 g, eingetippt (das Feld behält eine Nachkommastelle, `src/components/Stepper.jsx:28`) → «zu viel», obwohl genau im bestätigten Fenster. P2 bleibt (Randfall).
+
+**FM-27Q1-032 · [VERIFIZIERT] · P2** (FC-037)
+`src/data/useBarista.js:234` macht die Beispielbohne zur zuletzt genutzten, `src/screens/ShotScreen.jsx:114` wählt sie darum vor. `useBarista.js:238-243` löscht Beispielbohnen und nur Beispiel-Bezüge; ein echter Bezug darauf bleibt ohne Bohne. `src/sync/merge.js:91` sendet Beispiel-Einträge nie, der echte Bezug geht aber ans andere Handy, dort ebenfalls ohne Bohne. P2 bleibt.
+
+**FM-27Q1-033 · [VERIFIZIERT] · P2** (FC-039)
+`src/screens/MoreScreen.jsx:128` öffnet «Bearbeiten» nur für das aktive Gerät; `MoreScreen.jsx:273` zeigt «Ausmustern» nur, wenn das Gerät nicht aktiv ist. Die Bedingungen schliessen sich aus, der Knopf erscheint nie. P2 bleibt.
+
+**FM-27Q1-034 · [VERIFIZIERT] · P3** (FC-040)
+`src/data/extras.js:98-104` speichert nur Bohnen, Bezüge und Geräte; `extras.js:108-109` füllt Rezept, Währung, aktive Geräte und Löschmarker aus `emptyData`. Prio neu P3 statt P2: Der Weg kommt nur nach einem Ladefehler vor, und mit Abgleich holt `src/sync/merge.js:75-77` Rezept, Währung und aktive Geräte vom Server zurück (lokaler Stand 0 ist älter). Ohne Abgleich bleibt der Fehler.
+
+**FM-27Q1-035 · [OFFEN – Entscheid] · P2** (FC-043)
+Belegt ist der Unterschied: `src/screens/BeanDetailScreen.jsx:57,61` nimmt für «Beste Bezüge» `role: 'any'` (gemacht oder getrunken), `src/data/extras.js:40` für die Rangliste den Standard `role: 'drink'` (`src/data/beanStats.js:21`). Offen ist die Absicht: «Beste Bezüge» dient auch als Vorlage für Einstellungen, und Einstellungen zählen laut Steckbrief beim Macher. Ob unter «Ich» nur Getrunkenes stehen soll, ist eine Challenge-Frage.
+
+**FM-27Q1-036 · [VERIFIZIERT] · P3** (FC-047)
+`src/screens/ShotScreen.jsx:111` sortiert nach letzter Nutzung, dann angelegt; `src/data/beanStats.js:15-17` dazwischen nach Röstdatum. Gleichstand gibt es nur bei noch nie genutzten Bohnen. Prio neu P3 statt P2: betrifft nur die Reihenfolge neuer Bohnen in der Auswahl.
+
+**FM-27Q1-037 · [VERIFIZIERT] · P2** (FC-050)
+`src/data/coffee.js:209` legt die Note als Zahl in den Hinweis; `src/components/CheckPanel.jsx:12` gibt sie im Standardfall unverändert an `de.js:136` weiter («die Note ist aber nur «1»»). `balanceHigh` nutzt `ratingWord` (`CheckPanel.jsx:11`). P2 bleibt.
+
+**FM-27Q1-038 · [VERIFIZIERT] · P2** (FC-051)
+Keine Einzahl-Schlüssel für `stock.line` (`de.js:369`, benutzt in `src/data/batchInfo.js:13`), `refill.left` (`de.js:616`, `src/screens/AnalysisScreen.jsx:206`), `knowledge.glossaryHits` (`de.js:123`, `src/screens/KnowledgeScreen.jsx:149`). `start.day` und `start.age.*` (`de.js:301,306-308`) nutzen `{d}`, die Einzahl-Regel greift nur bei `n` (`src/i18n/i18n.jsx:25`). Testfall: 20 g Rest, 18 g Dosis → «reicht für ca. 1 Bezüge». P2 bleibt.
+
+**FM-27Q1-039 · [VERIFIZIERT] · P2** (FC-052)
+`de.js:574` und `de.js:105` setzen Zahlen in feste Mehrzahl. Testfall: 1 Bohne, 1 Bezug → «1 Bohnen und 1 Bezüge werden … gelöscht». P2 bleibt.
+
+**FM-27Q1-040 · [VERIFIZIERT] · P2** (FC-054 / FG-023 / FG-024)
+`de.js:106` «Mit Sync … aus der Cloud», `de.js:105` «auf diesem Gerät», `de.js:249` «Der Sync». Die App sagt sonst «Abgleich» und «Handy». P2 bleibt.
+
+**FM-27Q1-041 · [VERIFIZIERT] · P2** (FC-055 / FG-022)
+`de.js:17` «Shots laufen oft unruhig», `de.js:231` «Hinweis für den nächsten Shot», `src/knowledge/de.js:108,372,390`. P2 bleibt.
+
+**FM-27Q1-042 · [VERIFIZIERT] · P2** (FC-056 / FG-026)
+`de.js:96` «Startzeit», `de.js:142` «Brühzeit», das Feld beim Bezug heisst «Zeit». P2 bleibt.
+
+**FM-27Q1-043 · [VERIFIZIERT] · P2** (FC-057 / FG-025)
+`de.js:102` «Temp. tiefste», `:314` «Temp {temp}», `:525` «Temp {n}», `:530` «{n} T», `:593` «Temp», `:121` «Min.», `:375` «mind.». `docs/entscheidungen.md:7`: «Wörter nie trennen … und nie abkürzen.» P2 bleibt.
+
+**FM-27Q1-044 · [VERIFIZIERT] · P2** (FC-058)
+`src/knowledge/de.js` nennt den Ertrag elfmal «Ausbeute» (u. a. Zeilen 38, 160, 200, 218, 459); Zeile 203 meint mit «Ausbeute» Prozent (Extraktion). Die App sagt «Ertrag». P2 bleibt.
+
+**FM-27Q1-045 · [VERIFIZIERT] · P2** (FC-059)
+`src/knowledge/de.js:204` «die Waage und die Stoppuhr reichen», `:422` «Zeit stoppen». Bei Yannic wird die Zeit an der Maschine eingestellt; die Stoppuhr ist ausdrücklich abgelehnt. P2 bleibt.
