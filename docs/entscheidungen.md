@@ -16,7 +16,7 @@ Fragen aus `docs/func-audit-master.md` (Pass 5C). Gebaut wird zuerst nur Paket 1
 - **«Geht so» (FM-27Q1-070):** bleibt grau.
 - **Rückgängig bei «Nur 18 g» (FM-27Q1-006):** bleibt sofort, ohne 5 s Vormerkung. Dass das andere Handy den Eintrag kurz sieht, ist in Ordnung.
 - **Fenster mit Getipptem schliessen (FM-27Q1-023):** Meldung «Verworfen» mit «Rückgängig», keine Rückfrage (passt zu C1).
-- **Abkürzungen in engen Diagrammen (FM-27Q1-043):** Yannic war unsicher; Claude empfiehlt, auch dort nicht abzukürzen. Passt ein Wort nicht an die Achse, kommt es in die Überschrift des Diagramms und die Achse zeigt nur Zahlen (z. B. Überschrift «Mahlgrad nach Tagen seit Röstung», Achse 0, 7, 14). Das folgt der Regel «nie abkürzen, sonst Aufbau ändern». Offen, bis Yannic zustimmt.
+- **Abkürzungen in engen Diagrammen (FM-27Q1-043):** auch dort nicht abkürzen (Claudes Empfehlung, Yannic einverstanden). Passt ein Wort nicht an die Achse, kommt es in die Überschrift des Diagramms und die Achse zeigt nur Zahlen (z. B. Überschrift «Mahlgrad nach Tagen seit Röstung», Achse 0, 7, 14). Das folgt der Regel «nie abkürzen, sonst Aufbau ändern».
 - **Paket 1 gebaut** (Daten und Eingaben): Doppeltipps auf «Bezug speichern» und «Nur 18 g» zählen nicht doppelt; neu gerechnete Tage seit Röstung gehen ans andere Handy; kein getipptes Röstdatum in der Zukunft; Startvorschlag sagt die richtige Richtung; «1'000», «1.000» und «CHF 24.50» werden als Zahl gelesen; gespeicherte Tage seit Röstung nie unter 0; Beispielbohne wird nicht vorgewählt und bleibt mit echten Bezügen als eigene Bohne stehen.
 
 ## 2026-12-30 (Forensisches Audit abgebrochen)
