@@ -317,3 +317,190 @@ Massstab: bestätigter Steckbrief (oben), `docs/entscheidungen.md`, `docs/backlo
 `src/App.jsx`, `src/data/useBarista.js`, `src/data/pendingDelete.js`, `src/data/quick.js`, `src/data/historyPages.js`, `src/data/exportImport.js`, `src/data/who.js`, `src/data/extras.js` (Sicherungen, Vorrat knapp), `src/data/coach.js` (`backupDue`, `recentUnrated`, `pickCoach`), `src/data/coffee.js` (Datum, `daysSince`), `src/sync/useSync.js`, `src/sync/merge.js`, `src/sync/syncState.js`, `src/sync/firebase.js`, `src/sync/accounts.js`, `src/storage/storage.js`, `src/storage/preferencesAdapter.js`, `src/storage/localStorageAdapter.js`, `src/platform/backStack.js`, `src/platform/native.js`, `src/platform/awake.js`, `src/platform/files.js`, `src/screens/ShotScreen.jsx`, `src/screens/HistoryScreen.jsx`, `src/screens/BeansScreen.jsx`, `src/screens/BeanDetailScreen.jsx`, `src/screens/AnalysisScreen.jsx` (Verdrahtung, Filter, Auftrag), `src/screens/MoreScreen.jsx`, `src/screens/KnowledgeScreen.jsx` (Navigation), `src/components/Toast.jsx`, `src/components/Sheet.jsx`, `src/components/SubPage.jsx`, `src/components/GoRow.jsx`, `src/components/CheckPanel.jsx`, `src/components/useQuickEntry.js`, `src/components/QuickShotSheet.jsx`, `src/components/ShotDetailSheet.jsx`, `src/components/RateSheet.jsx`, `src/components/BeanPicker.jsx`, `src/components/PackEmptySheet.jsx`, `src/components/BatchSheet.jsx`, `src/components/DateField.jsx`, `src/components/Stepper.jsx`, `src/components/FilterBar.jsx`, `src/components/PrepSummary.jsx`, `src/components/CoachLine.jsx`, `src/components/InfoLink.jsx`, `src/components/NameMerge.jsx`, `src/components/MonthBars.jsx` (Klick), `src/components/when.js`, `src/components/LoginScreen.jsx`, `src/components/LoadErrorScreen.jsx`, `src/components/SyncSection.jsx`, `src/components/WhoAmI.jsx`, `src/components/OnboardingSheet.jsx`, `src/i18n/de.js` (betroffene Texte), `android/app/src/main/java/ch/yannic/barista/MainActivity.java`, `android/app/src/main/AndroidManifest.xml`, `e2e/app.spec.js` (als Vorlage für die Nachweis-Klicktests).
 
 Zuletzt vergebene ID: **FC-019**
+
+---
+
+## Pass 2A
+
+Zahlen, Formeln, Zeiten und Kappungen. Datum: 2026-12-30. Massstab: bestätigter Steckbrief, `docs/entscheidungen.md`, `docs/backlog.md` (G). Kein App-Code verändert.
+Nachweis-Skripte (nicht im Repo): `/tmp/audit/2a/stress.mjs` und `/tmp/audit/2a/age.mjs`. Sie importieren die echten Funktionen aus `src/data/*.js` und laufen mit `TZ=Europe/Zurich node …`. Unit-Tests vorher und nachher: 265 grün.
+
+### 2A.1 Klartext-Formeln (was der Code buchstäblich rechnet)
+| Kennzahl | Datei · Symbol | Klartext-Formel |
+|---|---|---|
+| Vorrat (g, Bezüge) | `data/coffee.js` · `stockLeft` | Packungsgrösse minus Summe aller Dosen mit dieser `batchId` (auch «Nur 18 g»), gerundet, nie unter 0. Bezüge = abgerundet (Rest ÷ Dosis aus dem Standardrezept). Ohne Packungsgrösse: nichts. |
+| Vorrat knapp | `data/extras.js` · `stockLow` | Aktuelle Packung, nicht archiviert, Bezüge ≤ 3. |
+| Kosten pro Bezug | `data/coffee.js` · `costPerShot` | Packungspreis ÷ Packungsgrösse × Dosis. Fehlt Preis, Grösse oder Dosis: nichts. |
+| Kosten pro Tasse (Kachel) | `data/insights.js` · `insights` | Summe der Kosten ÷ Anzahl Bezüge **mit** Kosten (Trinker-Filter). |
+| Kosten dieses Jahr / aufs Jahr | `data/trends.js` · `costOutlook` | Jahr: Summe aller Kosten mit Datum im laufenden Kalenderjahr. Aufs Jahr: Kosten der letzten min(90, Tage seit erstem Eintrag) Kalendertage ÷ Tage × 365, erst ab 28 Tagen. |
+| Monatsbalken | `data/trends.js` · `monthlySeries` | Lückenlos höchstens 12 Monate bis heute, pro Monat und Trinker: Anzahl, Gramm, Kosten. |
+| Tassen pro Tag | `data/trends.js` · `cupsPerDay` | Einträge der letzten min(30, Kalendertage seit erstem Eintrag) Tage ÷ diese Tage, auf 0,1. Unter 7 Tagen nichts. |
+| Wann nachbestellen | `data/analysis.js` · `reorder` | Gramm der letzten min(30, Tage) × 24 h ÷ Tage = Verbrauch pro Tag; Anteil der Bohne aus den letzten 14 × 24 h; leer am Tag heute + abgerundet (Rest ÷ Anteil am Tagesverbrauch). |
+| Tage seit Röstung | `data/coffee.js` · `daysSince` | (Mitternacht des Tages `at` − Mitternacht des Röstdatums) ÷ 24 h, gerundet, Ortszeit. Beim Speichern im Bezug festgehalten (`useBarista.js` `saveShot`), beim Bearbeiten der Bohne neu gerechnet (`saveBean`). |
+| Ertragsfenster | `data/coffee.js` · `yieldWindow` | Ristretto 1,0–1,7 × Dosis, Lungo 3,0–4,0 × Dosis, sonst Standardrezept (36–45 g bei 18 g) im Verhältnis zur Dosis. Beide Ränder auf 0,5 g gerundet. Ohne Dosis gilt die Rezept-Dosis. |
+| Fluss | `data/coffee.js` · `flowStatus` | Ertrag < unterer Rand = «low», > oberer Rand = «high», sonst «ok». Ohne Ertrag «ok». |
+| Anteil «Sehr gut/Top» | `data/analysis.js` · `share` | Anzahl Noten ≥ 4 ÷ Anzahl Noten × 100, gerundet. |
+| ShareBar (Frische-Anteile) | `components/ShareBar.jsx` | Jeder Teil einzeln gerundet: n ÷ Summe × 100. |
+| Ø Note pro Bohne | `screens/BeansScreen.jsx` · `card`, `screens/BeanDetailScreen.jsx` | Liste: Mittel aller Noten, gerundet aufs Wort. Bohnen-Seite: Mittel auf 0,1, dann aufs Wort (siehe FC-022). |
+| Startvorschlag nach Alter | `data/profile.js` · `ageShift`, `withAge` | Faustregel: ab 7 Tagen Unterschied 1 Stufe pro 10 Tage (gerundet), höchstens 2. Mit eigener Kurve: Kurvenwert heute − Kurvenwert damals (höchstens 7 Tage über die Messspanne). Insgesamt höchstens 3 Stufen, in den Grenzen der Mühle. |
+
+### 2A.2 Vier-Fälle-Stresstest (Ausgabe von `stress.mjs`)
+**1 · Vorrat (`stockLeft`, Packung 250 g, Dosis 18 g)**
+- A Leer: ohne Packungsgrösse `null` (Kachel «–», «Packung eintragen»). Ohne Bezüge `{ left: 250, shots: 13 }`.
+- B Normal: 5 Bezüge + 1 × «Nur 18 g» → `{ left: 142, shots: 7, used: 108 }`. «Nur 18 g» zählt, wie entschieden.
+- C Extrem: 15 × 18 g = 270 g → `{ left: 0, shots: 0, used: 270 }`. Kappung bei 0 g entspricht dem Steckbrief (Packung gilt als leer). Dosis 0 → `shots: null`. 13 × 18,5 g → 10 g Rest, 0 Bezüge.
+- D Gegenbewegung: 14 Bezüge (252 g, 0 g Rest) → einer gelöscht → 16 g. Rechnet netto, weil `stockLeft` immer neu aus den vorhandenen Bezügen zählt und `hidePending` den vorgemerkten Bezug sofort weglässt.
+- Ergebnis: Rechnung richtig. Abweichung nur in der Anzeige zwischen Liste und Bohnen-Seite: **FC-021**.
+
+**2 · Kosten (`costPerShot`, `insights`, `monthlySeries`, `costOutlook`; CHF 14.50 für 250 g)**
+- A Leer: Preis 0 → `null`, keine Kachel «pro Tasse».
+- B Normal: 18 g → 1.044 (Anzeige «CHF 1.04»); 18,5 g → 1.073.
+- C Extrem: CHF 1 000 000 für 1 g → 18 000 000, kein Überlauf, keine Kappung. Nur alte Bezüge mit Preis, die letzten 90 Tage ohne Preis → «aufs Jahr» **0** mit Stern: **FC-026**.
+- D Grenze: Bezug am 31.12. 23:59 zählt im Dezember, Bezug am 1.1. 00:00 im Januar (`[[2026,11,1,1.04,false],[2027,0,2,1.04,true]]`). Am 1. Januar zeigt «dieses Jahr» nur den 1. Januar (richtig). Packung ohne Preis → Stern (`costPartial`).
+- Ergebnis: Rechnung richtig. Kopierte Kosten-Logik mit drei verschiedenen Bedeutungen von «pro Tasse»: **FC-023**.
+
+**3 · Tage seit Röstung (`daysSince`, TZ Europe/Zurich)**
+- A Leer: Röstdatum unbekannt → `null`, kein Frische-Hinweis.
+- B Normal: 20.12. → 30.12. 10:00 = 10.
+- C Extrem: 400 Tage → «old». Röstung in der Zukunft → −6, «future» (Eingabe: FC-015).
+- D Grenze: 23:59:59 → 1, 00:00 → 2 (Wechsel genau um Mitternacht Handy-Uhr, wie bestätigt). Sommerzeit Frühling (27.3. → 29.3.2027) = 2, Herbst (30.10. → 31.10.2027 23:30) = 1, Schaltjahr (28.2. → 1.3.2028) = 2, Jahreswechsel (31.12. → 1.1.) = 1. Kein Fehler um einen Tag.
+- Ergebnis: Rechnung richtig. Negativ wird sie nur nach einer Korrektur des Röstdatums: **FC-028**. Fünf eigene Tages-Rechnungen: **FC-025**.
+
+**4 · Ertragsfenster und Fluss (`yieldWindow`, `flowStatus`, Standardrezept 18 g / 36–45 g)**
+- A Leer: Dosis 0 oder leer → Rezept-Dosis, 36–45 g. Ertrag 0 → «ok», kein Hinweis.
+- B Normal: Espresso, Americano, Flat White 18 g → 36–45 g; Espresso 20 g → 40–50 g; Lungo 18 g → 54–72 g. Entspricht dem bestätigten Soll.
+- C Extrem: Ristretto 18 g → 18–30,5 g. 30,6 g (genau 1,7 × 18) gilt als «zu viel»: **FC-036**. Ohne Rezept wirft die Funktion (bekannt, **FC-034**).
+- D Grenze: 45,0 g → «ok», 45,1 g → «high», 35,9 g → «low». Die Grenze selbst zählt zum Fenster.
+- Ergebnis: Fenster wie bestätigt. Abweichungen: Diagramm «Wie konstant» zeigt das ungeskalierte Fenster (**FC-027**), vorbelegter Ertrag kennt das Getränk nicht (**FC-033**).
+
+**5 · Startvorschlag nach Bohnenalter (`ageShift`, `suggestStart`, `startText`)**
+- A Leer: bester Bezug ohne Tage seit Röstung → `null`, keine Anpassung.
+- B Normal: damals 10, heute 25 Tage (Faustregel) → 2 Stufen feiner, Text «2 feiner». Richtig.
+- C Extrem: damals 5, heute 60 → höchstens 2 Stufen (Faustregel). Mit Kurve höchstens 3. Richtig gekappt.
+- D Grenze/Gegenrichtung: 6 Tage Unterschied → keine Anpassung (Faustregel ab 7). Eigene Kurve steigt mit dem Alter (gröber): Vorschlag Stufe 10 → 13, Text sagt «3 feiner»: **FC-020**.
+
+Anteil «Sehr gut/Top» (Zusatz, nur Rundung): 4 von 7 Noten → 57 %. Leere Gruppen erreichen die Rechnung nicht (Mindestmengen `MIN`). ShareBar: (2, 2, 3) → 29 + 29 + 43 = **101 %**, (1, 1, 1) → 99 %: **FC-030**.
+
+### 2A.3 Funde
+
+#### FC-020 · Startvorschlag sagt «feiner», stellt aber gröber ein, wenn die eigene Mahlgrad-Kurve gröber zeigt · `[Belegt]` · P1
+- **Datei · Symbol:** `src/data/profile.js` · `ageShift` (Text in `src/components/startText.js`).
+- **Zitat:** `return { then: Number(then), now: nowDays, diff, steps, source, dir: diff > 0 ? 'finer' : 'coarser', finerIsLower };`
+- **Ist:** Die Richtung `dir` kommt nur aus dem Alter (heute älter = «feiner»). Mit eigener Kurve kommen die Stufen aber aus der Kurve. Zeigt die Kurve, dass diese Bohne mit dem Alter gröber gut war, sind die Stufen negativ. `withAge` stellt dann gröber ein, `startText` schreibt `start.shift.${age.dir}` = «feiner». Nachweis `age.mjs`: bester Bezug bei 5 Tagen auf Stufe 10, Kurve +2,5 Stufen pro 10 Tage, heute 17 Tage → `grind: 13`, `steps: -3`, `dir: 'finer'` → Hinweis «3 feiner» bei Stufe 13 statt 10. Die Erklärung «Stufe 13 statt 10» stimmt, die Kurzzeile widerspricht ihr.
+- **Soll:** Richtung aus dem Vorzeichen von `steps` (positiv = feiner), nicht aus dem Alter. Test mit steigender Kurve.
+
+#### FC-021 · Leere Packung: Liste sagt «bald leer», Bohnen-Seite sagt «leer», auch bei 10 g Rest · `[Belegt]` · P2
+- **Datei · Symbol:** `src/screens/BeansScreen.jsx` · `card`; `src/screens/BeanDetailScreen.jsx` (Zeile unter den Werten); `src/data/extras.js` · `stockLow`.
+- **Zitat:** `{low ? (low.shots === 0 ? t('stock.empty') : t('stock.low', { n: low.shots }))`
+- **Ist:** Beide Screens fragen `low.shots === 0` (Rest reicht für keinen ganzen Bezug, also 0 bis 17 g). Die Liste zeigt dann `stock.empty` = «bald leer» / «almost empty», die Bohnen-Seite `stock.emptyLong` = «Packung ist laut Schätzung leer». Fall C (270 g auf 250 g, 0 g Rest): Liste «bald leer», obwohl die Packung laut Steckbrief leer ist. Fall 10 g Rest: Bohnen-Seite «leer», obwohl 10 g da sind. Daneben steht die Kachel «Vorrat 0 g» bzw. «10 g».
+- **Soll:** Eine Regel für beide Screens: 0 g = «leer» (Steckbrief), 1 g bis unter eine Dosis = «bald leer». Am besten in `stockLow` als Zustand statt in zwei Bildschirmen.
+
+#### FC-022 · Note einer Bohne: Liste und Bohnen-Seite runden verschieden («Geht so» gegen «Gut») · `[Belegt]` · P2
+- **Datei · Symbol:** `src/screens/BeansScreen.jsx` · `card`; `src/screens/BeanDetailScreen.jsx` · `avg`.
+- **Zitat:** `Math.round((ratedAll.reduce((a, s) => a + s.rating, 0) / ratedAll.length) * 10) / 10`
+- **Ist:** Dieselben Noten (alle Bezüge der Bohne, beide Personen). Die Liste rundet das Mittel direkt aufs Wort (`Math.round(score)`), die Bohnen-Seite rundet zuerst auf 0,1 und dann aufs Wort. 11 × «Geht so» + 9 × «Gut» = 2,45: Liste «Geht so», Bohnen-Seite «Gut». Die Mittelwert-Rechnung steht ausserdem fünfmal im Code (`BeansScreen` `card`, `BeanDetailScreen`, `extras.js` `beanRanking`, `insights.js` `avgRating`, `extras.js` `monthlySummary`), dazu `analysis.js` `pairCompare` mit derselben doppelten Rundung im Vorlesetext (`AnalysisCharts.jsx` `PairCompare`).
+- **Soll:** Eine Funktion «Note einer Bohne als Wort» in `src/data/` mit einmaliger Rundung, von beiden Screens benutzt.
+
+#### FC-023 · «Kosten pro Tasse» ist sechsmal kopiert und heisst dreierlei · `[Belegt]` · P2
+- **Datei · Symbol:** `src/components/ShotDetailSheet.jsx`; `src/data/trends.js` · `costOf`; `src/data/insights.js` · `insights`; `src/data/extras.js` · `monthlySummary`; `src/data/analysis.js` · `beanValue`; `src/screens/BeansScreen.jsx` · `card`.
+- **Zitat:** `const cost = costPerShot((bean?.batches || []).find((b) => b.id === shot.batchId) || currentBatch(bean), shot.dose);`
+- **Ist:** Sechs Stellen suchen die Packung selbst und rufen `costPerShot`. Bohnenliste: aktuelle Packung × Dosis des Standardrezepts. Bezug-Detail: Packung des Bezugs, sonst die aktuelle, × Dosis des Bezugs. Auswertung: Packung des Bezugs ohne Ersatz, × Dosis des Bezugs; ohne Packung zählt der Bezug ohne Kosten (Stern). Bei 20 g Dosis und CHF 14.50 / 250 g zeigt die Liste «CHF 1.04 pro Tasse», das Detail «CHF 1.16». Heute meist gleich, weil `saveShot` und `saveBean` jedem Bezug eine vorhandene Packung geben.
+- **Soll:** Eine Funktion `shotCost(beans, shot)` für Detail und Auswertung; die Liste sagt klar, dass sie mit der Standarddosis rechnet, oder nutzt dieselbe Regel.
+
+#### FC-024 · Monate werden zweimal gezählt (`monthlySummary` neben `monthlySeries`) · `[Belegt]` · P3
+- **Datei · Symbol:** `src/screens/AnalysisScreen.jsx`; `src/data/extras.js` · `monthlySummary`; `src/data/trends.js` · `monthlySeries`.
+- **Zitat:** `const months = monthlySummary(data.shots, data.beans, { person });`
+- **Ist:** Beide Funktionen gruppieren nach Monat und rechnen Anzahl und Kosten. Angezeigt wird aus `monthlySummary` nur die meistgenutzte Bohne (`monthExtra`). `monthlySummary` beachtet weder «nicht nach jetzt» noch die 12 Monate. Die Zahlen stimmen heute überein, weil `monthOf` über den Monatsschlüssel verbindet.
+- **Soll:** Meistgenutzte Bohne in `monthlySeries` mitrechnen, `monthlySummary` (und das unbenutzte `extras.js` `daysAgo`) entfernen.
+
+#### FC-025 · Fünf eigene Tages-Rechnungen; «Wann nachbestellen» zählt 24-Stunden-Blöcke statt Kalendertage · `[Belegt]` · P2
+- **Datei · Symbol:** `src/data/analysis.js` · `reorder`; daneben `coffee.js` `daysSince`, `trends.js` `dayStart`/`daysBetween`, `historyPages.js` `startOfDay`, `components/when.js` `start`, `extras.js` `daysAgo`.
+- **Zitat:** `const since = Math.floor((now - Math.min(...list.map((s) => s.createdAt))) / DAY) + 1;`
+- **Ist:** Steckbrief: Tage wechseln um Mitternacht Handy-Uhr. `cupsPerDay` und `costOutlook` zählen Kalendertage, `reorder` 24-Stunden-Blöcke (auch für das 30-Tage- und das 14-Tage-Fenster). Fall: erster Eintrag 24.12. 23:00, jetzt 30.12. 08:00 → «pro Tag» zeigt 0,6 (7 Tage), «Wann nachbestellen» fehlt noch (6 Blöcke < 7). Die Karte erscheint bis zu einen Tag später, die Grundlage für «pro Tag» ist eine andere.
+- **Soll:** Eine gemeinsame Tages-Hilfe (Mitternacht Ortszeit) für alle Stellen, `reorder` darauf umstellen.
+
+#### FC-026 · «Aufs Jahr» zeigt CHF 0*, wenn die letzten 90 Tage keine Packung mit Preis haben · `[Belegt]` · P3
+- **Datei · Symbol:** `src/data/trends.js` · `costOutlook`.
+- **Zitat:** `perYear: since >= 28 ? Math.round((sum(recent) / days) * 365) : null,`
+- **Ist:** `costOutlook` erscheint, sobald irgendein Bezug Kosten hat. Haben nur ältere Bezüge einen Preis und die letzten 90 Tage keinen, wird die Hochrechnung 0 und erscheint als «CHF 0*» (Fall C in `stress.mjs`: `perYear: 0, perYearPartial: true`).
+- **Soll:** Ohne Kosten im Fenster keine Hochrechnung (`null`), oder nur aus Bezügen mit Kosten hochrechnen.
+
+#### FC-027 · «Wie konstant bist du?» zeigt das Fenster für 18 g, auch bei anderer Dosis · `[Belegt]` · P2
+- **Datei · Symbol:** `src/screens/AnalysisScreen.jsx` → `src/components/AnalysisCharts.jsx` · `Steady`.
+- **Zitat:** `<Steady data={steady} min={data.recipe.yieldMin} max={data.recipe.yieldMax} />`
+- **Ist:** Das grüne Band ist immer 36–45 g. Auf dem Bezug skaliert `yieldWindow` mit der Dosis: bei 20 g gilt 40–50 g. Ein Ertrag von 48 g bei 20 g ist auf dem Bezug «ok», im Diagramm ausserhalb. Zweite, ungeskalierte Fenster-Logik neben `yieldWindow`.
+- **Soll:** Band mit `yieldWindow(drink, dose, recipe)` der gezeigten Einstellung rechnen (`steadiness` müsste Dosis und Getränk mitgeben).
+
+#### FC-028 · Tage seit Röstung werden negativ, wenn das Röstdatum nach dem Bezug korrigiert wird · `[Belegt]` · P3
+- **Datei · Symbol:** `src/data/useBarista.js` · `saveBean`.
+- **Zitat:** `return { ...s, batchId: batch?.id ?? null, daysSinceRoast: batch ? daysSince(batch.roastDate, s.createdAt) : null };`
+- **Ist:** Steckbrief: Tage seit Röstung ≥ 0. Wird das Röstdatum einer Packung auf einen Tag nach ihren Bezügen korrigiert (z. B. Bezug 20.12., Röstung neu 25.12.), speichert `saveBean` −5. Folgen: `freshShare` zählt «future» als «zu frisch», `ageShift` rechnet mit −5. Andere Ursache als FC-015 (dort geht es um ein Datum nach heute).
+- **Soll:** Beim Speichern warnen («Es gibt Bezüge vor diesem Röstdatum») oder die Bezüge der vorigen Packung zuordnen. Mindestens keine negativen Tage in Auswertungen.
+
+#### FC-029 · Halbe Temperaturwerte runden immer Richtung wärmer · `[Belegt]` · P3
+- **Datei · Symbol:** `src/data/analysis.js` · `recipeOf`, `tempByRoast`.
+- **Zitat:** `temp: Math.round(median(l)) + 0`
+- **Ist:** Der Median einer geraden Anzahl kann x,5 sein. `Math.round` rundet halbe Werte nach oben: −1,5 → −1, 1,5 → 2. «Dein Rezept» und «Temperatur pro Röstgrad» zeigen dann bei Gleichstand immer die wärmere Stufe.
+- **Soll:** Halbe Werte symmetrisch runden (vom Nullpunkt weg oder zur Mitte), oder bei Gleichstand beide Werte nennen.
+
+#### FC-030 · Frische-Anteile ergeben 101 % oder 99 % · `[Belegt]` · P3 · bekannt: P2-04
+- **Datei · Symbol:** `src/components/ShareBar.jsx` · `pct`.
+- **Zitat:** `const pct = (n) => Math.round((n / sum) * 100);`
+- **Ist:** Neu geprüft, unverändert: (2, 2, 3) → 29 + 29 + 43 = 101 %, (1, 1, 1) → 99 %.
+- **Soll:** Grösster-Rest-Verfahren, damit die Summe immer 100 % ist.
+
+#### FC-031 · CSV: Verhältnis mit Punkt zwischen Zahlen mit Komma · `[Belegt]` · P3 · bekannt: P3-18
+- **Datei · Symbol:** `src/data/exportImport.js` · `toShotsCsv` (über `coffee.js` `formatRatio`).
+- **Zitat:** `num(s.dose), num(s.yield), s.quick ? '' : formatRatio(s.yield / s.dose), s.time,`
+- **Ist:** Neu geprüft: Dosis und Ertrag mit Dezimalkomma («18,0»), Verhältnis «1:2.2». Sonst kein Locale-Leak: Sicherung und Sync schreiben Zahlen mit `JSON.stringify` (immer Punkt), Geld in der App mit `formatMoney` («CHF 0.54»).
+- **Soll:** Verhältnis in der CSV als Zahl mit Komma («2,2»), Spaltenname «Verhältnis 1:x».
+
+#### FC-032 · «± 4 s» im Standardrezept wird nirgends benutzt · `[Belegt]` · P3
+- **Datei · Symbol:** `src/data/model.js` · `defaultRecipe`; `src/data/coffee.js` · `checkShot`.
+- **Zitat:** `return { dose: 18, yieldMin: 36, yieldMax: 45, time: 25, timeTolerance: 4 };`
+- **Ist:** Der Steckbrief nennt «Zeit 25 s ± 4». `timeTolerance` wird gespeichert, aber nie gelesen (Suche in `src/`: nur `model.js`). Die Zeitprüfung nutzt feste 12–60 s (`time < 12 || time > 60`), unter Mehr ist ± 4 nicht einstellbar.
+- **Soll:** Entscheid: Feld entfernen (die Zeit ist der Hebel, nicht der Messwert) oder wirklich für eine Zeit-Prüfung verwenden.
+
+#### FC-033 · Vorbelegter Ertrag passt nicht zum Getränk (Ristretto mit 41 g) · `[Belegt]` · P3
+- **Datei · Symbol:** `src/screens/ShotScreen.jsx` · `templateFor`.
+- **Zitat:** `yield: plan?.yield ?? last?.yield ?? Math.round((r.yieldMin + r.yieldMax) / 2),`
+- **Ist:** Ohne Bezug dieser Bohne steht als Ertrag die Mitte des Standardrezepts (41 g), auch bei Ristretto (Fenster 18–30,5 g) und Lungo (54–72 g). Gibt es nur einen Espresso dieser Bohne, kommt dessen Ertrag auch für einen Ristretto (`lastShotOf(mine, beanId)` ohne Getränke-Gruppe). Gemildert durch «noch nicht gewogen» beim Speichern.
+- **Soll:** Ohne passenden Bezug die Mitte von `yieldWindow(drink, dose, recipe)`.
+
+#### FC-034 · `yieldWindow` liest `recipe.yieldMin` ohne Schutz · `[Belegt]` · P3 · bekannt: P2-11
+- **Datei · Symbol:** `src/data/coffee.js` · `yieldWindow`.
+- **Zitat:** `return { min: round((recipe.yieldMin / base) * d), max: round((recipe.yieldMax / base) * d) };`
+- **Ist:** Neu geprüft: Ohne Rezept wirft die Funktion (`stress.mjs`: «Cannot read properties of undefined»). Heute ohne Wirkung, weil `migrate` immer ein Rezept setzt.
+- **Soll:** `recipe?.` mit Standardrezept als Ersatz.
+
+#### FC-035 · Monatsbalken: Beschriftung ohne Jahr über den Jahreswechsel · `[Belegt]` · P3 · bekannt: P3-19
+- **Datei · Symbol:** `src/components/MonthBars.jsx` · `name`.
+- **Zitat:** `<span className="bar-label">{months.length > 6 ? name(m, 'narrow') : name(m, 'short')}</span>`
+- **Ist:** Neu geprüft: Ab 7 Monaten steht nur der Anfangsbuchstabe («J F M …»), über den Jahreswechsel zweimal «J». Die Zahl darüber nennt den gewählten Monat mit Jahr, die Werte sind richtig zugeordnet (`monthIndex` = Jahr × 12 + Monat).
+- **Soll:** Beim ersten Monat eines neuen Jahres die Jahreszahl unter den Balken.
+
+#### FC-036 · Ränder des Ertragsfensters werden auf 0,5 g gerundet: 1,7 × 18 g gilt als «zu viel» · `[Belegt]` · P3
+- **Datei · Symbol:** `src/data/coffee.js` · `yieldWindow`.
+- **Zitat:** `const round = (n) => Math.round(n * 2) / 2;`
+- **Ist:** Bestätigt ist Ristretto bis 1,7 × Dosis. Bei 18 g sind das 30,6 g. Der Rand wird auf 30,5 g gerundet, 30,6 g ergibt «high» und damit den Hinweis «zu viel Ertrag». Gleich am unteren Rand: 1,0 × 18,3 g = 18,3 g → Rand 18,5 g, 18,3 g ist «zu wenig». Die Waage zeigt 0,1 g.
+- **Soll:** Mit dem ungerundeten Fenster vergleichen und nur für die Anzeige runden.
+
+### 2A.4 Geprüft und in Ordnung (keine Funde)
+- **Vorrat bei 0 g gekappt** (`stockLeft`, `Math.max(0, …)`): Zahl-Deckelung, aber vom Steckbrief so bestätigt. Balken in der Liste bei 100 % gedeckelt (`Math.min(100, …)`): nur Anzeige, in Ordnung.
+- **Netto bei Löschen und Rückgängig:** Vorrat, Kosten, Tassen und Monate rechnen immer aus `hidePending(realData, pending)`; der vorgemerkte Bezug fällt sofort aus allen Zahlen und kommt mit «Rückgängig» zurück.
+- **«Nur 18 g»** zählt für Vorrat, Kosten, Tassen, Monate und Frische, nie für Startvorschlag, Rezept, Kurven und Noten (`fullShots` in allen Lern-Funktionen von `analysis.js` und `profile.js`; `beanValue` nimmt nur Bezüge mit Note).
+- **Für wen?** Kosten, Tassen, Noten über `filterShots` mit `role: 'drink'` (Trinker), Einstellen mit `role: 'make'` (Macher). Vorrat und Nachbestellen ohne Personenfilter (richtig, die Packung gehört beiden).
+- **Division durch 0:** `costPerShot`, `ratio`, `stockLeft` (Dosis 0), `cupsPerDay`/`costOutlook` (erst ab 7 bzw. 28 Tagen), `share` und `mean` (nur hinter Mindestmengen), `niceMax(0)` = 1, `steadiness` (n − 1 erst ab 3), `agingCurve` (`sxx` 0 abgefangen). Kein `NaN` in der Anzeige gefunden; ShareBar hätte bei Summe 0 `NaN %`, wird aber erst ab 5 Bezügen gezeigt.
+- **Kappungen der Hinweise:** `applyAction` hält Mahlgrad in den Grenzen der Mühle und Temperatur in −4…+4; Startvorschlag höchstens 3 Stufen, Faustregel höchstens 2; Standardrezept-Ertrag «von» ≤ «bis» (`MoreScreen.jsx`).
+- **Datum:** Tageskarten, «Heute», «Gestern» (`when.js`), Etappen (`historyPages.js`), Monate und Jahr (`trends.js`) rechnen in Ortszeit ab Mitternacht; Sommerzeit wird gerundet (`daysBetween`, `daysSince`). Röstdatum als `YYYY-MM-DD` ohne UTC-Umrechnung (`parseDate`). Wochenstart spielt keine Rolle (keine Wochen-Perioden).
+- **Locale:** JSON-Sicherung und Sync ohne Geräte-Locale; Dateinamen mit fester Schreibweise (`backupFilesNext`). Einzige Abweichung: FC-031. Unterschiedliche Geldformate in der Auswertung (`formatMoney` «CHF 1234.50» gegen `money2` «1’234.50») sind Wording, bekannt als P3-11 (Pass 3).
+- **Anteil «Sehr gut/Top»:** überall `rating >= 4` (`TOP_RATING`), «gut» überall `>= 3` (`GOOD_RATING`).
+
+### 2A.5 Fragen für Yannic (nicht dringend, können in Pass 4)
+- FC-021: Soll die Bohnenliste ab 0 g «leer» sagen und unter einer Dosis «bald leer»?
+- FC-032: Soll die Zeit-Toleranz ± 4 s wegfallen, oder soll die App eine Zeit ausserhalb 21–29 s melden?
+
+### Geprüfte Dateien (31)
+`src/data/coffee.js`, `src/data/extras.js`, `src/data/trends.js`, `src/data/analysis.js`, `src/data/insights.js`, `src/data/beanStats.js`, `src/data/profile.js`, `src/data/coach.js`, `src/data/plan.js`, `src/data/memory.js` (Rechenteile), `src/data/quick.js`, `src/data/format.js`, `src/data/exportImport.js`, `src/data/batchInfo.js`, `src/data/historyPages.js`, `src/data/model.js` (Rezept, Noten-Umrechnung, Migration), `src/data/who.js`, `src/data/pendingDelete.js`, `src/data/useBarista.js` (`saveShot`, `saveBean`, `addBatch`), `src/screens/AnalysisScreen.jsx`, `src/screens/BeansScreen.jsx` (Karte), `src/screens/BeanDetailScreen.jsx` (Werte), `src/screens/ShotScreen.jsx` (Vorlage, Fenster, Hinweise), `src/screens/HistoryScreen.jsx` (Tagesgruppen), `src/screens/MoreScreen.jsx` (Standardrezept), `src/components/ShareBar.jsx`, `src/components/MonthBars.jsx`, `src/components/AnalysisCharts.jsx` (`Steady`, `PairCompare`), `src/components/startText.js`, `src/components/when.js`, `src/components/Stepper.jsx` (Kappung).
+
+Zuletzt vergebene ID: **FC-036**
