@@ -2,6 +2,62 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-30 (Forensisches Audit abgebrochen)
+- **Audit abgebrochen** (Yannic): Der Gemini-Teil kommt nicht mehr, Pass 5 entfällt. Ab jetzt gelten die drei Playbooks in `docs/vorlagen/` (`audit-playbook.md` für UX/UI, `functional-audit-playbook.md`, `technical-audit-playbook.md`). Die offenen Funde stehen im Backlog unter G, alle «unbestätigt».
+- **Entwürfe:** Wörter nie trennen (kein «Tempera-tur») und nie abkürzen. Reicht der Platz nicht, ändert sich der Aufbau (Yannic: «überhaupt nicht schön»).
+- **Bewusst so, im alten Audit geprüft** (Claude, unbestätigt; nicht erneut als Fund melden, ausser der Code hat sich geändert):
+  - Plus/Minus in Zweier-Reihen sehen 44 px aus, die Tippfläche ist 52 px (`styles.css`, `::after`).
+  - Zahlenfelder in den Steppern sind klein, ein Tipp in die Mitte setzt aber den Fokus (`Stepper.jsx`).
+  - Wertekarte der Bohnen-Seite ist flach und nicht antippbar (Regel «flach = Anzeige»). «Vorrat –» ist erklärt durch «Packungsgrösse eintragen» direkt darunter.
+  - «Packungen und Frische» und der Regler sauer–bitter haben neben der Farbe auch Wörter.
+  - `--crema` hell hat nur 4,46 : 1, wird aber nicht mehr als Textfarbe verwendet.
+  - Speichern-Leiste und Tab-Leiste bleiben bei 130 % lesbar. Kein waagrechter Überlauf in 33 Zuständen.
+  - Keine Funktion «Beträge verbergen», darum kein Privacy-Masking nötig. Vornamen und Konto-IDs im Repo: Entscheid D2.
+  - Doppeltipp auf «Bezug speichern» mit gewogenem Ertrag speichert nur einmal. Zukünftige Röstung beim Bezug zeigt «Datum prüfen», der Kalender lässt kein Datum nach heute zu.
+  - Kein «ß» in App-Texten (zwei Treffer im Code sind Absicht). DE und EN haben dieselben Schlüssel und Platzhalter. «Sie» im Wissen ist immer Fürwort.
+  - Löschen von Bezügen und Bohnen mit Rückgängig (C1). Zurück-Weg nach Sprüngen merkt Scrollposition und offenen Bezug.
+  - Tastatur: Die App wird unter Android 15 über der Tastatur kürzer (`MainActivity.java`, `ime`-Rand). In allen Fenstern bleiben die Felder sichtbar.
+
+## 2026-12-30 (Aus alten Berichten nachgetragen)
+Die alten Audit-, Brief- und Optimierungsberichte unter `docs/` wurden am 2026-12-30 gelöscht (Yannics Ja). Sie bleiben in der Git-Geschichte (letzter Stand: Commit `9ffd4c6`). Was dort entschieden, aber hier noch nicht stand, ist hier nachgetragen. Das Datum in Klammern ist der ursprüngliche Entscheid.
+
+**Bezug-Bildschirm nach dem Audit vom 2026-12-23** (PR 19, Yannic: «Alles, A, B, C und W1»):
+- **Startvorschlag nur, wenn er hilft** (A1): bei neuer Bohne oder Röstung oder wenn dein letzter Bezug dieser Röstung nicht gut war. Unbewertet zählt nicht als schlecht. «Übernehmen» und «Nein danke» gelten für diese Röstung und bleiben pro Handy gespeichert (`startWanted` in `data/coach.js`, `prefs.startOff`).
+- **Alle Hinweise haben dieselbe Karte** (A2): kleine Überschrift, Aussage gross, ein Rahmen-Knopf rechts, ✕. Ein übernommener Plan zeigt die Änderung («Temperatur 0 → +1») und hat «Rückgängig».
+- **Erklärung im Bewerten-Fenster** nur, solange es weniger als 5 bewertete Bezüge gibt (A3).
+- **Bohnen-Seite** (B1–B3): «Bezug erfassen» als Rahmen-Knopf im Kopf; ohne Packungsgrösse zeigt die Vorrat-Kachel «Packung eintragen».
+- **«Packung leer?»** (W1): Fenster mit «Wieder kaufen?» und «Neue Packung anfangen» (Preis und Grösse von der letzten Packung vorbelegt) oder «Bohne archivieren».
+
+**Regeln fürs Weiterbauen** (Leitplanken aus dem UX-Brief vom 2026-12-16 und dem UI-Audit vom 2026-12-27; `docs/ui-standards.md` gibt es im Repo nicht):
+- Neue Logik zuerst als reine Funktion in `src/data/` mit Test, erst danach in die Oberfläche.
+- Neue Texte immer in `i18n/de.js` **und** `en.js` (gleiche Schlüssel, Test prüft das). Deutsch in Schweizer Schreibweise (ss, «…»).
+- Daten nur über `actions.*` aus `useBarista` ändern, damit `trackChanges` die Löschmarker für den Sync setzt. Einstellungen pro Handy (`prefs`) werden nicht abgeglichen. Reiner Bildschirm-Zustand wird nie gespeichert.
+- Eine Schema-Änderung braucht immer eine Migration in `model.js` und einen Test.
+- Farbe nie allein: jede Bedeutungsfarbe hat zusätzlich Text, Zahl oder Symbol.
+- Tippflächen mindestens 48 × 48 px, auch Links. Hauptaktion eines Bildschirms unten in der Daumenzone.
+- Schrift: Fliesstext 16 px, Meta 14 px, Beschriftung 13 px, nichts unter 12 px.
+- Jede neue Ebene (Fenster, Unterseite) meldet sich bei `pushLayer()` an, damit die Zurücktaste sie schliesst.
+- Bausteine wiederverwenden: Symbole aus `components/Icon.jsx`, Tassen und Packungen aus `Drawings.jsx`, Aufklappen mit `Reveal.jsx`, Schalter mit `SwitchRow.jsx`, Übergänge aus `motion.js`.
+
+**Sicherungen als eigene Dateien** (O5, Brief vom 2026-12-25, noch **nicht gebaut**; im Code gibt es kein `snapshotStore.js`). Gilt, sobald es gebaut wird:
+- Schritt 1: «Zuletzt abgeglichen» höchstens einmal pro Minute speichern. Schritt 2: Die 7 Sicherungen im Handy als Dateien statt im App-Speicher, mit einmaligem Umzug. Erst bauen, wenn die Sicherungsdatei (Gerätetest T7) über 200 KB ist.
+- E1: privater App-Ordner (`Directory.Data`, Unterordner `sicherungen/`), keine Berechtigung. E2: Alte Kopien erst löschen, wenn jede neue Datei geschrieben, zurückgelesen und gleich ist. E3: kein Umzug zurück nötig. E4: Der beschädigte Stand (`barista.data.broken`) bleibt, wo er ist.
+- Bleibt gleich: wöchentliche Datei in «Documents/Barista», Schema, Sync. Sicherungen werden nicht abgeglichen.
+
+**Bewusst nicht umsetzen** (gesammelt aus den Berichten, Grund in Klammern):
+- Foto der Packung, Etikett scannen, Bohne aus Shop-Link ausfüllen (G7) (Bilder passen nicht in Firestore, Speicher nur mit Bezahlplan; Shops sind zu verschieden) (2026-12-17, 2026-12-25).
+- Wasser (Härte, Filter, Rezepte) und Wartungserinnerungen (gehört zur Wartung) (2026-10-24, 2026-12-17).
+- Handy-Mitteilungen, auch «Bezug bewerten» (G6) und «Packung bald leer» (stört; steht schon in der App) (2026-12-23, 2026-12-25).
+- G1 eingefrorene Bohnen, G4 Merkliste «Möchte ich probieren», G5 «Eingestellt nach X Bezügen» (2026-12-25, Yannic wählte nur G2 und G3).
+- Koffein-Zähler, Standort, Health-Anbindung, Extraktionsgrad (TDS, braucht ein Refraktometer) (2026-12-25, 2026-12-27).
+- «Wann gibt es Kaffee?» (Wochentag, Uhrzeit), Serie, Lieblinge: nicht wieder aufnehmen (2026-12-23, bestätigt 2026-12-25).
+- Geschmacksnetz mit mehreren Dimensionen, getrennter Probier-Modus, Startrezepte aus fremden Daten (Barista bleibt privat), NFC-Sticker, QR-Code, Bezug als Bild teilen (2026-12-25).
+- Stopp nach Gewicht, Live-Kurven, Sprachausgabe (kommt der abgelehnten Stoppuhr nahe). Die Bluetooth-Waage F1 bleibt davon getrennt geparkt (2026-12-25).
+- Kein Rückgängig nach «Bezug speichern» (Bearbeiten im Verlauf reicht) (2026-12-25).
+- Navigation (2026-12-23, Yannic: «Verworfenes bleibt verworfen»): kein eigener Bildschirm für einen Bezug (Fenster reicht), keine Seite pro Röstung, kein «Nochmal so» an jedem Bezug (keine weitere Quelle für vorbelegte Werte), keine Geräte- oder Personen-Seite, keine antippbaren Punkte im Mahlgrad-Diagramm (zu klein), kein Wischen zum Löschen, kein Herunterziehen zum Aktualisieren, kein Sprung aus dem halb ausgefüllten Bezug zur Bohnen-Seite.
+- Nicht vereinfachen: «Nur 18 g» an zwei Orten, «Packung leer?» und «+ Neue Röstung» passen je zu einer anderen Situation (2026-12-25).
+- Später, nicht jetzt: Suche in den Bohnen (erst bei vielen Bohnen) (2026-12-17); targetSdk 36 und vorhersagende Zurück-Geste (erst beim nächsten Capacitor-Update, nur für den Play Store nötig) (2026-12-25).
+
 ## 2026-12-27 (Für wen? und Auswertung neu)
 - **«Für wen?»** im Getränk-Fenster: *Für mich · Für Paloma · Von Paloma*. Ein Bezug kennt jetzt `maker` und `drinker` (`data/who.js`), gespeichert nur, wenn sie von `authorId` abweichen. Alte Bezüge brauchen keine Umrechnung. Nach dem Speichern gilt wieder «für mich».
 - **Wer zählt wo:** Noten, Tassen und Kosten beim Trinker, Einstellungen, Rezept und Hinweise beim Macher. Bewerten soll, wer getrunken hat; ohne Abgleich, wer erfasst hat.

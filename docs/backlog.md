@@ -1,6 +1,8 @@
 # Backlog
 
-Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrichen (steht in `docs/entscheidungen.md`).
+Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrichen (steht in `docs/entscheidungen.md`). Ergänzt 2026-12-30: Abschnitt G mit den offenen Funden aus dem abgebrochenen Audit.
+
+Hinweis 2026-12-30: Die alten Berichte und Briefe unter `docs/` (auch die hier genannten) sind gelöscht. Sie stehen in der Git-Geschichte (Commit `9ffd4c6`), offene Entscheide in `docs/entscheidungen.md`.
 
 **Entschieden am 2026-12-25** (siehe `docs/entscheidungen.md`). Teil A ist die Bau-Reihenfolge, je ein kleiner PR.
 
@@ -14,7 +16,7 @@ Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrich
 4. ~~**O6 · Fenster nach unten wegziehen**~~ · erledigt (`components/sheetDrag.js`, alle Fenster).
 5. ~~**D4 · Hell oder dunkel in der App wählen**~~ · erledigt (`platform/theme.js`, `ThemePlugin.java` für die Leisten).
 6. ~~**O8 · Klicktest bei jedem PR**~~ · erledigt (`e2e/app.spec.js`, läuft in der Prüfung «build»).
-7. ~~**O5 · Sicherungen als eigene Dateien**~~ · erledigt (Paket 1)
+7. **O5 · Sicherungen als eigene Dateien** · offen. War als erledigt gestrichen, ist aber nicht gebaut (altes Audit P0-02, im Code geprüft: kein `snapshotStore.js`). Entscheide E1–E4 stehen in `docs/entscheidungen.md` unter 2026-12-30.
    - `[BAU: Schritt 1 aus docs/brief-sicherungen-2026-12.md]`: «Zuletzt abgeglichen» seltener speichern. Sofort möglich.
    - `[BAU: Schritt 2 aus docs/brief-sicherungen-2026-12.md]`: Sicherungen als Dateien, mit Umzug. Erst nach T7: unter 200 KB parken, sonst bauen.
 
@@ -87,11 +89,79 @@ Bericht: docs/audit-auswertung-2026-12-27.md
 - **Top 10:** 1 Dein Rezept · 2 So reagiert dein Ertrag · 3 Wann kippt der Geschmack? · 4 Wie konstant bist du? · 5 Wann eine Packung am besten ist · 6 Welche Temperatur passt? · 7 Lohnt sich die Bohne? · 8 Was trinken wir? · 9 Wann nachbestellen? · 10 Milch pro Woche (1–4 = W1–W4, 5 = A2).
 - Empfehlung: PR 1 = P1–P4, PR 2 = Nr. 1–4, 8, 9, 10 + A8, PR 3 = Nr. 5–7 + F + A.
 
+## G. Aus altem Audit vom 2026-12-30 (unbestätigt)
+
+Alle Punkte stammen aus dem abgebrochenen Audit (nur Claude, ohne Gegenprüfung durch Gemini). Jeder ist «aus altem Audit, unbestätigt»: vor dem Bauen im Code und am Handy nachprüfen. Die alte ID bleibt. Die Details (Datei und Zeile je Fund) stehen im alten Bericht, abgelegt in den Projektdateien unter `audits/bericht/audit-claude-2026-12-30.md` (nicht im Repo).
+
+**P0 · sofort**
+- **P2-01** · Bezug: Zwei schnelle Tipps auf «Bezug speichern» bestätigen die Frage «Ertrag unverändert» ungelesen → «Korrigieren» rechts unter die Stelle von «Speichern», Tipps erst nach 0,5 s · aus altem Audit, unbestätigt
+- **P2-02** · Bezug: Doppeltipp auf «Nur 18 g» speichert zwei Einträge → zweiter Tipp innert 1 s zählt nicht · aus altem Audit, unbestätigt
+- **P2-03** · Bohne bearbeiten: Korrigiertes Röstdatum geht nicht ans andere Handy (neu gerechnete Bezüge ohne neuen Zeitstempel) → Zeitstempel setzen, Test · aus altem Audit, unbestätigt
+- **P1-08** · Bezug, Verlauf: Meldung oben verdeckt Bohne und Filter, bei grosser Schrift liegt «Rückgängig» über «Bewerten» → Meldung in die Kopfzeile, kürzer · aus altem Audit, unbestätigt
+
+**P1 · wichtig**
+- **P1-19** · Bezug: Nach «Korrigieren» liegt das Ertragsfeld bei offener Tastatur hinter der Tab-Leiste → Tab-Leiste bei Tastatur ausblenden, erst danach scrollen · aus altem Audit, unbestätigt
+- **P1-01** · Bezug, Standardrezept: Dosis bei grosser Schrift «18.(» → Beschriftung über der ganzen Zelle, Plus/Minus 40 px (Tippfläche 48) · aus altem Audit, unbestätigt
+- **P1-02** · Bezug, Standardrezept: «Temper…», «Ertrag v…», «Startz…» → gleicher Aufbau wie P1-01, nie trennen, nie abkürzen · aus altem Audit, unbestätigt
+- **P1-09** · Auswertung «So hast du die Packung eingestellt»: sauer, ausgewogen, bitter nur über Farbe → Dreieck, Kreis, Quadrat · aus altem Audit, unbestätigt
+- **P3-01** · Wer bist du, Konto: Text-Schlüssel `who.title` doppelt, Überschrift heisst «Für wen?» → eigener Schlüssel, Sprachtest prüft Dubletten · aus altem Audit, unbestätigt
+- **P3-03** · Konto, Sicherung: «Der Sync gibt es», «Es ersetzt» → «Den Abgleich gibt es», «Sie ersetzt» · aus altem Audit, unbestätigt
+- **P2-05** · Bohne: Röstdatum in der Zukunft lässt sich eintippen (negative Tage) → gleiche Grenze wie im Kalender · aus altem Audit, unbestätigt
+- **P3-15** · Bezug bearbeiten: Zurücktaste verwirft Änderungen still → Meldung «Änderungen verworfen» mit «Rückgängig» · aus altem Audit, unbestätigt
+- **P2-09** · Bezug: «Rückgängig» bei «Nur 18 g» löscht sofort, beim anderen Handy evtl. schon angekommen → 5 s vormerken wie beim Löschen · aus altem Audit, unbestätigt
+
+**P2 · Verbesserungen**
+- **P1-20** · Bezug, Bearbeiten: Speichern- und Tab-Leiste über der Tastatur verdecken Ertrag, Zeit, Notiz → Tab-Leiste weg, Abstand unten beim Scrollen · aus altem Audit, unbestätigt
+- **P1-03** · Auswertung, Verlauf: Bohnenfilter «Haus-Blend (Beispi…» · aus altem Audit, unbestätigt
+- **P1-04** · Auswertung: Umschalter bei grosser Schrift «GeschmackVerbrauch» · aus altem Audit, unbestätigt
+- **P1-05** · Bezug-Fenster: Fussleiste bei grosser Schrift bis an den Rand · aus altem Audit, unbestätigt
+- **P1-06** · Bewerten: Noten-Knöpfe brechen uneinheitlich um (18 px aus der alten Skala) · aus altem Audit, unbestätigt
+- **P1-07** · Sicherung: Seitentitel bei grosser Schrift abgeschnitten · aus altem Audit, unbestätigt
+- **P1-10** · Auswertung «Ihr zwei im Vergleich»: Personen nur über Farbe · aus altem Audit, unbestätigt
+- **P1-11** · Formulare: Beispieltext hell 4,27 : 1 (unter 4,5) · aus altem Audit, unbestätigt
+- **P1-12** · Bezug: Trennlinien zwischen den Steppern kaum sichtbar (1,3–1,8 : 1) · aus altem Audit, unbestätigt
+- **P1-13** · Alle Umschalter 44 statt 48 px hoch · aus altem Audit, unbestätigt
+- **P1-14** · Bezug: ✕ der Hinweiskarte 44 × 48 px · aus altem Audit, unbestätigt
+- **P2-04** · Auswertung: Prozente ergeben 101 % (einzeln gerundet) · aus altem Audit, unbestätigt
+- **P2-06** · Sicherung: ohne Handy-Einstellungen (Sprache, Wer bin ich, Hell/Dunkel) · aus altem Audit, unbestätigt
+- **P2-10** · Sicherung einlesen: Fehler heisst nur «beschädigt», ohne was fehlt · aus altem Audit, unbestätigt
+- **P3-04** · Startvorschlag: «Sie lernt mit» ohne klares Bezugswort · aus altem Audit, unbestätigt
+- **P3-05** · Einstieg, Frische, Wissen: «Shot» statt «Bezug» · aus altem Audit, unbestätigt
+- **P3-06** · Konto, Sicherung: «Sync», «Abgleich», «Cloud» für dasselbe · aus altem Audit, unbestätigt
+- **P3-07** · Sicherung: «Gerät» statt «Handy» · aus altem Audit, unbestätigt
+- **P3-08** · Standardrezept, Auswertung: Abkürzungen «Temp.», «Temp», «{n} T» · aus altem Audit, unbestätigt
+- **P3-09** · Standardrezept, Prüfung: «Zeit», «Startzeit», «Brühzeit» gemischt · aus altem Audit, unbestätigt
+- **P3-10** · Wissen: Beschriftungen in Grossbuchstaben (gegen Entscheid 2026-12-16) · aus altem Audit, unbestätigt
+- **P3-11** · Auswertung: Geld dreimal anders geschrieben · aus altem Audit, unbestätigt
+- **P3-12** · Auswertung: Hochrechnung, Tassen pro Tag, «Lohnt sich die Bohne?» ohne «Wie kommt das?» (Entscheid «keine Erklärtexte» beachten) · aus altem Audit, unbestätigt
+- **P3-13** · Abgeschnittene Beschriftungen mit «…» (zusammen mit P1-02, P1-03, P1-07) · aus altem Audit, unbestätigt
+- **P3-16** · Alle Fenster: Wischen, ✕ oder Zurück verwirft Getipptes in «Neue Bohne» ohne Rückgängig · aus altem Audit, unbestätigt
+- **P3-17** · Bezug: Angefangener Bezug übersteht kein Beenden der App durch Android · aus altem Audit, unbestätigt
+- **P3-18** · CSV: Verhältnis mit Punkt, Bewertung als Zahl ohne Skala, «Sauer und bitter zugleich» fehlt · aus altem Audit, unbestätigt
+- **P3-19** · Auswertung: Monatsbalken ohne Jahr über den Jahreswechsel · aus altem Audit, unbestätigt
+- **P3-20** · Verlauf, Auswertung: Nach Sprung von der Bohnen-Seite kein Zurück-Knopf auf dem Bildschirm · aus altem Audit, unbestätigt
+
+**P3 · Feinschliff**
+- **P1-15** · Feste Farben ausserhalb der Farbliste (`styles.css`, `Drawings.jsx`, `theme.js`) · aus altem Audit, unbestätigt
+- **P1-16** · `vh` statt `dvh` (`styles.css:234, 383, 642`) · aus altem Audit, unbestätigt
+- **P1-17** · Überholte Stilregeln aus der 1–10-Skala (`.rate`) · aus altem Audit, unbestätigt
+- **P1-18** · Kleinigkeiten in `styles.css` (Ersatzwert, Einrückung) · aus altem Audit, unbestätigt
+- **P2-08** · Alte App-Version kann neue Noten verfälschen (Regel: beide Handys gleichzeitig aktualisieren) · aus altem Audit, unbestätigt
+- **P2-11** · `yieldWindow` ohne `?.` (`data/coffee.js`) · aus altem Audit, unbestätigt
+- **P3-02** · 42 unbenutzte Texte in `i18n/de.js` und `en.js` · aus altem Audit, unbestätigt
+- **P3-14** · Einstieg: «Mit einem Tipp ist er eingestellt» (vertretbar, so lassen?) · aus altem Audit, unbestätigt
+- **P0-01** · 13 Code-Kommentare verweisen auf gelöschte Berichte (Ersatz: Commit `9ffd4c6`) · aus altem Audit, unbestätigt
+- P2-07 (Handy-Uhr entscheidet beim Abgleich) ist bei **N3** unter D eingeordnet, kein eigener Punkt.
+
+**Ideen aus dem alten Audit** (nicht entschieden): I1 angefangener Bezug bleibt nach Neustart (= P3-17), I2 eigene Notiz-Bausteine, I3 Jahresrückblick im Januar, I4 Umzug mit Einstellungen (= P2-06), I5 Hinweis beim Packungswechsel. Entwurfsbilder E1–E3 liegen in den Projektdateien unter `audits/pass4/`.
+
+**Tests am Handy dazu** (ergänzen C): Ertrag nach «Korrigieren» mit offener Tastatur sichtbar? Notiz auf dem Bezug mit Tastatur sichtbar? Grosse Schrift: Dosis, «Temperatur», Hinweiskarte, Meldung (zu T8). Röstdatum korrigieren und auf dem anderen Handy die Tage prüfen (zu T1).
+
 ## D. Geparkt (kommt später von selbst wieder)
 
 - **F1 Bluetooth-Waage:** warten, bis eine unterstützbare Waage da ist (z. B. Decent, Bookoo, Acaia, Felicita; die Mahlkönig-Waage geht nicht, sie läuft über WLAN und Cloud). Dann als Einstellung unter Mehr → Geräte, eigener `[BRIEF]`.
 
-- **Feldweiser Sync-Abgleich** (N3): erst nach T1. Heute gewinnt bei gleichzeitiger Änderung derselben Bohne die neuere ganz.
+- **Feldweiser Sync-Abgleich** (N3): erst nach T1. Heute gewinnt bei gleichzeitiger Änderung derselben Bohne die neuere ganz. Dazu altes Audit P2-07: Massgebend ist die Uhr des Handys; geht eine Uhr falsch, gewinnt der falsche Stand (unbestätigt).
 - **Grosse Schrift kompakter** (U2): erst nach T8.
 - **Start ohne Warten auf Firebase:** erst wenn T6 zeigt, dass der Start spürbar dauert.
 - **CLAUDE.md und Vorlagen ins Repo** (Abschnitt 1 auf Barista angepasst): eigener kleiner PR, wann du willst.
