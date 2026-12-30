@@ -23,3 +23,16 @@ export function splitDay(shots) {
   const quick = shots.filter(isQuick);
   return { full: fullShots(shots), quick, grams: Math.round(quick.reduce((a, s) => a + (Number(s.dose) || 0), 0) * 10) / 10 };
 }
+
+// Doppeltipp-Sperre für «Nur 18 g» (Audit FM-27Q1-002): Ein zweiter Tipp innert QUICK_GATE_MS zählt nicht,
+// sonst entstehen zwei Einträge und Vorrat und Kosten zählen die Dosis doppelt.
+export const QUICK_GATE_MS = 1000;
+export function tapGate(ms = QUICK_GATE_MS, now = Date.now) {
+  let last = -Infinity;
+  return () => {
+    const at = now();
+    if (at - last < ms) return false;
+    last = at;
+    return true;
+  };
+}
