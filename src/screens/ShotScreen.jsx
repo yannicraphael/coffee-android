@@ -3,6 +3,8 @@
 // Werte kommen aus dem letzten Bezug derselben Bohne oder aus dem übernommenen Hinweis; Zahlen nur über Stepper.
 // Drei Karten, Reihenfolge wie an der Maschine: Bohne und Getränk, Einstellungen, Ertrag (Messwert). Danach Bewertung und Notiz.
 // Der Ertrag ist vorbelegt, gilt aber erst als gewogen, wenn du ihn berührst (yieldTouched).
+import { exportFile } from '../components/exportFile.js';
+import { useToday } from '../components/useToday.js';
 import Icon from '../components/Icon.jsx';
 import { ratingWord } from '../components/ratingText.js';
 import { haptic } from '../platform/haptics.js';
@@ -178,9 +180,10 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   }, [intent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const synced = Boolean(sync?.available && prefs?.syncOn && sync?.user);
+  const today = useToday();
   const unratedRecent = useMemo(
     () => (editShot ? [] : recentUnrated(data.shots, me, { synced })),
-    [data.shots, me, editShot, synced],
+    [data.shots, me, editShot, synced, today], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   if (!activeBeans.length) {
@@ -275,7 +278,8 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     text: synced
       ? (prefs.lastBackupAt ? t('backup.synced.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.synced.never'))
       : (prefs.lastBackupAt ? t('backup.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.never')),
-    action: { label: t('backup.now'), onClick: () => goTo('more') },
+    // Öffnet gleich das Teilen-Menü wie «Sicherung speichern», nicht nur die Liste «Mehr».
+    action: { label: t('backup.now'), onClick: () => exportFile('json', { data, t, locale, updatePrefs, toast }) },
   };
   // ✕: Plan und Bewerten bis zum nächsten Bezug ausblenden; Frische für diese Packung (prefs.freshOff);
   // Startvorschlag = «Nein danke» für diese Röstung; Backup = später.
@@ -373,7 +377,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     <div className="shot-form">
       <section className="card line-card">
         <BeanPicker beans={activeBeans} value={form.beanId} batch={batch} onChange={chooseBean} lastUse={lastUse}
-          at={editShot?.createdAt} onNewBean={() => goTo('beans', { newBean: true })}
+          at={editShot?.createdAt} onNewBean={editShot ? null : () => goTo('beans', { newBean: true })}
           onNewBatch={editShot ? null : () => setBatchOpen(true)}
           info={editShot ? [] : batchInfo(t, locale, bean, batch, data.shots, data.recipe)}
           note={!editShot && form.template

@@ -2,6 +2,16 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-31 (Funktions-Audit 2027-q1: Paket 3 gebaut)
+- **Sicherung einlesen mit Abgleich:** Gelöschtes bleibt gelöscht, der Text unter «Sicherung einlesen» sagt das jetzt.
+- **Rückgängig:** Wird vorzeitig endgültig gelöscht (App im Hintergrund), verschwindet die Meldung mit «Rückgängig». Eine Meldung ohne Knopf verdrängt «Rückgängig» nicht mehr, sie kommt danach.
+- **Zurücktaste beim Bearbeiten** wirkt wie «Abbrechen»: zurück dorthin, wo man herkam.
+- **«Heute» im Verlauf** rechnet beim Zurückkommen in die App und um Mitternacht neu.
+- **«Jetzt sichern»** im Bezug öffnet gleich das Teilen-Menü der Sicherung.
+- **Beim Bearbeiten eines Bezugs gibt es keine «Neue Bohne»** mehr in der Bohnenauswahl (der Sprung hätte das Bearbeiten beendet).
+- **Wissen ist ein Abstecher:** Zurück aus Wissen kommen das Bohnen-Formular und die offene Bohnen-Seite wieder.
+- **Geräte:** Jedes Gerät hat einen Stift zum Bearbeiten, ausgemusterte stehen eingeklappt unter «Ausgemustert».
+
 ## 2026-12-31 (Funktions-Audit 2027-q1: Paket 2 gebaut)
 - **Eine Rechnung pro Zahl:** «leer» heisst 0 g, «bald leer» heisst weniger als eine Dosis (`stockLow`, Feld `level`). Note einer Bohne = Durchschnitt aller Noten, einmal gerundet (`beanRating`). Kosten eines Bezugs = seine Packung × seine Dosis (`shotCost`); die Bohnenliste schreibt dazu, mit welcher Dosis sie rechnet («ca. CHF 1.04 pro 18 g»).
 - **Tage** zählen überall nach Mitternacht der Handy-Uhr (`src/data/days.js`), auch «Wann nachbestellen».

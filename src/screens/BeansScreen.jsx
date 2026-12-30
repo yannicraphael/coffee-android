@@ -32,18 +32,23 @@ import { beanRanking, stockLow } from '../data/extras.js';
 
 const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
 
-export default function BeansScreen({ data, actions, intent, clearIntent, goTo, goBack, onEditShot, me }) {
+export default function BeansScreen({ data, actions, intent, clearIntent, goTo, goBack, onEditShot, me, stash = null }) {
   const toast = useToast();
   const { t } = useI18n();
-  const [editing, setEditing] = useState(null); // null = zu, ohne id = neu, mit id = bearbeiten
-  const [ignoreDupe, setIgnoreDupe] = useState(false);
-  const [showArchived, setShowArchived] = useState(false);
-  const [pageId, setPageId] = useState(intent?.page || null); // offene Bohnen-Seite
+  // Zurück aus Wissen («Warum?» oder Buch oben): Formular und offene Bohnen-Seite wie vorher (FM-27Q1-021).
+  const [kept] = useState(() => (intent?.restore && stash?.current) || null);
+  const [editing, setEditing] = useState(kept?.editing ?? null); // null = zu, ohne id = neu, mit id = bearbeiten
+  const [ignoreDupe, setIgnoreDupe] = useState(kept?.ignoreDupe ?? false);
+  const [showArchived, setShowArchived] = useState(kept?.showArchived ?? false);
+  const [pageId, setPageId] = useState(kept ? kept.pageId : intent?.page || null); // offene Bohnen-Seite
   // Von einem Bezug im Verlauf hierher gesprungen: «Zurück» führt dorthin statt in die Bohnenliste.
-  const [jumped, setJumped] = useState(Boolean(intent?.page && goBack));
+  const [jumped, setJumped] = useState(kept ? kept.jumped : Boolean(intent?.page && goBack));
   const [pageStart] = useState(intent?.page ? intent : null); // Stand der Seite beim Zurückkommen
-  const [order, setOrder] = useState('recent'); // Liste: 'recent' (zuletzt benutzt) oder 'best' (Rangliste)
-  const [person, setPerson] = useState('all');
+  const [order, setOrder] = useState(kept?.order ?? 'recent'); // Liste: 'recent' (zuletzt benutzt) oder 'best' (Rangliste)
+  const [person, setPerson] = useState(kept?.person ?? 'all');
+  useEffect(() => {
+    if (stash) stash.current = { editing, ignoreDupe, showArchived, pageId, jumped, order, person };
+  }, [stash, editing, ignoreDupe, showArchived, pageId, jumped, order, person]);
   const pageBean = pageId ? data.beans.find((b) => b.id === pageId) || null : null;
 
   useEffect(() => {
@@ -51,7 +56,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
       setEditing(blank());
       setIgnoreDupe(false);
       clearIntent();
-    } else if (intent?.page) clearIntent();
+    } else if (intent?.page || intent?.restore) clearIntent();
   }, [intent, clearIntent]);
 
   // Gelöschte Bohne (auch vorgemerkt mit Rückgängig): Seite schliessen.

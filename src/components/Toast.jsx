@@ -1,22 +1,24 @@
 // Kurze Rückmeldung nach einer Aktion ("Bezug gespeichert").
 // Mit opts.action = { label, onClick } bekommt die Meldung einen Knopf (z. B. «Rückgängig»).
+// toast(...) liefert eine ID; toast.dismiss(id) nimmt genau diese Meldung weg (z. B. wenn das Löschen
+// vorzeitig endgültig wurde, Audit FM-27Q1-005). Eine Meldung mit Knopf wird von einer Meldung ohne Knopf
+// nicht verdrängt: Die neue kommt erst, wenn die alte weg ist.
 import Icon from './Icon.jsx';
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { createToastQueue } from './toastQueue.js';
 
-const ToastContext = createContext(() => {});
+const noop = () => 0;
+noop.dismiss = () => {};
+const ToastContext = createContext(noop);
 
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null);
-  const timer = useRef(null);
-  const hide = useCallback(() => { clearTimeout(timer.current); setToast(null); }, []);
-  const show = useCallback((text, opts = {}) => {
-    clearTimeout(timer.current);
-    setToast({ text, tone: opts.tone || 'ok', detail: opts.detail, action: opts.action || null, key: Date.now() });
-    const fallback = opts.action ? 5000 : opts.detail ? 6000 : 2600;
-    timer.current = setTimeout(() => setToast(null), opts.duration || fallback);
-  }, []);
+  const queue = useRef(null);
+  if (!queue.current) queue.current = createToastQueue({ onShow: setToast });
+  const show = useCallback((text, opts = {}) => queue.current.show(text, opts), []);
+  const api = useMemo(() => Object.assign((text, opts) => show(text, opts), { dismiss: (id) => queue.current.dismiss(id) }), [show]);
   return (
-    <ToastContext.Provider value={show}>
+    <ToastContext.Provider value={api}>
       {children}
       <div className="toast-zone" aria-live="polite">
         {toast && (
@@ -27,7 +29,7 @@ export function ToastProvider({ children }) {
               {toast.detail && <div className="toast-detail">{toast.detail}</div>}
             </div>
             {toast.action && (
-              <button type="button" className="toast-action" onClick={() => { hide(); toast.action.onClick(); }}>
+              <button type="button" className="toast-action" onClick={() => { queue.current.dismiss(toast.key); toast.action.onClick(); }}>
                 {toast.action.label}
               </button>
             )}

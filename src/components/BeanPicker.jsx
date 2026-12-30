@@ -51,7 +51,8 @@ export default function BeanPicker({ beans, value, batch, note, info = [], onCha
           {bean && onNewBatch && (
             <button type="button" className="btn" onClick={() => { setOpen(false); onNewBatch(); }}><Icon name="plus" size={18} />{t('shot.newBatch')}</button>
           )}
-          <button type="button" className="btn" onClick={() => { setOpen(false); onNewBean(); }}><Icon name="plus" size={18} />{t('shot.newBean')}</button>
+          {/* Beim Bearbeiten gibt es keine «Neue Bohne»: Der Sprung zum Formular würde das Bearbeiten beenden (FM-27Q1-020). */}
+          {onNewBean && <button type="button" className="btn" onClick={() => { setOpen(false); onNewBean(); }}><Icon name="plus" size={18} />{t('shot.newBean')}</button>}
         </div>
       </Sheet>
     </>

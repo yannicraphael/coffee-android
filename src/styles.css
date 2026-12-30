@@ -1041,6 +1041,11 @@ details[open] > summary::after { transform: rotate(180deg); }
 .pick-row { align-items: flex-start; padding-block: 14px; }
 .pick-row .badge { margin-top: 4px; }
 .line-row.on { background: var(--accent-soft); }
+/* Gerätezeile: Auswahl links, Stift rechts (Mehr → Geräte). */
+.device-line { display: flex; align-items: center; padding-right: 6px; }
+.device-line > .line-row { flex: 1; min-width: 0; }
+.device-line.on { background: var(--accent-soft); }
+.device-line + .device-line { border-top: 1px solid var(--line); }
 .pick-check { flex: none; align-self: center; color: var(--primary); }
 .pick-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 

@@ -531,6 +531,7 @@ Kurz: eine Regel für «leer / bald leer», eine Funktion «Note einer Bohne», 
 Pflicht-Regressionstests: die Testfälle aus Block 1 bis 3 als Vitest (10 g Rest; 11 Noten mit Summe 27; 20 g Dosis bei CHF 14.50; Band 40–50 g; 23.12. 20:00 bis 29.12. 08:00; 90 Tage ohne Preis; (2, 2, 3) → 100 %; Ristretto 30,6 g = ok; CSV-Zeile mit `channel`).
 
 ### Paket 3: Navigation, Rückgängig und Sicherung
+**Stand 2026-12-31: gebaut** (Branch `claude/project-thread-mv71om`), Tests in `src/data/__tests__/paket3.test.js` und `e2e/app.spec.js`.
 FM-27Q1-003 (nach Frage 1), 005, 007, 008, 018, 020, 021, 033.
 Kurz: Text oder Verhalten beim Einlesen mit Abgleich, «Rückgängig» verschwindet nach endgültigem Löschen, Zurücktaste beendet das Bearbeiten wie «Abbrechen», «Heute» rechnet beim Zurückkommen neu, «Jetzt sichern» öffnet die Sicherung, «Neue Bohne» und «Warum?» verwerfen nichts, «Ausmustern» erreichbar.
 Pflicht-Regressionstests: Playwright für Zurücktaste im Bearbeiten (landet im Verlauf), «Warum?» im Bohnen-Formular und zurück (Formular noch da), «Ausmustern» bei einem zweiten Gerät; Vitest für `mergeRemote` nach `replaceAll` je nach Antwort auf Frage 1 und für `createPendingDelete` nach `flush` (kein totes «Rückgängig»).
