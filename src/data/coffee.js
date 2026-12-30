@@ -131,24 +131,32 @@ export const BALANCE_LEVELS = [-2, -1, 0, 1, 2];
 //   { grind: { dir: 'finer' | 'coarser', steps } } | { temperature: ±1 } | { time: ±2 } | { yield: ±3 }
 //   | { set: { grind?, temperature?, time? }, time?: ±1 } (aus data/memory.js)
 // Zielfenster für den Ertrag je Getränk (Faustregeln): Ristretto kurz, Lungo lang, alles andere wie dein Rezept.
-// Das Fenster wird mit der Dosis skaliert.
+// Das Fenster wird mit der Dosis skaliert. min/max sind für die Anzeige auf 0,5 g gerundet; verglichen wird
+// mit den ungerundeten Rändern lo/hi, sonst gilt genau 1,7 × 18 g = 30,6 g als «zu viel» (Audit FM-27Q1-031).
 export const DRINK_RATIOS = { ristretto: [1.0, 1.7], lungo: [3.0, 4.0] };
 export function yieldWindow(drink, dose, recipe) {
   const d = Number(dose) || recipe?.dose || 18;
   const r = DRINK_RATIOS[drink];
   const round = (n) => Math.round(n * 2) / 2;
-  if (r) return { min: round(d * r[0]), max: round(d * r[1]) };
   const base = recipe?.dose || d;
-  return { min: round((recipe.yieldMin / base) * d), max: round((recipe.yieldMax / base) * d) };
+  const lo = r ? d * r[0] : (recipe.yieldMin / base) * d;
+  const hi = r ? d * r[1] : (recipe.yieldMax / base) * d;
+  // Kleine Toleranz gegen Rechenfehler mit Kommazahlen (1,7 × 18 ergibt 30,599999…).
+  return { min: round(lo), max: round(hi), lo: Math.round(lo * 1000) / 1000, hi: Math.round(hi * 1000) / 1000 };
+}
+
+// Liegt der Ertrag im Fenster? Mit den ungerundeten Rändern.
+export function yieldStatus(out, w) {
+  const o = Number(out);
+  if (o < w.lo) return 'low';
+  if (o > w.hi) return 'high';
+  return 'ok';
 }
 
 export function flowStatus(dose, out, recipe, drink = 'espresso') {
   const o = Number(out);
   if (!o || !Number(dose) || !recipe) return 'ok';
-  const w = yieldWindow(drink, dose, recipe);
-  if (o < w.min) return 'low';
-  if (o > w.max) return 'high';
-  return 'ok';
+  return yieldStatus(o, yieldWindow(drink, dose, recipe));
 }
 
 export function dialInAdvice({ balance = null, channel = false, dose, out, recipe, drink = 'espresso', temperature = 0, tempRange = null, yieldOnly = false }) {
@@ -235,6 +243,14 @@ export function costPerShot(batch, dose) {
   const grams = Number(batch?.grams);
   if (!price || !grams || !dose) return null;
   return (price / grams) * dose;
+}
+
+// Kosten eines Bezugs: Packung des Bezugs × seine Dosis. Ein alter Bezug ohne Packung zählt mit der aktuellen.
+// Eine Regel für Bezug-Fenster, Auswertung und Monate (Audit FM-27Q1-013).
+export function shotCost(shot, bean) {
+  if (!shot) return null;
+  const batch = shot.batchId ? (bean?.batches || []).find((b) => b.id === shot.batchId) : currentBatch(bean);
+  return costPerShot(batch, Number(shot.dose));
 }
 
 // Was wurde gegenüber dem vorigen Bezug geändert? Nur die Stellgrössen, nicht das Ergebnis.

@@ -25,7 +25,7 @@ import { useI18n } from '../i18n/i18n.jsx';
 import { MILK_DRINKS, MILK_TYPES } from '../data/model.js';
 import { planAfterRating } from '../data/plan.js';
 import { rememberAdvice } from '../data/memory.js';
-import { applyAction, batchesOf, changedLevers, checkShot, sameDrinkGroup, sameGrinder, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, yieldWindow } from '../data/coffee.js';
+import { applyAction, batchesOf, changedLevers, checkShot, sameDrinkGroup, sameGrinder, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, yieldStatus, yieldWindow } from '../data/coffee.js';
 import { backupDue, backupSnoozeUntil, freshHidden, pickCoach, recentUnrated, startWanted, yieldDrift } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
@@ -368,7 +368,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   };
 
   const grinders = data.devices.filter((d) => d.kind === 'grinder' && !d.retired);
-  const offTarget = form.yield < win.min || form.yield > win.max;
+  const offTarget = yieldStatus(form.yield, win) !== 'ok';
   return (
     <div className="shot-form">
       <section className="card line-card">

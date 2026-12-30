@@ -23,7 +23,7 @@ import { useI18n } from '../i18n/i18n.jsx';
 import { batchesOf, costPerShot, currentBatch, findSameBean, stockLeft, todayIso } from '../data/coffee.js';
 import { PROCESSES, uid } from '../data/model.js';
 import RoastScale from '../components/RoastScale.jsx';
-import { sortBeansByUse } from '../data/beanStats.js';
+import { beanRating, sortBeansByUse } from '../data/beanStats.js';
 import BeanDetailScreen from './BeanDetailScreen.jsx';
 import TrashIcon from '../components/TrashIcon.jsx';
 import { formatMoney, joinParts } from '../data/format.js';
@@ -117,9 +117,8 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     const cost = costPerShot(cur, data.recipe.dose);
     const low = stockLow(b, data.shots, data.recipe.dose);
     const stock = b.archived ? null : stockLeft(cur, data.shots, data.recipe.dose);
-    const ratings = data.shots.filter((s) => s.beanId === b.id && s.rating).map((s) => s.rating);
-    // In der Rangliste zählen die besten drei Noten, sonst der Durchschnitt aller.
-    const score = rank ? rank.score : ratings.length ? ratings.reduce((a, n) => a + n, 0) / ratings.length : null;
+    // In der Rangliste zählen die besten drei Noten, sonst der Durchschnitt aller (gleich wie auf der Bohnen-Seite).
+    const score = rank ? Math.round(rank.score) : beanRating(data.shots, b.id);
     return (
       <li key={b.id}>
         <button type="button" className="card bean-card" onClick={() => setPageId(b.id)}>
@@ -130,7 +129,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
               <span className="line-title">{b.name}</span>
               <span className="line-sub">{joinParts([b.roaster, rank ? t('rank.score', { n: rank.n }) : t('beans.shots', { n: count(b.id) })])}</span>
               <span className="badge-row">
-                {score != null && <RatingBadge rating={Math.round(score)} />}
+                {score != null && <RatingBadge rating={score} />}
                 {!b.archived && (cur && !cur.roastDate
                   ? <span className="badge badge-plain">{t('bean.noDate')}</span>
                   : <FreshnessBadge roastDate={cur?.roastDate} roastLevel={b.roastLevel} />)}
@@ -142,7 +141,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
           {stock && !rank && (
             <span className={`stock ${low ? 'low' : ''}`}>
               <span className="stock-bar"><span style={{ width: `${Math.min(100, Math.round((stock.left / cur.grams) * 100))}%` }} /></span>
-              {low ? (low.shots === 0 ? t('stock.empty') : t('stock.low', { n: low.shots })) : joinParts([t('stock.short', { left: stock.left }), cost != null && t('beans.cost', { money: formatMoney(cost, data.currency) })])}
+              {low ? (low.level === 'empty' ? t('stock.out') : low.level === 'soon' ? t('stock.empty') : t('stock.low', { n: low.shots })) : joinParts([t('stock.short', { left: stock.left }), cost != null && t('beans.cost', { money: formatMoney(cost, data.currency), dose: data.recipe.dose })])}
             </span>
           )}
         </button>

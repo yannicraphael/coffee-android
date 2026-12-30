@@ -153,10 +153,10 @@ describe('Gleiche Bohne', () => {
 
 describe('Zielfenster je Getränk', () => {
   it('skaliert mit der Dosis und kennt Ristretto und Lungo', () => {
-    expect(yieldWindow('espresso', 18, recipe)).toEqual({ min: 36, max: 45 });
-    expect(yieldWindow('espresso', 20, recipe)).toEqual({ min: 40, max: 50 });
-    expect(yieldWindow('ristretto', 18, recipe)).toEqual({ min: 18, max: 30.5 });
-    expect(yieldWindow('lungo', 18, recipe)).toEqual({ min: 54, max: 72 });
+    expect(yieldWindow('espresso', 18, recipe)).toMatchObject({ min: 36, max: 45 });
+    expect(yieldWindow('espresso', 20, recipe)).toMatchObject({ min: 40, max: 50 });
+    expect(yieldWindow('ristretto', 18, recipe)).toMatchObject({ min: 18, max: 30.5 });
+    expect(yieldWindow('lungo', 18, recipe)).toMatchObject({ min: 54, max: 72 });
   });
   it('flowStatus beachtet das Getränk', () => {
     expect(flowStatus(18, 25, recipe, 'ristretto')).toBe('ok');

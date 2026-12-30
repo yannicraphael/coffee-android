@@ -1,23 +1,21 @@
 // Verbrauch in der Auswertung (docs/audit-2026-12-verbrauch.md, B1, B2, B4). Reine Funktionen, keine neuen Daten.
 // Tassen, Gramm und Kosten zählen auch «Nur Verbrauch».
-import { batchesOf, costPerShot, freshness, roastGroup } from './coffee.js';
+import { batchesOf, freshness, roastGroup, shotCost } from './coffee.js';
 import { filterShots } from './beanStats.js';
 import { drinkerOf } from './who.js';
+import { daysBetween } from './days.js';
 
-const DAY = 86400000;
 const mean = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 const round1 = (n) => Math.round(n * 10) / 10;
 const round2 = (n) => Math.round(n * 100) / 100;
 const monthIndex = (ts) => { const d = new Date(ts); return d.getFullYear() * 12 + d.getMonth(); };
-const dayStart = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
-const daysBetween = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY); // gerundet wegen Sommerzeit
 
 export const MONTHS_MAX = 12;
 export const PACKS_MIN = 2;    // so viele fertige Packungen braucht ein Durchschnitt
 export const FRESH_MIN = 5;
 
 function costOf(byId, s) {
-  return costPerShot(byId.get(s.beanId)?.batches?.find((b) => b.id === s.batchId), s.dose);
+  return shotCost(s, byId.get(s.beanId));
 }
 
 // B1/B2: Monate lückenlos vom ersten Eintrag (höchstens 12) bis heute, auch Monate ohne Kaffee.
@@ -72,7 +70,8 @@ export function costOutlook(shots, beans, { person = 'all', now = Date.now() } =
   return {
     year: round2(sum(inYear)),
     partial: inYear.some((x) => x.cost == null),
-    perYear: since >= 28 ? Math.round((sum(recent) / days) * 365) : null,
+    // Ohne Kosten im Fenster keine Hochrechnung, sonst stünde «CHF 0» da (Audit FM-27Q1-026).
+    perYear: since >= 28 && recent.some((x) => x.cost != null) ? Math.round((sum(recent) / days) * 365) : null,
     perYearPartial: recent.some((x) => x.cost == null),
   };
 }

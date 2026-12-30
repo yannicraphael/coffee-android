@@ -14,6 +14,7 @@ import { monthlySummary } from '../data/extras.js';
 import { costOutlook, cupsPerDay, freshShare, monthlySeries, packDuration } from '../data/trends.js';
 import { beanDrinks, beanValue, drinkCounts, packAge, packPath, pairCompare, ratingByDrink, recipeOf, reorder, steadiness, tasteByRatio, tempByRoast, yieldReaction } from '../data/analysis.js';
 import { sortBeansByUse } from '../data/beanStats.js';
+import { yieldWindow } from '../data/coffee.js';
 import { fullShots } from '../data/quick.js';
 import ShareBar from '../components/ShareBar.jsx';
 import MonthBars, { Legend } from '../components/MonthBars.jsx';
@@ -59,6 +60,8 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
   const react = yieldReaction(data.shots, tune);
   const tip = one ? tasteByRatio(data.shots, tune) : null;
   const steady = one ? steadiness(data.shots, tune) : null;
+  // Grünes Band wie auf dem Bezug: Fenster für Getränk und Dosis dieser Einstellung (Audit FM-27Q1-014).
+  const steadyBand = steady ? yieldWindow(steady.drink, steady.dose, data.recipe) : null;
   const age = packAge(data.shots, { person });
   const temps = tempByRoast(data.shots, data.beans, { person });
   const value = beanValue(data.shots, data.beans, { person });
@@ -117,7 +120,7 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
           {steady && (
             <section className="card">
               <h3 className="card-title">{t('steady.title')}</h3>
-              <Steady data={steady} min={data.recipe.yieldMin} max={data.recipe.yieldMax} />
+              <Steady data={steady} {...steadyBand} />
             </section>
           )}
           {path && (

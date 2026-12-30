@@ -4,10 +4,7 @@
 export const STAGE_DAYS = 30;
 export const STAGE_MIN = 20;
 
-function startOfDay(ts, minusDays = 0) {
-  const d = new Date(ts);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - minusDays).getTime();
-}
+import { dayStart as startOfDay } from './days.js';
 
 // sorted: Bezüge, neueste zuerst. Ergebnis: { shown, more } mit more = Anzahl noch nicht gezeigter Bezüge.
 export function shotsUpToStage(sorted, stages = 1, { days = STAGE_DAYS, min = STAGE_MIN } = {}) {

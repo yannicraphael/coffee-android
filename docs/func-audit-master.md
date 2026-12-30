@@ -525,6 +525,7 @@ Kurz: Doppeltipps auf «Bezug speichern» und «Nur 18 g» abfangen, neu gerechn
 Pflicht-Regressionstests: zweiter Tipp innert 1 s speichert nichts (Vitest mit `useQuickEntry`, Playwright für «Stimmt so»); `saveBean` setzt `updatedAt` an geänderten Bezügen und `pendingPushes` liefert sie; `textToIso` lehnt morgen ab; `ageShift` mit steigender Kurve ergibt `dir: 'coarser'`; `NumField` liest «1'000», «1.000» und «24.50»; `daysSince` nach Korrektur nie unter 0; `removeDemo` mit echtem Bezug auf der Beispielbohne.
 
 ### Paket 2: Gleiche Zahl auf jedem Bildschirm
+**Stand 2026-12-31: gebaut** (Branch `claude/project-thread-mv71om`), Tests in `src/data/__tests__/paket2.test.js`.
 FM-27Q1-011, 012, 013, 014, 025, 026, 028, 029, 031, 056.
 Kurz: eine Regel für «leer / bald leer», eine Funktion «Note einer Bohne», eine Funktion «Kosten pro Bezug», Band im Diagramm aus `yieldWindow`, eine Tages-Hilfe für alle Tageszählungen, keine Hochrechnung ohne Kosten, Prozente ergeben 100, Rand des Ertragsfensters ungerundet vergleichen, CSV mit Komma im Verhältnis und mit Spalte «Sauer und bitter zugleich».
 Pflicht-Regressionstests: die Testfälle aus Block 1 bis 3 als Vitest (10 g Rest; 11 Noten mit Summe 27; 20 g Dosis bei CHF 14.50; Band 40–50 g; 23.12. 20:00 bis 29.12. 08:00; 90 Tage ohne Preis; (2, 2, 3) → 100 %; Ristretto 30,6 g = ok; CSV-Zeile mit `channel`).

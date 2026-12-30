@@ -1,5 +1,5 @@
 // Summen für den Bereich «Verbrauch» der Auswertung. Reine Funktionen, keine neuen Daten.
-import { costPerShot } from './coffee.js';
+import { shotCost } from './coffee.js';
 import { filterShots } from './beanStats.js';
 
 const round1 = (n) => Math.round(n * 10) / 10;
@@ -13,7 +13,7 @@ export function insights(shots, beans, { person = 'all' } = {}) {
   // Summen
   let cost = 0; let costed = 0;
   for (const s of list) {
-    const c = costPerShot(byId.get(s.beanId)?.batches?.find((b) => b.id === s.batchId), s.dose);
+    const c = shotCost(s, byId.get(s.beanId));
     if (c != null) { cost += c; costed += 1; }
   }
   const grams = list.reduce((a, s) => a + (Number(s.dose) || 0), 0);

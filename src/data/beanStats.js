@@ -37,3 +37,11 @@ export function roastsWithCounts(bean, shots) {
   return batchesOf(bean)
     .map((b) => ({ ...b, shots: shots.filter((s) => s.batchId === b.id).length }));
 }
+
+// Note einer Bohne: Durchschnitt aller Noten ihrer Bezüge, einmal auf die ganze Stufe gerundet (1 bis 5).
+// Liste und Bohnen-Seite zeigen damit dasselbe Wort (Audit FM-27Q1-012). null = noch keine Note.
+export function beanRating(shots, beanId) {
+  const ratings = shots.filter((s) => s.beanId === beanId && s.rating).map((s) => Number(s.rating));
+  if (!ratings.length) return null;
+  return Math.round(ratings.reduce((a, n) => a + n, 0) / ratings.length);
+}
