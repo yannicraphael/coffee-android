@@ -2,7 +2,7 @@
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1), Pass 5. Branch `audit/func-2027-q1`. Quellen: `docs/func-audit-claude.md` (FC-001 bis FC-079) und `docs/func-audit-gemini.md` (FG-001 bis FG-030, unverändert übernommen). Frische Claude-Session ohne Verlauf aus Pass 0 bis 4. Kein App-Code verändert.
 
-Stand: **Pass 5A erledigt**, Pass 5B Block 1 bis 5 (FM-27Q1-001 bis 075) erledigt. Nächste ID: FM-27Q1-076.
+Stand: **Pass 5A erledigt**, Pass 5B erledigt (alle 84 Funde geprüft). Nächster Schritt: Pass 5C.
 
 ## Pass 5A: Zusammenführen
 
@@ -99,15 +99,15 @@ Sortiert nach vorläufiger Prio, dann nach Quelle. Status wird in Pass 5B gesetz
 | FM-27Q1-073 | FC-046 | P3 | [VERIFIZIERT] | Listen | Vergleich · `CompareSheet.jsx` | Nur der Tag, keine Uhrzeit | Uhrzeit, wenn mehrere Bezüge am selben Tag stehen | Klein |
 | FM-27Q1-074 | FC-048 | P3 | [VERIFIZIERT] | Daten | Notizen, Herkunft, Sorte · `ShotScreen.jsx` `doSave` u. a. | Eine Notiz aus Leerzeichen wird gespeichert und leer angezeigt. Keine Längengrenze | Trimmen, leere weglassen, Grenzen (Name 60, Notiz 500 Zeichen) | Klein |
 | FM-27Q1-075 | FC-064 / FG-030 | P3 | [VERIFIZIERT] | Wording | `i18n/de.js`, `en.js` | 41 unbenutzte und 13 nie sichtbare Texte | Löschen (DE und EN). Der Sprachtest meldet unbenutzte | Klein |
-| FM-27Q1-076 | FC-065 | P3 | offen (5B) | Wording | Einstieg · `intro.hint.text` | «Mit einem Tipp ist er eingestellt», der Vorschlag ist aber schon vorbelegt | Text an den Ablauf anpassen | Klein |
-| FM-27Q1-077 | FC-067 | P3 | offen (5B) | Wording | Bohnen-Seite, Tendenzen · `profile.none`, `profile.noTendency`, `profile.basis` | Die Texte sagen «deine», auch beim Filter «Beide» | Neutral formulieren | Klein |
-| FM-27Q1-078 | FC-069 | P3 | offen (5B) | Wording | Bohnen «Beste» · `rank.none` | «3 bewerteten Bezügen», gezählt werden aber nur Noten | «3 Noten» | Klein |
-| FM-27Q1-079 | FC-072 | P3 | offen (5B) | Wording | Wissen · `knowledge/de.js` 17 Stellen | Wissen mit Komma, App mit Punkt | Eine Schreibweise (weitere Frage) | Klein |
-| FM-27Q1-080 | FC-073 | P3 | offen (5B) | Wording | Englisch · `rank.few` u. a. | «score» und «rating» gemischt | Überall «rating» | Klein |
-| FM-27Q1-081 | FC-074 | P3 | offen (5B) | Wording | Englisch · `coach.drift` u. a. | «Grind {n}» und «Step {n}» gemischt | Überall «Step» | Klein |
-| FM-27Q1-082 | FC-076 | P3 | offen (5B) | Wording | Englisch, viele Schlüssel, Wissen | Gerade und typografische Anführungszeichen gemischt, «Dialed» neben «dialled» | `“…”` und `’`, britische Schreibweise | Klein |
-| FM-27Q1-083 | FC-077 | P3 | offen (5B) | Wording | Wissen Englisch, Glossar · `knowledge/en.js` | «Kaliber» fehlt | «Basket size» ergänzen | Klein |
-| FM-27Q1-084 | FC-078 | P3 | offen (5B) | Wording | Wissen · `styles.css` `.k-kicker` u. a. | Beschriftungen in Grossbuchstaben | `text-transform` entfernen | Klein |
+| FM-27Q1-076 | FC-065 | P3 | [VERIFIZIERT] | Wording | Einstieg · `intro.hint.text` | «Mit einem Tipp ist er eingestellt», der Vorschlag ist aber schon vorbelegt | Text an den Ablauf anpassen | Klein |
+| FM-27Q1-077 | FC-067 | P3 | [VERIFIZIERT] | Wording | Bohnen-Seite, Tendenzen · `profile.none`, `profile.noTendency`, `profile.basis` | Die Texte sagen «deine», auch beim Filter «Beide» | Neutral formulieren | Klein |
+| FM-27Q1-078 | FC-069 | P3 | [VERIFIZIERT] | Wording | Bohnen «Beste» · `rank.none` | «3 bewerteten Bezügen», gezählt werden aber nur Noten | «3 Noten» | Klein |
+| FM-27Q1-079 | FC-072 | P3 | [VERIFIZIERT] | Wording | Wissen · `knowledge/de.js` 17 Stellen | Wissen mit Komma, App mit Punkt | Eine Schreibweise (weitere Frage) | Klein |
+| FM-27Q1-080 | FC-073 | P3 | [VERIFIZIERT] | Wording | Englisch · `rank.few` u. a. | «score» und «rating» gemischt | Überall «rating» | Klein |
+| FM-27Q1-081 | FC-074 | P3 | [VERIFIZIERT] | Wording | Englisch · `coach.drift` u. a. | «Grind {n}» und «Step {n}» gemischt | Überall «Step» | Klein |
+| FM-27Q1-082 | FC-076 | P3 | [VERIFIZIERT] | Wording | Englisch, viele Schlüssel, Wissen | Gerade und typografische Anführungszeichen gemischt, «Dialed» neben «dialled» | `“…”` und `’`, britische Schreibweise | Klein |
+| FM-27Q1-083 | FC-077 | P3 | [VERIFIZIERT] | Wording | Wissen Englisch, Glossar · `knowledge/en.js` | «Kaliber» fehlt | «Basket size» ergänzen | Klein |
+| FM-27Q1-084 | FC-078 | P3 | [VERIFIZIERT] | Wording | Wissen · `styles.css` `.k-kicker` u. a. | Beschriftungen in Grossbuchstaben | `text-transform` entfernen | Klein |
 
 ### Gemeinsamer Klartext-Formel-Spiegel
 
@@ -188,19 +188,19 @@ Zeilen von Claude (IDs umgeschrieben), danach die Zeilen, die nur Gemini hat. Wo
 | FM-27Q1-048 | Anmelden · `LoginScreen.jsx`, neu `login.err.network` | P2 (vorher «… (auth/invalid-credential)», «Keine Verbindung. Die Änderungen werden später abgeglichen.») | [VERIFIZIERT] | Code nicht anzeigen. DE «Keine Verbindung. Prüfe das Internet und versuche es nochmals.» · EN «No connection. Check the internet and try again.» |
 | FM-27Q1-049 | Konto · `sync.hint` | P2 (vorher «Bohnen, Bezüge, Mühle und Maschine werden … abgeglichen.») | [VERIFIZIERT] | DE «Bohnen, Bezüge, Geräte, Standardrezept und Währung werden zwischen euren Handys abgeglichen. Ohne Netz läuft die App weiter und gleicht später ab.» · EN «Beans, shots, gear, the default recipe and currency are kept in step between your phones. Without a connection the app keeps working and syncs later.» |
 | FM-27Q1-049 | Wissen · `knowledge/de.js` 467 | P2 (vorher «Ihr teilt Bohnen, Mühle und Maschine.») | [VERIFIZIERT] | DE «Ihr teilt Bohnen, Geräte und Standardrezept. …» · EN «You share beans, gear and the default recipe. …» |
-| FM-27Q1-076 | Einstieg · `intro.hint.text` | «… Mit einem Tipp ist er eingestellt.» | Vorschlag ist schon vorbelegt | DE «Aus deiner Bewertung macht die App einen Vorschlag. Beim nächsten Bezug ist er schon eingestellt.» · EN «The app turns your rating into a suggestion. It is already set for your next shot.» |
+| FM-27Q1-076 | Einstieg · `intro.hint.text` | P3 (vorher «… Mit einem Tipp ist er eingestellt.») | [VERIFIZIERT] | DE «Aus deiner Bewertung macht die App einen Vorschlag. Beim nächsten Bezug ist er schon eingestellt.» · EN «The app turns your rating into a suggestion. It is already set for your next shot.» |
 | FM-27Q1-050 | Startvorschlag · `start.how.rule` | P3 (vorher «… Sie lernt mit, sobald du bewertest.») | [VERIFIZIERT] | DE «Reine Faustregel, weil es noch keine ähnliche Bohne mit guten Bezügen gibt. Sobald du bewertest, lernt die App mit.» · EN «Pure rule of thumb, because there is no similar bean with good shots yet. The app learns as soon as you rate.» |
-| FM-27Q1-077 | Bohnen-Seite · `profile.none`, `profile.noTendency`, `profile.basis` | «… mit deinen Bewertungen», «Deine guten Bezüge …», «… deiner eigenen Bezüge …» | Bei «Beide» zählt auch die andere Person | DE «Noch kein guter Bezug (ab «Gut»). Das Profil entsteht mit den Bewertungen.», «Die guten Bezüge liegen nah am Standardrezept: keine auffällige Tendenz.», «Das sind Auswertungen der erfassten Bezüge und Faustregeln, keine Messungen.» · EN «No good shot yet (“Good” or better). The profile builds up with the ratings.», «The good shots are close to the default recipe: no noticeable tendency.», «These are evaluations of the logged shots and rules of thumb, not measurements.» |
+| FM-27Q1-077 | Bohnen-Seite · `profile.none`, `profile.noTendency`, `profile.basis` | P3 (vorher «… mit deinen Bewertungen», «Deine guten Bezüge …», «… deiner eigenen Bezüge …») | [VERIFIZIERT] | DE «Noch kein guter Bezug (ab «Gut»). Das Profil entsteht mit den Bewertungen.», «Die guten Bezüge liegen nah am Standardrezept: keine auffällige Tendenz.», «Das sind Auswertungen der erfassten Bezüge und Faustregeln, keine Messungen.» · EN «No good shot yet (“Good” or better). The profile builds up with the ratings.», «The good shots are close to the default recipe: no noticeable tendency.», «These are evaluations of the logged shots and rules of thumb, not measurements.» |
 | FM-27Q1-051 | Startvorschlag · `start.how.own` | P2 (vorher «Aus deinen bewerteten Bezügen dieser Bohne: höchste Note, bei Gleichstand der ausgewogenste Regler.») | [VERIFIZIERT] | DE «Aus deinen Bezügen dieser Bohne ab «Gut»: zuerst Espresso und pur probierte, dann die höchste Note, bei Gleichstand der ausgewogenste Regler.» · EN «From your shots of this bean rated “Good” or better: espresso and tasted-on-its-own first, then the highest rating, with a tie the most balanced slider.» |
-| FM-27Q1-078 | Bohnen «Beste» · `rank.none` | «Noch keine Bohne mit 3 bewerteten Bezügen.» | Gezählt werden nur Noten | DE «Noch keine Bohne mit 3 Noten.» · EN «No bean with 3 ratings yet.» |
+| FM-27Q1-078 | Bohnen «Beste» · `rank.none` | P3 (vorher «Noch keine Bohne mit 3 bewerteten Bezügen.») | [VERIFIZIERT] | DE «Noch keine Bohne mit 3 Noten.» · EN «No bean with 3 ratings yet.» |
 | FM-27Q1-052 | Prüfung · `check.doseOdd` | P2 (vorher «Dosis {dose} g, sonst nutzt ihr etwa {usual} g.») | [VERIFIZIERT] | DE «Dosis {dose} g, im Standardrezept stehen {usual} g.» · EN «Dose {dose} g, the default recipe says {usual} g.» |
 | FM-27Q1-053 | Hinweis Sicherung · `backup.never` | P2 (vorher «Noch keine Sicherung. Die Daten liegen nur auf diesem Handy.») | [VERIFIZIERT] | DE «Du hast noch keine Sicherung als Datei gespeichert. Die Daten liegen nur auf diesem Handy.» · EN «You have not saved a backup file yet. Your data only lives on this phone.» |
-| FM-27Q1-079 | Wissen · `knowledge/de.js` 17 Stellen | «1:2,5», «18,0 g», «0,1 g» | Die App schreibt Punkt | Vorschlag: Punkt wie in der App: «1:2.5», «18.0 g», «0.1 g» (alle 17 Stellen). EN schreibt schon Punkt. Gilt erst nach der Antwort auf die Frage dazu |
-| FM-27Q1-080 | Englisch · `rate.missing`, `detail.noScore`, `rank.few`, `quick.hint`; Wissen 384, 421, 423 | «Slider or score missing», «no score», «Not enough scores yet», «… suggestions and scores.» | «score» neben «rating» | EN «Slider or rating missing», «no rating», «Not enough ratings yet», «Counts for stock, cost and cups, but not for suggestions and ratings.», Wissen «rating». DE bleibt «Note» |
-| FM-27Q1-081 | Englisch · `history.grindN`, `coach.startV`, `rate.values`, `coach.drift` | «Grind {n}», «Grind {grind} · …» | «Grind» neben «Step» | EN «Step {n}», «Step {grind} · {temp} · {time} s», «Step {grind} · {dose} → {out} g · {time} s», «Step {n}». Feldname bleibt «Grind». DE bleibt «Stufe» |
+| FM-27Q1-079 | Wissen · `knowledge/de.js` 17 Stellen | P3 (vorher «1:2,5», «18,0 g», «0,1 g») | [VERIFIZIERT] | Vorschlag: Punkt wie in der App: «1:2.5», «18.0 g», «0.1 g» (alle 17 Stellen). EN schreibt schon Punkt. Gilt erst nach der Antwort auf die Frage dazu |
+| FM-27Q1-080 | Englisch · `rate.missing`, `detail.noScore`, `rank.few`, `quick.hint`; Wissen 384, 421, 423 | P3 (vorher «Slider or score missing», «no score», «Not enough scores yet», «… suggestions and scores.») | [VERIFIZIERT] | EN «Slider or rating missing», «no rating», «Not enough ratings yet», «Counts for stock, cost and cups, but not for suggestions and ratings.», Wissen «rating». DE bleibt «Note» |
+| FM-27Q1-081 | Englisch · `history.grindN`, `coach.startV`, `rate.values`, `coach.drift` | P3 (vorher «Grind {n}», «Grind {grind} · …») | [VERIFIZIERT] | EN «Step {n}», «Step {grind} · {temp} · {time} s», «Step {grind} · {dose} → {out} g · {time} s», «Step {n}». Feldname bleibt «Grind». DE bleibt «Stufe» |
 | FM-27Q1-054 | Englisch, Mehr · `more.version` | P3 (vorher «Barista · prototype 0.2») | [VERIFIZIERT] | EN «Barista» (wie DE) |
-| FM-27Q1-082 | Englisch · `advice.good` u. a. (Liste in FM-27Q1-082) | «Dialed in. …», «"balanced"» | Schreibweise und Anführungszeichen gemischt | EN «Dialled in. Keep the setting and use it as the reference for this bean.», überall `“…”` und `’`, «dialling» |
-| FM-27Q1-083 | Wissen Englisch, Glossar | fehlt | «Kaliber» fehlt | EN `['Basket size', 'Basket diameter in millimetres, for example 54 mm on Sage machines.']` |
+| FM-27Q1-082 | Englisch · `advice.good` u. a. (Liste in FM-27Q1-082) | P3 (vorher «Dialed in. …», «"balanced"») | [VERIFIZIERT] | EN «Dialled in. Keep the setting and use it as the reference for this bean.», überall `“…”` und `’`, «dialling» |
+| FM-27Q1-083 | Wissen Englisch, Glossar | P3 (vorher fehlt) | [VERIFIZIERT] | EN `['Basket size', 'Basket diameter in millimetres, for example 54 mm on Sage machines.']` |
 | FM-27Q1-075 | `i18n/de.js`, `en.js` (Liste in FM-27Q1-075) | P3 (vorher 41 unbenutzte, 13 nie sichtbare Texte) | [VERIFIZIERT] | Löschen, DE und EN gleich |
 | FM-27Q1-056 | CSV-Export (`src/i18n/de.js`, `en.js`, `csv.rating`, neu `csv.channel`) | P2 (vorher `Bewertung` / `Rating` (Spalte `channel` fehlt)) | [VERIFIZIERT] | **DE:** `Bewertung (1 bis 5)` + neue Spalte `Sauer und bitter zugleich` · **EN:** `Rating (1 to 5)` + `Sour and bitter at once` | 
 | FM-27Q1-058 | Sicherung einlesen (`src/i18n/de.js`, `en.js`, `err.broken`) | – (vorher `Die Datei ist beschädigt und lässt sich nicht einlesen.`) | [ENTKRÄFTET] | **DE:** `Die Datei lässt sich nicht einlesen ({reason}).` · **EN:** `The file could not be restored ({reason}).` | 
@@ -448,3 +448,32 @@ Kein `trim` beim Speichern der Notiz und kein `maxLength` im ganzen Code (Suche 
 
 **FM-27Q1-075 · [VERIFIZIERT] · P3** (FC-064 / FG-030)
 Skript über `src/i18n/de.js` gegen alle Quelldateien (ohne Tests, mit dynamischen Präfixen wie `` `tag.${` ``): 41 von 802 Schlüsseln werden nie benutzt, u. a. `tag.*` (11), `shot.otherBeans`, `shot.ratingMissing`, `toast.pickRating`, `sync.now`. Deckt sich mit beiden Berichten. P3 bleibt.
+
+### Block 6: FM-27Q1-076 bis 084
+
+**FM-27Q1-076 · [VERIFIZIERT] · P3** (FC-065)
+`de.js:232` «Mit einem Tipp ist er eingestellt»; `src/screens/ShotScreen.jsx:65-66` übernimmt den Plan (`prefs.next`) beim nächsten Bezug schon von selbst. P3 bleibt.
+
+**FM-27Q1-077 · [VERIFIZIERT] · P3** (FC-067)
+`de.js:343,354,357` «deinen Bewertungen», «Deine guten Bezüge», «deiner eigenen Bezüge»; beim Filter «Beide» zählen die Bezüge beider Personen (`src/screens/BeanDetailScreen.jsx:57`). P3 bleibt.
+
+**FM-27Q1-078 · [VERIFIZIERT] · P3** (FC-069)
+`de.js:407` «3 bewerteten Bezügen»; `src/data/extras.js:42` zählt nur Bezüge mit Note, ein Bezug nur mit Regler gilt sonst als bewertet. P3 bleibt.
+
+**FM-27Q1-079 · [VERIFIZIERT] · P3** (FC-072)
+`src/knowledge/de.js` schreibt Kommazahlen in 14 Zeilen mit Komma («1:2,5», «0,1 g»), die App mit Punkt (`src/data/coffee.js:105`). Welche Schreibweise gilt, ist eine weitere Frage. P3 bleibt.
+
+**FM-27Q1-080 · [VERIFIZIERT] · P3** (FC-073)
+`src/i18n/en.js:382,383,408` «score», sonst «rating». P3 bleibt.
+
+**FM-27Q1-081 · [VERIFIZIERT] · P3** (FC-074)
+`en.js:51,313,543` «Grind {n}», sonst «Step». P3 bleibt.
+
+**FM-27Q1-082 · [VERIFIZIERT] · P3** (FC-076)
+`en.js:22` «Dialed in», `en.js:523` «dialled in»; in `en.js` stehen gerade und typografische Anführungszeichen nebeneinander. P3 bleibt.
+
+**FM-27Q1-083 · [VERIFIZIERT] · P3** (FC-077)
+Das Glossar hat `src/knowledge/de.js:486` «Kaliber», im englischen Wissen fehlt der Begriff. P3 bleibt.
+
+**FM-27Q1-084 · [VERIFIZIERT] · P3** (FC-078)
+`src/styles.css:678,688,699` (Wissen) und `:218,370` schreiben Beschriftungen in Grossbuchstaben; `docs/entscheidungen.md:211` hat das für Feldbeschriftungen abgeschafft. P3 bleibt.
