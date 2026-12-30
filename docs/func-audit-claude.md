@@ -1,8 +1,26 @@
 # Funktions-, Logik- und Wording-Audit (Claude) · 2027-q1
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1). Branch: `audit/func-2027-q1` ab `origin/main` (Commit `8443732`).
-Stand: **Pass 0 erledigt** (2026-12-30). Pass 1 startet erst nach Yannics Bestätigung des Steckbriefs.
+Stand: **Pass 0 erledigt** (2026-12-30), Steckbrief von Yannic bestätigt. Nächster Schritt: Pass 1.
 Fund-IDs `FC-001` ff. werden ab Pass 1 vergeben. Zuletzt vergebene ID: keine.
+
+
+<!-- START STECKBRIEF FÜR GEMINI -->
+## Bestätigter Domänen-Steckbrief (Barista, 2027-q1)
+Bestätigt von Yannic am 2026-12-30. Massstab für alle Passes.
+- **Haupt-Entitäten:** Bohne (mit Röstungen/Packungen), Bezug (auch «Nur Verbrauch» ohne Einstellungen), Gerät (Mühle, Maschine, Sieb), Standardrezept, Person (Yannic, Paloma), automatische Sicherung im Handy.
+- **Kennzahlen:** Note in fünf Wörtern (1 Schlecht bis 5 Top, «gut» ab «Gut»), Regler sauer–bitter (0 = ausgewogen), Ratio Ertrag/Dosis, Fluss, Tage seit Röstung, Vorrat in g und Bezügen, Kosten pro Tasse/Monat/Jahr, Tassen pro Tag, Anteil «Sehr gut/Top».
+- **Ziel-/Limit-Mechaniken:** Ertragsfenster Ristretto 1,0–1,7 × Dosis, Lungo 3,0–4,0 × Dosis, alle anderen Getränke (auch Americano und Milchgetränke) nach Standardrezept 36–45 g bei 18 g, Zeit 25 s ± 4. Vorrat knapp ab höchstens 3 Bezügen. Diagramme erst ab einer Mindestmenge.
+- **Haupt-Listen & Perioden:** Verlauf (eine Karte pro Tag, in Etappen à 30 Tage), «Noch bewerten», Bohnenliste (Zuletzt · Beste), Röstungen, Beste Bezüge, Monatsbalken, Auswertung (Einstellen pro Bohne, Geschmack, Verbrauch).
+- **Status-Übergänge:** Bezug: erfasst → bewertet (Note oder Regler) → bearbeitet → zum Löschen vorgemerkt (5 s Rückgängig) → gelöscht oder zurückgeholt. Ertrag: vorbelegt («noch nicht gewogen») → gewogen. Bohne: aktiv → Packung leer → neue Packung oder archiviert → gelöscht (mit Bezügen nur im Archiv). Startvorschlag: angeboten → übernommen oder «Nein danke» (pro Röstung).
+- **Rollen:** Zwei gleichberechtigte Personen, kein Admin. Mit Konto ergibt sich die Person aus dem Konto, ohne Konto Wahl «Wer bist du?». «Für wen?»: Noten, Tassen, Kosten zählen beim Trinker, Einstellungen und Hinweise beim Macher.
+- **Sync-Grenzen:** Offline-first. Firebase Firestore, Login mit E-Mail/Passwort, Registrierung gesperrt, nur zwei Konten. Abgeglichen: Bohnen, Bezüge, Geräte, gemeinsame Einstellungen. Nicht abgeglichen: Einstellungen pro Handy, Sicherungen.
+- **Harte Invarianten:** Röstdatum nicht in der Zukunft (oder «unbekannt»); Tage seit Röstung ≥ 0; Vorrat nie unter 0 g: Wird mehr bezogen, als die Packung hatte, zeigt die App 0 g und die Packung gilt als leer (Abweichung kann vorkommen); Mahlgrad in den Grenzen der Mühle (1–60); Temperatur −4 bis +4; jeder Bezug gehört zu einer Röstung seiner Bohne; Note 1–5 oder leer.
+- **Zeitgesteuertes & Hintergrund:** Sicherung im Handy etwa einmal pro Tag (7 bleiben), Datei in «Documents/Barista» einmal pro Woche (4 bleiben), Löschen wird nach 5 s oder beim Wechsel in den Hintergrund endgültig, Bildschirm bleibt am Bezug an, Sicherungs-Erinnerung, offene Bewertung 24 h auf dem Bezug. Keine Mitteilungen, kein Widget.
+- **Tagesgrenze:** «Heute», Tageskarten, Tassen pro Tag und Tage seit Röstung wechseln um Mitternacht nach Handy-Uhr (Schweizer Zeit).
+- **Kauf/Abo:** N/A. **Hardware:** N/A (keine Waage angebunden); Vibration. **Konfliktregel Offline-Sync:** Pro Eintrag gewinnt die neuere Änderung ganz (Zeitstempel der Handy-Uhr); Löschmarker gegen Einträge nach Zeitstempel.
+- **Zielregionen & Sprachen:** de-CH (Schweizer Schreibweise «ss», Geld als «CHF 0.54») und Englisch, pro Handy wählbar. Nur Hochformat.
+<!-- ENDE STECKBRIEF FÜR GEMINI -->
 
 ---
 
@@ -33,7 +51,7 @@ Geschäftsregeln (Auszug, alle `[Doku: docs/entscheidungen.md]`, wenn nicht ande
 
 «Nicht umsetzen»-Grenzen (Auszug): keine Stoppuhr, kein Undo nach «Bezug speichern», keine Android-Shortcuts, keine Wartung, kein Wasser, keine Handy-Mitteilungen, kein Widget (F2), keine Fotos/Scans, kein Wischen zum Löschen, kein Herunterziehen zum Aktualisieren, kein eigener Bildschirm pro Bezug, kein «Nochmal so», kein Koffein/TDS, keine Milchtemperatur und Schaumstufe, keine WDT/Leveler-Erfassung, möglichst keine Erklärtexte.
 
-### 0.3 Erweiterter Domänen-Steckbrief (Entwurf, wartet auf Bestätigung)
+### 0.3 Erweiterter Domänen-Steckbrief (Entwurf; bestätigte Fassung steht zuoberst)
 - **Haupt-Entitäten:** Bohne (mit Röstungen/Packungen `batches`), Bezug (`shots`, auch «Nur Verbrauch» mit `quick`), Gerät (Mühle, Maschine, Sieb), Standardrezept, Person (Yannic, Paloma), Sicherung (`snapshots`) `[Aus Code abgeleitet: data/model.js]`.
 - **Kennzahlen:** Note (1–5), Regler sauer–bitter (`balance`, 0 = ausgewogen), Ratio Ertrag/Dosis, Fluss, Tage seit Röstung, Vorrat in g und Bezügen, Kosten pro Tasse/Monat/Jahr, Tassen pro Tag, Anteil «Sehr gut/Top» `[Doku: entscheidungen.md]`.
 - **Ziel-/Limit-Mechaniken:** Ertragsfenster pro Getränk (Espresso 36–45 g bei 18 g; Ristretto 1,0–1,7; Lungo 3,0–4,0 × Dosis), Zeit 25 s ± 4 `[Aus Code abgeleitet: data/coffee.js DRINK_RATIOS, data/model.js defaultRecipe]`; Vorrat knapp ab ≤ 3 Bezügen `[Doku]`; Mindestmengen für Diagramme `[Doku: analysis.js MIN]`.
@@ -47,10 +65,10 @@ Geschäftsregeln (Auszug, alle `[Doku: docs/entscheidungen.md]`, wenn nicht ande
 - **Konfliktregel Offline-Sync:** Pro Eintrag gewinnt die neuere Änderung ganz (`updatedAt`, Uhr des Handys); Löschmarker gegen Einträge nach Zeitstempel `[Doku: backlog.md D/N3]`.
 - **Regionen & Sprachen:** de-CH (Standard) und en, pro Handy wählbar. Nur Hochformat `[Doku]`.
 
-**Fragen zum Steckbrief (bitte bestätigen oder korrigieren):**
-1. **Vorrat:** Werden mehr Gramm bezogen, als die Packung hatte, zeigt die App heute «0 g». Soll das so bleiben, oder soll sie sagen, dass die Packungsgrösse nicht stimmt?
-2. **Tagesgrenze:** Gilt für «Heute», Tageskarten, Tassen pro Tag und Tage seit Röstung immer Mitternacht nach Schweizer Zeit (Handy-Uhr)?
-3. **Ertragsfenster:** Sind die Fenster aus dem Code (Ristretto 1,0–1,7 × Dosis, Lungo 3,0–4,0 × Dosis, sonst das Standardrezept 36–45 g, auch für Americano und Milchgetränke) so gewollt?
+**Fragen zum Steckbrief und Antworten von Yannic (2026-12-30):**
+1. **Vorrat:** Werden mehr Gramm bezogen, als die Packung hatte, zeigt die App heute «0 g». Soll das so bleiben, oder soll sie sagen, dass die Packungsgrösse nicht stimmt? → **0 g bleibt**; eine Abweichung kann vorkommen, die Packung gilt dann als leer.
+2. **Tagesgrenze:** Gilt für «Heute», Tageskarten, Tassen pro Tag und Tage seit Röstung immer Mitternacht nach Schweizer Zeit (Handy-Uhr)? → **Ja.**
+3. **Ertragsfenster:** Sind die Fenster aus dem Code (Ristretto 1,0–1,7 × Dosis, Lungo 3,0–4,0 × Dosis, sonst das Standardrezept 36–45 g, auch für Americano und Milchgetränke) so gewollt? → **Ja.**
 
 ### 0.4 Test-Status
 - **Unit-Tests (Vitest):** 28 Dateien, **265 Tests, alle grün** (`npx vitest run`, 1,9 s).
