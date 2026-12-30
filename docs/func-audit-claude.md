@@ -504,3 +504,142 @@ Anteil «Sehr gut/Top» (Zusatz, nur Rundung): 4 von 7 Noten → 57 %. Leere Gru
 `src/data/coffee.js`, `src/data/extras.js`, `src/data/trends.js`, `src/data/analysis.js`, `src/data/insights.js`, `src/data/beanStats.js`, `src/data/profile.js`, `src/data/coach.js`, `src/data/plan.js`, `src/data/memory.js` (Rechenteile), `src/data/quick.js`, `src/data/format.js`, `src/data/exportImport.js`, `src/data/batchInfo.js`, `src/data/historyPages.js`, `src/data/model.js` (Rezept, Noten-Umrechnung, Migration), `src/data/who.js`, `src/data/pendingDelete.js`, `src/data/useBarista.js` (`saveShot`, `saveBean`, `addBatch`), `src/screens/AnalysisScreen.jsx`, `src/screens/BeansScreen.jsx` (Karte), `src/screens/BeanDetailScreen.jsx` (Werte), `src/screens/ShotScreen.jsx` (Vorlage, Fenster, Hinweise), `src/screens/HistoryScreen.jsx` (Tagesgruppen), `src/screens/MoreScreen.jsx` (Standardrezept), `src/components/ShareBar.jsx`, `src/components/MonthBars.jsx`, `src/components/AnalysisCharts.jsx` (`Steady`, `PairCompare`), `src/components/startText.js`, `src/components/when.js`, `src/components/Stepper.jsx` (Kappung).
 
 Zuletzt vergebene ID: **FC-036**
+
+---
+
+## Pass 2B
+
+Listen-Logik, Entitäten-Semantik, CRUD-Kaskaden, Eingaben und Sicherung. Nur Code gelesen und reine Funktionen per Node-Skript aufgerufen (`/tmp/audit/2b/backup.mjs`, `/tmp/audit/2b/demo.mjs`, nicht im Repo). Kein App-Code verändert. `npx vitest run`: 265 Tests grün. Massstab: bestätigter Steckbrief, `docs/entscheidungen.md`, `docs/backlog.md` (G).
+
+### 2B.1 Klartext-Regeln der Haupt-Listen (für den Formel-Spiegel)
+| Liste | Quelle und Filter | Sortierung und Gleichstand | Grenzen, Zähler, leere Liste |
+|---|---|---|---|
+| **Verlauf** (`HistoryScreen`, `historyPages.js`) | Alle Bezüge ohne vorgemerkte Löschung. Bohne UND Person; «Ich» = gemacht ODER getrunken (`role: 'any'`). Filter auf eine gelöschte Bohne fällt auf «Alle». | `createdAt` absteigend, kein zweiter Schlüssel (JS-Sortierung ist stabil, Reihenfolge in den Daten). | Tageskarte nach lokaler Mitternacht (`dayText`, Jahr erst ab 300 Tagen). Etappe = 30 Kalendertage ab dem neuesten noch nicht gezeigten Bezug, mindestens 20 Bezüge, immer ganze Tage: kein Bezug fällt zwischen zwei Etappen. Tageszähler «n Tassen» = volle Bezüge + «Nur Verbrauch» = sichtbare Einträge (ab 2 «Nur Verbrauch» eine Sammelzeile). 0 Daten: «Noch keine Bezüge»; 0 Treffer: «Keine Bezüge für diesen Filter» + «Filter aufheben». |
+| **Noch bewerten** (Band, `openToRate`) | Alle Etappen, nur Bohnen-Filter (Personen-Filter wirkt nicht). Ohne «Nur Verbrauch», weder Note noch Regler noch Chip, Trinker = ich (ohne Abgleich auch: von mir erfasst), nicht von heute. | Neueste zuerst; Tippen öffnet den neuesten. | Bezüge von heute zeigen «wartet» in der Zeile, auch die der anderen Person. Kein Alterslimit. |
+| **Bohnenliste «Zuletzt»** (`sortBeansByUse`) | Nicht archiviert; Archiv eingeklappt darunter, Zähler = Anzahl archivierte. | Letzter Bezug (auch «Nur Verbrauch», beide Personen) ↓, dann Röstdatum der aktuellen Packung ↓ (unbekannt zuletzt), dann angelegt ↓. | «n Bezüge» zählt «Nur Verbrauch» mit. Noten-Schild = gerundeter Schnitt aller Noten beider Personen (siehe FC-022). Nur Archiv: «Keine aktive Bohne». |
+| **Bohnenliste «Beste»** (`beanRanking`) | Alle Bohnen inkl. Archiv; Beispielbohne nur mit Noten. «Ich» = getrunken. | Schnitt der besten 3 Noten (0,1) ↓, dann Anzahl Noten ↓, dann Reihenfolge in den Daten. Unter 3 Noten: «Noch zu wenig Noten», Anzahl ↓, dann angelegt ↓. | Umschalter nur, wenn irgendein Bezug eine Note hat. Keine Rangliste: «Noch keine Bohne mit 3 bewerteten Bezügen.» |
+| **Röstungen** (`roastsWithCounts`, `batchesOf`) | Packungen der Bohne. | Röstdatum ↓ (unbekannt: Tag der Erfassung), dann erfasst ↓. Erste = «aktuell». | Zähler pro Röstung: alle Bezüge inkl. «Nur Verbrauch». Löschen nur bei 0 Bezügen und mehr als einer Röstung. |
+| **Beste Bezüge** (Bohnen-Seite, `topShots`) | Bezüge der Bohne; «Ich» = gemacht ODER getrunken. Nur mit Note («Nur Verbrauch» hat nie eine). | Note ↓, dann neuer zuerst, höchstens 3. | 0: «Noch keine bewerteten Bezüge…» bzw. «Von dir gibt es noch keine…». |
+| **Bohnen-Auswahl beim Bezug** (`ShotScreen` `activeBeans`) | Nicht archiviert (beim Bearbeiten auch die Bohne des Bezugs), Beispielbohnen inkl. | Letzter Bezug ↓, dann angelegt ↓ (anders als die Bohnenliste, FC-047). | Keine Bohne: «Bohne anlegen» oder «Beispieldaten ansehen». |
+| **Filter Ich · Beide + Bohne** (`FilterBar`) | Bohnen mit mindestens 1 Bezug (Verlauf: auch «Nur Verbrauch» und Archiv; Auswertung: nur volle Bezüge). UND-Verknüpfung. | Wie Bohnenliste «Zuletzt». | Bohnen-Knopf erst ab 2 Bohnen, «Ich · Beide» nur zu zweit. «Ich» heisst je nach Ort Macher oder Trinker oder beides (FC-043). Zahl hinter der Bohne: FC-044. |
+| **Vergleich-Auswahl** (`compareCandidates`) | Gleiche Bohne, ohne «Nur Verbrauch», ohne diesen Bezug, Beispiel nur mit Beispiel; alle Getränke, Personen, Mühlen. | Neueste zuerst. Vorgewählt: bester (Note ↓, neuer), ausser dieser ist mindestens so gut → der direkt davor → sonst der neueste. | 0: «Mit dieser Bohne gibt es noch keinen anderen Bezug.» Zeilen ohne Uhrzeit: FC-046. |
+| **Doppelte Namen** (`duplicateGroups`) | Rösterei und Herkunft getrennt, ohne Beispielbohnen, Werte getrimmt, gezählt pro Bohne (inkl. Archiv). | Häufigste zuerst, dann zuletzt geändert. Gruppe = jeder Wert, der mit einem Wert der Gruppe «gleich gemeint» ist. Vorschlag = häufigster. | Zeile unter Mehr nur bei mindestens einer Gruppe, Zahl = Anzahl Gruppen. Seite schliesst sich, wenn keine mehr da sind. |
+| **Frühere Stände** (`snapshots`, `missingFrom`) | Höchstens 7, ohne Beispieldaten. | Neueste zuerst. | «Heute fehlen» zählt Bohnen und Bezüge, deren ID heute fehlt (Geräte nicht). «Zurückholen» bringt nur Fehlendes; ein Bezug ohne Bohne bleibt weg. |
+| **Auswertungs-Listen** (`analysis.js`) | Einstellen: Macher, nur volle Bezüge der Espresso-Gruppe. Geschmack und Verbrauch: Trinker. «Was trinken wir» auch «Nur Verbrauch». | Lohnt sich: Anteil «Sehr gut/Top» ↓, dann Kosten ↑, höchstens 5. Bohne wofür: zuletzt benutzt ↓, höchstens 3; Getränke darin Anteil ↓, Anzahl ↓. Was trinken wir: Anzahl ↓. Nachbestellen: Leer-Datum ↑. Ihr zwei: zuletzt ↓, höchstens 6. Note pro Getränk: Anzahl ↓. Temperatur: hell, mittel, dunkel. Gleichstand überall: Reihenfolge in den Daten. | Jede Karte erst ab `MIN`. Nachbestellen nur nicht archiviert, Packungsgrösse bekannt, in 14 Tagen benutzt, Rest ≥ Dosis. Keine Karte: «Noch zu wenig Noten». |
+
+### 2B.2 Entitäten-Semantik
+- **Vorzeichen:** Temperatur als «+1»/«−1»/«Standard» (`signed`, `tempLabel`), Regler sauer–bitter in Wörtern (`tasteText`); in der CSV als Zahl (−2…+2, bekannt: P3-18). Kein technisches Vorzeichen leckt ins UI. Geprüft, in Ordnung.
+- **Note-Schilder:** gleiche Komponente (`RatingBadge`) in Verlauf, Beste Bezüge, Vergleich, Bohnenliste. «Geht so» hat keine eigene Farbe (FC-042).
+- **Personenfarben:** `who-a`/`who-b` nach Reihenfolge in `data.people`, auf allen Diagrammen gleich (`AnalysisScreen`, `PairCompare`, `MonthBars`). In Ordnung.
+- **«Nur Verbrauch»:** eigene graue Zeile (`.quick-row`, Tasse halb durchsichtig), Sammelzeile ab 2 pro Tag. Zählt nirgends für Noten, Hinweise, Vergleich, Kurven, «Noch bewerten» (`fullShots`, `openToRate`, `compareCandidates`, `learnPool`, Filter auf `rating`). Steckbrief-Soll erfüllt.
+- **Vorrat:** `stockLeft` kappt bei 0 g (Steckbrief: Packung gilt als leer). Wortwahl «bald leer» gegen «leer»: FC-021.
+- **Blasse Packung:** heisst in «Zuletzt» archiviert, in «Beste» zu wenig Noten (FC-041).
+
+### 2B.3 CRUD und Kaskaden (geprüft)
+- **Bezug:** anlegen/bearbeiten (`saveShot` behält unbekannte Felder, rechnet Tage seit Röstung neu), löschen mit 5 s Rückgängig (`pendingDelete.js`, Liste blendet sofort aus), «Zum Bezug ergänzen» entfernt `quick` (`completeQuick`). In Ordnung.
+- **Bohne:** umbenennen wirkt überall (Bezüge zeigen per `beanId`); löschen mit Bezügen erst im Archiv, mit Rückgängig, Bezüge und `lastBeanId` gehen mit, Bohnen-Seite schliesst sich, Verlauf-Filter fällt auf «Alle». Archivieren: weg aus Bezug-Auswahl, Vorrat-Hinweis, Nachbestellen; bleibt in Rangliste und Auswertung. «Gleiche Bohne» beim Anlegen bietet «Röstung hinzufügen» an, auch für archivierte (holt sie zurück). Beim Umbenennen keine Prüfung (FC-045).
+- **Röstung:** nur leere löschbar; Datum ändern rechnet Tage neu (Sync: FC-005).
+- **Gerät:** umbenennen wirkt überall; ausmustern ist nicht erreichbar (FC-039). Löschen gibt es nicht, darum keine verwaisten Geräte-IDs.
+- **Namen zusammenführen:** nur gleiche Schreibweisen, Rückgängig nur dort, wo noch der neue Wert steht, mit neuem Zeitstempel (gewinnt beim Abgleich). In Ordnung.
+- **Beispieldaten entfernen:** lässt echte Bezüge auf einer Beispielbohne verwaist zurück (FC-037).
+- **Alle Daten löschen / Sicherung einlesen:** verwirft eine offene Vormerkung, setzt den Abgleich neu auf. Mit Abgleich: FC-004.
+
+### 2B.4 Eingaben (geprüft)
+- Bohnen- und Gerätename: nur Leerzeichen → «Name fehlt», getrimmt. Rösterei getrimmt; Herkunft, Sorte, Notizen nicht (FC-048). Keine Längengrenze in der ganzen App (`maxLength` fehlt überall). Emojis: Speichern, Sicherung und CSV unverändert (Skript); bei «Doppelte Namen» zählen nur Buchstaben und Ziffern, ein Name nur aus Emojis wird nie verglichen (in Ordnung).
+- Zahlen in Steppern: Komma und Punkt gehen («18,5» → 18,5), «−» geht. Preis und Packungsgrösse: Komma geht, Tausendertrennzeichen nicht (FC-038).
+- Datum: nur Ziffern, Trennzeichen setzt das Feld, zweistelliges Jahr wird 20xx, ungültig → «Datum prüfen». Zukunft: FC-015.
+
+### 2B.5 Sicherung, Import, Migration (Skript `backup.mjs`)
+- **Export → Alle löschen → Import:** `toBackupJson` → `parseBackupJson` ergibt einen **identischen** Datenstand (`deepStrictEqual`): Bohnen mit zwei Röstungen (eine unbekannt), Preis, Grösse, Archiv, «Wieder kaufen», Shop-Link, Notiz mit Zeilenumbruch, `;`, `"`, Emoji; Bezüge mit Macher/Trinker, Milch, Regler, Chip, «pur», `quick`, `dosing: timed`, WDT/Leveler; eigene stufenlose Mühle als aktiv, ausgemusterte Mühle, Rezept 18,5 g, Währung EUR, Löschmarker, `metaUpdatedAt`, `lastBeanId`. Kein Daten- oder Summenverlust. Einstellungen pro Handy fehlen (bekannt: P2-06).
+- **Ältere Sicherungen:** Schema 1 (deutsches Getränk, Röstdatum an der Bohne, Note 1–10, ohne Person) → `flatwhite`, Röstung `batch_o1`, Note 7 → 3, 10 → 5, Person Yannic. Schema 6 (leeres Röstdatum) → `roastDate: null`, Tage seit Röstung `null`, Note 9 → 4. Schema 9 → «neuere Version». Kaputte Bohne → «beschädigt». In Ordnung. Eine Schema-8-Note ohne `rs` wird nochmals umgerechnet (5 → 2); das entsteht nur durch einen alten Build (bekannt: P2-08).
+- **CSV:** 25 Spalten in jeder Zeile, auch mit Zeilenumbruch, `;` und `"` in der Notiz (richtig in Anführungszeichen). «Nur Verbrauch» ohne Temperatur, Verhältnis und Zeit. Verhältnis mit Punkt (FC-031), Note als Zahl (bekannt: P3-18). Hinweis für Guide 3 (Sicherheit, ohne ID): Eine Notiz, die mit `=` beginnt, steht unverändert in der CSV und wird in Excel als Formel gelesen.
+- **Sicherung im Handy nach Ladefehler:** FC-040.
+
+### 2B.6 Funde
+
+#### FC-037 · «Beispieldaten entfernen» lässt echte Bezüge ohne Bohne zurück; die Beispielbohne ist beim ersten Bezug vorgewählt · `[Belegt]` · P2
+- **Datei · Symbol:** `src/data/useBarista.js` · `loadDemo`, `removeDemo`; `src/sync/merge.js` · `pendingPushes`.
+- **Zitat:** `beans: d.beans.filter((b) => !b.demo),`
+- **Ist:** «Beispieldaten ansehen» (leerer Bezug-Bildschirm) setzt `lastBeanId` auf die Beispielbohne, das neue Formular wählt sie vor. Ein echter Bezug darauf bekommt kein `demo`. «Beispieldaten entfernen» löscht Beispielbohnen und Beispielbezüge, der echte Bezug bleibt mit `beanId: demo_bean_a` stehen. Nachweis `demo.mjs`: danach 0 Bohnen, Bezug `shot_real→demo_bean_a`, «Bohne vorhanden: false». Der Verlauf zeigt «Gelöschte Bohne», Bohnen-Filter und Bohnen-Seite kennen den Bezug nicht mehr. Mit Abgleich geht der Bezug zum anderen Handy, die Beispielbohne nie (`if (e.demo) continue;`); dort ist er von Anfang an ohne Bohne. Auch eine umbenannte Beispielbohne bleibt `demo` und verschwindet. `beanRanking` rechnet ausdrücklich mit echten Noten auf Beispielbohnen (`!b.demo || pool.some(…)`).
+- **Soll:** Beispielbohne mit echten Bezügen beim Entfernen behalten (und `demo` wegnehmen) oder die Bezüge mitlöschen und das vorher sagen. Echte Bezüge nicht auf eine Beispielbohne vorwählen.
+
+#### FC-038 · Packungsgrösse «1'000» wird zu 1 g, Packung ist sofort leer · `[Belegt]` · P2
+- **Datei · Symbol:** `src/components/BatchExtras.jsx` · `NumField` `commit`.
+- **Zitat:** `const n = parseFloat(String(text).replace(',', '.'));`
+- **Ist:** `parseFloat` hört beim ersten Nicht-Ziffern-Zeichen auf. Geprüft: «1'000», «1’000», «1 000» → **1 g**; «CHF 24.50» → Preis 0 (fällt weg). Während des Tippens steht weiter «1'000» im Feld (`draft`), erst nach dem Verlassen zeigt es «1». Folge: Vorrat 0 g, «Packung leer», Kosten pro Tasse 18-mal zu hoch (24.50 / 1 g × 18). Gilt für «Neue Bohne», «Bohne bearbeiten» und «+ Neue Röstung».
+- **Soll:** Apostroph, typografischen Apostroph und Leerzeichen als Tausendertrennzeichen entfernen; Text, der keine Zahl ist, ablehnen statt still kürzen.
+
+#### FC-039 · «Ausmustern» für Geräte ist nicht erreichbar · `[Belegt]` · P3
+- **Datei · Symbol:** `src/screens/MoreScreen.jsx` · `pages.devices`, Geräte-Fenster.
+- **Zitat:** `{device.id && device.id !== data.active[device.kind] && (`
+- **Ist:** «Bearbeiten» öffnet nur das aktive Gerät (`setDevice(structuredClone(cur))`), sonst gibt es nur «Neues Gerät». Der Knopf «Ausmustern»/«Reaktivieren» erscheint aber nur für ein nicht aktives Gerät. Kein Weg öffnet das Fenster für ein nicht aktives Gerät, darum lässt sich nichts ausmustern; ein altes Gerät bleibt für immer in der Auswahl. Ein schon ausgemustertes (z. B. aus einer Sicherung) ist ganz unsichtbar und lässt sich nicht reaktivieren.
+- **Soll:** Jede Gerätezeile bearbeitbar, oder «Ausmustern» an der Zeile selbst. Ausgemusterte Geräte in einer eingeklappten Liste zeigen.
+
+#### FC-040 · Neustart aus einer Sicherung im Handy setzt Standardrezept, Währung und aktive Geräte zurück · `[Belegt]` · P3
+- **Datei · Symbol:** `src/data/extras.js` · `makeSnapshot`, `snapshotData`; `src/data/useBarista.js` · `recover`.
+- **Zitat:** `return migrate({ ...emptyData(t), beans: snap.beans, shots: snap.shots, devices: snap.devices });`
+- **Ist:** Die Sicherung im Handy enthält nur Bohnen, Bezüge und Geräte. Nach einem Ladefehler («Mit Sicherung weitermachen») kommen Rezept (18 g, 36–45 g, 25 s), Währung CHF und die aktiven Geräte aus `emptyData`. Hatte man eine eigene Mühle aktiv, steht wieder die Sage aktiv, und neue Bezüge werden mit der falschen Mühle gespeichert (Lernen nach Mühle). Auch die Löschmarker fehlen. Mit Abgleich holt `fullPull` die gemeinsamen Einstellungen zurück, ohne Abgleich bleiben sie verloren.
+- **Soll:** `recipe`, `currency`, `active`, `people` und `tombstones` in die Sicherung aufnehmen und beim Neustart übernehmen.
+
+#### FC-041 · Rangliste «Beste»: Bohnen mit wenig Noten sehen aus wie archiviert, archivierte stehen ohne Kennzeichen in der Rangliste · `[Belegt]` · P3
+- **Datei · Symbol:** `src/screens/BeansScreen.jsx` · Rangliste; `src/styles.css` · `.bean-list.archived`.
+- **Zitat:** `<ul className="bean-list archived">{ranking.few.map((r) => card(r.bean, r))}</ul>`
+- **Ist:** Die Liste «Noch zu wenig Noten» nutzt die Klasse `archived` (`.bean-list.archived .bag { opacity: 0.55; }`), auch für die Bohne, die gerade in der Mühle ist. Archivierte Bohnen mit 3 Noten stehen dagegen voll farbig in der Rangliste; nur das fehlende Frische-Schild unterscheidet sie. Blass heisst so in «Zuletzt» archiviert, in «Beste» zu wenig Noten.
+- **Soll:** Eigene Klasse für «zu wenig Noten» ohne Blässe; archivierte Bohnen in beiden Ansichten gleich kennzeichnen.
+
+#### FC-042 · Noten-Schild «Geht so» hat keine Farbe · `[Belegt]` · P3
+- **Datei · Symbol:** `src/styles.css` · `.score-1` bis `.score-5`; `src/components/RatingBadge.jsx`.
+- **Zitat:** `.score-3 { background: var(--crema-soft); color: var(--crema-ink); }`
+- **Ist:** Es gibt Stile für 1, 3, 4 und 5, nicht für 2. «Geht so» bekommt die Grundfarbe `.score` (grau, `--muted`) und bricht die Skala «Rostrot bis Grün» (Kommentar in `RatingBadge.jsx`, Entscheid 2026-12-27 Paket 3). `.score-2` gab es vor Commit `7deffa1`; ob das Weglassen Absicht war, steht nirgends.
+- **Soll:** `.score-2` zwischen Rostrot und Crema, oder das Grau als Absicht in `docs/entscheidungen.md` festhalten.
+
+#### FC-043 · «Ich» bedeutet je nach Liste Macher, Trinker oder beides; «Beste Bezüge» zeigt unter «Ich» Noten der anderen Person · `[Belegt]` · P3
+- **Datei · Symbol:** `src/screens/BeanDetailScreen.jsx` · `shots`/`topShots`; `src/data/extras.js` · `beanRanking`; `src/data/analysis.js`.
+- **Zitat:** `const shots = filterShots(own, { person, role: 'any' });`
+- **Ist:** Derselbe Umschalter «Ich · Beide» heisst im Verlauf und auf der Bohnen-Seite «gemacht oder getrunken», in der Rangliste und unter Geschmack/Verbrauch «getrunken», unter Einstellen «gemacht». Auf der Bohnen-Seite stehen unter «Ich» bei «Beste Bezüge» darum auch Kaffees, die ich für Paloma gemacht und sie bewertet hat; die Rangliste derselben Bohne zählt diese Note für sie. Das widerspricht «Noten zählen beim Trinker» (Entscheid 2026-12-27).
+- **Soll:** Für Listen mit Noten (Beste Bezüge, Mahlgrad-Kurve) `role: 'drink'`, oder bewusst entscheiden und festhalten.
+
+#### FC-044 · Bohnen-Filter im Verlauf: Zahl hinter der Bohne passt nicht zum Filter «Ich» · `[Belegt]` · P3
+- **Datei · Symbol:** `src/screens/HistoryScreen.jsx` · `beanOptions`.
+- **Zitat:** `meta: t('beans.shots', { n: data.shots.filter((s) => s.beanId === b.id).length })`
+- **Ist:** «12 Bezüge» zählt alle Bezüge beider Personen und «Nur Verbrauch». Mit «Ich» zeigt der Verlauf danach weniger Zeilen; eine Bohne, die nur Paloma benutzt hat, steht mit Zahl in der Auswahl und liefert «Keine Bezüge für diesen Filter».
+- **Soll:** Zahl und Auswahl aus derselben Personen-Auswahl rechnen wie die Liste.
+
+#### FC-045 · Gleichnamige Bohnen sind im Filter von Verlauf und Auswertung nicht zu unterscheiden; beim Umbenennen keine Doppelt-Prüfung · `[Belegt]` · P3
+- **Datei · Symbol:** `src/screens/HistoryScreen.jsx` und `src/screens/AnalysisScreen.jsx` · `beanOptions`; `src/screens/BeansScreen.jsx` · `dupe`.
+- **Zitat:** `const beanOptions = used.map((b) => ({ id: b.id, label: b.name }));`
+- **Ist:** `findSameBean` lässt gleiche Namen bei verschiedener Rösterei zu, und `dupe` prüft nur beim Anlegen (`!editing.id`). Zwei «Milano» stehen im Filter als zwei gleiche Zeilen (Auswertung ohne jede Zusatzangabe, Verlauf nur mit Anzahl). Bohnenliste und Bezug-Auswahl zeigen die Rösterei.
+- **Soll:** Rösterei im Filter mit anzeigen, wenn ein Name doppelt vorkommt; beim Umbenennen dieselbe Prüfung wie beim Anlegen.
+
+#### FC-046 · Vergleich: Auswahl zeigt nur den Tag, mehrere Bezüge desselben Tages sehen gleich aus · `[Belegt]` · P3
+- **Datei · Symbol:** `src/components/CompareSheet.jsx` · `date`.
+- **Zitat:** `const date = (s) => dayText(t, locale, s.createdAt, { short: true });`
+- **Ist:** Kopf und Auswahlliste nennen «Heute», «Gestern» oder «12.12.», ohne Uhrzeit. Beim Einstellen entstehen oft 3–4 Bezüge am selben Morgen; sie unterscheiden sich in der Liste nur über Werte und Note, im Kopf gar nicht («Heute» gegen «Heute»).
+- **Soll:** Uhrzeit dazu (`whenText`), wenn am selben Tag mehrere Bezüge stehen.
+
+#### FC-047 · Bohnen-Auswahl beim Bezug sortiert bei Gleichstand anders als die Bohnenliste · `[Belegt]` · P3
+- **Datei · Symbol:** `src/screens/ShotScreen.jsx` · `activeBeans`; `src/data/beanStats.js` · `sortBeansByUse`.
+- **Zitat:** `.sort((a, b) => lastUse(b.id) - lastUse(a.id) || (b.createdAt || 0) - (a.createdAt || 0)),`
+- **Ist:** Die Bohnenliste ordnet noch nie benutzte Bohnen nach Röstdatum, die Auswahl beim Bezug nach Anlegedatum. Zwei neue Packungen stehen in den beiden Listen verschieden herum. Eine eigene Sortierfunktion statt `sortBeansByUse`.
+- **Soll:** `sortBeansByUse` auch in der Bezug-Auswahl.
+
+#### FC-048 · Notiz aus Leerzeichen wird gespeichert und als leere Notiz angezeigt; Freitext ohne Kürzen und ohne Längengrenze · `[Belegt]` · P3
+- **Datei · Symbol:** `src/screens/ShotScreen.jsx` · `doSave`; `src/components/RateSheet.jsx`; `src/screens/BeansScreen.jsx` · `save`; `src/components/ShotDetailSheet.jsx`.
+- **Zitat:** `{shot.note && <p className="shot-note"><Icon name="note" size={18} />{shot.note}</p>}`
+- **Ist:** Notizen (Bezug, Bewerten, Bohne), Herkunft und Sorte werden nicht getrimmt. Eine Notiz «   » ist wahr: Das Bezug-Fenster zeigt Notiz-Symbol mit leerem Text, der Vergleich eine leere Zeile «Notiz» statt «–». Herkunft « Kenia» steht so auf der Bohnen-Seite. In der ganzen App gibt es kein `maxLength`; ein eingefügter langer Text landet ungekürzt in Daten, Abgleich und CSV.
+- **Soll:** Beim Speichern trimmen und leere Notiz weglassen; vernünftige Längengrenzen (z. B. Name 60, Notiz 500 Zeichen).
+
+### 2B.7 Bekannt, neu geprüft, ohne neue ID
+- P2-06 (Sicherung ohne Handy-Einstellungen): weiter so (`toBackupJson` speichert nur `data`).
+- P2-08 (alter Build verfälscht Noten): `normalizeShot` rechnet jede Note ohne `rs` um, auch 5 → 2.
+- P3-18 / FC-031 (CSV): Verhältnis mit Punkt, Note als Zahl, «Sauer und bitter zugleich» fehlt weiterhin.
+- FC-004, FC-005, FC-014, FC-015, FC-021, FC-022 betreffen diese Listen auch; nicht doppelt gemeldet.
+
+### 2B.8 Fragen für Yannic (nicht dringend, können in Pass 4)
+- FC-042: Soll «Geht so» grau bleiben?
+- FC-043: Soll «Ich» auf der Bohnen-Seite bei «Beste Bezüge» nur deine getrunkenen Kaffees zeigen?
+
+### Geprüfte Dateien (44)
+`src/App.jsx`, `src/data/model.js`, `src/data/exportImport.js`, `src/data/useBarista.js`, `src/data/extras.js`, `src/data/beanStats.js`, `src/data/quick.js`, `src/data/historyPages.js`, `src/data/who.js`, `src/data/batchInfo.js`, `src/data/coffee.js` (Röstungen, Vorrat, Kosten, Tage), `src/data/names.js`, `src/data/compare.js`, `src/data/analysis.js`, `src/data/pendingDelete.js`, `src/data/profile.js` (`learnPool`, `agingCurve`), `src/data/coach.js` (Filter), `src/data/plan.js` (Filter), `src/data/memory.js` (Filter), `src/sync/merge.js`, `src/screens/HistoryScreen.jsx`, `src/screens/BeansScreen.jsx`, `src/screens/BeanDetailScreen.jsx`, `src/screens/MoreScreen.jsx`, `src/screens/AnalysisScreen.jsx`, `src/screens/ShotScreen.jsx` (Auswahl, Vorlage, Speichern), `src/components/FilterBar.jsx`, `src/components/ShotRow.jsx`, `src/components/RatingBadge.jsx`, `src/components/RatingPicker.jsx`, `src/components/BeanPicker.jsx`, `src/components/CompareSheet.jsx`, `src/components/NameMerge.jsx`, `src/components/ShotDetailSheet.jsx`, `src/components/QuickShotSheet.jsx`, `src/components/Stepper.jsx`, `src/components/BatchExtras.jsx`, `src/components/DateField.jsx`, `src/components/BatchSheet.jsx`, `src/components/BeanProfile.jsx`, `src/components/useQuickEntry.js`, `src/components/when.js`, `src/i18n/i18n.jsx`, `src/styles.css` (Noten, Archiv, Personen, «Nur Verbrauch»). Dazu `src/i18n/de.js` (Texte der Listen).
+
+Zuletzt vergebene ID: **FC-048**
