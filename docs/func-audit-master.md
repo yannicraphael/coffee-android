@@ -2,7 +2,7 @@
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1), Pass 5. Branch `audit/func-2027-q1`. Quellen: `docs/func-audit-claude.md` (FC-001 bis FC-079) und `docs/func-audit-gemini.md` (FG-001 bis FG-030, unverändert übernommen). Frische Claude-Session ohne Verlauf aus Pass 0 bis 4. Kein App-Code verändert.
 
-Stand: **Pass 5A erledigt** (zusammengeführt, noch keine Urteile).
+Stand: **Pass 5A erledigt**, Pass 5B Block 1 (FM-27Q1-001 bis 015) erledigt. Nächste ID: FM-27Q1-016.
 
 ## Pass 5A: Zusammenführen
 
@@ -24,21 +24,21 @@ Sortiert nach vorläufiger Prio, dann nach Quelle. Status wird in Pass 5B gesetz
 
 | Master-ID | Quellen | Prio | Status | Kategorie | Wo | Heute | Soll | Aufwand |
 |---|---|---|---|---|---|---|---|---|
-| FM-27Q1-001 | FC-001 / FG-002 | P0 (FC P1, FG P0) | offen (5B) | Verdrahtung | Bezug · `ShotScreen.jsx` `save`, `CheckPanel.jsx` | Zweiter schneller Tipp trifft «Stimmt so» und speichert den ungewogenen Ertrag | Prüffrage muss gelesen werden: Knöpfe erst nach etwa 0,5 s aktiv, oder «Stimmt so» nicht unter dem Finger | Klein |
-| FM-27Q1-002 | FC-002 / FG-001 | P0 (FC P1, FG P0) | offen (5B) | Daten | Bezug, Bohnen-Seite · `useQuickEntry.js` | Doppeltipp auf «Nur 18 g» speichert zwei Einträge. Vorrat und Kosten zählen 36 g | Zweiter Tipp innert 1 s zählt nicht | Klein |
-| FM-27Q1-003 | FC-004 | P0 | offen (5B) | Sync | Mehr → Sicherung einlesen · `useBarista.js` `replaceAll`, `merge.js` `mergeRemote`, `more.importSyncHint` | Mit Abgleich verschwinden seither gelöschte Einträge nach dem Einlesen still wieder. Der Text verspricht, dass sie dazukommen | Je nach Frage 1: Fehlendes mit neuem Zeitstempel zurückholen wie «Frühere Stände», oder der Text sagt, dass Gelöschtes gelöscht bleibt | Mittel |
-| FM-27Q1-004 | FC-005 / FG-007 | P0 (FC P1, FG P0) | offen (5B) | Sync | Bohne bearbeiten · `useBarista.js` `saveBean` | Neu gerechnete Tage seit Röstung bekommen keinen neuen Zeitstempel und erreichen das andere Handy nicht | Geänderte Bezüge mit neuem `updatedAt`, dazu ein Test | Klein |
-| FM-27Q1-005 | FC-003 | P1 | offen (5B) | Verdrahtung | Verlauf, Bohnen-Seite · `App.jsx` `onHidden`, `Toast.jsx` | «Rückgängig» bleibt nach vorzeitigem Löschen (Hintergrund) stehen und tut nichts. Eine neue Meldung verdrängt es still | Meldung geht mit dem Löschen weg oder wird «Gelöscht». Ein offenes «Rückgängig» wird nicht verdrängt | Mittel |
-| FM-27Q1-006 | FC-006 / FG-003 | P1 (FC P3, FG P1) | offen (5B) | Sync | Bezug, Bohnen-Seite · `useBarista.js` `removeQuick` | «Rückgängig» nach 1,2 s setzt einen Löschmarker. Beim anderen Handy blitzt der Eintrag kurz auf | 5 s vormerken wie beim Löschen, oder die Regel festhalten | Klein |
-| FM-27Q1-007 | FC-011 / FG-004 | P1 (FC P2, FG P1) | offen (5B) | Verdrahtung | Bezug bearbeiten · `App.jsx` `backRef` | Die Zurücktaste verwirft Änderungen still und landet in «Bezug erfassen» | Wie «Abbrechen» zurück an den Ausgangsort. Bei Änderungen kommt «Änderungen verworfen» mit «Rückgängig» | Klein |
-| FM-27Q1-008 | FC-012 / FG-008 | P1 (FC P1, FG P2) | offen (5B) | Listen | Verlauf · `HistoryScreen.jsx` `groups`, `ShotScreen.jsx` `unratedRecent` | Über Mitternacht oder morgens aus dem Hintergrund steht «Heute» über den Bezügen von gestern, bis zum Tab-Wechsel | Beim Zurückkommen in die App und um Mitternacht neu rechnen | Klein |
-| FM-27Q1-009 | FC-015 / FG-009 | P1 | offen (5B) | Daten | Neue Bohne, Bohne bearbeiten, Neue Röstung · `DateField.jsx`, `BeansScreen.jsx` `batchesValid` | Ein getipptes Röstdatum in der Zukunft wird angenommen. Die Tage seit Röstung werden negativ | Gleiche Grenze wie im Kalender, Speichern gesperrt, Hinweis unter dem Feld | Klein |
-| FM-27Q1-010 | FC-020 | P1 | offen (5B) | Semantik | Bezug, Startvorschlag · `profile.js` `ageShift`, `startText.js` | Mit eigener Kurve stellt der Vorschlag gröber ein, die Kurzzeile sagt «3 feiner» | Richtung aus dem Vorzeichen der Stufen, Test mit steigender Kurve | Klein |
-| FM-27Q1-011 | FC-021 | P1 | offen (5B) | Zahlen | Bohnenliste, Bohnen-Seite · `BeansScreen.jsx` `card`, `BeanDetailScreen.jsx`, `extras.js` `stockLow` | Bei 0 g sagt die Liste «bald leer». Bei 10 g Rest sagt die Bohnen-Seite «leer» | 0 g = «leer», unter einer Dosis = «bald leer». Eine Regel in `stockLow` | Klein |
-| FM-27Q1-012 | FC-022 | P1 | offen (5B) | Zahlen | Bohnenliste, Bohnen-Seite · `BeansScreen.jsx` `card`, `BeanDetailScreen.jsx` `avg` | Gleiche Noten, anders gerundet: Liste «Geht so», Bohnen-Seite «Gut». Mittelwert fünfmal kopiert | Eine Funktion «Note einer Bohne» in `src/data/`, nur einmal gerundet | Klein |
-| FM-27Q1-013 | FC-023 | P1 | offen (5B) | Zahlen | Bohnenliste, Bezug-Fenster, Auswertung · 6 Stellen um `costPerShot` | Bei 20 g Dosis zeigt die Liste «CHF 1.04 pro Tasse», das Bezug-Fenster «CHF 1.16». Drei Rechenwege | Eine Funktion `shotCost`. Die Liste rechnet gleich oder sagt, dass sie mit der Standarddosis rechnet | Mittel |
-| FM-27Q1-014 | FC-027 | P1 | offen (5B) | Zahlen | Auswertung «Wie konstant bist du?» · `AnalysisCharts.jsx` `Steady` | Das grüne Band ist immer 36–45 g. Bei 20 g Dosis ist 48 g auf dem Bezug «ok», im Diagramm ausserhalb | Band mit `yieldWindow` für Getränk und Dosis | Mittel |
-| FM-27Q1-015 | FC-038 | P1 | offen (5B) | Daten | Neue Bohne, Bohne bearbeiten, Neue Röstung · `BatchExtras.jsx` `NumField` | «1'000» wird zu 1 g, die Packung ist sofort leer, Kosten 18-mal zu hoch. «CHF 24.50» wird zu 0 | Tausendertrennzeichen entfernen. Text, der keine Zahl ist, ablehnen statt still kürzen | Klein |
+| FM-27Q1-001 | FC-001 / FG-002 | P1 (vorher P0; FC P1, FG P0) | [VERIFIZIERT] | Verdrahtung | Bezug · `ShotScreen.jsx` `save`, `CheckPanel.jsx` | Zweiter schneller Tipp trifft «Stimmt so» und speichert den ungewogenen Ertrag | Prüffrage muss gelesen werden: Knöpfe erst nach etwa 0,5 s aktiv, oder «Stimmt so» nicht unter dem Finger | Klein |
+| FM-27Q1-002 | FC-002 / FG-001 | P1 (vorher P0; FC P1, FG P0) | [VERIFIZIERT] | Daten | Bezug, Bohnen-Seite · `useQuickEntry.js` | Doppeltipp auf «Nur 18 g» speichert zwei Einträge. Vorrat und Kosten zählen 36 g | Zweiter Tipp innert 1 s zählt nicht | Klein |
+| FM-27Q1-003 | FC-004 | P1 (vorher P0) | [VERIFIZIERT] | Sync | Mehr → Sicherung einlesen · `useBarista.js` `replaceAll`, `merge.js` `mergeRemote`, `more.importSyncHint` | Mit Abgleich verschwinden seither gelöschte Einträge nach dem Einlesen still wieder. Der Text verspricht, dass sie dazukommen | Je nach Frage 1: Fehlendes mit neuem Zeitstempel zurückholen wie «Frühere Stände», oder der Text sagt, dass Gelöschtes gelöscht bleibt | Mittel |
+| FM-27Q1-004 | FC-005 / FG-007 | P1 (vorher P0; FC P1, FG P0) | [VERIFIZIERT] | Sync | Bohne bearbeiten · `useBarista.js` `saveBean` | Neu gerechnete Tage seit Röstung bekommen keinen neuen Zeitstempel und erreichen das andere Handy nicht | Geänderte Bezüge mit neuem `updatedAt`, dazu ein Test | Klein |
+| FM-27Q1-005 | FC-003 | P2 (vorher P1) | [VERIFIZIERT] | Verdrahtung | Verlauf, Bohnen-Seite · `App.jsx` `onHidden`, `Toast.jsx` | «Rückgängig» bleibt nach vorzeitigem Löschen (Hintergrund) stehen und tut nichts. Eine neue Meldung verdrängt es still | Meldung geht mit dem Löschen weg oder wird «Gelöscht». Ein offenes «Rückgängig» wird nicht verdrängt | Mittel |
+| FM-27Q1-006 | FC-006 / FG-003 | P3 (vorher P1; FC P3, FG P1) | [VERIFIZIERT] | Sync | Bezug, Bohnen-Seite · `useBarista.js` `removeQuick` | «Rückgängig» nach 1,2 s setzt einen Löschmarker. Beim anderen Handy blitzt der Eintrag kurz auf | 5 s vormerken wie beim Löschen, oder die Regel festhalten | Klein |
+| FM-27Q1-007 | FC-011 / FG-004 | P2 (vorher P1; FC P2, FG P1) | [VERIFIZIERT] | Verdrahtung | Bezug bearbeiten · `App.jsx` `backRef` | Die Zurücktaste verwirft Änderungen still und landet in «Bezug erfassen» | Wie «Abbrechen» zurück an den Ausgangsort. Bei Änderungen kommt «Änderungen verworfen» mit «Rückgängig» | Klein |
+| FM-27Q1-008 | FC-012 / FG-008 | P2 (vorher P1; FC P1, FG P2) | [VERIFIZIERT] | Listen | Verlauf · `HistoryScreen.jsx` `groups`, `ShotScreen.jsx` `unratedRecent` | Über Mitternacht oder morgens aus dem Hintergrund steht «Heute» über den Bezügen von gestern, bis zum Tab-Wechsel | Beim Zurückkommen in die App und um Mitternacht neu rechnen | Klein |
+| FM-27Q1-009 | FC-015 / FG-009 | P1 | [VERIFIZIERT] | Daten | Neue Bohne, Bohne bearbeiten, Neue Röstung · `DateField.jsx`, `BeansScreen.jsx` `batchesValid` | Ein getipptes Röstdatum in der Zukunft wird angenommen. Die Tage seit Röstung werden negativ | Gleiche Grenze wie im Kalender, Speichern gesperrt, Hinweis unter dem Feld | Klein |
+| FM-27Q1-010 | FC-020 | P1 | [VERIFIZIERT] | Semantik | Bezug, Startvorschlag · `profile.js` `ageShift`, `startText.js` | Mit eigener Kurve stellt der Vorschlag gröber ein, die Kurzzeile sagt «3 feiner» | Richtung aus dem Vorzeichen der Stufen, Test mit steigender Kurve | Klein |
+| FM-27Q1-011 | FC-021 | P2 (vorher P1) | [VERIFIZIERT] | Zahlen | Bohnenliste, Bohnen-Seite · `BeansScreen.jsx` `card`, `BeanDetailScreen.jsx`, `extras.js` `stockLow` | Bei 0 g sagt die Liste «bald leer». Bei 10 g Rest sagt die Bohnen-Seite «leer» | 0 g = «leer», unter einer Dosis = «bald leer». Eine Regel in `stockLow` | Klein |
+| FM-27Q1-012 | FC-022 | P2 (vorher P1) | [VERIFIZIERT] | Zahlen | Bohnenliste, Bohnen-Seite · `BeansScreen.jsx` `card`, `BeanDetailScreen.jsx` `avg` | Gleiche Noten, anders gerundet: Liste «Geht so», Bohnen-Seite «Gut». Mittelwert fünfmal kopiert | Eine Funktion «Note einer Bohne» in `src/data/`, nur einmal gerundet | Klein |
+| FM-27Q1-013 | FC-023 | P2 (vorher P1) | [VERIFIZIERT] | Zahlen | Bohnenliste, Bezug-Fenster, Auswertung · 6 Stellen um `costPerShot` | Bei 20 g Dosis zeigt die Liste «CHF 1.04 pro Tasse», das Bezug-Fenster «CHF 1.16». Drei Rechenwege | Eine Funktion `shotCost`. Die Liste rechnet gleich oder sagt, dass sie mit der Standarddosis rechnet | Mittel |
+| FM-27Q1-014 | FC-027 | P2 (vorher P1) | [VERIFIZIERT] | Zahlen | Auswertung «Wie konstant bist du?» · `AnalysisCharts.jsx` `Steady` | Das grüne Band ist immer 36–45 g. Bei 20 g Dosis ist 48 g auf dem Bezug «ok», im Diagramm ausserhalb | Band mit `yieldWindow` für Getränk und Dosis | Mittel |
+| FM-27Q1-015 | FC-038 | P1 | [VERIFIZIERT] | Daten | Neue Bohne, Bohne bearbeiten, Neue Röstung · `BatchExtras.jsx` `NumField` | «1'000» wird zu 1 g, die Packung ist sofort leer, Kosten 18-mal zu hoch. «CHF 24.50» wird zu 0 | Tausendertrennzeichen entfernen. Text, der keine Zahl ist, ablehnen statt still kürzen | Klein |
 | FM-27Q1-016 | FC-049 / FG-019 | P1 | offen (5B) | Wording | «Wer bist du?», Mehr → Konto · `de.js`/`en.js` `who.title` doppelt | Die Überschrift heisst «Für wen?» | Eigener Schlüssel `whoami.title`. Der Sprachtest findet doppelte Schlüssel | Klein |
 | FM-27Q1-017 | FC-053 / FG-020 | P1 (FC P2, FG P1) | offen (5B) | Wording | Konto, Sicherung · `sync.unavailable`, `more.importSummary` | «Der Sync gibt es», «Es ersetzt» | «Den Abgleich gibt es», «Sie ersetzt» | Klein |
 | FM-27Q1-018 | FC-007 | P2 | offen (5B) | Verdrahtung | Bezug, Hinweis Sicherung · `ShotScreen.jsx` `coachItem` | «Jetzt sichern» öffnet nur die Liste «Mehr» | Öffnet das Teilen-Menü wie «Sicherung speichern», mindestens die Unterseite «Sicherung» | Klein |
@@ -159,8 +159,8 @@ Zeilen von Claude (IDs umgeschrieben), danach die Zeilen, die nur Gemini hat. Wo
 
 | ID | Wo (Screen · Schlüssel) | Aktuelles Wording | Problem | Exakter Textvorschlag (DE · EN) |
 |---|---|---|---|---|
-| FM-27Q1-003 | Sicherung einlesen · `more.importSyncHint` | «Mit Sync: Danach lädt die App alles aus der Cloud neu. … Was nur in der Sicherung steht, kommt dazu und geht auch ans andere Handy.» | Gelöschtes kommt nicht zurück. Gilt nur, wenn Frage 1 «Text ändern» ergibt | DE «Mit Abgleich: Danach lädt die App alles vom Server neu. Was dort neuer ist als in der Sicherung, bleibt erhalten. Was seither gelöscht wurde, bleibt gelöscht. Zurückholen kannst du es unter «Frühere Stände».» · EN «With sync: the app then reloads everything from the server. Anything newer there than in the backup is kept. Anything deleted since then stays deleted. You can bring it back under “Earlier versions”.» |
-| FM-27Q1-011 | Bohnenliste · `stock.empty`; Bohnen-Seite · `stock.emptyLong` | «bald leer» (auch bei 0 g) · «Packung ist laut Schätzung leer. Zeit, nachzukaufen.» (auch bei 10 g) | Zwei Wörter für dieselbe Lage | Bei 0 g: Liste DE «leer» · EN «empty», Seite bleibt `stock.emptyLong`. Unter einer Dosis: Liste bleibt «bald leer», Seite DE «Packung ist bald leer: Der Rest reicht nicht mehr für einen ganzen Bezug.» · EN «The bag is almost empty: not enough left for a full shot.» |
+| FM-27Q1-003 | Sicherung einlesen · `more.importSyncHint` | P1 (vorher «Mit Sync: Danach lädt die App alles aus der Cloud neu. … Was nur in der Sicherung steht, kommt dazu und geht auch ans andere Handy.») | [VERIFIZIERT] | DE «Mit Abgleich: Danach lädt die App alles vom Server neu. Was dort neuer ist als in der Sicherung, bleibt erhalten. Was seither gelöscht wurde, bleibt gelöscht. Zurückholen kannst du es unter «Frühere Stände».» · EN «With sync: the app then reloads everything from the server. Anything newer there than in the backup is kept. Anything deleted since then stays deleted. You can bring it back under “Earlier versions”.» |
+| FM-27Q1-011 | Bohnenliste · `stock.empty`; Bohnen-Seite · `stock.emptyLong` | P2 (vorher «bald leer» (auch bei 0 g) · «Packung ist laut Schätzung leer. Zeit, nachzukaufen.» (auch bei 10 g)) | [VERIFIZIERT] | Bei 0 g: Liste DE «leer» · EN «empty», Seite bleibt `stock.emptyLong`. Unter einer Dosis: Liste bleibt «bald leer», Seite DE «Packung ist bald leer: Der Rest reicht nicht mehr für einen ganzen Bezug.» · EN «The bag is almost empty: not enough left for a full shot.» |
 | FM-27Q1-016 | «Wer bist du?», Konto · neuer Schlüssel `whoami.title` | «Für wen?» / «Who is it for?» | Doppelter Schlüssel, der zweite gewinnt | DE «Wer bist du?» · EN «Who are you?». `who.title` bleibt «Für wen?» für das Getränk-Fenster |
 | FM-27Q1-037 | Prüfung · `check.balanceLow` | «… die Note ist aber nur «1».» | Zahl statt Wort | Text bleibt, `{rating}` als Wort: DE «… die Note ist aber nur «Schlecht». Fehlt etwas anderes, zum Beispiel Körper oder Süsse?» · EN «… but the rating is only “Bad”. Is something else missing, such as body or sweetness?» |
 | FM-27Q1-038 | Bohne beim Bezug · `stock.line.one` (neu) | «Noch ca. 20 g, reicht für ca. 1 Bezüge» | Einzahl fehlt. Bei 0 Bezügen soll `stock.lineLeft` stehen | DE «Noch ca. {left} g, reicht für ca. 1 Bezug» · EN «About {left} g left, enough for about 1 shot» |
@@ -211,5 +211,52 @@ Abweichende Gemini-Vorschläge zu gemeinsamen Funden: FM-27Q1-042 (Quelle FG-026
 
 ## Pass 5B: Prüfen
 
-_folgt_
+Jeder Fund wurde neu am Code geprüft, auch die Doppeltreffer. Zeilennummern beziehen sich auf den Stand dieses Branches (App-Code unverändert seit `main` 8443732). Bei Zahlen-Funden steht ein durchgerechneter Testfall. Die Prio ist an die reale Auswirkung angepasst; «Prio neu» begründet jede Änderung.
+
+### Block 1: FM-27Q1-001 bis 015
+
+**FM-27Q1-001 · [VERIFIZIERT] · P1** (Quellen FC-001 / FG-002)
+`src/screens/ShotScreen.jsx:452` «Bezug speichern» steht rechts in der Leiste; `ShotScreen.jsx:446` ersetzt die Leiste sofort durch `CheckPanel` mit `onOk={doSave}`; `src/components/CheckPanel.jsx:23` «Stimmt so» ist der rechte Knopf, ohne Sperrzeit. Ein zweiter Tipp an derselben Stelle speichert also den ungewogenen Ertrag. Prio neu P1 statt P0 (Gemini): Kein Datenverlust, der Bezug lässt sich im Verlauf korrigieren.
+
+**FM-27Q1-002 · [VERIFIZIERT] · P1** (FC-002 / FG-001)
+`src/components/useQuickEntry.js:12-21` hat keine Sperre; `src/data/useBarista.js:124-127` vergibt pro Tipp eine neue ID. Testfall: Packung 250 g, zwei Tipps auf «Nur 18 g» → Vorrat 214 g statt 232 g, Kosten doppelt. Das «Rückgängig» der zweiten Meldung löscht nur den zweiten Eintrag. Prio neu P1 statt P0: Die zwei Einträge stehen sichtbar im Verlauf und lassen sich löschen.
+
+**FM-27Q1-003 · [VERIFIZIERT] · P1** (FC-004)
+`src/screens/MoreScreen.jsx:313` ruft `replaceAll`; danach lädt der Abgleich alles vom Server (`src/sync/syncState.js:4-7`). `src/sync/merge.js:51-57`: Ein Löschmarker vom Server entfernt den lokalen Eintrag, wenn dessen Zeitstempel älter ist. Testfall: Bezug X steht in der Sicherung (geändert 10.12.), am 20.12. gelöscht → Server hat «gelöscht, 20.12.» → nach dem Einlesen ist X wieder weg. `src/i18n/de.js:106` verspricht: «Was nur in der Sicherung steht, kommt dazu.» Prio neu P1 statt P0: Es geht nichts verloren, was nicht schon gelöscht war, die Datei bleibt unverändert, und «Frühere Stände» holt Gelöschtes zurück (`useBarista.js:191`). Wie es behoben wird, hängt an der Challenge-Frage.
+
+**FM-27Q1-004 · [VERIFIZIERT] · P1** (FC-005 / FG-007)
+`src/data/useBarista.js:154-158` rechnet `daysSinceRoast` neu, setzt aber kein `updatedAt`; `src/sync/merge.js:92-94` sendet nur Einträge mit neuerem Zeitstempel. Testfall: Röstdatum von 01.12. auf 05.12. korrigiert, Bezug vom 15.12. → hier 10 Tage, auf dem anderen Handy weiter 14 Tage. Prio neu P1 statt P0 (Gemini): zwei Handys zeigen verschiedene Zahlen, aber kein Datenverlust; die Bohne selbst kommt richtig an.
+
+**FM-27Q1-005 · [VERIFIZIERT] · P2** (FC-003)
+`src/App.jsx:105` löscht beim Wechsel in den Hintergrund endgültig; die Meldung hat einen eigenen Zeitgeber (`src/components/Toast.jsx:14-16`) und bleibt stehen. Ein Tipp auf «Rückgängig» ruft `pd.current.undo()`, das `false` liefert, und es passiert nichts (`App.jsx:115`). `Toast.jsx:13` ersetzt eine laufende Meldung ohne Rücksicht auf deren Knopf. Prio neu P2 statt P1: Das braucht einen Wechsel in den Hintergrund oder eine zweite Meldung innert 5 s; laut Playbook ist das feinere Undo-Absicherung.
+
+**FM-27Q1-006 · [VERIFIZIERT] · P3** (FC-006 / FG-003)
+`src/data/useBarista.js:123` sagt ausdrücklich «Rückgängig entfernt den Eintrag direkt, ohne Vormerkung»; `useBarista.js:129-131` und `src/sync/merge.js:24-28` setzen einen Löschmarker. Der Endzustand stimmt auf beiden Handys, das andere Handy sieht den Eintrag höchstens kurz. Prio neu P3 statt P1 (Gemini): bewusste Abwägung, die Frage dazu bleibt (weniger dringend).
+
+**FM-27Q1-007 · [VERIFIZIERT] · P2** (FC-011 / FG-004)
+`src/App.jsx:171` setzt bei der Zurücktaste nur `setEditShot(null)` statt `endEdit()` (`App.jsx:156`). Man landet in «Bezug erfassen» statt dort, wo man herkam. Dass die Änderungen weg sind, ist gleich wie beim Knopf «Abbrechen» (`ShotScreen.jsx:449`, auch ohne Rückfrage). Prio neu P2 statt P1 (Gemini): Der Fehler ist das falsche Ziel, nicht ein zusätzlicher Verlust.
+
+**FM-27Q1-008 · [VERIFIZIERT] · P2** (FC-012 / FG-008)
+`src/screens/HistoryScreen.jsx:58-67` rechnet die Tagesüberschriften («Heute») in `useMemo` ohne Datum; `HistoryScreen.jsx:129` rechnet «wartet» bei jedem Rendern neu. Nach Mitternacht steht in derselben Karte «Heute» über Bezügen, die nicht mehr als heute gelten. `src/screens/ShotScreen.jsx:179-182` rechnet den Bewertungs-Hinweis nur bei neuen Daten. Es gibt keinen Listener für die Rückkehr in die App ausser für den Bildschirm (`App.jsx:185`). Prio neu P2 statt P1: nur Anzeige, nach einem Tab-Wechsel richtig.
+
+**FM-27Q1-009 · [VERIFIZIERT] · P1** (FC-015 / FG-009)
+`src/components/DateField.jsx:27-37` (`textToIso`) prüft kein Höchstdatum, nur der Kalender hat `max`; `src/screens/BeansScreen.jsx:81` prüft nur, ob ein Datum da ist. Testfall: heute 30.12.2026, getippt 05.01.2027 → ein Bezug von heute bekommt −6 Tage seit Röstung. Widersprüchliche Prüfung (Kalender sperrt, Tippen nicht), darum P1.
+
+**FM-27Q1-010 · [VERIFIZIERT] · P1** (FC-020)
+`src/data/profile.js:110` kann `finer` negativ machen (Kurve zeigt gröber), `profile.js:120` setzt die Richtung trotzdem aus dem Altersunterschied. `src/components/startText.js:19-21` schreibt den Betrag mit dieser Richtung. Testfall: damals Tag 10, heute Tag 30, Kurve +3 Mühlenzahlen → `steps` −3, eingestellt wird Stufe +3 (gröber), der Text sagt «3 feiner». Vorzeichen-Bruch, P1 bleibt.
+
+**FM-27Q1-011 · [VERIFIZIERT] · P2** (FC-021)
+Gleiche Bedingung `low.shots === 0`: `src/screens/BeansScreen.jsx:145` zeigt «bald leer» (`de.js:411`), `src/screens/BeanDetailScreen.jsx:131` «Packung ist laut Schätzung leer» (`de.js:414`). Testfall: 10 g Rest, Dosis 18 g → 0 Bezüge → Liste «bald leer», Seite «leer»; bei 0 g sagt die Liste auch «bald leer» (Steckbrief: 0 g = leer). Prio neu P2 statt P1: Beide sagen «nachkaufen», nur das Wort weicht ab.
+
+**FM-27Q1-012 · [VERIFIZIERT] · P2** (FC-022)
+`src/screens/BeansScreen.jsx:121,132` rundet den Mittelwert direkt; `src/screens/BeanDetailScreen.jsx:83,95` rundet erst auf 0,1, dann aufs Wort. Testfall: 11 Noten mit Summe 27 (6 × «Geht so», 5 × «Gut») → 2,4545 → Liste «Geht so», Bohnen-Seite 2,5 → «Gut». Prio neu P2 statt P1: Randfall, nur bei Mittelwerten knapp unter ,5.
+
+**FM-27Q1-013 · [VERIFIZIERT] · P2** (FC-023)
+`src/screens/BeansScreen.jsx:117` aktuelle Packung × Standarddosis; `src/components/ShotDetailSheet.jsx:36` Packung des Bezugs (sonst aktuelle) × Dosis des Bezugs; `src/data/trends.js:20` und `src/data/insights.js:16` ohne Ersatz-Packung. Testfall: 250 g für CHF 14.50 → Liste CHF 1.04 (18 g), Bezug mit 20 g CHF 1.16. Prio neu P2 statt P1: Bei 18 g, wie Yannic dosiert, sind die Zahlen gleich.
+
+**FM-27Q1-014 · [VERIFIZIERT] · P2** (FC-027)
+`src/screens/AnalysisScreen.jsx:120` gibt `recipe.yieldMin/Max` als Band; die Gruppe in `src/data/analysis.js:122` hat eine eigene Dosis; `src/data/coffee.js:129-135` skaliert das Fenster mit der Dosis. Testfall: 20 g Dosis → auf dem Bezug ist 40–50 g «ok», im Diagramm ist das Band 36–45 g. Prio neu P2 statt P1: Bei 18 g ohne Wirkung.
+
+**FM-27Q1-015 · [VERIFIZIERT] · P1** (FC-038)
+`src/components/BatchExtras.jsx:10` `parseFloat` hört beim ersten Zeichen auf, das keine Zahl ist. Testfall: «1.000» (auf der Zifferntastatur tippbar) → 1 g, «1'000» → 1 g, «CHF 24.50» → 0. Die Packung ist sofort leer, die Kosten pro Tasse werden 1000-mal zu hoch. Stille falsche Zahl, P1 bleibt.
 
