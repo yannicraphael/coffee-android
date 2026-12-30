@@ -1,5 +1,6 @@
 // Verlauf aller Bezüge, neueste zuerst, eine Karte pro Tag, in Etappen von 30 Tagen (data/historyPages.js).
 // Offene Bezüge: von heute steht «wartet» in der Zeile, ältere meldet das Band oben.
+import { useToday } from '../components/useToday.js';
 import Icon from '../components/Icon.jsx';
 import { Cup } from '../components/Drawings.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -55,6 +56,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   const pickPerson = (p) => { setPerson(p); setStages(1); };
   const pickBean = (b) => { setFilter(b); setStages(1); };
 
+  const today = useToday(); // neuer Tag: «Heute» und «Gestern» neu rechnen
   const { groups, more } = useMemo(() => {
     const bean = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
     const list = filterShots(data.shots, { person, bean, role: 'any' }).sort((a, b) => b.createdAt - a.createdAt);
@@ -66,7 +68,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
       out[out.length - 1].shots.push(s);
     }
     return { groups: out.map((g) => ({ ...g, ...splitDay(g.shots) })), more: page.more };
-  }, [data.shots, filter, person, stages, locale, t]);
+  }, [data.shots, filter, person, stages, locale, t, today]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!data.shots.length) {
     return (

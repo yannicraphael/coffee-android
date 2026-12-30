@@ -95,9 +95,17 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
   const latest = useRef(realActions);
   latest.current = realActions;
   const pd = useRef(null);
+  // Meldung mit «Rückgängig» zum vorgemerkten Löschen: Sie geht weg, sobald endgültig gelöscht ist
+  // (auch vorzeitig, z. B. wenn die App in den Hintergrund geht), sonst stünde ein totes «Rückgängig» da (FM-27Q1-005).
+  const deleteToast = useRef(null);
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
   if (!pd.current) {
     pd.current = createPendingDelete({
-      commit: (p) => (p.kind === 'bean' ? latest.current.deleteBean(p.id) : latest.current.deleteShot(p.id)),
+      commit: (p) => {
+        if (p.kind === 'bean') latest.current.deleteBean(p.id); else latest.current.deleteShot(p.id);
+        if (deleteToast.current) { toastRef.current.dismiss(deleteToast.current); deleteToast.current = null; }
+      },
       onChange: setPending,
     });
   }
@@ -112,7 +120,7 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
     pd.current.request(kind, id);
     const text = kind === 'shot' ? t('toast.shotDeleted')
       : n === 0 ? t('toast.beanDeletedOnly') : t(n === 1 ? 'toast.beanDeletedOne' : 'toast.beanDeletedN', { n });
-    toast(text, { duration: UNDO_MS, action: { label: t('common.undo'), onClick: () => { if (pd.current.undo()) { haptic.light(); toast(t('toast.restored')); } } } });
+    deleteToast.current = toast(text, { duration: UNDO_MS, action: { label: t('common.undo'), onClick: () => { deleteToast.current = null; if (pd.current.undo()) { haptic.light(); toast(t('toast.restored')); } } } });
   };
   const actions = {
     ...realActions,
@@ -138,7 +146,8 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
   const goTo = useCallback((id, options = null) => {
     const { from, ...rest } = options || {};
     const opts = options && rest;
-    setTrail((tr) => (from ? [...tr, from] : []));
+    // Wissen ist ein Abstecher: Der Weg zurück (trail) bleibt, damit nach dem Zurückkommen alles wie vorher ist.
+    if (id !== 'knowledge') setTrail((tr) => (from ? [...tr, from] : []));
     if (id === 'knowledge') {
       setIntent({ chapter: opts?.chapter || null, from: tab === 'knowledge' ? intent?.from || 'more' : tab });
       setTab('knowledge');
@@ -158,7 +167,14 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
   useEffect(() => {
     if (editShot && !data.shots.some((s) => s.id === editShot.id)) setEditShot(null);
   }, [editShot, data.shots]);
-  const leaveKnowledge = () => { setTab(intent?.from || 'more'); setIntent(null); window.scrollTo(0, 0); };
+  // Zurück aus Wissen. Zur Bohnen-Seite mit restore: Formular und offene Bohne kommen zurück (FM-27Q1-021).
+  const beansStash = useRef(null);
+  const leaveKnowledge = () => {
+    const back = intent?.from || 'more';
+    setTab(back);
+    setIntent(back === 'beans' ? { restore: true } : null);
+    window.scrollTo(0, 0);
+  };
   const clearIntent = useCallback(() => setIntent(null), []);
 
   // Zurücktaste: erst offene Sheets schliessen, dann den Sprung zurück (trail), dann zum Bezug-Tab, dann Bearbeiten beenden, zuletzt App verlassen.
@@ -168,7 +184,8 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
     if (tab === 'knowledge') { leaveKnowledge(); return true; }
     if (trail.length && (tab === 'history' || tab === 'analysis')) { goBack(); return true; }
     if (tab !== 'shot') { goTo('shot'); return true; }
-    if (editShot) { setEditShot(null); return true; }
+    // Wie «Abbrechen»: zurück an den Ausgangsort, nicht ins leere «Bezug erfassen» (FM-27Q1-007).
+    if (editShot) { endEdit(); return true; }
     return false;
   };
   useEffect(() => {
@@ -242,7 +259,7 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
           </div>
         )}
         {tab === 'history' && <HistoryScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEdit={startEdit} />}
-        {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEditShot={startEdit} goBack={trail.length ? goBack : null} />}
+        {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEditShot={startEdit} goBack={trail.length ? goBack : null} stash={beansStash} />}
         {tab === 'analysis' && <AnalysisScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}
         {tab === 'knowledge' && <KnowledgeScreen key={intent?.chapter || 'list'} initialId={intent?.chapter || null} fromLink={Boolean(intent?.chapter)} onBack={leaveKnowledge} />}
         {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} snapshots={snapshots} setMe={setMe} account={account} onIntro={() => setIntroOpen(true)} />}

@@ -249,3 +249,45 @@ test('Neue Bohne: 1\'000 g wird gelesen, Röstdatum morgen gesperrt', async ({ p
   await sheet.getByRole('textbox', { name: 'Röstdatum', exact: true }).fill(tomorrow);
   await expect(sheet.getByText('Das Röstdatum liegt in der Zukunft. Bitte prüfen.')).toBeVisible();
 });
+
+const back = (page) => page.evaluate(() => window.__baristaBack());
+
+// Audit FM-27Q1-007: Die Zurücktaste beim Bearbeiten führt dorthin zurück, wo man herkam.
+test('Zurücktaste im Bearbeiten landet im Verlauf', async ({ page }) => {
+  await tab(page, 'Verlauf').tap();
+  await page.locator('.shot-row').first().tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bearbeiten' }).tap();
+  await expect(page.locator('.topbar')).toContainText('Bezug bearbeiten');
+  expect(await back(page)).toBe(true);
+  await expect(page.locator('.topbar')).toContainText('Verlauf');
+  await expect(page.locator('.shot-row').first()).toBeVisible();
+});
+
+// Audit FM-27Q1-021: «Warum?» im Bohnen-Formular verwirft das Formular nicht.
+test('«Warum?» im Bohnen-Formular und zurück: das Formular ist noch da', async ({ page }) => {
+  await tab(page, 'Bohnen').tap();
+  await page.getByRole('button', { name: /Neue Bohne/ }).first().tap();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Name', exact: true }).fill('Test-Bohne');
+  await page.getByRole('dialog').getByRole('button', { name: /^Details zur Bohne/ }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: /Warum\?/ }).first().tap();
+  await expect(page.locator('.topbar')).toContainText('Wissen');
+  await back(page);
+  await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Test-Bohne');
+});
+
+// Audit FM-27Q1-033: Ein zweites Gerät lässt sich bearbeiten und ausmustern.
+test('«Ausmustern» bei einem zweiten Gerät', async ({ page }) => {
+  await tab(page, 'Mehr').tap();
+  await page.getByRole('button', { name: /^Geräte/ }).tap();
+  await page.getByRole('button', { name: 'Neues Gerät' }).first().tap();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('textbox', { name: 'Name', exact: true }).fill('Zweitmühle');
+  await sheet.getByRole('button', { name: 'Speichern' }).tap();
+  await expect(sheet).toHaveCount(0);
+  // Die neue Mühle ist jetzt aktiv, die alte nicht: Ihr Stift öffnet sie, dort gibt es «Ausmustern».
+  const rows = page.locator('.device-line');
+  const old = rows.filter({ hasNot: page.locator('.pick-check') }).first();
+  await old.getByRole('button', { name: /bearbeiten$/ }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Ausmustern' }).tap();
+  await expect(page.getByRole('button', { name: /^Ausgemustert/ })).toBeVisible();
+});

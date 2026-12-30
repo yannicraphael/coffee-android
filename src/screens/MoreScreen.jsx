@@ -1,4 +1,6 @@
 // Mehr: Konto, Geräte, Standardrezept, Einstellungen und Daten. Eine Liste mit Gruppen, das Weitere auf Unterseiten.
+import FoldRow from '../components/FoldRow.jsx';
+import { exportFile as exportBackup } from '../components/exportFile.js';
 import Icon from '../components/Icon.jsx';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { THEMES, cleanTheme } from '../platform/theme.js';
@@ -13,8 +15,8 @@ import { useToast } from '../components/Toast.jsx';
 import { useI18n, LANGUAGES, makeT } from '../i18n/i18n.jsx';
 import { CURRENCIES } from '../data/model.js';
 import SyncSection from '../components/SyncSection.jsx';
-import { backupFileName, parseBackupJson, toBackupJson, toShotsCsv } from '../data/exportImport.js';
-import { readFileAsText, saveFile } from '../platform/files.js';
+import { parseBackupJson } from '../data/exportImport.js';
+import { readFileAsText } from '../platform/files.js';
 import NameMerge from '../components/NameMerge.jsx';
 import { allDuplicateGroups } from '../data/names.js';
 import { missingFrom } from '../data/extras.js';
@@ -50,13 +52,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
   const hasDemo = data.beans.some((b) => b.demo);
 
   // Direkt ins Teilen-Menü (Dateien, Drive, Mail). Nur eine wirklich gespeicherte Datei zählt als Sicherung.
-  const exportFile = async (type) => {
-    const json = type === 'json';
-    const res = await saveFile(backupFileName(type), json ? toBackupJson(data) : toShotsCsv(data, t, locale), json ? 'application/json' : 'text/csv;charset=utf-8');
-    if (res === 'saved' && json) updatePrefs({ lastBackupAt: Date.now() });
-    if (res === 'saved') toast(t('toast.exported'));
-    else toast(t(res === 'cancelled' ? 'toast.saveCancelled' : 'crash.exportFailed'), { tone: 'warn' });
-  };
+  const exportFile = (type) => exportBackup(type, { data, t, locale, updatePrefs, toast });
 
   const checkImport = (text) => {
     const res = parseBackupJson(text);
@@ -109,7 +105,13 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
     ),
     devices: () => KINDS.map((k) => {
       const list = devicesOf(k);
-      const cur = data.devices.find((d) => d.id === data.active[k]);
+      const retired = data.devices.filter((d) => d.kind === k && d.retired && d.id !== data.active[k]);
+      // Jedes Gerät hat seinen Stift: So ist auch «Ausmustern» erreichbar, das es nur bei nicht aktiven Geräten gibt (FM-27Q1-033).
+      const editBtn = (d) => (
+        <button type="button" className="icon-btn" aria-label={t('more.editDevice', { name: d.name })} onClick={() => setDevice(structuredClone(d))}>
+          <Icon name="pen" size={20} />
+        </button>
+      );
       const range = (d) => (d.grind ? t('more.grindRange', { type: t(d.grind.type === 'stepped' ? 'more.stepped' : 'more.stepless'), min: d.grind.min, max: d.grind.max, step: d.grind.step })
         : d.params?.temperature ? t('more.tempRange', { min: d.params.temperature.min, max: d.params.temperature.max }) : null);
       return (
@@ -118,14 +120,26 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
           <div className="card line-card">
             <div role="radiogroup" aria-label={kindLabel(k)}>
               {list.map((d) => (
-                <button key={d.id} type="button" role="radio" aria-checked={d.id === data.active[k]} className={`line-row ${list.length > 1 && d.id === data.active[k] ? 'on' : ''}`}
-                  onClick={() => { if (d.id !== data.active[k]) { actions.setActiveDevice(k, d.id); toast(t('toast.switched', { kind: kindLabel(k) })); } }}>
-                  <span className="line-main"><span className="line-title">{d.name}</span>{range(d) && <span className="line-sub">{range(d)}</span>}</span>
-                  {d.id === data.active[k] && <Icon name="check" className="pick-check" />}
-                </button>
+                <div key={d.id} className={`device-line ${list.length > 1 && d.id === data.active[k] ? 'on' : ''}`}>
+                  <button type="button" role="radio" aria-checked={d.id === data.active[k]} className="line-row"
+                    onClick={() => { if (d.id !== data.active[k]) { actions.setActiveDevice(k, d.id); toast(t('toast.switched', { kind: kindLabel(k) })); } }}>
+                    <span className="line-main"><span className="line-title">{d.name}</span>{range(d) && <span className="line-sub">{range(d)}</span>}</span>
+                    {d.id === data.active[k] && <Icon name="check" className="pick-check" />}
+                  </button>
+                  {editBtn(d)}
+                </div>
               ))}
             </div>
-            {cur && <GoRow icon="pen" title={t('common.edit')} onClick={() => setDevice(structuredClone(cur))} />}
+            {retired.length > 0 && (
+              <FoldRow title={t('more.retiredList')} value={retired.length}>
+                {retired.map((d) => (
+                  <div key={d.id} className="device-line">
+                    <span className="line-row"><span className="line-main"><span className="line-title">{d.name}</span></span></span>
+                    {editBtn(d)}
+                  </div>
+                ))}
+              </FoldRow>
+            )}
             <GoRow icon="plus" title={t('more.addDevice')} onClick={() => setDevice(newDevice(k))} />
           </div>
         </section>

@@ -6,8 +6,12 @@ const Theme = registerPlugin('Theme'); // android/.../ThemePlugin.java
 
 // Zurücktaste: onBack() liefert true, wenn die App die Taste selbst behandelt hat. Sonst schliesst die App.
 // onPause(): App geht in den Hintergrund (z. B. vorgemerktes Löschen jetzt ausführen).
+// Im Browser gibt es keine Zurücktaste: Der Klicktest (e2e) ruft dafür window.__baristaBack() auf.
 export async function initNative({ onBack, onPause = () => {} }) {
-  if (!isNative) return () => {};
+  if (!isNative) {
+    window.__baristaBack = () => onBack();
+    return () => { delete window.__baristaBack; };
+  }
   const { App } = await import('@capacitor/app');
   const handle = await App.addListener('backButton', () => {
     if (!onBack()) App.exitApp();
