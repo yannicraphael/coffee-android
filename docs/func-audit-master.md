@@ -2,7 +2,7 @@
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1), Pass 5. Branch `audit/func-2027-q1`. Quellen: `docs/func-audit-claude.md` (FC-001 bis FC-079) und `docs/func-audit-gemini.md` (FG-001 bis FG-030, unverändert übernommen). Frische Claude-Session ohne Verlauf aus Pass 0 bis 4. Kein App-Code verändert.
 
-Stand: **Pass 5A erledigt**, Pass 5B Block 1 bis 4 (FM-27Q1-001 bis 060) erledigt. Nächste ID: FM-27Q1-061.
+Stand: **Pass 5A erledigt**, Pass 5B Block 1 bis 5 (FM-27Q1-001 bis 075) erledigt. Nächste ID: FM-27Q1-076.
 
 ## Pass 5A: Zusammenführen
 
@@ -84,21 +84,21 @@ Sortiert nach vorläufiger Prio, dann nach Quelle. Status wird in Pass 5B gesetz
 | FM-27Q1-058 | FG-018 | – (vorher P2) | [ENTKRÄFTET] | Wording | Sicherung einlesen (exportImport.js, parseBackupJson) | Fehlermeldung bei fehlgeschlagener Migration heisst pauschal «beschädigt», ohne Ursache *(bekannt: P2-10)* | Konkreteren Hinweis auf den fehlerhaften Bereich/Grund ausgeben | Klein |
 | FM-27Q1-059 | FG-027 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Auswertung (AnalysisScreen.jsx) | Geld dreimal anders formatiert (`CHF 420`, `0.54` ohne Währung im Wert, `formatMoney`) *(bekannt: P3-11)* | Durchgängig `formatMoney` (`CHF 0.54`) verwenden | Klein |
 | FM-27Q1-060 | FG-029 | – (vorher P2) | [ENTKRÄFTET] | Wording | Dial-in-Hinweis (de.js, en.js, advice.sourLow) | Empfiehlt weiterhin «WDT und Leveler nutzen», obwohl beide am 2026-12-27 gestrichen wurden | Neutral auf «Puck gleichmässiger vorbereiten» umformulieren (wie `advice.channel`) | Klein |
-| FM-27Q1-061 | FC-013 | P3 | offen (5B) | Verdrahtung | Bezug (neu) · `ShotScreen.jsx` `templateFor` | Ein offenes Formular übernimmt eine neue Mühle oder Person aus «Mehr» nicht | Vorlage neu laden, Bewertung und Notiz bleiben | Mittel |
-| FM-27Q1-062 | FC-014 | P3 | offen (5B) | Daten | Bezug bearbeiten · `ShotScreen.jsx`, `useBarista.js` `saveShot` | Datum, Uhrzeit und Packung lassen sich nicht ändern | Offen (Frage 2) | Mittel |
-| FM-27Q1-063 | FC-016 | P3 | offen (5B) | Sync | ganze App · `App.jsx`, `useSync.js` | Meldet der Server ab, ersetzt der Anmelde-Bildschirm die App. Der angefangene Bezug ist weg | Hinweis unter dem Sync-Symbol, die App bleibt geladen | Mittel |
-| FM-27Q1-064 | FC-019 | P3 | offen (5B) | Daten | Bezug · `ShotScreen.jsx` `form` | Ein angefangener Bezug übersteht nicht, dass Android die App beendet | Entwurf speichern (Idee I1), erst nach einem Gerätetest | Mittel |
-| FM-27Q1-065 | FC-029 | P3 | offen (5B) | Zahlen | Auswertung «Dein Rezept», «Temperatur pro Röstgrad» · `analysis.js` `recipeOf`, `tempByRoast` | Halbe Werte runden immer Richtung wärmer | Symmetrisch runden | Klein |
-| FM-27Q1-066 | FC-032 | P3 | offen (5B) | Zahlen | Standardrezept · `model.js` `defaultRecipe`, `coffee.js` `checkShot` | «± 4 s» wird gespeichert, aber nie benutzt. Die Prüfung nutzt 12–60 s | Feld entfernen oder benutzen (weitere Frage) | Klein |
-| FM-27Q1-067 | FC-033 | P3 | offen (5B) | Zahlen | Bezug · `ShotScreen.jsx` `templateFor` | Ristretto ohne passenden Bezug ist mit 41 g vorbelegt | Mitte von `yieldWindow` für das Getränk | Klein |
-| FM-27Q1-068 | FC-034 / FG-014 | P3 | offen (5B) | Zahlen | `coffee.js` `yieldWindow` | Ohne Rezept stürzt die Funktion ab. Heute ohne Wirkung | `recipe?.` mit Standardrezept als Ersatz | Klein |
-| FM-27Q1-069 | FC-041 | P3 | offen (5B) | Listen | Bohnen «Beste» · `BeansScreen.jsx`, `styles.css` | «Zu wenig Noten» sieht aus wie archiviert. Archivierte stehen ohne Kennzeichen da | Eigene Klasse, das Archiv in beiden Ansichten gleich kennzeichnen | Klein |
-| FM-27Q1-070 | FC-042 | P3 | offen (5B) | Semantik | Noten-Schild · `styles.css` `.score-*` | «Geht so» ist grau statt in der Farbe der Skala | `.score-2` ergänzen oder das Grau festhalten (weitere Frage) | Klein |
-| FM-27Q1-071 | FC-044 | P3 | offen (5B) | Listen | Verlauf, Bohnen-Filter · `HistoryScreen.jsx` `beanOptions` | Die Zahl hinter der Bohne zählt beide Personen | Zahl aus derselben Personen-Auswahl | Klein |
-| FM-27Q1-072 | FC-045 | P3 | offen (5B) | Listen | Filter in Verlauf und Auswertung, Bohne umbenennen · `beanOptions`, `BeansScreen.jsx` `dupe` | Gleichnamige Bohnen sind nicht zu unterscheiden. Beim Umbenennen keine Prüfung | Rösterei zeigen, beim Umbenennen gleich prüfen | Klein |
-| FM-27Q1-073 | FC-046 | P3 | offen (5B) | Listen | Vergleich · `CompareSheet.jsx` | Nur der Tag, keine Uhrzeit | Uhrzeit, wenn mehrere Bezüge am selben Tag stehen | Klein |
-| FM-27Q1-074 | FC-048 | P3 | offen (5B) | Daten | Notizen, Herkunft, Sorte · `ShotScreen.jsx` `doSave` u. a. | Eine Notiz aus Leerzeichen wird gespeichert und leer angezeigt. Keine Längengrenze | Trimmen, leere weglassen, Grenzen (Name 60, Notiz 500 Zeichen) | Klein |
-| FM-27Q1-075 | FC-064 / FG-030 | P3 | offen (5B) | Wording | `i18n/de.js`, `en.js` | 41 unbenutzte und 13 nie sichtbare Texte | Löschen (DE und EN). Der Sprachtest meldet unbenutzte | Klein |
+| FM-27Q1-061 | FC-013 | P3 | [VERIFIZIERT] | Verdrahtung | Bezug (neu) · `ShotScreen.jsx` `templateFor` | Ein offenes Formular übernimmt eine neue Mühle oder Person aus «Mehr» nicht | Vorlage neu laden, Bewertung und Notiz bleiben | Mittel |
+| FM-27Q1-062 | FC-014 | P3 | [OFFEN – Entscheid] | Daten | Bezug bearbeiten · `ShotScreen.jsx`, `useBarista.js` `saveShot` | Datum, Uhrzeit und Packung lassen sich nicht ändern | Offen (Frage 2) | Mittel |
+| FM-27Q1-063 | FC-016 | P3 | [OFFEN – Gerätetest] | Sync | ganze App · `App.jsx`, `useSync.js` | Meldet der Server ab, ersetzt der Anmelde-Bildschirm die App. Der angefangene Bezug ist weg | Hinweis unter dem Sync-Symbol, die App bleibt geladen | Mittel |
+| FM-27Q1-064 | FC-019 | P3 | [OFFEN – Gerätetest] | Daten | Bezug · `ShotScreen.jsx` `form` | Ein angefangener Bezug übersteht nicht, dass Android die App beendet | Entwurf speichern (Idee I1), erst nach einem Gerätetest | Mittel |
+| FM-27Q1-065 | FC-029 | P3 | [VERIFIZIERT] | Zahlen | Auswertung «Dein Rezept», «Temperatur pro Röstgrad» · `analysis.js` `recipeOf`, `tempByRoast` | Halbe Werte runden immer Richtung wärmer | Symmetrisch runden | Klein |
+| FM-27Q1-066 | FC-032 | P3 | [VERIFIZIERT] | Zahlen | Standardrezept · `model.js` `defaultRecipe`, `coffee.js` `checkShot` | «± 4 s» wird gespeichert, aber nie benutzt. Die Prüfung nutzt 12–60 s | Feld entfernen oder benutzen (weitere Frage) | Klein |
+| FM-27Q1-067 | FC-033 | P3 | [VERIFIZIERT] | Zahlen | Bezug · `ShotScreen.jsx` `templateFor` | Ristretto ohne passenden Bezug ist mit 41 g vorbelegt | Mitte von `yieldWindow` für das Getränk | Klein |
+| FM-27Q1-068 | FC-034 / FG-014 | P3 | [VERIFIZIERT] | Zahlen | `coffee.js` `yieldWindow` | Ohne Rezept stürzt die Funktion ab. Heute ohne Wirkung | `recipe?.` mit Standardrezept als Ersatz | Klein |
+| FM-27Q1-069 | FC-041 | P3 | [VERIFIZIERT] | Listen | Bohnen «Beste» · `BeansScreen.jsx`, `styles.css` | «Zu wenig Noten» sieht aus wie archiviert. Archivierte stehen ohne Kennzeichen da | Eigene Klasse, das Archiv in beiden Ansichten gleich kennzeichnen | Klein |
+| FM-27Q1-070 | FC-042 | P3 | [VERIFIZIERT] | Semantik | Noten-Schild · `styles.css` `.score-*` | «Geht so» ist grau statt in der Farbe der Skala | `.score-2` ergänzen oder das Grau festhalten (weitere Frage) | Klein |
+| FM-27Q1-071 | FC-044 | P3 | [VERIFIZIERT] | Listen | Verlauf, Bohnen-Filter · `HistoryScreen.jsx` `beanOptions` | Die Zahl hinter der Bohne zählt beide Personen | Zahl aus derselben Personen-Auswahl | Klein |
+| FM-27Q1-072 | FC-045 | P3 | [VERIFIZIERT] | Listen | Filter in Verlauf und Auswertung, Bohne umbenennen · `beanOptions`, `BeansScreen.jsx` `dupe` | Gleichnamige Bohnen sind nicht zu unterscheiden. Beim Umbenennen keine Prüfung | Rösterei zeigen, beim Umbenennen gleich prüfen | Klein |
+| FM-27Q1-073 | FC-046 | P3 | [VERIFIZIERT] | Listen | Vergleich · `CompareSheet.jsx` | Nur der Tag, keine Uhrzeit | Uhrzeit, wenn mehrere Bezüge am selben Tag stehen | Klein |
+| FM-27Q1-074 | FC-048 | P3 | [VERIFIZIERT] | Daten | Notizen, Herkunft, Sorte · `ShotScreen.jsx` `doSave` u. a. | Eine Notiz aus Leerzeichen wird gespeichert und leer angezeigt. Keine Längengrenze | Trimmen, leere weglassen, Grenzen (Name 60, Notiz 500 Zeichen) | Klein |
+| FM-27Q1-075 | FC-064 / FG-030 | P3 | [VERIFIZIERT] | Wording | `i18n/de.js`, `en.js` | 41 unbenutzte und 13 nie sichtbare Texte | Löschen (DE und EN). Der Sprachtest meldet unbenutzte | Klein |
 | FM-27Q1-076 | FC-065 | P3 | offen (5B) | Wording | Einstieg · `intro.hint.text` | «Mit einem Tipp ist er eingestellt», der Vorschlag ist aber schon vorbelegt | Text an den Ablauf anpassen | Klein |
 | FM-27Q1-077 | FC-067 | P3 | offen (5B) | Wording | Bohnen-Seite, Tendenzen · `profile.none`, `profile.noTendency`, `profile.basis` | Die Texte sagen «deine», auch beim Filter «Beide» | Neutral formulieren | Klein |
 | FM-27Q1-078 | FC-069 | P3 | offen (5B) | Wording | Bohnen «Beste» · `rank.none` | «3 bewerteten Bezügen», gezählt werden aber nur Noten | «3 Noten» | Klein |
@@ -201,7 +201,7 @@ Zeilen von Claude (IDs umgeschrieben), danach die Zeilen, die nur Gemini hat. Wo
 | FM-27Q1-054 | Englisch, Mehr · `more.version` | P3 (vorher «Barista · prototype 0.2») | [VERIFIZIERT] | EN «Barista» (wie DE) |
 | FM-27Q1-082 | Englisch · `advice.good` u. a. (Liste in FM-27Q1-082) | «Dialed in. …», «"balanced"» | Schreibweise und Anführungszeichen gemischt | EN «Dialled in. Keep the setting and use it as the reference for this bean.», überall `“…”` und `’`, «dialling» |
 | FM-27Q1-083 | Wissen Englisch, Glossar | fehlt | «Kaliber» fehlt | EN `['Basket size', 'Basket diameter in millimetres, for example 54 mm on Sage machines.']` |
-| FM-27Q1-075 | `i18n/de.js`, `en.js` (Liste in FM-27Q1-075) | 41 unbenutzte, 13 nie sichtbare Texte | Verwaist | Löschen, DE und EN gleich |
+| FM-27Q1-075 | `i18n/de.js`, `en.js` (Liste in FM-27Q1-075) | P3 (vorher 41 unbenutzte, 13 nie sichtbare Texte) | [VERIFIZIERT] | Löschen, DE und EN gleich |
 | FM-27Q1-056 | CSV-Export (`src/i18n/de.js`, `en.js`, `csv.rating`, neu `csv.channel`) | P2 (vorher `Bewertung` / `Rating` (Spalte `channel` fehlt)) | [VERIFIZIERT] | **DE:** `Bewertung (1 bis 5)` + neue Spalte `Sauer und bitter zugleich` · **EN:** `Rating (1 to 5)` + `Sour and bitter at once` | 
 | FM-27Q1-058 | Sicherung einlesen (`src/i18n/de.js`, `en.js`, `err.broken`) | – (vorher `Die Datei ist beschädigt und lässt sich nicht einlesen.`) | [ENTKRÄFTET] | **DE:** `Die Datei lässt sich nicht einlesen ({reason}).` · **EN:** `The file could not be restored ({reason}).` | 
 | FM-27Q1-059 | Auswertung (`src/screens/AnalysisScreen.jsx`, `cost.perYear`, `ins.perShot`) | P3 (vorher `CHF 420` (ohne `.00`), `0.54` (Währung nur im Label)) | [VERIFIZIERT] | **DE & EN:** `formatMoney(cost.perYear, data.currency)` (`CHF 420.00`) und `formatMoney(totals.avgCost, data.currency)` (`CHF 0.54`) | 
@@ -401,3 +401,50 @@ Gegenbeweis: `src/data/exportImport.js:15-20` und `src/data/model.js:143-146` me
 
 **FM-27Q1-060 · [ENTKRÄFTET]** (FG-029, neu von Gemini)
 Gegenbeweis: `docs/entscheidungen.md:100` sagt «WDT und Leveler werden nicht mehr **erfasst**: Leveler immer, WDT selten». Gestrichen wurde das Formularfeld, nicht die Technik. Der Rat in `de.js:272` bei Kanalbildung bleibt fachlich richtig. Kleine Idee ohne Fehler: «Leveler» weglassen, weil er ohnehin immer benutzt wird.
+
+### Block 5: FM-27Q1-061 bis 075
+
+**FM-27Q1-061 · [VERIFIZIERT] · P3** (FC-013)
+`src/screens/ShotScreen.jsx:131-133` und `:138-146` laden die Vorlage nur bei neuer Bohne oder geändertem Plan neu, nie bei geänderter Mühle oder Person; `ShotScreen.jsx:61` hält `maker: me` vom Zeitpunkt der Vorlage. Gespeichert wird zwar mit der neuen Mühle (`:295`), aber mit dem Mahlgrad der alten Vorlage. P3 bleibt.
+
+**FM-27Q1-062 · [OFFEN – Entscheid] · P3** (FC-014)
+Belegt: `src/data/useBarista.js:110` behält `createdAt`, das Bearbeiten-Formular hat kein Datum. Ob man Datum, Uhrzeit und Packung ändern können soll, ist eine Produktfrage (Challenge-Frage).
+
+**FM-27Q1-063 · [OFFEN – Gerätetest] · P3** (FC-016)
+Belegt: `src/App.jsx:68,81` ersetzt die ganze App durch den Anmelde-Bildschirm, sobald der Status «signedout» ist; ein angefangener Bezug ist dann weg. Ob Firebase eine laufende Anmeldung je von selbst beendet, zeigt nur das Gerät. Test unten.
+
+**FM-27Q1-064 · [OFFEN – Gerätetest] · P3** (FC-019)
+Belegt: Das Formular lebt nur im Speicher (`ShotScreen.jsx` `useState(form)`, kein Entwurf in `storage`). Ob Android die App beim Wechsel zur Waage oder Kamera wirklich beendet, zeigt nur das Gerät. Test unten.
+
+**FM-27Q1-065 · [VERIFIZIERT] · P3** (FC-029)
+`src/data/analysis.js:66,180` runden den Median mit `Math.round`. Testfall: Median aus −2 und −1 = −1,5 → −1; aus 1 und 2 = 1,5 → 2. Halbe Werte gehen immer Richtung wärmer. P3 bleibt.
+
+**FM-27Q1-066 · [VERIFIZIERT] · P3** (FC-032)
+`timeTolerance: 4` steht nur in `src/data/model.js:75` und wird nirgends gelesen; `src/data/coffee.js:218` prüft 12–60 s. P3 bleibt (toter Wert).
+
+**FM-27Q1-067 · [VERIFIZIERT] · P3** (FC-033)
+`src/screens/ShotScreen.jsx:65` belegt den Ertrag ohne passenden Bezug mit der Mitte des Rezepts (36 + 45) ÷ 2 → 41 g, egal welches Getränk. Testfall: neue Bohne, Getränk Ristretto → 41 g vorbelegt, Fenster 18–30,5 g. P3 bleibt.
+
+**FM-27Q1-068 · [VERIFIZIERT] · P3** (FC-034 / FG-014)
+`src/data/coffee.js:134` liest `recipe?.dose`, Zeile 135 dann `recipe.yieldMin` ohne Schutz. Heute geben alle Aufrufer `data.recipe` mit, und `flowStatus` prüft vorher (`coffee.js:140`). P3 bleibt.
+
+**FM-27Q1-069 · [VERIFIZIERT] · P3** (FC-041)
+`src/screens/BeansScreen.jsx:278` gibt der Gruppe «Noch zu wenig Noten» die Klasse `archived` (blass wie das Archiv, `:300`); in der Rangliste zeigt `card` ein Archiv-Zeichen nur über «Wieder kaufen?» (`:137`). P3 bleibt.
+
+**FM-27Q1-070 · [VERIFIZIERT] · P3** (FC-042)
+`src/styles.css:1089-1093` hat `.score-1`, `-3`, `-4`, `-5`, aber keine `.score-2`; «Geht so» bleibt grau, obwohl `src/components/RatingBadge.jsx:1` sagt «Farbe steigt von Rostrot (Schlecht) bis Grün (Top)». P3 bleibt.
+
+**FM-27Q1-071 · [VERIFIZIERT] · P3** (FC-044)
+`src/screens/HistoryScreen.jsx:81` zählt hinter jeder Bohne alle Bezüge, unabhängig vom Filter «Ich». P3 bleibt.
+
+**FM-27Q1-072 · [VERIFIZIERT] · P3** (FC-045)
+`HistoryScreen.jsx:81` beschriftet nur mit `b.name`; `src/screens/BeansScreen.jsx:85` prüft Doppelte nur beim Anlegen (`!editing.id`). P3 bleibt.
+
+**FM-27Q1-073 · [VERIFIZIERT] · P3** (FC-046)
+`src/components/CompareSheet.jsx:25` zeigt nur den Tag (`dayText … short`), auch in der Auswahl (`:96`). Zwei Bezüge vom selben Morgen sehen gleich aus. P3 bleibt.
+
+**FM-27Q1-074 · [VERIFIZIERT] · P3** (FC-048)
+Kein `trim` beim Speichern der Notiz und kein `maxLength` im ganzen Code (Suche über `src/`); `src/components/ShotDetailSheet.jsx:70` zeigt eine Notiz aus Leerzeichen als leere Notiz mit Symbol. P3 bleibt.
+
+**FM-27Q1-075 · [VERIFIZIERT] · P3** (FC-064 / FG-030)
+Skript über `src/i18n/de.js` gegen alle Quelldateien (ohne Tests, mit dynamischen Präfixen wie `` `tag.${` ``): 41 von 802 Schlüsseln werden nie benutzt, u. a. `tag.*` (11), `shot.otherBeans`, `shot.ratingMissing`, `toast.pickRating`, `sync.now`. Deckt sich mit beiden Berichten. P3 bleibt.
