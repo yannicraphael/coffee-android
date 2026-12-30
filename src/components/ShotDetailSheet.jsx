@@ -14,7 +14,7 @@ import CompareSheet from './CompareSheet.jsx';
 import ChangeLine, { signed, useLeverText } from './ChangeLine.jsx';
 import TrashIcon from './TrashIcon.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { changedLevers, costPerShot, currentBatch, formatRatio, freshness, isRated, roastGroup } from '../data/coffee.js';
+import { changedLevers, formatRatio, shotCost, freshness, isRated, roastGroup } from '../data/coffee.js';
 import { formatMoney } from '../data/format.js';
 
 export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit, onRate, onBean }) {
@@ -33,7 +33,7 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
 
   const taste = tasteText(t, shot);
   const levers = prev ? changedLevers(prev, shot).slice(0, 2) : [];
-  const cost = costPerShot((bean?.batches || []).find((b) => b.id === shot.batchId) || currentBatch(bean), shot.dose);
+  const cost = shotCost(shot, bean);
   const values = [
     [t('change.dose'), `${shot.dose} g`], [t('detail.time'), `${shot.time} s`], [t('cmp.yield'), `${shot.yield} g`],
     [t('change.grind'), shot.grind ?? '–'], [t('change.temperature'), signed(Number(shot.temperature) || 0)], [t('cmp.ratio'), formatRatio(shot.yield / shot.dose)],

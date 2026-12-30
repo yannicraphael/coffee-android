@@ -1,5 +1,5 @@
 // Tag als Wort: «Heute», «Gestern», sonst Wochentag und Datum. Älter als ein Jahr mit Jahreszahl.
-const start = (ts) => new Date(ts).setHours(0, 0, 0, 0);
+import { dayStart as start } from '../data/days.js';
 
 export function isToday(ts, now = Date.now()) { return start(ts) === start(now); }
 

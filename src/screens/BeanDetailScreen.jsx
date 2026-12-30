@@ -26,7 +26,7 @@ import { useI18n } from '../i18n/i18n.jsx';
 import { pushLayer } from '../platform/backStack.js';
 import { currentBatch, daysSince, drinkGroup, sameGrinder, freshness, parseDate, roastGroup, stockLeft, sweetSpotFrom, sweetSpotUntil } from '../data/coffee.js';
 import { suggestStart } from '../data/profile.js';
-import { filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
+import { beanRating, filterShots, roastsWithCounts, topShots } from '../data/beanStats.js';
 import { joinParts } from '../data/format.js';
 import { drinkerOf } from '../data/who.js';
 import Chips from '../components/Chips.jsx';
@@ -79,8 +79,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const quickDose = data.recipe?.dose || 18;
   const lastDrink = own.filter((s) => drinkerOf(s) === me).sort((a, b) => b.createdAt - a.createdAt)[0]?.drink || 'espresso';
   const startShot = () => goTo('shot', { useBean: bean.id });
-  const ratedAll = own.filter((s) => s.rating);
-  const avg = ratedAll.length ? Math.round((ratedAll.reduce((a, s) => a + s.rating, 0) / ratedAll.length) * 10) / 10 : null;
+  const avg = beanRating(own, bean.id);
   // Start für den nächsten Bezug: bester Bezug (zuerst deiner), Mahlgrad ans heutige Bohnenalter angepasst.
   const grind = grinder?.grind || null;
   const start = suggestStart(bean, { beans: data.beans, shots: data.shots, recipe: data.recipe, me, grind, finerIsLower: grind?.finerIsLower !== false, drink: lastDrink, grinderId: data.active.grinder });
@@ -92,7 +91,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const values = [
     [t('bean.kpi.days'), days != null && !bean.archived ? days : '–'],
     [t('bean.kpi.stock'), stock ? `${stock.left}\u00a0g` : '–', low],
-    [t('bean.kpi.avg'), avg != null ? ratingWord(t, Math.round(avg)) : '–'],
+    [t('bean.kpi.avg'), avg != null ? ratingWord(t, avg) : '–'],
     [t('bean.kpi.shots'), own.length],
   ];
 
@@ -128,7 +127,7 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
         </dl>
         {/* Ohne Packungsgrösse gibt es keinen Vorrat, darum hier der Weg dorthin (Audit 2026-12-23, B3). */}
         {!stock && cur && !bean.archived && <GoRow title={t('pack.enter')} onClick={onEdit} />}
-        {low && <p className="line-foot warn">{low.shots === 0 ? t('stock.emptyLong') : t('stock.lowLong', { n: low.shots })}</p>}
+        {low && <p className="line-foot warn">{low.level === 'empty' ? t('stock.emptyLong') : low.level === 'soon' ? t('stock.soonLong') : t('stock.lowLong', { n: low.shots })}</p>}
       </section>
 
       {bean.archived ? (

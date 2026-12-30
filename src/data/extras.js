@@ -1,6 +1,6 @@
 // Erweiterungen aus docs/audit-features-2026-12.md: Vorrat-Hinweis (B), Sicherungen im Handy (C),
 // Bohnen-Rangliste (D) und Monatsübersicht (F). Reine Funktionen ohne Oberfläche, mit Tests.
-import { costPerShot, currentBatch, stockLeft } from './coffee.js';
+import { currentBatch, shotCost, stockLeft } from './coffee.js';
 import { filterShots } from './beanStats.js';
 import { emptyData, migrate } from './model.js';
 
@@ -11,11 +11,12 @@ const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 export const STOCK_LOW_SHOTS = 3;
 
 // «Bald leer»: aktuelle Packung reicht noch für höchstens 3 Bezüge. null, wenn unbekannt oder genug da.
+// level: 'empty' bei 0 g, 'soon' unter einer Dosis, sonst 'low'. Eine Regel für Liste und Bohnen-Seite (Audit FM-27Q1-011).
 export function stockLow(bean, shots, dose) {
   if (!bean || bean.archived) return null;
   const s = stockLeft(currentBatch(bean), shots, dose);
   if (!s || s.shots == null || s.shots > STOCK_LOW_SHOTS) return null;
-  return s;
+  return { ...s, level: s.left <= 0 ? 'empty' : s.shots === 0 ? 'soon' : 'low' };
 }
 
 // Shop-Link: nur http(s), ohne Schema wird https ergänzt. Alles andere (z. B. javascript:) ergibt null.
@@ -69,8 +70,7 @@ export function monthlySummary(shots, beans, { person = 'all' } = {}) {
     const uses = new Map();
     for (const s of list) {
       const bean = byId.get(s.beanId);
-      const batch = bean?.batches?.find((x) => x.id === s.batchId);
-      const c = costPerShot(batch, s.dose);
+      const c = shotCost(s, bean);
       if (c != null) { cost += c; costed += 1; }
       uses.set(s.beanId, (uses.get(s.beanId) || 0) + 1);
     }

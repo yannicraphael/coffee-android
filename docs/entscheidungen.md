@@ -2,6 +2,13 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-31 (Funktions-Audit 2027-q1: Paket 2 gebaut)
+- **Eine Rechnung pro Zahl:** «leer» heisst 0 g, «bald leer» heisst weniger als eine Dosis (`stockLow`, Feld `level`). Note einer Bohne = Durchschnitt aller Noten, einmal gerundet (`beanRating`). Kosten eines Bezugs = seine Packung × seine Dosis (`shotCost`); die Bohnenliste schreibt dazu, mit welcher Dosis sie rechnet («ca. CHF 1.04 pro 18 g»).
+- **Tage** zählen überall nach Mitternacht der Handy-Uhr (`src/data/days.js`), auch «Wann nachbestellen».
+- **Ertragsfenster:** Verglichen wird mit den ungerundeten Rändern, angezeigt wird auf 0,5 g gerundet. Das Band in «Wie konstant bist du?» ist dasselbe Fenster wie auf dem Bezug.
+- **Auswertung:** keine Hochrechnung «aufs Jahr» ohne Kosten im Fenster; Prozent-Anteile ergeben immer 100.
+- **CSV:** Verhältnis als Zahl mit Komma (Spalte «Verhältnis 1:x»), neue Spalte «Sauer und bitter zugleich», Kopf «Bewertung (1 bis 5)». In der App bleibt das Verhältnis mit Punkt (FM-27Q1-079).
+
 ## 2026-12-30 (Funktions-Audit 2027-q1: Antworten auf die Challenge-Fragen)
 Fragen aus `docs/func-audit-master.md` (Pass 5C). Gebaut wird zuerst nur Paket 1; die übrigen Entscheide gelten für die späteren Pakete.
 - **Sicherung einlesen mit Abgleich (FM-27Q1-003):** Gelöschtes bleibt gelöscht. Der Text sagt das ehrlich (Paket 3).

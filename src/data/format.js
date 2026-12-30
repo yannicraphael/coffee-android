@@ -47,3 +47,16 @@ export function parseAmount(text, { decimal = false } = {}) {
   const n = Number(plain);
   return Number.isFinite(n) ? n : null;
 }
+
+// Prozente, die zusammen genau 100 ergeben (Grösster-Rest-Verfahren, Audit FM-27Q1-028).
+// Jeder Teil wird abgerundet, die fehlenden Punkte bekommen die Teile mit dem grössten Rest.
+export function percentShares(counts) {
+  const sum = counts.reduce((a, n) => a + n, 0);
+  if (!sum) return counts.map(() => 0);
+  const raw = counts.map((n) => (n / sum) * 100);
+  const out = raw.map(Math.floor);
+  let missing = 100 - out.reduce((a, n) => a + n, 0);
+  const order = raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (const [, i] of order) { if (missing <= 0) break; out[i] += 1; missing -= 1; }
+  return out;
+}

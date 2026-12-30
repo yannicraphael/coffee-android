@@ -2,11 +2,12 @@
 // Nummern wie in docs/audit-auswertung-2026-12-27.md (Top 10). Jede Karte erscheint erst ab einer Mindestmenge (MIN).
 // Einstellungen lernen nur aus vollen Bezügen (nicht «Nur 18 g») der Espresso-Gruppe und gehören dem Macher,
 // Noten und Tassen dem Trinker (data/who.js).
-import { costPerShot, currentBatch, drinkGroup, changedLevers, roastGroup, sameGrinder, stockLeft, sweetSpotRoast } from './coffee.js';
+import { shotCost, currentBatch, drinkGroup, changedLevers, roastGroup, sameGrinder, stockLeft, sweetSpotRoast } from './coffee.js';
 import { filterShots } from './beanStats.js';
 import { fullShots } from './quick.js';
 import { GOOD_RATING, preferReliable, tasteReliable } from './profile.js';
 import { drinkerOf, makerOf } from './who.js';
+import { daysBetween } from './days.js';
 
 export const MIN = { path: 3, recipe: 3, react: 3, tip: 5, steady: 3, agePacks: 4, ageBin: 2, tempBeans: 3, value: 5, pair: 2, drink: 2, beanDrink: 3, reorderDays: 7 };
 export const PATH_MAX = 12; // so viele Bezüge zeigt der Einstellweg höchstens (die neuesten)
@@ -128,7 +129,7 @@ export function steadiness(shots, { beanId, person = 'all' } = {}) {
   const ys = best.map((s) => Number(s.yield));
   const m = mean(ys);
   const sd = Math.sqrt(ys.reduce((a, v) => a + (v - m) ** 2, 0) / (ys.length - 1));
-  return { ys, n: ys.length, sd: round1(sd), grind: best[0].grind, time: best[0].time };
+  return { ys, n: ys.length, sd: round1(sd), grind: best[0].grind, time: best[0].time, dose: Number(best[0].dose), drink: best[0].drink };
 }
 
 // 5 · Wann eine Packung am besten ist. Gezählt wird ab dem ersten «Gut» jeder Packung (vorher ist es Einstellen), und jede Note
@@ -187,7 +188,7 @@ export function beanValue(shots, beans, { person = 'all' } = {}) {
   const rows = [];
   for (const b of beans) {
     const own = pool.filter((s) => s.beanId === b.id);
-    const costs = own.map((s) => costPerShot(b.batches?.find((x) => x.id === s.batchId), s.dose)).filter((c) => c != null);
+    const costs = own.map((s) => shotCost(s, b)).filter((c) => c != null);
     if (own.length >= MIN.value && costs.length) rows.push({ beanId: b.id, name: b.name, n: own.length, share: share(own), cost: Math.round(mean(costs) * 100) / 100 });
   }
   return rows.length >= 2 ? rows.sort((x, y) => y.share - x.share || x.cost - y.cost).slice(0, 5) : null;
@@ -224,12 +225,13 @@ export function drinkCounts(shots, { person = 'all' } = {}) {
 export function reorder(shots, beans, { dose = 18, now = Date.now() } = {}) {
   const list = shots.filter((s) => s.createdAt <= now && Number(s.dose));
   if (!list.length) return null;
-  const since = Math.floor((now - Math.min(...list.map((s) => s.createdAt))) / DAY) + 1;
+  // Kalendertage wie bei «Tassen pro Tag» (days.js), nicht 24-Stunden-Blöcke.
+  const since = daysBetween(Math.min(...list.map((s) => s.createdAt)), now) + 1;
   if (since < MIN.reorderDays) return null;
   const grams = (l) => l.reduce((a, s) => a + Number(s.dose), 0);
   const days = Math.min(30, since);
-  const perDay = grams(list.filter((s) => now - s.createdAt < days * DAY)) / days;
-  const recent = list.filter((s) => now - s.createdAt < 14 * DAY);
+  const perDay = grams(list.filter((s) => daysBetween(s.createdAt, now) < days)) / days;
+  const recent = list.filter((s) => daysBetween(s.createdAt, now) < 14);
   const open = beans.filter((b) => !b.archived).map((b) => ({ b, batch: currentBatch(b) }))
     .map((x) => ({ ...x, left: stockLeft(x.batch, shots, dose)?.left, used: x.batch ? grams(recent.filter((s) => s.batchId === x.batch.id)) : 0 }))
     .filter((x) => x.batch && x.used > 0 && (x.left == null || x.left >= dose));

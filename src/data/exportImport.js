@@ -1,5 +1,5 @@
 // Backup als JSON (vollständig, wieder importierbar) und CSV (für Excel, nur Bezüge).
-import { currentBatch, formatRatio, tempLabel } from './coffee.js';
+import { currentBatch, tempLabel } from './coffee.js';
 import { drinkerOf, makerOf } from './who.js';
 import { SCHEMA_VERSION, migrate, validateImport } from './model.js';
 
@@ -59,12 +59,13 @@ function csvCell(value) {
   return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+// Verhältnis als Zahl mit Komma (Spalte «Verhältnis 1:x»), sonst liest eine Tabelle «1:2.2» als Uhrzeit (Audit FM-27Q1-029).
 // Semikolon und Dezimalkomma, damit Excel mit deutschsprachigen Einstellungen die Spalten direkt erkennt.
 export function toShotsCsv(data, t, locale) {
   const beans = Object.fromEntries(data.beans.map((b) => [b.id, b]));
   const devices = Object.fromEntries(data.devices.map((d) => [d.id, d]));
   const num = (n, digits = 1) => (n == null || n === '' ? '' : Number(n).toFixed(digits).replace('.', ','));
-  const header = ['date', 'time', 'by', 'for', 'bean', 'roaster', 'roastDate', 'days', 'drink', 'grinder', 'grind', 'machine', 'temp', 'dose', 'yield', 'ratio', 'shotTime', 'grindTime', 'wdt', 'leveler', 'milk', 'balance', 'rating', 'note', 'kind'].map((k) => t(`csv.${k}`));
+  const header = ['date', 'time', 'by', 'for', 'bean', 'roaster', 'roastDate', 'days', 'drink', 'grinder', 'grind', 'machine', 'temp', 'dose', 'yield', 'ratio', 'shotTime', 'grindTime', 'wdt', 'leveler', 'milk', 'balance', 'channel', 'rating', 'note', 'kind'].map((k) => t(`csv.${k}`));
   const rows = [...data.shots]
     .sort((a, b) => a.createdAt - b.createdAt)
     .map((s) => {
@@ -79,9 +80,10 @@ export function toShotsCsv(data, t, locale) {
         bean.name, bean.roaster, batch?.roastDate, s.daysSinceRoast, t(`drink.${s.drink}`),
         devices[s.grinderId]?.name, num(s.grind, Number.isInteger(s.grind) ? 0 : 1),
         devices[s.machineId]?.name, s.quick ? '' : tempLabel(s.temperature, t),
-        num(s.dose), num(s.yield), s.quick ? '' : formatRatio(s.yield / s.dose), s.time,
+        num(s.dose), num(s.yield), s.quick || !Number(s.dose) ? '' : num(s.yield / s.dose), s.time,
         s.dosing === 'timed' ? num(s.grindTime) : '', s.wdt == null ? '' : t(s.wdt ? 'csv.yes' : 'csv.no'), s.leveler == null ? '' : t(s.leveler ? 'csv.yes' : 'csv.no'),
-        s.milkType ? `${t(`milk.${s.milkType}`)}${s.milkMl ? ` ${s.milkMl} ml` : ''}` : '', s.balance == null ? '' : s.balance, s.rating,
+        s.milkType ? `${t(`milk.${s.milkType}`)}${s.milkMl ? ` ${s.milkMl} ml` : ''}` : '', s.balance == null ? '' : s.balance,
+        s.channel ? t('csv.yes') : s.rating || s.balance != null ? t('csv.no') : '', s.rating,
         s.note, t(s.quick ? 'quick.title' : 'csv.shot'),
       ];
     });
