@@ -2,6 +2,23 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-30 (Funktions-Audit 2027-q1: Antworten auf die Challenge-Fragen)
+Fragen aus `docs/func-audit-master.md` (Pass 5C). Gebaut wird zuerst nur Paket 1; die übrigen Entscheide gelten für die späteren Pakete.
+- **Sicherung einlesen mit Abgleich (FM-27Q1-003):** Gelöschtes bleibt gelöscht. Der Text sagt das ehrlich (Paket 3).
+- **«Ich» bei «Beste Bezüge» (FM-27Q1-035):** nur Kaffees, die Yannic selbst getrunken hat, wie in der Rangliste.
+- **Frische-Grenze (FM-27Q1-046):** Es gilt das Wissen, Espresso 7 bis 28 Tage. Der Code wird angepasst (Paket 4).
+- **Bezug nachträglich datieren (FM-27Q1-062):** Ja, Datum, Uhrzeit und Packung sollen sich beim Bearbeiten ändern lassen.
+- **Handy-Einstellungen in der Sicherung (FM-27Q1-057):** Sprache, Hell/Dunkel und «Wer bin ich» kommen in die Sicherungsdatei.
+- **«Packung leer?» (FM-27Q1-019):** nur bei knappem Vorrat, und wenn die Packung leer ist (wie Entscheid 2026-12-23).
+- **Rest der Packung (FM-27Q1-055):** heisst überall «Bezüge», nicht «Tassen».
+- **Kommazahlen (FM-27Q1-079):** im Deutschen mit Punkt wie die App («1:2.5»). Das Wissen wird angeglichen.
+- **Brühzeit ausserhalb 21–29 s (FM-27Q1-066):** Die App meldet das nicht. Beim Ausprobieren kommt es vor und soll möglich sein.
+- **«Geht so» (FM-27Q1-070):** bleibt grau.
+- **Rückgängig bei «Nur 18 g» (FM-27Q1-006):** bleibt sofort, ohne 5 s Vormerkung. Dass das andere Handy den Eintrag kurz sieht, ist in Ordnung.
+- **Fenster mit Getipptem schliessen (FM-27Q1-023):** Meldung «Verworfen» mit «Rückgängig», keine Rückfrage (passt zu C1).
+- **Abkürzungen in engen Diagrammen (FM-27Q1-043):** Yannic war unsicher; Claude empfiehlt, auch dort nicht abzukürzen. Passt ein Wort nicht an die Achse, kommt es in die Überschrift des Diagramms und die Achse zeigt nur Zahlen (z. B. Überschrift «Mahlgrad nach Tagen seit Röstung», Achse 0, 7, 14). Das folgt der Regel «nie abkürzen, sonst Aufbau ändern». Offen, bis Yannic zustimmt.
+- **Paket 1 gebaut** (Daten und Eingaben): Doppeltipps auf «Bezug speichern» und «Nur 18 g» zählen nicht doppelt; neu gerechnete Tage seit Röstung gehen ans andere Handy; kein getipptes Röstdatum in der Zukunft; Startvorschlag sagt die richtige Richtung; «1'000», «1.000» und «CHF 24.50» werden als Zahl gelesen; gespeicherte Tage seit Röstung nie unter 0; Beispielbohne wird nicht vorgewählt und bleibt mit echten Bezügen als eigene Bohne stehen.
+
 ## 2026-12-30 (Forensisches Audit abgebrochen)
 - **Audit abgebrochen** (Yannic): Der Gemini-Teil kommt nicht mehr, Pass 5 entfällt. Ab jetzt gelten die drei Playbooks in `docs/vorlagen/` (`audit-playbook.md` für UX/UI, `functional-audit-playbook.md`, `technical-audit-playbook.md`). Die offenen Funde stehen im Backlog unter G, alle «unbestätigt».
 - **Entwürfe:** Wörter nie trennen (kein «Tempera-tur») und nie abkürzen. Reicht der Platz nicht, ändert sich der Aufbau (Yannic: «überhaupt nicht schön»).

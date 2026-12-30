@@ -111,7 +111,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     .sort((a, b) => lastUse(b.id) - lastUse(a.id) || (b.createdAt || 0) - (a.createdAt || 0)),
   [data.beans, data.shots, editShot]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const startBean = editShot?.beanId || (activeBeans.some((b) => b.id === data.lastBeanId) ? data.lastBeanId : activeBeans[0]?.id) || null;
+  // Eine Beispielbohne nur vorwählen, wenn es keine eigene gibt (Audit FM-27Q1-032).
+  const firstBean = activeBeans.find((b) => !b.demo) || activeBeans[0];
+  const startBean = editShot?.beanId || (activeBeans.some((b) => b.id === data.lastBeanId) ? data.lastBeanId : firstBean?.id) || null;
   const [form, setForm] = useState(() => (editShot?.quick ? completeQuick(learn, editShot, prefs) : editShot
     ? { dosing: 'single', grindTime: 8, milkType: 'whole', milkMl: 140, balance: null, channel: false, ...editShot, maker: makerOf(editShot), drinker: drinkerOf(editShot), rating: editShot.rating ?? null, template: null, plan: null }
     : templateFor(learn, startBean, prefs, me)));

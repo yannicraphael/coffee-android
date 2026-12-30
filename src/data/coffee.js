@@ -74,6 +74,13 @@ export function daysSince(isoDate, at = Date.now()) {
   return Math.round((today - start) / DAY);
 }
 
+// Tage seit Röstung, wie sie an einem Bezug gespeichert werden: nie unter 0 (Audit FM-27Q1-027).
+// Liegt das Röstdatum nach dem Bezug (nachträglich korrigiert), zählt der Bezug als Tag 0.
+export function roastAge(isoDate, at = Date.now()) {
+  const n = daysSince(isoDate, at);
+  return n == null ? null : Math.max(0, n);
+}
+
 // Röstgrad wie auf Packungen: Skala 1 (hell) bis 5 (dunkel). Für die Logik zählt die Gruppe.
 export function roastGroup(level) {
   const n = Number(level);

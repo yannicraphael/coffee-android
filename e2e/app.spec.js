@@ -208,3 +208,44 @@ test('Flat White nur mit Note bewerten, Regler nach Wahl', async ({ page }) => {
   await expect(newest.locator('.score')).toHaveText('Sehr gut');
   await expect(newest).not.toContainText('sauer');
 });
+
+// Audit FM-27Q1-001: Ein schneller zweiter Tipp auf «Bezug speichern» darf nicht «Stimmt so» treffen.
+test('Doppeltipp auf «Bezug speichern» lässt die Prüffrage stehen', async ({ page }) => {
+  await tab(page, 'Verlauf').tap();
+  const rows = page.locator('.shot-row');
+  const count = await rows.count();
+  await tab(page, 'Bezug').tap();
+  const save = page.getByRole('button', { name: 'Bezug speichern' });
+  const box = await save.boundingBox();
+  const x = box.x + box.width - 20;
+  const y = box.y + box.height / 2;
+  await page.touchscreen.tap(x, y);
+  await expect(page.getByRole('alertdialog')).toContainText('Ertrag unverändert');
+  await page.touchscreen.tap(x, y); // trifft jetzt «Stimmt so», zählt aber noch nicht
+  await page.waitForTimeout(700);
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Stimmt so' }).tap();
+  await expect(page.getByText(/^Bezug gespeichert/)).toBeVisible();
+  await tab(page, 'Verlauf').tap();
+  await expect(rows).toHaveCount(count + 1);
+});
+
+// Audit FM-27Q1-015 und 009: Packungsgrösse mit Tausendertrennzeichen, kein Röstdatum in der Zukunft.
+test('Neue Bohne: 1\'000 g wird gelesen, Röstdatum morgen gesperrt', async ({ page }) => {
+  await tab(page, 'Bohnen').tap();
+  await page.getByRole('button', { name: /Neue Bohne/ }).first().tap();
+  const sheet = page.getByRole('dialog');
+  const grams = sheet.getByRole('textbox', { name: 'Packung', exact: true });
+  await grams.fill("1'000");
+  await grams.blur();
+  await expect(grams).toHaveValue('1000');
+  // Morgen nach der Uhr des Handys (Zeitzone der App), nicht nach der Uhr des Testrechners.
+  const tomorrow = await page.evaluate(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}${pad(d.getMonth() + 1)}${d.getFullYear()}`;
+  });
+  await sheet.getByRole('textbox', { name: 'Röstdatum', exact: true }).fill(tomorrow);
+  await expect(sheet.getByText('Das Röstdatum liegt in der Zukunft. Bitte prüfen.')).toBeVisible();
+});

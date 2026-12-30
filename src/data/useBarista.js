@@ -2,7 +2,8 @@
 // updatedAt an jedem Eintrag bereitet die spätere Synchronisation vor (neuere Änderung gewinnt).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { storage } from '../storage/storage.js';
-import { currentBatch, daysSince } from './coffee.js';
+import { currentBatch, roastAge } from './coffee.js';
+import { applyLoadDemo, applyRemoveDemo, applySaveBean } from './updates.js';
 import { RATING_MAX, demoData, emptyData, uid } from './model.js';
 import { backupFilesNext, fileBackupDue, toBackupJson } from './exportImport.js';
 import { isNative } from '../platform/native.js';
@@ -111,7 +112,7 @@ export function useBarista() {
           updatedAt: Date.now(),
         };
         full.batchId = batch?.id ?? null;
-        full.daysSinceRoast = batch ? daysSince(batch.roastDate, full.createdAt) : null;
+        full.daysSinceRoast = batch ? roastAge(batch.roastDate, full.createdAt) : null;
         const exists = d.shots.some((s) => s.id === full.id);
         return {
           ...d,
@@ -142,22 +143,10 @@ export function useBarista() {
     deleteShot(id) {
       update((d) => ({ ...d, shots: d.shots.filter((s) => s.id !== id) }));
     },
-    // Bohne speichern. bean.batches ersetzt die Röstungen; die Tage seit Röstung aller
-    // Bezüge dieser Bohne werden anhand ihrer Röstung neu berechnet.
+    // Bohne speichern, Tage seit Röstung der Bezüge neu rechnen (data/updates.js).
     saveBean(bean) {
       const id = bean.id || uid('bean');
-      update((d) => {
-        const prev = d.beans.find((b) => b.id === id);
-        const batches = (bean.batches || prev?.batches || []).map((b) => ({ createdAt: Date.now(), ...b }));
-        const full = { archived: false, createdAt: Date.now(), ...prev, ...bean, id, batches, updatedAt: Date.now() };
-        const beans = prev ? d.beans.map((b) => (b.id === id ? full : b)) : [...d.beans, full];
-        const shots = d.shots.map((s) => {
-          if (s.beanId !== id) return s;
-          const batch = batches.find((b) => b.id === s.batchId) || currentBatch(full);
-          return { ...s, batchId: batch?.id ?? null, daysSinceRoast: batch ? daysSince(batch.roastDate, s.createdAt) : null };
-        });
-        return { ...d, beans, shots, lastBeanId: prev ? d.lastBeanId : id };
-      });
+      update((d) => applySaveBean(d, bean, id));
       return id;
     },
     // Neue Röstung (Packung) zu einer vorhandenen Bohne. Auch zwei Packungen vom selben
@@ -225,23 +214,10 @@ export function useBarista() {
       setData(newData);
     },
     loadDemo(t) {
-      update((d) => {
-        const demo = demoData(t);
-        return {
-          ...d,
-          beans: [...d.beans.filter((b) => !b.demo), ...demo.beans],
-          shots: [...d.shots.filter((s) => !s.demo), ...demo.shots],
-          lastBeanId: demo.beans[0].id,
-        };
-      });
+      update((d) => applyLoadDemo(d, demoData(t)));
     },
     removeDemo() {
-      update((d) => ({
-        ...d,
-        beans: d.beans.filter((b) => !b.demo),
-        shots: d.shots.filter((s) => !s.demo),
-        lastBeanId: d.beans.find((b) => b.id === d.lastBeanId)?.demo ? null : d.lastBeanId,
-      }));
+      update((d) => applyRemoveDemo(d));
     },
     resetAll(t) {
       setData(emptyData(t));

@@ -78,7 +78,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const openEdit = (b) => { setEditing({ ...b, batches: batchesOf(b).map((x) => ({ ...x, roastUnknown: !x.roastDate })) }); setIgnoreDupe(false); };
   // Formular → Daten: «unbekannt» wird zu roastDate null, das Hilfsfeld roastUnknown fällt weg.
   const cleanBatch = ({ roastUnknown, ...x }) => ({ ...x, roastDate: roastUnknown ? null : x.roastDate });
-  const batchesValid = editing && editing.batches.length > 0 && editing.batches.every((b) => b.roastDate || b.roastUnknown);
+  const batchesValid = editing && editing.batches.length > 0 && editing.batches.every((b) => b.roastUnknown || (b.roastDate && b.roastDate <= todayIso()));
   const valid = editing && editing.name.trim() && batchesValid;
 
   // Beim Anlegen: gibt es die Bohne schon, wird statt einer Doppelten eine neue Röstung angeboten.

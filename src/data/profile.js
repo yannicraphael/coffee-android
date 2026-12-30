@@ -117,7 +117,10 @@ export function ageShift(shot, nowDays, { curve = null, finerIsLower = true, gri
     finer = Math.sign(diff) * Math.min(2, Math.max(1, Math.round(Math.abs(diff) / 10)));
   }
   const steps = Math.max(-3, Math.min(3, Math.round(finer)));
-  return { then: Number(then), now: nowDays, diff, steps, source, dir: diff > 0 ? 'finer' : 'coarser', finerIsLower };
+  // Richtung aus dem Vorzeichen der Stufen, nicht aus dem Altersunterschied: Eine eigene Kurve kann
+  // auch bei älterer Bohne gröber verlangen (Audit FM-27Q1-010). Ohne Stufen zählt das Alter.
+  const dir = steps ? (steps > 0 ? 'finer' : 'coarser') : diff > 0 ? 'finer' : 'coarser';
+  return { then: Number(then), now: nowDays, diff, steps, source, dir, finerIsLower };
 }
 
 // Rechnet die Altersanpassung in den Mahlgrad des Vorschlags ein (in den Grenzen der Mühle).

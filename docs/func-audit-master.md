@@ -519,6 +519,7 @@ Nicht neu, aber weiterhin offen (aus dem Projekt): Zwei-Handy-Test des Abgleichs
 Alle verifizierten P0–P2 (45 Funde) in vier kleinen Paketen. Die P3-Punkte (32) sind Aufräumarbeit und kommen nach `docs/backlog.md`, sobald das Audit gemergt ist.
 
 ### Paket 1: Daten und Eingaben stimmen (P1 zuerst)
+**Stand 2026-12-30: gebaut** (Branch `claude/project-thread-mv71om`), Tests in `src/data/__tests__/paket1.test.js` und `e2e/app.spec.js`. Antworten auf die Challenge-Fragen: `docs/entscheidungen.md`, Eintrag 2026-12-30.
 FM-27Q1-001, 002, 004, 009, 010, 015, 027, 032.
 Kurz: Doppeltipps auf «Bezug speichern» und «Nur 18 g» abfangen, neu gerechnete Tage seit Röstung abgleichen, kein Röstdatum in der Zukunft, Startvorschlag-Text folgt der wirklichen Richtung, «1.000» und «1'000» als Zahl lesen, keine negativen Tage, Beispieldaten nicht vorwählen und echte Bezüge nicht verwaisen lassen.
 Pflicht-Regressionstests: zweiter Tipp innert 1 s speichert nichts (Vitest mit `useQuickEntry`, Playwright für «Stimmt so»); `saveBean` setzt `updatedAt` an geänderten Bezügen und `pendingPushes` liefert sie; `textToIso` lehnt morgen ab; `ageShift` mit steigender Kurve ergibt `dir: 'coarser'`; `NumField` liest «1'000», «1.000» und «24.50»; `daysSince` nach Korrektur nie unter 0; `removeDemo` mit echtem Bezug auf der Beispielbohne.

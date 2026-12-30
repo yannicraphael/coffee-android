@@ -8,33 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 import { toIso } from '../data/coffee.js';
 
-const sepFor = (lang) => (lang === 'de' ? '.' : '/');
-
-function isoToText(iso, sep) {
-  if (!iso) return '';
-  const [y, m, d] = iso.split('-');
-  return `${d}${sep}${m}${sep}${y}`;
-}
-
-function maskDigits(digits, sep) {
-  const d = digits.slice(0, 8);
-  if (d.length <= 2) return d;
-  if (d.length <= 4) return `${d.slice(0, 2)}${sep}${d.slice(2)}`;
-  return `${d.slice(0, 2)}${sep}${d.slice(2, 4)}${sep}${d.slice(4)}`;
-}
-
-// Nur ein vollständiges Datum mit vierstelligem Jahr gilt. Während des Tippens bleibt es "unvollständig".
-function textToIso(text) {
-  const digits = text.replace(/\D/g, '');
-  if (digits.length !== 8) return null;
-  const day = Number(digits.slice(0, 2));
-  const month = Number(digits.slice(2, 4));
-  const year = Number(digits.slice(4));
-  if (year < 2000) return null;
-  const date = new Date(year, month - 1, day);
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
-  return toIso(date);
-}
+import { isoToText, maskDigits, sepFor, textToIso } from './dateText.js';
 
 export default function DateField({ id, value, onChange, max, showToday = true, unknown = false, onUnknown = null }) {
   const { t, lang } = useI18n();
@@ -47,7 +21,7 @@ export default function DateField({ id, value, onChange, max, showToday = true, 
   // Wert kam von aussen (Kalender, Heute) oder das Trennzeichen hat gewechselt: Anzeige nachziehen.
   // Tippt man selbst, bleibt der Text unangetastet, auch wenn er (noch) kein gültiges Datum ist.
   useEffect(() => {
-    const own = textToIso(text) || '';
+    const own = textToIso(text, max) || '';
     if (own !== (value || '') || (value && text !== isoToText(value, sep))) setText(isoToText(value, sep));
   }, [value, sep]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -73,7 +47,7 @@ export default function DateField({ id, value, onChange, max, showToday = true, 
     }
     caretRef.current = pos;
     setText(next);
-    onChange(textToIso(next) || '');
+    onChange(textToIso(next, max) || '');
   };
 
   // Zweistelliges Jahr (z. B. 010226) beim Verlassen zu 2026 ergänzen.
@@ -83,12 +57,14 @@ export default function DateField({ id, value, onChange, max, showToday = true, 
     if (digits.length === 6) {
       const next = maskDigits(`${digits.slice(0, 4)}20${digits.slice(4)}`, sep);
       setText(next);
-      onChange(textToIso(next) || '');
+      onChange(textToIso(next, max) || '');
     }
   };
 
   const complete = text.replace(/\D/g, '').length >= 8;
-  const invalid = (touched || complete) && text && !textToIso(text);
+  // Ein getipptes Datum nach max (Röstdatum in der Zukunft) gilt nicht, gleich wie im Kalender (Audit FM-27Q1-009).
+  const future = Boolean(max && textToIso(text) && textToIso(text) > max);
+  const invalid = future || ((touched || complete) && text && !textToIso(text));
   const unknownSwitch = onUnknown && (
     <SwitchRow checked={unknown} label={t('date.unknown')} onChange={(on) => { setTouched(false); onUnknown(on); }} />
   );
@@ -119,7 +95,7 @@ export default function DateField({ id, value, onChange, max, showToday = true, 
             onChange={(e) => { setTouched(true); onChange(e.target.value); }} />
         </label>
       </div>
-      {invalid && <div className="field-error">{t('date.invalid')}</div>}
+      {invalid && <div className="field-error">{t(future ? 'date.future' : 'date.invalid')}</div>}
       {unknownSwitch}
     </div>
   );
