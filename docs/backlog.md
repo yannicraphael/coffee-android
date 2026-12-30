@@ -2,6 +2,8 @@
 
 Stand 2026-12-25, nach `docs/optimierung-2026-12-25.md`. Erledigtes ist gestrichen (steht in `docs/entscheidungen.md`). Ergänzt 2026-12-30: Abschnitt G mit den offenen Funden aus dem abgebrochenen Audit.
 
+Hinweis 2026-12-30: Die alten Berichte und Briefe unter `docs/` (auch die hier genannten) sind gelöscht. Sie stehen in der Git-Geschichte (Commit `9ffd4c6`), offene Entscheide in `docs/entscheidungen.md`.
+
 **Entschieden am 2026-12-25** (siehe `docs/entscheidungen.md`). Teil A ist die Bau-Reihenfolge, je ein kleiner PR.
 
 ---
@@ -89,7 +91,7 @@ Bericht: docs/audit-auswertung-2026-12-27.md
 
 ## G. Aus altem Audit vom 2026-12-30 (unbestätigt)
 
-Alle Punkte stammen aus dem abgebrochenen Audit (nur Claude, ohne Gegenprüfung durch Gemini). Jeder ist «aus altem Audit, unbestätigt»: vor dem Bauen im Code und am Handy nachprüfen. Die alte ID bleibt, die Details stehen im Bericht `docs/audit-claude.md` auf dem Branch `audit/full-review` (Commit `dcabf07` und später).
+Alle Punkte stammen aus dem abgebrochenen Audit (nur Claude, ohne Gegenprüfung durch Gemini). Jeder ist «aus altem Audit, unbestätigt»: vor dem Bauen im Code und am Handy nachprüfen. Die alte ID bleibt. Die Details (Datei und Zeile je Fund) stehen im alten Bericht, abgelegt in den Projektdateien unter `audits/bericht/audit-claude-2026-12-30.md` (nicht im Repo).
 
 **P0 · sofort**
 - **P2-01** · Bezug: Zwei schnelle Tipps auf «Bezug speichern» bestätigen die Frage «Ertrag unverändert» ungelesen → «Korrigieren» rechts unter die Stelle von «Speichern», Tipps erst nach 0,5 s · aus altem Audit, unbestätigt

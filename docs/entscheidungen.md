@@ -19,7 +19,7 @@ Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge si
   - Tastatur: Die App wird unter Android 15 über der Tastatur kürzer (`MainActivity.java`, `ime`-Rand). In allen Fenstern bleiben die Felder sichtbar.
 
 ## 2026-12-30 (Aus alten Berichten nachgetragen)
-Die alten Audit-, Brief- und Optimierungsberichte unter `docs/` werden beim Aufräumen gelöscht (nur nach Yannics Ja). Sie bleiben in der Git-Geschichte (letzter Stand: Commit `9ffd4c6`). Was dort entschieden, aber hier noch nicht stand, ist hier nachgetragen. Das Datum in Klammern ist der ursprüngliche Entscheid.
+Die alten Audit-, Brief- und Optimierungsberichte unter `docs/` wurden am 2026-12-30 gelöscht (Yannics Ja). Sie bleiben in der Git-Geschichte (letzter Stand: Commit `9ffd4c6`). Was dort entschieden, aber hier noch nicht stand, ist hier nachgetragen. Das Datum in Klammern ist der ursprüngliche Entscheid.
 
 **Bezug-Bildschirm nach dem Audit vom 2026-12-23** (PR 19, Yannic: «Alles, A, B, C und W1»):
 - **Startvorschlag nur, wenn er hilft** (A1): bei neuer Bohne oder Röstung oder wenn dein letzter Bezug dieser Röstung nicht gut war. Unbewertet zählt nicht als schlecht. «Übernehmen» und «Nein danke» gelten für diese Röstung und bleiben pro Handy gespeichert (`startWanted` in `data/coach.js`, `prefs.startOff`).
