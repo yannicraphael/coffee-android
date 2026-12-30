@@ -2,7 +2,7 @@
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1), Pass 5. Branch `audit/func-2027-q1`. Quellen: `docs/func-audit-claude.md` (FC-001 bis FC-079) und `docs/func-audit-gemini.md` (FG-001 bis FG-030, unverändert übernommen). Frische Claude-Session ohne Verlauf aus Pass 0 bis 4. Kein App-Code verändert.
 
-Stand: **Pass 5A erledigt**, Pass 5B erledigt (alle 84 Funde geprüft). Nächster Schritt: Pass 5C.
+Stand: **Pass 5 erledigt** (5A, 5B, 5C), 2026-12-30. Ergebnis: 77 [VERIFIZIERT], 2 [ENTKRÄFTET], 5 [OFFEN] (3 Entscheid, 2 Gerätetest). Nächster Schritt: Yannic beantwortet die Challenge-Fragen und wählt ein PR-Paket.
 
 ## Pass 5A: Zusammenführen
 
@@ -477,3 +477,63 @@ Das Glossar hat `src/knowledge/de.js:486` «Kaliber», im englischen Wissen fehl
 
 **FM-27Q1-084 · [VERIFIZIERT] · P3** (FC-078)
 `src/styles.css:678,688,699` (Wissen) und `:218,370` schreiben Beschriftungen in Grossbuchstaben; `docs/entscheidungen.md:211` hat das für Feldbeschriftungen abgeschafft. P3 bleibt.
+
+## Pass 5C: Abschluss
+
+### Ergebnis in Zahlen
+84 Master-Funde geprüft: **77 [VERIFIZIERT]** (P0 0, P1 8, P2 37, P3 32), **2 [ENTKRÄFTET]**, **5 [OFFEN]** (3 Entscheid, 2 Gerätetest).
+Kein Fund bleibt P0. Die drei P0 von Gemini (FG-001, FG-002, FG-007) und der P0 von Claude (FC-004) sind echt, aber ohne Datenverlust und von Hand korrigierbar; darum P1. Gemini hat viele Wording-Punkte eine Stufe höher eingestuft, Claude einige Randfälle; die Prio richtet sich jetzt nach der Wirkung im Alltag (18 g Dosis, Android-Zurücktaste, Abgleich an).
+
+### Explizit entkräftet
+- **FM-27Q1-058 (FG-018) «Fehlermeldung nennt keine Ursache»:** Es gibt schon fünf eigene Meldungen (`src/data/exportImport.js:15-20`, `src/data/model.js:143-146`, `de.js:108-111,448`). «Beschädigt» bleibt nur für den Rest. Geprüft 2026-12-30.
+- **FM-27Q1-060 (FG-029) «Rat zu WDT und Leveler widerspricht dem Entscheid»:** Laut `docs/entscheidungen.md:100` werden WDT und Leveler nur nicht mehr **erfasst**, der Leveler ist immer im Einsatz. Der Rat bei Kanalbildung bleibt richtig. Geprüft 2026-12-30.
+
+### Challenge-Fragen (die fünf wichtigsten)
+1. **Sicherung einlesen (FM-27Q1-003):** Wenn du mit Abgleich eine Sicherung einliest, soll sie auch Einträge zurückholen, die seither gelöscht wurden (wie «Frühere Stände»)? Oder bleibt Gelöschtes gelöscht, und der Text sagt das ehrlich?
+2. **«Ich» bei «Beste Bezüge» (FM-27Q1-035):** Sollen unter «Ich» auf der Bohnen-Seite nur Kaffees stehen, die du getrunken hast (wie in der Rangliste)? Oder auch die, die du für Paloma gemacht hast, weil sie als Vorlage für die Einstellung dienen?
+3. **Frische-Grenze (FM-27Q1-046):** Gilt der Code (mittlere Röstung am besten bis Tag 21, dann «wird älter») oder das Wissen (Espresso 7 bis 28 Tage)? Das andere wird angepasst.
+4. **Bezug nachträglich datieren (FM-27Q1-062):** Soll man beim Bearbeiten Datum, Uhrzeit und Packung eines Bezugs ändern können, damit ein am nächsten Morgen nachgetragener Bezug am richtigen Tag zählt?
+5. **Handy-Einstellungen in der Sicherung (FM-27Q1-057):** Sollen Sprache, Hell/Dunkel und «Wer bin ich» in die Sicherungsdatei, damit ein Handywechsel einfacher geht? Oder bleiben sie bewusst pro Handy?
+
+Weniger dringend (jeweils eine kurze Antwort genügt):
+- **FM-27Q1-019** «Packung leer?» immer zeigen (heute) oder nur bei knappem oder unbekanntem Vorrat (Entscheid vom 2026-12-23)?
+- **FM-27Q1-055** Der Rest der Packung heisst überall «Bezüge» oder überall «Tassen»?
+- **FM-27Q1-079** Kommazahlen im Deutschen mit Punkt wie die App («1:2.5») oder mit Komma wie das Wissen («1:2,5»)?
+- **FM-27Q1-066** «± 4 s» im Standardrezept streichen, oder soll die App eine Zeit ausserhalb von 21–29 s melden?
+- **FM-27Q1-070** «Geht so» grau lassen oder eine eigene Farbe?
+- **FM-27Q1-006** Rückgängig bei «Nur 18 g» wie Löschen 5 s vormerken, oder bleibt es sofort, und die Regel kommt in `entscheidungen.md`?
+- **FM-27Q1-023** Beim Schliessen eines Fensters mit Getipptem: Meldung «Verworfen» mit «Rückgängig» (keine Rückfrage, Entscheid C1)?
+- **FM-27Q1-043** Gilt «nie abkürzen» auch für sehr enge Diagramm-Achsen («Temp», «{n} T»)?
+
+## Offene Gerätetests
+Für das 15-Minuten-Geräte-Gate (Guide 3), auf Yannics Handy mit Abgleich an.
+
+| ID | Testschritt | Erwartet (heutiges Verhalten laut Code) |
+|---|---|---|
+| FM-27Q1-063 | Bezug halb ausfüllen, nicht speichern. In der Firebase-Konsole das Konto kurz deaktivieren (oder auf einem zweiten Gerät das Passwort ändern), dann zurück in die App und 1 Minute warten. | Laut Code: Die App wechselt zum Anmelde-Bildschirm, der halbe Bezug ist weg. Kommt das nie vor, ist der Fund erledigt. |
+| FM-27Q1-064 | Bezug halb ausfüllen, dann Kamera, Browser und zwei weitere grosse Apps öffnen und 5 Minuten benutzen. Zurück zu Barista. | Laut Code: Startet die App neu (Splash), ist das Formular leer. Bleibt sie offen, sind die Werte noch da und der Fund ist im Alltag selten. |
+
+Nicht neu, aber weiterhin offen (aus dem Projekt): Zwei-Handy-Test des Abgleichs. Dabei gleich FM-27Q1-004 prüfen: Röstdatum auf Handy A korrigieren, auf Handy B die Tage seit Röstung eines alten Bezugs ansehen (erwartet heute: alter Wert).
+
+## PR-Pakete
+Alle verifizierten P0–P2 (45 Funde) in vier kleinen Paketen. Die P3-Punkte (32) sind Aufräumarbeit und kommen nach `docs/backlog.md`, sobald das Audit gemergt ist.
+
+### Paket 1: Daten und Eingaben stimmen (P1 zuerst)
+FM-27Q1-001, 002, 004, 009, 010, 015, 027, 032.
+Kurz: Doppeltipps auf «Bezug speichern» und «Nur 18 g» abfangen, neu gerechnete Tage seit Röstung abgleichen, kein Röstdatum in der Zukunft, Startvorschlag-Text folgt der wirklichen Richtung, «1.000» und «1'000» als Zahl lesen, keine negativen Tage, Beispieldaten nicht vorwählen und echte Bezüge nicht verwaisen lassen.
+Pflicht-Regressionstests: zweiter Tipp innert 1 s speichert nichts (Vitest mit `useQuickEntry`, Playwright für «Stimmt so»); `saveBean` setzt `updatedAt` an geänderten Bezügen und `pendingPushes` liefert sie; `textToIso` lehnt morgen ab; `ageShift` mit steigender Kurve ergibt `dir: 'coarser'`; `NumField` liest «1'000», «1.000» und «24.50»; `daysSince` nach Korrektur nie unter 0; `removeDemo` mit echtem Bezug auf der Beispielbohne.
+
+### Paket 2: Gleiche Zahl auf jedem Bildschirm
+FM-27Q1-011, 012, 013, 014, 025, 026, 028, 029, 031, 056.
+Kurz: eine Regel für «leer / bald leer», eine Funktion «Note einer Bohne», eine Funktion «Kosten pro Bezug», Band im Diagramm aus `yieldWindow`, eine Tages-Hilfe für alle Tageszählungen, keine Hochrechnung ohne Kosten, Prozente ergeben 100, Rand des Ertragsfensters ungerundet vergleichen, CSV mit Komma im Verhältnis und mit Spalte «Sauer und bitter zugleich».
+Pflicht-Regressionstests: die Testfälle aus Block 1 bis 3 als Vitest (10 g Rest; 11 Noten mit Summe 27; 20 g Dosis bei CHF 14.50; Band 40–50 g; 23.12. 20:00 bis 29.12. 08:00; 90 Tage ohne Preis; (2, 2, 3) → 100 %; Ristretto 30,6 g = ok; CSV-Zeile mit `channel`).
+
+### Paket 3: Navigation, Rückgängig und Sicherung
+FM-27Q1-003 (nach Frage 1), 005, 007, 008, 018, 020, 021, 033.
+Kurz: Text oder Verhalten beim Einlesen mit Abgleich, «Rückgängig» verschwindet nach endgültigem Löschen, Zurücktaste beendet das Bearbeiten wie «Abbrechen», «Heute» rechnet beim Zurückkommen neu, «Jetzt sichern» öffnet die Sicherung, «Neue Bohne» und «Warum?» verwerfen nichts, «Ausmustern» erreichbar.
+Pflicht-Regressionstests: Playwright für Zurücktaste im Bearbeiten (landet im Verlauf), «Warum?» im Bohnen-Formular und zurück (Formular noch da), «Ausmustern» bei einem zweiten Gerät; Vitest für `mergeRemote` nach `replaceAll` je nach Antwort auf Frage 1 und für `createPendingDelete` nach `flush` (kein totes «Rückgängig»).
+
+### Paket 4: Texte
+FM-27Q1-016 (P1), 017, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046 (nach Frage 3), 047, 048, 049, 051, 052, 053, 055 (nach der Frage dazu).
+Kurz: «Wer bist du?» bekommt einen eigenen Schlüssel, Einzahl-Texte, «Abgleich» und «Handy» statt «Sync», «Cloud», «Gerät», «Bezug» statt «Shot», eine Bezeichnung für die Zeit, nichts abgekürzt, «Ertrag» im Wissen, keine Stoppuhr im Wissen, ehrliche Texte zu Rezept, Anmeldung, Abgleich und Sicherung. Die genauen Vorschläge stehen in der gemeinsamen Wording-Tabelle.
+Pflicht-Regressionstests: Sprachtest findet doppelte Schlüssel in `de.js` und `en.js`; Test für Einzahl bei `stock.line`, `refill.left`, `knowledge.glossaryHits`, `more.deleteAllText`, `more.importSummary`; Suche nach «Shot», «Sync», «Cloud», «Gerät», «Temp» in deutschen Texten ergibt 0 Treffer.
