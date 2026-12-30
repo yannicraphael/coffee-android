@@ -643,3 +643,232 @@ Listen-Logik, Entitäten-Semantik, CRUD-Kaskaden, Eingaben und Sicherung. Nur Co
 `src/App.jsx`, `src/data/model.js`, `src/data/exportImport.js`, `src/data/useBarista.js`, `src/data/extras.js`, `src/data/beanStats.js`, `src/data/quick.js`, `src/data/historyPages.js`, `src/data/who.js`, `src/data/batchInfo.js`, `src/data/coffee.js` (Röstungen, Vorrat, Kosten, Tage), `src/data/names.js`, `src/data/compare.js`, `src/data/analysis.js`, `src/data/pendingDelete.js`, `src/data/profile.js` (`learnPool`, `agingCurve`), `src/data/coach.js` (Filter), `src/data/plan.js` (Filter), `src/data/memory.js` (Filter), `src/sync/merge.js`, `src/screens/HistoryScreen.jsx`, `src/screens/BeansScreen.jsx`, `src/screens/BeanDetailScreen.jsx`, `src/screens/MoreScreen.jsx`, `src/screens/AnalysisScreen.jsx`, `src/screens/ShotScreen.jsx` (Auswahl, Vorlage, Speichern), `src/components/FilterBar.jsx`, `src/components/ShotRow.jsx`, `src/components/RatingBadge.jsx`, `src/components/RatingPicker.jsx`, `src/components/BeanPicker.jsx`, `src/components/CompareSheet.jsx`, `src/components/NameMerge.jsx`, `src/components/ShotDetailSheet.jsx`, `src/components/QuickShotSheet.jsx`, `src/components/Stepper.jsx`, `src/components/BatchExtras.jsx`, `src/components/DateField.jsx`, `src/components/BatchSheet.jsx`, `src/components/BeanProfile.jsx`, `src/components/useQuickEntry.js`, `src/components/when.js`, `src/i18n/i18n.jsx`, `src/styles.css` (Noten, Archiv, Personen, «Nur Verbrauch»). Dazu `src/i18n/de.js` (Texte der Listen).
 
 Zuletzt vergebene ID: **FC-048**
+
+---
+
+## Pass 3
+
+Wording, Bedeutungs-Wahrheit, Terminologie, Schweizer «ss» und Lokalisierung. Geprüft am 2026-12-30 auf `audit/func-2027-q1`, kein App-Code verändert.
+Massstab: bestätigter Steckbrief (oben), `docs/entscheidungen.md` (inkl. «Bewusst so», «möglichst keine Erklärtexte», «Wörter nie trennen und nie abkürzen»), `docs/backlog.md` Abschnitt G.
+
+**Wie geprüft**
+- Alle Texte gelesen: `src/i18n/de.js` und `en.js` (je 621 Zeilen), `src/knowledge/de.js` und `en.js`. Zu jedem auffälligen Text die Stelle im Code verfolgt, die ihn füllt.
+- Hilfsskripte in `/tmp/audit/3/` (nicht im Repo): `keys.mjs` (Schlüssel de/en, Dubletten im Quelltext, Platzhalter, ß, unbenutzte und fehlende Schlüssel), `plural.mjs` (Texte mit Zahl und Mehrzahl-Wort ohne `.one`), `render.mjs` (rendert Texte mit einer Kopie von `makeT` aus `i18n.jsx`), `terms.mjs` (Begriffe), `q.mjs` (Anführungszeichen), `kn.mjs` und `gl.mjs` (Wissen de/en: Kapitel, Blöcke, Zahlen, Glossar), `hard.mjs` (feste Texte in 63 JSX-Dateien).
+- Einzahl-Regel der App: `makeT` nimmt `schlüssel.one` nur, wenn der Platzhalter `n` genau die Zahl 1 ist. Andere Platzhalter (`d`, `beans`, `shots`) bekommen nie eine Einzahl.
+
+### 3.1 Funde
+
+#### FC-049 · Erster Bildschirm «Wer bist du?» heisst «Für wen?» · `[Belegt]` · P1 · bekannt: P3-01
+- **Datei · Schlüssel:** `src/i18n/de.js` und `en.js` · `who.title` steht zweimal (Zeile 61 und 579); `src/components/WhoAmI.jsx`, `src/screens/MoreScreen.jsx` (Konto ohne Anmeldung).
+- **Zitat:** `<h1>{t('who.title')}</h1>`
+- **Ist:** Im Objekt gewinnt der zweite Eintrag. Der Start ohne Konto zeigt als Überschrift «Für wen?» (EN «Who is it for?»), darunter «Deine Bezüge tragen danach deinen Namen.» und zwei Namen. Gefragt ist aber, wer du bist. Dasselbe unter Mehr → Konto. `render.mjs`: `t('who.title')` → «Für wen?».
+- **Soll:** Eigener Schlüssel für WhoAmI und Konto, `who.title` bleibt für das Getränk-Fenster. DE `'whoami.title': 'Wer bist du?'` · EN `'whoami.title': 'Who are you?'`. Der Sprachtest soll doppelte Schlüssel im Quelltext finden.
+
+#### FC-050 · Prüfung «ausgewogen, aber schlecht» zeigt die Note als Zahl «1» · `[Belegt]` · P2
+- **Datei · Schlüssel:** `src/components/CheckPanel.jsx` · `text`; `check.balanceLow`; `src/data/coffee.js` · `checkShot`.
+- **Zitat:** `` default: return t(`check.${i.type}`, i); ``
+- **Ist:** `checkShot` liefert `{ type: 'balanceLow', rating }` mit der Zahl. Nur `balanceHigh` übersetzt die Note mit `ratingWord`. Angezeigt wird: «Der Regler steht auf «ausgewogen», die Note ist aber nur «1».» Die App kennt Noten sonst nur als Wort.
+- **Soll:** Fall `balanceLow` wie `balanceHigh` mit `ratingWord(t, i.rating)`. Text bleibt; angezeigt wird dann DE «… die Note ist aber nur «Schlecht». Fehlt etwas anderes, zum Beispiel Körper oder Süsse?» · EN «… but the rating is only “Bad”. Is something else missing, such as body or sweetness?».
+
+#### FC-051 · Einzahl fehlt: «reicht für ca. 1 Bezüge», «noch 1 Tassen», «1 passende Begriffe», «Damals 1 Tage» · `[Belegt]` · P2
+- **Datei · Schlüssel (vollständig):** `stock.line` (`src/data/batchInfo.js`, Bohne beim Bezug), `refill.left` (`src/screens/AnalysisScreen.jsx`, «Wann nachbestellen?»), `knowledge.glossaryHits` (`src/screens/KnowledgeScreen.jsx`, Suche), `start.day`, `start.age.rule`, `start.age.curve`, `start.age.flat` (`src/components/startText.js`, Platzhalter `d`).
+- **Zitat:** `if (stock) lines.push(stock.shots != null ? t('stock.line', { left: stock.left, n: stock.shots }) : t('stock.lineLeft'`
+- **Ist:** Keiner der vier Schlüssel hat `.one`; bei `start.*` heisst der Platzhalter `d`, eine Einzahl greift nie. Erreichbar: 20 g Rest bei 18 g Dosis → `stock.shots` 1; «Wann nachbestellen?» zeigt Bohnen ab 1 Dosis Rest (`x.left >= dose`); ein Suchwort mit einem Glossar-Treffer; ein bester Bezug vom ersten Tag nach der Röstung. `render.mjs`: «Noch ca. 20 g, reicht für ca. 1 Bezüge», «20 g, noch 1 Tassen», «1 passende Begriffe», «Damals 1 Tage nach der Röstung, jetzt 9.»; EN «enough for about 1 shots», «1 cups left», «1 matching terms», «Back then 1 days». Dazu bei 10 g Rest: «reicht für ca. 0 Bezüge».
+- **Soll:**
+  - `stock.line.one`: DE «Noch ca. {left} g, reicht für ca. 1 Bezug» · EN «About {left} g left, enough for about 1 shot». Bei 0 Bezügen `stock.lineLeft` zeigen.
+  - `refill.left.one`: DE «{g} g, noch 1 Tasse» · EN «{g} g, 1 cup left».
+  - `knowledge.glossaryHits.one`: DE «1 passender Begriff» · EN «1 matching term».
+  - `start.day` ohne Mehrzahl: DE «Damals Tag {d} nach der Röstung, jetzt Tag {n}. Mit dem Alter ändert sich der Fluss etwas.» · EN «Back then day {d} after roasting, now day {n}. The flow changes a little with age.» Gleich der Anfang von `start.age.rule`, `start.age.curve`, `start.age.flat`: DE «Damals Tag {d} nach der Röstung, jetzt Tag {n}.» · EN «Back then day {d} after roasting, now day {n}.»
+
+#### FC-052 · «1 Bohnen und 1 Bezüge werden gelöscht» · `[Belegt]` · P3
+- **Datei · Schlüssel (vollständig):** `more.deleteAllText`, `more.importSummary` (`src/screens/MoreScreen.jsx`).
+- **Zitat:** `<p>{t('more.deleteAllText', { beans: data.beans.length, shots: data.shots.length })}</p>`
+- **Ist:** Die Platzhalter heissen `beans`, `shots`, `curBeans`, `curShots`, nie `n`, darum keine Einzahl. `render.mjs`: «1 Bohnen und 1 Bezüge werden von diesem Handy gelöscht.», «Die Sicherung enthält 1 Bohnen und 1 Bezüge. … (1 Bohnen, 0 Bezüge)». Gerade beim Löschen und Ersetzen soll die Zahl ruhig und richtig klingen.
+- **Soll:** Die Teile mit den vorhandenen Schlüsseln `snap.beans`/`snap.shots` (haben `.one`) bauen und einsetzen. DE `'more.deleteAllText': '{beans} und {shots} werden von diesem Handy gelöscht. Das lässt sich nicht rückgängig machen.'`, `'more.importSummary': 'Die Sicherung enthält {beans} und {shots}. Sie ersetzt alle Daten auf diesem Handy ({curBeans}, {curShots}).'` · EN `'{beans} and {shots} will be deleted from this phone. This cannot be undone.'`, `'The backup contains {beans} and {shots}. It replaces all data on this phone ({curBeans}, {curShots}).'`
+
+#### FC-053 · Grammatik: «Es ersetzt», «Der Sync gibt es» · `[Belegt]` · P2 · bekannt: P3-03
+- **Datei · Schlüssel (vollständig):** `more.importSummary` (Zeile 105), `sync.unavailable` (Zeile 249).
+- **Zitat:** `'sync.unavailable': 'Der Sync gibt es nur in der installierten App, nicht in der Vorschau.',`
+- **Ist:** «Die Sicherung … Es ersetzt alle Daten» (Bezug auf «die Sicherung» ist weiblich) und «Der Sync gibt es» (Akkusativ fehlt, dazu «Sync» statt «Abgleich», siehe FC-054).
+- **Soll:** `more.importSummary` wie in FC-052 («Sie ersetzt …»). DE `'sync.unavailable': 'Den Abgleich gibt es nur in der installierten App, nicht in der Vorschau.'` · EN bleibt «Sync only exists in the installed app, not in the preview.»
+
+#### FC-054 · Abgleich heisst auch «Sync» und «Cloud»; das Handy heisst auch «Gerät», im Englischen ist «device» zugleich Mühle und Handy · `[Belegt]` · P2 · bekannt: P3-06, P3-07
+- **Datei · Schlüssel (vollständig):** «Sync»: `more.importSyncHint` («Mit Sync»), `sync.unavailable`. «Cloud»: `more.importSyncHint`. «Gerät» für das Handy: `more.importSummary` («auf diesem Gerät»). Überall sonst heisst es «Abgleich» (`sync.title`, `sync.status.*`, `sync.hint` …) und «Handy» (13 Schlüssel, u. a. `more.onlyHere`, `more.deleteAllText`, `backup.never`). «Gerät» meint sonst Mühle oder Maschine (`more.devices`, `toast.deviceSaved`, `toast.deviceAdded`, `toast.deviceRetired`, `toast.deviceReactivated`, `more.editDevice`, `more.newDevice`, `more.addDevice`, `device.sgpNote`, Wissen-Schild «Deine Geräte»). EN: `more.importSummary` «on this device» neben «Device saved», «New device», «Edit device».
+- **Zitat:** `'more.importSyncHint': 'Mit Sync: Danach lädt die App alles aus der Cloud neu.`
+- **Ist:** Im Sicherungs-Fenster steht dreimal ein anderes Wort für «Abgleich» und «Handy», im Englischen ist «this device» nicht vom Gerät Mühle zu unterscheiden. (Ob der Text inhaltlich stimmt, siehe FC-004.)
+- **Soll:** DE `'more.importSyncHint': 'Mit Abgleich: Danach lädt die App alles vom Server neu. Was dort neuer ist als in der Sicherung, bleibt erhalten. Was nur in der Sicherung steht, kommt dazu und geht auch ans andere Handy.'` (Inhalt nach Behebung von FC-004 anpassen). `more.importSummary` mit «auf diesem Handy» (FC-052). EN «on this phone» statt «on this device»; «cloud» → «server».
+
+#### FC-055 · «Shot» statt «Bezug» in App und Wissen · `[Belegt]` · P2 · bekannt: P3-05
+- **Datei · Schlüssel (vollständig):** `fresh.young.text` («Shots laufen oft unruhig»), `intro.hint.title` («Hinweis für den nächsten Shot»); `src/knowledge/de.js` Zeile 108 («unruhige Shots»), 372 («eines guten Shots»), 390 («Drei Shots nebeneinander»).
+- **Zitat:** `'intro.hint.title': 'Hinweis für den nächsten Shot',`
+- **Ist:** Die App sagt sonst überall «Bezug» (93 Schlüssel), der Einstieg und der Frische-Text sagen «Shot».
+- **Soll:** DE `fresh.young.text`: «Viel CO₂ im Korn: Bezüge laufen oft unruhig, schäumig und schmecken eher sauer. Lieber noch ein paar Tage ruhen lassen.» `intro.hint.title`: «Hinweis für den nächsten Bezug». Wissen 108 «… liefern unruhige Bezüge mit grossen Blasen …», 372 «Der Kern eines guten Espressos.», 390 «Drei Bezüge nebeneinander: …». EN bleibt «shot».
+
+#### FC-056 · Dieselbe Zeit heisst «Zeit», «Startzeit» und «Brühzeit» · `[Belegt]` · P3 · bekannt: P3-09
+- **Datei · Schlüssel (vollständig):** `more.targetTime` («Startzeit», Standardrezept), `check.timeOdd` («Brühzeit»); Wissen `knowledge/de.js` Zeile 291 und 418 («Brühzeit»). Sonst «Zeit» (`shot.time`, `detail.time`, `change.time`, `csv.shotTime`). EN: «Starting time», «brew time».
+- **Zitat:** `'more.targetTime': 'Startzeit', 'more.yieldFrom': 'Ertrag von', 'more.yieldTo': 'Ertrag bis',`
+- **Ist:** «Startzeit» klingt nach Uhrzeit. Gemeint ist überall die eingestellte Zeit der Barista Touch.
+- **Soll:** DE `more.targetTime` «Zeit», `check.timeOdd` «{time} s Zeit ist ungewöhnlich. Stimmt das?»; Wissen 291 «… nur Temperatur (−4 bis +4) und Zeit einstellen …», 418 «… Brühtemperatur (−4 bis +4) und Zeit …». EN `more.targetTime` «Time», `check.timeOdd` «A time of {time} s is unusual. Is that right?».
+
+#### FC-057 · Abkürzungen gegen den Entscheid «nie abkürzen» · `[Belegt]` · P3 · bekannt: P3-08
+- **Datei · Schlüssel (vollständig):** `more.tempMin` «Temp. tiefste», `more.tempMax` «Temp. höchste», `coach.startV.rule` «Temp {temp}», `path.temperature` «Temp {n}», `recipe.temp` «Temp», `age.day` «{n} T», `knowledge.minutes` «{n} Min. Lesezeit», `aging.need` «mind. … mind.» (nie sichtbar, FC-064), `common.daysShort` «{n} T» (unbenutzt). EN entsprechend «Temp», «{n} d», «min read».
+- **Zitat:** `'more.tempMin': 'Temp. tiefste', 'more.tempMax': 'Temp. höchste',`
+- **Ist:** Entscheid 2026-12-30: Wörter nie abkürzen, sonst ändert sich der Aufbau.
+- **Soll:** DE «Tiefste Temperatur», «Höchste Temperatur», «Temperatur {temp} · {time} s», «Temperatur {n}», «Temperatur», «Tag {n}», «{n} Minuten lesen»; `aging.need` «… braucht mindestens 4 gute Bezüge über mindestens 6 Tage Ruhezeit.» EN «Lowest temperature», «Highest temperature», «Temperature {temp} · {time} s», «Temperature {n}», «Temperature», «Day {n}», «{n} minutes to read». Passt «Temperatur» nicht, Aufbau ändern (Entscheid), nicht kürzen.
+
+#### FC-058 · Wissen sagt «Ausbeute» statt «Ertrag», und meint damit einmal Gramm, einmal Prozent · `[Belegt]` · P2
+- **Datei · Stelle (vollständig):** `src/knowledge/de.js` Zeile 38, 160, 180, 188, 190, 200, 212, 218, 411, 459 («Ausbeute» = Gramm in der Tasse) und 203 («18 bis 22 Prozent Ausbeute» = Extraktionsausbeute). Die App sagt «Ertrag» (27 Schlüssel, z. B. `shot.yield`). EN Zeile 201 «18 to 22 percent yield», 409 «slightly shorter yield».
+- **Zitat:** `['fact', 'Als guter Bereich gelten 18 bis 22 Prozent Ausbeute. Darunter schmeckt es oft sauer, darüber bitter.`
+- **Ist:** Wer im Wissen «36 g Ausbeute» liest, findet in der App nur «Ertrag». Im selben Kapitel heisst «Ausbeute» zwei Zeilen später der Prozentwert. Zeile 411 «Ausbeute etwas kürzer» passt sprachlich nicht.
+- **Soll:** DE an den 10 Gramm-Stellen «Ertrag» (z. B. 160 «Starte mit 18 g Mehl und 36 g Ertrag (1:2)»), 203 «… 18 bis 22 Prozent Extraktionsausbeute …», 411 «Temperatur −1, Zeit etwas kürzer, Mühle reinigen». EN 201 «… 18 to 22 percent extraction yield …», 409 «Temperature −1, slightly shorter time, clean the grinder».
+
+#### FC-059 · Wissen sagt «Zeit stoppen» und «Stoppuhr»; an der Barista Touch wird die Zeit eingestellt · `[Belegt]` · P3
+- **Datei · Stelle (vollständig):** `src/knowledge/de.js` Zeile 422 («Mahlgrad und Dosis notieren, abwiegen, Zeit stoppen»), 204 («die Waage und die Stoppuhr reichen»); `src/knowledge/en.js` Zeile 420 («time the shot»), 202 («the stopwatch»).
+- **Zitat:** `'Mahlgrad und Dosis notieren, abwiegen, Zeit stoppen',`
+- **Ist:** Entscheid 2026-10-23: An der Barista Touch ist die Zeit der Hebel, der Ertrag der Messwert. Die App hat bewusst keine Stoppuhr. Der Ablauf «in der App» beschreibt das Gegenteil.
+- **Soll:** DE 422 «Mahlgrad, Dosis und Zeit einstellen, Ertrag wägen», 204 «Deine Zunge und die Waage reichen für guten Espresso.» EN 420 «Set grind, dose and time, weigh the yield», 202 «Your tongue and the scale are enough for good espresso.»
+
+#### FC-060 · Wissen: bester Zeitraum «7 bis 28 Tage», die App sagt bei mittlerer Röstung ab Tag 22 «wird älter» · `[Belegt]` · P3
+- **Datei · Stelle:** `src/knowledge/de.js` Zeile 109, `en.js` Zeile 107; `src/data/coffee.js` · `FRESH_LIMITS`.
+- **Zitat:** `const FRESH_LIMITS = { light: [7, 12, 35, 50], medium: [4, 6, 21, 35], dark: [3, 4, 17, 28] };`
+- **Ist:** Sweet Spot in der App: hell Tag 13–35, mittel 7–21, dunkel 5–17. Das Wissen nennt für Espresso pauschal 7 bis 28 Tage. An Tag 25 sagt die Bohnen-Seite «wird älter», das Wissen «am besten».
+- **Soll:** DE «Espresso schmeckt oft am besten etwa 1 bis 3 Wochen nach dem Rösten, helle Röstungen etwas später und länger, dunkle früher. Filterkaffee etwa 5 bis 30 Tage.» EN «Espresso often tastes best about 1 to 3 weeks after roasting, light roasts a little later and longer, dark roasts earlier. Filter coffee about 5 to 30 days.» (Oder die Grenzen im Code anpassen; Frage für Pass 4.)
+
+#### FC-061 · «Rezept» heisst dreierlei; das Wissen nennt «Dein Rezept» mit festen Zahlen · `[Belegt]` · P3
+- **Datei · Schlüssel (vollständig):** `more.recipe` «Standardrezept» (Mehr); `recipe.title` «Dein Rezept» (Auswertung: Mitte der Bezüge «Sehr gut»/«Top»); `advice.yieldHigh`, `advice.yieldLow` («als dein Rezept»), `why.advice.sourHigh`, `why.advice.bitterLow` («als im Rezept») – gemeint ist das Ertragsfenster des Getränks (`flowStatus` → `yieldWindow`, bei Ristretto und Lungo gar nicht das Standardrezept); Wissen `knowledge/de.js` Zeile 200 (`device`, «Dein Rezept: 18 g Mehl, 36 bis 45 g Ausbeute …, etwa 25 Sekunden»), EN Zeile 199.
+- **Zitat:** `'advice.yieldHigh': 'Ausgewogen, aber mehr Ertrag als dein Rezept: Zeit um 2 s kürzen.',`
+- **Ist:** Die Ertrags-Hinweise vergleichen mit «Ziel {min}–{max} g» (`shot.window`), sagen aber «dein Rezept»; in der Auswertung heisst «Dein Rezept» etwas Drittes. Das Wissen nennt feste Werte, auch wenn das Standardrezept geändert wurde.
+- **Soll:** DE `advice.yieldHigh` «Ausgewogen, aber mehr Ertrag als das Ziel: Zeit um 2 s kürzen.», `advice.yieldLow` «Ausgewogen, aber weniger Ertrag als das Ziel: Zeit um 2 s verlängern.», in `why.advice.sourHigh`/`bitterLow` «als im Rezept» → «als im Ziel». Wissen 200: «Standardrezept der App, wenn du nichts änderst: 18 g Mehl, 36 bis 45 g Ertrag (1:2 bis 1:2,5), etwa 25 Sekunden.» EN «… more yield than the target …», «… less yield than the target …», «than the target»; Wissen «The app’s default recipe unless you change it: 18 g of grounds, 36 to 45 g yield (1:2 to 1:2.5), about 25 seconds.» `recipe.title` bleibt (Entscheid 2026-12-27).
+
+#### FC-062 · Anmelden: roher Firebase-Code in Klammern, «Die Änderungen werden später abgeglichen» ohne Konto · `[Belegt]` · P3
+- **Datei · Schlüssel:** `src/components/LoginScreen.jsx`; `src/sync/useSync.js` · `signIn`; `sync.err.network`.
+- **Zitat:** `<span className="muted small">({error.code})</span>`
+- **Ist:** Ein falsches Passwort zeigt «E-Mail oder Passwort stimmen nicht. (auth/invalid-credential)». Ohne Code nimmt `signIn` die rohe Fehlermeldung (`err?.message`), auch Englisch. Ohne Netz steht beim Anmelden «Keine Verbindung. Die Änderungen werden später abgeglichen.»; es gibt aber noch kein Konto und nichts wird abgeglichen.
+- **Soll:** Code nicht anzeigen (höchstens im Log). Eigener Text beim Anmelden: DE `'login.err.network': 'Keine Verbindung. Prüfe das Internet und versuche es nochmals.'` · EN `'No connection. Check the internet and try again.'`
+
+#### FC-063 · Text zum Abgleich nennt nur Bohnen, Bezüge, Mühle und Maschine · `[Belegt]` · P3
+- **Datei · Schlüssel:** `sync.hint` (`src/components/SyncSection.jsx`); `src/sync/merge.js` · `sharedMeta`; Wissen `knowledge/de.js` Zeile 467 («Ihr teilt Bohnen, Mühle und Maschine.»).
+- **Zitat:** `return { recipe: d.recipe, currency: d.currency, active: d.active };`
+- **Ist:** Auch Standardrezept, Währung und die gewählte Mühle/Maschine gehen ans andere Handy. Wer unter Mehr das Standardrezept ändert, ändert es für beide, der Text sagt das nicht.
+- **Soll:** DE `sync.hint` «Bohnen, Bezüge, Geräte, Standardrezept und Währung werden zwischen euren Handys abgeglichen. Ohne Netz läuft die App weiter und gleicht später ab.» Wissen 467 «Ihr teilt Bohnen, Geräte und Standardrezept. …» EN «Beans, shots, gear, the default recipe and currency are kept in step between your phones. …», «You share beans, gear and the default recipe. …»
+
+#### FC-064 · Verwaiste und nie sichtbare Texte (vollständige Liste) · `[Belegt]` · P3 · bekannt: P3-02
+- **Datei:** `src/i18n/de.js`, `en.js`; `src/components/BeanProfile.jsx` (einziger Aufruf in `BeanDetailScreen.jsx` mit `showAging={false} showGrind={false} hideTitle`).
+- **Zitat:** `<BeanProfile bean={bean} data={data} shots={shots} showAging={false} showGrind={false} hideTitle className="" />`
+- **Ist:**
+  - Nirgends benutzt (41, `keys.mjs`): `common.done`, `common.daysShort`, `common.and`, `tag.sauer`, `tag.bitter`, `tag.adstringierend`, `tag.duenn`, `tag.flach`, `tag.ausgewogen`, `tag.suess`, `tag.koerper`, `tag.fruchtig`, `tag.schokoladig`, `tag.nussig`, `shot.bean`, `shot.otherBeans`, `shot.otherBean`, `shot.sinceRoast`, `shot.grinderFallback`, `shot.recipe`, `shot.fast`, `shot.slow`, `shot.inWindow`, `shot.taste`, `shot.ratingMissing`, `shot.batch`, `toast.pickRating`, `toast.beanChanged`, `toast.syncLogin`, `detail.taste`, `detail.grindN`, `detail.noScore`, `beans.roasted`, `beans.roastsCount`, `history.toRate`, `open.text`, `open.text.one`, `plan.title`, `coach.plan`, `prep.title`, `sync.now`.
+  - Erreichbar im Code, aber nie sichtbar (13): `aging.finer`, `aging.finer.one`, `aging.coarser`, `aging.coarser.one`, `aging.flat`, `aging.at`, `aging.need`, `profile.grind.finer`, `profile.grind.coarser`, `profile.pair.finerLonger`, `profile.pair.coarserShorter`, `profile.title`; dazu `check.balanceTag` (`checkShot` liefert keinen Typ `balanceTag` mehr, Stichwörter gibt es seit dem Regler nicht mehr).
+  - Doppelt im Quelltext: `who.title` (FC-049).
+- **Soll:** Löschen (DE und EN gleich), ausser ein Text soll wieder erscheinen. Der Sprachtest soll unbenutzte Schlüssel melden.
+
+#### FC-065 · Einstieg verspricht «Mit einem Tipp ist er eingestellt»; der Vorschlag ist ohne Tipp schon vorbelegt · `[Belegt]` · P3 · bekannt: P3-14
+- **Datei · Schlüssel:** `intro.hint.text`; `src/screens/ShotScreen.jsx` · `templateFor`.
+- **Zitat:** `grind: plan?.grind ?? grindFrom?.grind ?? FALLBACK_GRIND,`
+- **Ist:** Seit Entscheid 2026-12-23 (P2) entsteht der Plan nach der Bewertung automatisch und füllt das nächste Formular (`toast.planSaved` «Wird beim nächsten Bezug vorbelegt.»). Der Einstieg beschreibt noch den alten Knopf.
+- **Soll:** DE «Aus deiner Bewertung macht die App einen Vorschlag. Beim nächsten Bezug ist er schon eingestellt.» · EN «The app turns your rating into a suggestion. It is already set for your next shot.»
+
+#### FC-066 · «Sie lernt mit» ohne klares Bezugswort · `[Belegt]` · P3 · bekannt: P3-04
+- **Datei · Schlüssel:** `start.how.rule`.
+- **Zitat:** `Sie lernt mit, sobald du bewertest.`
+- **Ist:** «Sie» liest sich als Faustregel oder als Höflichkeitsform. Die Faustregel lernt nicht, die App nimmt später den besten Bezug.
+- **Soll:** DE «Reine Faustregel, weil es noch keine ähnliche Bohne mit guten Bezügen gibt. Sobald du bewertest, lernt die App mit.» · EN «Pure rule of thumb, because there is no similar bean with good shots yet. The app learns as soon as you rate.»
+
+#### FC-067 · Bohnen-Seite, Tendenzen: Texte sagen «deine», gezählt wird unter «Beide» auch die andere Person · `[Belegt]` · P3
+- **Datei · Schlüssel (vollständig):** `profile.none`, `profile.noTendency`, `profile.basis`; `src/screens/BeanDetailScreen.jsx` (`person` startet mit `'all'`, `shots = filterShots(own, { person, role: 'any' })`).
+- **Zitat:** `const [person, setPerson] = useState(startAt?.person || 'all');`
+- **Ist:** Standard ist «Beide». Dann rechnet «Tendenzen» mit den Bezügen beider, der Text sagt «mit deinen Bewertungen», «Deine guten Bezüge», «Auswertungen deiner eigenen Bezüge».
+- **Soll:** Neutral, passt zu beiden Filtern: DE `profile.none` «Noch kein guter Bezug (ab «Gut»). Das Profil entsteht mit den Bewertungen.», `profile.noTendency` «Die guten Bezüge liegen nah am Standardrezept: keine auffällige Tendenz.», `profile.basis` «Das sind Auswertungen der erfassten Bezüge und Faustregeln, keine Messungen.» · EN «No good shot yet ("Good" or better). The profile builds up with the ratings.», «The good shots are close to the default recipe: no noticeable tendency.», «These are evaluations of the logged shots and rules of thumb, not measurements.»
+
+#### FC-068 · «Wie kommt das?» beim besten Bezug verschweigt, dass Espresso und «pur probiert» vor der höheren Note kommen · `[Belegt]` · P3
+- **Datei · Schlüssel:** `start.how.own`; `src/data/profile.js` · `bestShot`.
+- **Zitat:** `return good.sort((a, b) => Number(tasteReliable(b)) - Number(tasteReliable(a))`
+- **Ist:** Text: «höchste Note, bei Gleichstand der ausgewogenste Regler». Code: nur ab «Gut», zuerst Bezüge mit verlässlichem Geschmack (Entscheid 2026-12-27), erst dann die Note. Ein «Gut»-Espresso schlägt einen «Top»-Flat-White ohne «pur probiert».
+- **Soll:** DE «Aus deinen Bezügen dieser Bohne ab «Gut»: zuerst Espresso und pur probierte, dann die höchste Note, bei Gleichstand der ausgewogenste Regler.» · EN «From your shots of this bean rated “Good” or better: espresso and tasted-on-its-own first, then the highest rating, with a tie the most balanced slider.»
+
+#### FC-069 · «Noch keine Bohne mit 3 bewerteten Bezügen»: die Rangliste zählt nur Noten · `[Belegt]` · P3
+- **Datei · Schlüssel:** `rank.none`; `src/data/extras.js` · `beanRanking`.
+- **Zitat:** `const ratings = pool.filter((s) => s.beanId === b.id && s.rating).map((s) => s.rating).sort((x, y) => y - x);`
+- **Ist:** «Bewertet» heisst in der App Note **oder** Regler (Entscheid 2026-12-16). Drei Bezüge nur mit Regler sind bewertet, zählen hier aber nicht. Der Hinweis daneben sagt richtig «Nach den besten 3 Noten».
+- **Soll:** DE «Noch keine Bohne mit 3 Noten.» · EN «No bean with 3 ratings yet.»
+
+#### FC-070 · Prüfung Dosis: «sonst nutzt ihr etwa {usual} g»; verglichen wird mit dem Standardrezept · `[Belegt]` · P3
+- **Datei · Schlüssel:** `check.doseOdd`; `src/data/coffee.js` · `checkShot`.
+- **Zitat:** `issues.push({ type: 'doseOdd', dose, usual: recipe.dose });`
+- **Ist:** `usual` ist die Dosis des Standardrezepts, nicht eure gewohnte Dosis. Wer immer 20 g nimmt und das Rezept auf 18 g lässt, liest «sonst nutzt ihr etwa 18 g».
+- **Soll:** DE «Dosis {dose} g, im Standardrezept stehen {usual} g.» · EN «Dose {dose} g, the default recipe says {usual} g.»
+
+#### FC-071 · Sicherungs-Hinweis «Noch keine Sicherung», während die automatische Sicherung im Handy läuft · `[Belegt]` · P3
+- **Datei · Schlüssel:** `backup.never` (`src/screens/ShotScreen.jsx`, Hinweis-Karte); daneben `snap.status`, `file.status` (Mehr → Sicherung).
+- **Zitat:** `'backup.never': 'Noch keine Sicherung. Die Daten liegen nur auf diesem Handy.',`
+- **Ist:** `backup.never` hängt nur an `prefs.lastBackupAt` (selbst gespeicherte Datei). Gleichzeitig zeigt Mehr «Automatische Sicherung im Handy: 3 Stände …» und evtl. die Wochendatei. Zwei Texte, ein Wort, Gegenteil.
+- **Soll:** DE «Du hast noch keine Sicherung als Datei gespeichert. Die Daten liegen nur auf diesem Handy.» · EN «You have not saved a backup file yet. Your data only lives on this phone.»
+
+#### FC-072 · Kommazahlen: Wissen mit Komma («1:2,5», «18,0 g»), App mit Punkt («1:2.5», «18.5») · `[Belegt]` · P3
+- **Datei · Stelle (vollständig):** `src/knowledge/de.js` Zeile 38, 59 (4×), 129 (2×), 166, 167, 196, 197, 200, 222, 250, 251, 325, 351, 498 mit Komma. App: `formatRatio`, `Stepper` (`toFixed`), `toLocaleString('de-CH')` → Punkt.
+- **Zitat:** `` return r ? `1:${r.toFixed(1)}` : '–'; ``
+- **Ist:** Auf dem Bezug steht «1:2.5», im Wissen «1:2,5» für dieselbe Zahl. (Die CSV nutzt bewusst Komma für Excel, FC-031.)
+- **Soll:** Eine Schreibweise. Vorschlag: Punkt wie in der App und bei Geld («CHF 0.54»), also im Wissen «0.1 g», «1:2.5», «18.0 g» usw. (alle 17 Stellen). EN schreibt schon Punkt. Frage für Pass 4, falls Komma gewünscht ist.
+
+#### FC-073 · Englisch: Note heisst mal «rating», mal «score» · `[Belegt]` · P3
+- **Datei · Schlüssel (vollständig):** «score»: `rate.missing`, `detail.noScore`, `rank.few`, `quick.hint`, `start.how.own`; Wissen `knowledge/en.js` Zeile 384, 421, 423. «rating»: `rank.score`, `rank.score.one`, `rank.hint`, `ana.few`, `drinks.title`, `chart.caption`, `check.balanceLow`. DE sagt überall «Note»; `rank.few` und `ana.few` sind auf Deutsch gleich, auf Englisch «Not enough scores yet» und «Not enough ratings yet».
+- **Zitat:** `'rank.few': 'Not enough scores yet',`
+- **Soll:** Überall «rating»: `rate.missing` «Slider or rating missing», `detail.noScore` «no rating», `rank.few` «Not enough ratings yet», `quick.hint` «Counts for stock, cost and cups, but not for suggestions and ratings.», `start.how.own` siehe FC-068; Wissen 384 «… whether rating and slider fit together, for example when the slider is on "Sour" and you give a high rating …», 421 «Taste, enter rating and the sour–bitter slider», 423 «Repeat until the rating is right …».
+
+#### FC-074 · Englisch: die Mahlgrad-Zahl heisst «Grind {n}» und «Step {n}» · `[Belegt]` · P3
+- **Datei · Schlüssel (vollständig):** «Grind»: `history.grindN`, `detail.grindN`, `coach.startV`, `rate.values`, `coach.drift`. «Step»: `path.grind`, `recipe.grind`, `steady.at`, `start.age.rule`, `start.age.curve`. DE sagt überall «Stufe».
+- **Zitat:** `'coach.drift': 'Grind {n}',`
+- **Soll:** Überall «Step»: `history.grindN` «Step {n}», `detail.grindN` «step {n}» (unbenutzt, FC-064), `coach.startV` «Step {grind} · {temp} · {time} s», `rate.values` «Step {grind} · {dose} → {out} g · {time} s», `coach.drift` «Step {n}». Beschriftung des Feldes bleibt «Grind».
+
+#### FC-075 · Englisch: Versionszeile sagt «prototype 0.2» · `[Belegt]` · P3
+- **Datei · Schlüssel:** `more.version` (`src/screens/MoreScreen.jsx`).
+- **Zitat:** `<p className="muted small center">{t('more.version')} · {__APP_VERSION__} · Build {__BUILD__}</p>`
+- **Ist:** DE «Barista · 1.x · Build n», EN «Barista · prototype 0.2 · 1.x · Build n». Zwei Versionsnummern, eine davon veraltet.
+- **Soll:** EN `'more.version': 'Barista'` wie DE.
+
+#### FC-076 · Englisch: Anführungszeichen und Schreibweise gemischt · `[Belegt]` · P3
+- **Datei · Schlüssel (vollständig):** gerade `"…"`: `shot.templateRating`, `check.balanceLow`, `check.balanceTag`, `check.balanceHigh`, `start.own`, `start.similar`, `coach.startL.similar`, `coach.startL.similarAged`, `profile.best`, `profile.none`, `profile.needMore`, `month.top`; Wissen `knowledge/en.js` Zeile 117, 368, 381, 382, 384, 393, 458, 459. Typografisch `“…”`: `beans.dupe.title`, `beans.dupe.add`, `intro.log.text`, `snap.hint`, `file.status`, `file.failed`, `names.mergeBtn`, `names.mergedOne`, `names.merged`, `recipe.from`, `share.top`. Gerader Apostroph: `coach.startL.ownBy`, `coach.startL.ownByAged`, `start.by`, `rebuy.short.no`; typografisch: `shot.check.ok`, `intro.start`, `intro.log.text`. Britisch/amerikanisch: `path.title` «dialled», `advice.good` «Dialed», Wissen Zeile 41, 139, 398, 416, 452, 498 «dialing» (Sprache ist `en-GB`).
+- **Zitat:** `'advice.good': 'Dialed in. Keep the setting and use it as the reference for this bean.',`
+- **Soll:** Überall `“…”` und `’` wie im Deutschen «…» (ein Test prüft das schon für DE), britisch «Dialled in», «dialling».
+
+#### FC-077 · Englisch, Wissen: Glossar ohne «Kaliber» · `[Belegt]` · P3
+- **Datei · Stelle:** `src/knowledge/de.js` Glossar (38 Begriffe), `en.js` (36). Fehlt in EN: «Kaliber» (und «Kanalbildung», das in DE nur auf «Channeling» verweist, das ist in Ordnung).
+- **Zitat:** `['Kaliber', 'Siebgrösse in Millimetern, z. B. 54 mm bei Sage.'],`
+- **Ist:** Entscheid D3: Wissen auch auf Englisch gepflegt. Kapitel, Blöcke und Zahlen sind sonst gleich (`kn.mjs`).
+- **Soll:** EN `['Basket size', 'Basket diameter in millimetres, for example 54 mm on Sage machines.']`.
+
+#### FC-078 · Wissen: Beschriftungen in Grossbuchstaben · `[Belegt]` · P3 · bekannt: P3-10
+- **Datei · Stelle:** `src/styles.css` `.k-kicker` (Kapitel-Zeile, Lesezeit), `.k-note-label` (Schilder «Faustregel», «Gesichert» …), `.k-row dt`; dazu `.tag-rule`.
+- **Zitat:** `.k-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;`
+- **Ist:** Entscheid 2026-12-16: Beschriftungen normal geschrieben, nicht in Grossbuchstaben. Im Wissen steht «KAPITEL 3 VON 16 · 4 MIN. LESEZEIT» und «FAUSTREGEL».
+- **Soll:** `text-transform` an diesen vier Stellen entfernen. Text bleibt.
+
+#### FC-079 · Rest der Packung heisst in der Bohnenliste «Bezüge», unter «Wann nachbestellen?» «Tassen» · `[Belegt]` · P3
+- **Datei · Schlüssel (vollständig):** «Bezüge»: `stock.low`, `stock.low.one`, `stock.lowLong`, `stock.lowLong.one`, `stock.line`; «Tassen»: `refill.left`.
+- **Zitat:** `'refill.left': '{g} g, noch {n} Tassen',`
+- **Ist:** Dieselbe Rechnung (Rest durch Dosis) heisst auf der Bohnen-Seite «Reicht noch für ca. 2 Bezüge», in der Auswertung «noch 2 Tassen». Entscheid 2026-12-25 setzt «Tassen» für die Auswertung, sagt aber nichts zum Vorrat.
+- **Soll:** Beim Vorrat überall «Bezüge», weil es um Dosen aus der Packung geht: DE `refill.left` «{g} g, noch {n} Bezüge» (`.one` «{g} g, noch 1 Bezug») · EN «{g} g, {n} shots left» (`.one` «{g} g, 1 shot left»). Ersetzt den Vorschlag zu `refill.left` in FC-051, falls Yannic zustimmt.
+
+### 3.2 Geprüft und in Ordnung (keine Funde)
+- **ß:** 0 Treffer in `i18n/de.js` und `knowledge/de.js` (`keys.mjs`, `grep`). Entscheid «Kein ß» bestätigt.
+- **Schlüssel:** DE und EN haben dieselben 802 Schlüssel und dieselben Platzhalter; jeder `t('…')`-Aufruf mit festem Schlüssel hat einen Text. Keine fehlenden Übersetzungen, kein Rückfall auf Deutsch im Englischen.
+- **Feste Texte im JSX:** `hard.mjs` über 63 JSX-Dateien: keine sichtbaren Texte ausserhalb von `t()` (nur «Build» in der Versionszeile, gleich in beiden Sprachen).
+- **Pass-1-Vormerkung «vor 1 Tagen»:** entkräftet. `backup.ago` bekommt `n` als Zahl, `.one` greift («Letzte Sicherung gestern.»); der Hinweis erscheint ohnehin erst nach 14 Tagen, `backup.synced.ago` erst nach 60.
+- **Pass-1-Vormerkung roher Firebase-Code:** bestätigt, siehe FC-062.
+- **Du-Ansprache:** durchgehend «du»; «Sie/Ihr» nur als Fürwort (`bean.archived`, `file.status`, `pair.title`, Wissen), ausser FC-066.
+- **Destruktive Texte:** «Wirklich alles löschen» mit Anzahl und «lässt sich nicht rückgängig machen», «Mit {n} Bezügen löschen», «Daten ersetzen», «Ja, leer beginnen», «Ja, zurückholen» nennen Objekt und Folge. Löschen von Bezug/Bohne: «Bezug gelöscht · Rückgängig» passt zur 5-s-Vormerkung (zur Wirkung FC-003).
+- **«Kleiner = feiner»** (`chart.caption`): stimmt, `finerIsLower` lässt sich nirgends auf `false` stellen.
+- **«Zurück zum Bezug»** auf der Bohnen-Seite: erscheint nur nach dem Sprung aus dem Bezug-Fenster im Verlauf und führt dorthin zurück.
+- **«Wie gut war der {drink}?»:** nur bei Milchgetränken (`MILK_DRINKS`), alle männlich; «Andere» kommt dort nicht vor.
+- **Prüf-Grenzen:** `ratioOdd` (< 1 oder > 4,5), `timeOdd` (< 12 oder > 60 s), `grindJump` (> 6 Stufen) nennen im Text keine Zahlen, die abweichen könnten.
+- **Geld und Datum:** `formatMoney` → «CHF 0.54», kurze Daten mit `de-CH` «03.12.», `en-GB` «03/12». Zu den Bezeichnungen der Kosten siehe FC-023.
+- **Wissen DE/EN:** gleiche Kapitel, gleiche Zahl an Blöcken, gleiche Zahlen in jedem Block (`kn.mjs`); Ausnahme Glossar (FC-077).
+
+### 3.3 Fragen für Yannic (nicht dringend, können in Pass 4)
+- FC-060: Gilt die Frische-Grenze aus dem Code (mittel bis Tag 21) oder die aus dem Wissen (bis Tag 28)?
+- FC-072: Kommazahlen im Deutschen mit Punkt (wie die App heute) oder mit Komma (wie das Wissen)?
+- FC-079: Vorrat überall «Bezüge» oder überall «Tassen»?
+
+### Geprüfte Dateien (40)
+`src/i18n/de.js`, `src/i18n/en.js`, `src/i18n/i18n.jsx`, `src/knowledge/de.js`, `src/knowledge/en.js`, `src/App.jsx`, `src/screens/ShotScreen.jsx`, `src/screens/HistoryScreen.jsx`, `src/screens/BeansScreen.jsx`, `src/screens/BeanDetailScreen.jsx`, `src/screens/AnalysisScreen.jsx`, `src/screens/MoreScreen.jsx`, `src/screens/KnowledgeScreen.jsx`, `src/components/WhoAmI.jsx`, `src/components/LoginScreen.jsx`, `src/components/SyncSection.jsx`, `src/components/CheckPanel.jsx`, `src/components/BalanceSlider.jsx`, `src/components/BeanProfile.jsx`, `src/components/GrindChart.jsx`, `src/components/TasteBlock.jsx`, `src/components/ShotDetailSheet.jsx`, `src/components/CompareSheet.jsx`, `src/components/PrepSummary.jsx`, `src/components/AnalysisCharts.jsx`, `src/components/startText.js`, `src/data/batchInfo.js`, `src/data/coffee.js`, `src/data/profile.js`, `src/data/analysis.js`, `src/data/trends.js`, `src/data/extras.js`, `src/data/model.js`, `src/data/useBarista.js`, `src/data/format.js`, `src/data/exportImport.js`, `src/sync/useSync.js`, `src/sync/merge.js`, `src/styles.css`, dazu der Text-Scan über alle 63 JSX-Dateien (`hard.mjs`, als eine Prüfung gezählt).
+
+Zuletzt vergebene ID: **FC-079**
