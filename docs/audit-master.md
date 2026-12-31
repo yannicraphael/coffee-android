@@ -3,7 +3,7 @@
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1), Pass 5. Branch: `audit/ux-2027-q1`. App-Code: `main` = `50c536e` (seit dem Claude-Bericht unverändert).
 Quellen: `docs/audit-claude.md` (Claude, UC-001 bis UC-083, geprüft auf `50c536e`) und `docs/audit-gemini.md` (Gemini, UG-001 bis UG-026, Export ohne Commit-Angabe, 131 Dateien, nur `src`; kann älter sein).
 
-**Stand: Pass 5A erledigt, Pass 5B Block 1 bis 3 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 4 (UM-27Q1-046 bis UM-27Q1-060).
+**Stand: Pass 5A erledigt, Pass 5B Block 1 bis 4 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 5 (UM-27Q1-061 bis UM-27Q1-075).
 
 So liest du die Tabelle:
 - **ID:** Master-ID `UM-27Q1-…`, geordnet nach Prio (P0 zuerst), damit Pass 5B in Blöcken à 15 prüfen kann.
@@ -131,21 +131,21 @@ Ergebnis: **87 Master-Funde** aus 83 Claude- und 26 Gemini-Funden. 22 Paare sind
 | UM-27Q1-043 | UC-034 / UG-007 | P2 | C [Belegt] / G [Belegt] | Hinweiskarte ✕ · `styles.css` (`.coach-x`) | 44 × 48 px (bekannt: P1-14). | 48 × 48 px. | Klein | [VERIFIZIERT] |
 | UM-27Q1-044 | UC-035 / UG-008 | P3 (war P2) | C [Belegt] / G [Belegt] | «Warum? →» im Bohnen-Formular · `InfoLink.jsx`, `styles.css` (`.info-link`) | 44 px hoch. Gemini nennt im selben Fund auch die Namensvorschläge (siehe UM-27Q1-046). | 48 px. | Klein | [VERIFIZIERT] |
 | UM-27Q1-045 | UC-036 | P3 (war P2) | C [Belegt] | «Warum?» beim Hinweis · `TipList.jsx` | 40 px hoch. | 48 px. | Klein | [VERIFIZIERT] |
-| UM-27Q1-046 | UC-037 | P2 | C [Belegt] | Namensvorschläge · `NameSuggest.jsx` | 44 px hoch. (Gemini nennt das in UM-27Q1-044 mit.) | 48 px. | Klein | zu prüfen |
-| UM-27Q1-047 | UC-039 | P2 | C [Belegt] | Prüffrage · `styles.css` | Frage deckt Bewertung und Notiz. | Abstand unten an die Höhe der Frage koppeln. | Klein | zu prüfen |
-| UM-27Q1-048 | UC-048 / UG-019 | P2 | C [Belegt] / G [Belegt] | Datumsfeld, Zeitpunkt · `DateField.jsx`, `ShotScreen.jsx` | Der Fehlertext beim Datum (laut Gemini auch beim Zeitpunkt in «Bezug bearbeiten») ist nicht mit dem Feld verknüpft und wird nicht vorgelesen. | Fehler mit dem Feld verknüpfen wie bei Preis und Gramm, damit er vorgelesen wird. | Klein | zu prüfen |
-| UM-27Q1-049 | UC-049 / UG-022 | P2 | C [Belegt] / G [Belegt] | Anmelden · `LoginScreen.jsx` | Beim Warten nur ein grauer Knopf. Gemini: Der gesperrte Knopf sagt auch nicht, was fehlt. | «Anmelden …» während des Wartens; fehlende Eingabe nennen wie in den anderen Formularen. | Klein | zu prüfen |
-| UM-27Q1-050 | UC-052 | P2 | C [Belegt] | Alle Fenster · `Sheet.jsx` | Nach dem Schliessen ist der Fokus weg. (Gemini nennt das in UM-27Q1-021 mit.) | Fokus zurück auf den Auslöser. | Klein | zu prüfen |
-| UM-27Q1-051 | UC-053 | P2 | C [Belegt] | Unterseiten, Bohnen-Seite · `SubPage.jsx` | Neue Seite wird nicht angesagt. | Fokus auf den Titel, beim Zurück auf die Zeile. | Klein | zu prüfen |
-| UM-27Q1-052 | UC-055 | P2 | C [Wahrscheinlich] · T8 | Plus/Minus · `Stepper.jsx` | Neuer Wert wird nicht angesagt. | Wert ansagen («Mahlgrad 14»). | Klein | zu prüfen |
-| UM-27Q1-053 | UC-057 | P2 | C [Belegt] · T8 | Verlauf · `ShotRow.jsx` | Vorgelesen «Flat WhitePG». | Vorgelesen «Flat White, von Paloma». | Klein | zu prüfen |
-| UM-27Q1-054 | UC-058 | P2 | C [Wahrscheinlich] · T8 | Verlauf · `ShotRow.jsx` | «18 → 42 g»: Pfeil wird schlecht vorgelesen. | Vorgelesen «18 g, Ertrag 42 g». | Klein | zu prüfen |
-| UM-27Q1-055 | UC-059 | P2 | C [Belegt] | «Nur 18 g» · `de.js` | Vorlese-Name ohne den sichtbaren Text. | «Nur 18 g, nur Verbrauch». | Klein | zu prüfen |
-| UM-27Q1-056 | UC-060 | P2 | C [Belegt] | Vergleich · `CompareSheet.jsx` | Tabelle ohne Spaltenköpfe. | Köpfe für beide Bezüge, sichtbar gleich. | Klein | zu prüfen |
-| UM-27Q1-057 | UC-061 | P2 | C [Belegt] | Englisch · `i18n.jsx` | Seite bleibt als Deutsch markiert. | Sprache beim Wechsel mitsetzen. | Klein | zu prüfen |
-| UM-27Q1-058 | UC-063 | P2 | C [Wahrscheinlich] · T8 | Hinweis nächster Bezug · `TipList.jsx` | Neuer Rat wird nicht angesagt. | Bereich immer da, nur Inhalt wechselt. | Klein | zu prüfen |
-| UM-27Q1-059 | UC-064 | P2 | C [Belegt] | Wissen-Suche · `KnowledgeScreen.jsx` | Treffer werden nicht angesagt. | Trefferzahl ansagen. | Klein | zu prüfen |
-| UM-27Q1-060 | UC-066 | P2 | C [Wahrscheinlich] · T8 | Einstieg · `OnboardingSheet.jsx` | Neue Karte wird nicht vorgelesen. | Fokus auf den Titel der Karte. | Klein | zu prüfen |
+| UM-27Q1-046 | UC-037 | P3 (war P2) | C [Belegt] | Namensvorschläge · `NameSuggest.jsx` | 44 px hoch. (Gemini nennt das in UM-27Q1-044 mit.) | 48 px. | Klein | [VERIFIZIERT] |
+| UM-27Q1-047 | UC-039 | P3 (war P2) | C [Belegt] | Prüffrage · `styles.css` | Frage deckt Bewertung und Notiz. | Abstand unten an die Höhe der Frage koppeln. | Klein | [VERIFIZIERT] |
+| UM-27Q1-048 | UC-048 / UG-019 | P3 (war P2) | C [Belegt] / G [Belegt] | Datumsfeld, Zeitpunkt · `DateField.jsx`, `ShotScreen.jsx` | Der Fehlertext beim Datum (laut Gemini auch beim Zeitpunkt in «Bezug bearbeiten») ist nicht mit dem Feld verknüpft und wird nicht vorgelesen. | Fehler mit dem Feld verknüpfen wie bei Preis und Gramm, damit er vorgelesen wird. | Klein | [VERIFIZIERT] |
+| UM-27Q1-049 | UC-049 / UG-022 | P3 (war P2) | C [Belegt] / G [Belegt] | Anmelden · `LoginScreen.jsx` | Beim Warten nur ein grauer Knopf. Gemini: Der gesperrte Knopf sagt auch nicht, was fehlt. | «Anmelden …» während des Wartens; fehlende Eingabe nennen wie in den anderen Formularen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-050 | UC-052 | P3 (war P2) | C [Belegt] | Alle Fenster · `Sheet.jsx` | Nach dem Schliessen ist der Fokus weg. (Gemini nennt das in UM-27Q1-021 mit.) | Fokus zurück auf den Auslöser. | Klein | [VERIFIZIERT] |
+| UM-27Q1-051 | UC-053 | P3 (war P2) | C [Belegt] | Unterseiten, Bohnen-Seite · `SubPage.jsx` | Neue Seite wird nicht angesagt. | Fokus auf den Titel, beim Zurück auf die Zeile. | Klein | [VERIFIZIERT] |
+| UM-27Q1-052 | UC-055 | P3 (war P2) | C [Wahrscheinlich] · T8 | Plus/Minus · `Stepper.jsx` | Neuer Wert wird nicht angesagt. | Wert ansagen («Mahlgrad 14»). | Klein | [VERIFIZIERT] |
+| UM-27Q1-053 | UC-057 | – (war P2) | C [Belegt] · T8 | Verlauf · `ShotRow.jsx` | Vorgelesen «Flat WhitePG». | Vorgelesen «Flat White, von Paloma». | Klein | [ENTKRÄFTET] |
+| UM-27Q1-054 | UC-058 | P3 (war P2) | C [Wahrscheinlich] · T8 | Verlauf · `ShotRow.jsx` | «18 → 42 g»: Pfeil wird schlecht vorgelesen. | Vorgelesen «18 g, Ertrag 42 g». | Klein | [OFFEN – Gerätetest] |
+| UM-27Q1-055 | UC-059 | P3 (war P2) | C [Belegt] | «Nur 18 g» · `de.js` | Vorlese-Name ohne den sichtbaren Text. | «Nur 18 g, nur Verbrauch». | Klein | [VERIFIZIERT] |
+| UM-27Q1-056 | UC-060 | P3 (war P2) | C [Belegt] | Vergleich · `CompareSheet.jsx` | Tabelle ohne Spaltenköpfe. | Köpfe für beide Bezüge, sichtbar gleich. | Klein | [VERIFIZIERT] |
+| UM-27Q1-057 | UC-061 | P3 (war P2) | C [Belegt] | Englisch · `i18n.jsx` | Seite bleibt als Deutsch markiert. | Sprache beim Wechsel mitsetzen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-058 | UC-063 | P3 (war P2) | C [Wahrscheinlich] · T8 | Hinweis nächster Bezug · `TipList.jsx` | Neuer Rat wird nicht angesagt. | Bereich immer da, nur Inhalt wechselt. | Klein | [OFFEN – Gerätetest] |
+| UM-27Q1-059 | UC-064 | P3 (war P2) | C [Belegt] | Wissen-Suche · `KnowledgeScreen.jsx` | Treffer werden nicht angesagt. | Trefferzahl ansagen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-060 | UC-066 | P3 (war P2) | C [Wahrscheinlich] · T8 | Einstieg · `OnboardingSheet.jsx` | Neue Karte wird nicht vorgelesen. | Fokus auf den Titel der Karte. | Klein | [VERIFIZIERT] |
 | UM-27Q1-061 | UC-067 / UG-017 | P2 | C [Belegt] / G [Belegt] | Seiten mit Leisten · `styles.css` | Fokus mit Tastatur rutscht unter Kopf-, Speichern- und Tab-Leiste; es ist kein Abstand für die Leisten beim Scrollen gesetzt. | Abstand für die Leisten beim Scrollen setzen. | Klein | zu prüfen |
 | UM-27Q1-062 | UC-068 / UG-021 | P2 | C [Belegt] / G [Wahrscheinlich] | Zahlenfelder · `styles.css` (`.stepper-input:focus`) | Fokus im Zahlenfeld kaum sichtbar (Claude: 1.24 : 1; Gemini: dunkel vermutlich unter 3 : 1). | Rand in der Hauptfarbe. | Klein | zu prüfen |
 | UM-27Q1-063 | UC-073 | P2 | C [Belegt] | Verlauf · `App.jsx` | Tab-Wechsel: Scroll-Stelle, «Ich» und Etappen weg. | Stand merken, solange die App offen ist. | Mittel | zu prüfen |
@@ -432,6 +432,83 @@ Massstab für Tippflächen: Projektregel 48 × 48 px (`ui-standards`, Zeile 9). 
 - Messung (`v5b3.json`, Bezug mit Regler): 57 × 40 px.
 - Prio P3: klappt nur eine Erklärung auf, kein Arbeitsschritt.
 
+### Block 4 (UM-27Q1-046 bis UM-27Q1-060)
+
+**Zusätzliche Messung für diesen Block** (Projektdateien `audits-ux-2027q1/pass5/`): `a11y5b4.cjs` mit `a11y5b4.txt` (Prüffrage gegen Seitenende bei 100/130/200 %, Fokus nach Fenster, Unterseite, Bohne und «Weiter», Vorlese-Name von «Nur 18 g», Sprache nach «English») und `axname5b.cjs` mit `axname5b.txt` (Vorlese-Name der Verlauf-Zeilen direkt aus dem Accessibility-Baum von Chromium, so wie ihn auch das Android-WebView an TalkBack gibt).
+
+Wie in Block 2: Was nur mit TalkBack, Tastatur oder Sprachsteuerung spürbar ist, geht eine Stufe tiefer (hier von P2 auf P3). Im Alltag von Yannic und Paloma ist keine solche Hilfe bekannt. Nutzt jemand TalkBack, gilt wieder P2.
+
+**UM-27Q1-046 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/styles.css:873` `.name-suggest .chip { flex: none; min-height: 44px; … }` setzt die Grundhöhe der Chips (`:313` `min-height: 48px`) herab.
+- Nicht gerendert: Beispiel-Bohnen zählen für Vorschläge nicht mit (`src/data/names.js:91` `if (!v || b.demo) continue;`). Mit den Beispieldaten erscheint also nie ein Vorschlag; der Code ist aber eindeutig.
+- Prio P3 wie UM-27Q1-044: selten (nur beim Erfassen einer Bohne), 44 statt 48 px.
+
+**UM-27Q1-047 · [VERIFIZIERT] · P3 (war P2)**
+- Code: Der Abstand unten rechnet fest mit der normalen Leiste (`src/styles.css:232` `padding-bottom: calc(var(--tabbar-h) + var(--savebar-h) + …)`, 64 px), die Prüffrage ist aber höher (`:556` bis `:559`).
+- Messung (`a11y5b4.txt`, ganz nach unten gescrollt): Die Leiste mit der Frage ist 152, 196 und 246 px hoch (100, 130, 200 %). Die Notiz-Karte liegt 64, 108 und 158 px darunter. Gleich wie Claude.
+- Prio P3: «Korrigieren» schliesst die Frage und springt selbst zum Ertrag oder zur Bewertung (`src/screens/ShotScreen.jsx:380` bis `:392`). Es gibt also einen zweiten Weg.
+
+**UM-27Q1-048 · [VERIFIZIERT] · P3 (war P2)**
+- Code: Datumsfeld mit `aria-invalid` (`src/components/DateField.jsx:83`), der Fehlertext hat aber keine ID und ist nicht verknüpft (`:98`). Beim Zeitpunkt in «Bezug bearbeiten» fehlt beides (`src/screens/ShotScreen.jsx:433` bis `:435`). So wie es sein soll, steht es in `src/components/BatchExtras.jsx:23` und `:27` (`aria-describedby`). Gemini hat beide Stellen richtig gelesen.
+- Prio P3: nur mit TalkBack spürbar; der Fehler steht sichtbar unter dem Feld.
+
+**UM-27Q1-049 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/components/LoginScreen.jsx:38` `disabled={busy || !email || !password}>{t('sync.login')}`: Während des Wartens bleibt der Text «Anmelden», nichts zeigt, dass etwas läuft. Andere Formulare sagen im gesperrten Knopf, was fehlt (`src/screens/BeansScreen.jsx:179`, «Name fehlt», «Röstdatum fehlt»).
+- Prio P3: Anmelden kommt nur einmal pro Handy vor; Fehler werden angesagt (`:37`, `role="alert"`). Bei zwei beschrifteten Feldern ist auch klar, was fehlt.
+
+**UM-27Q1-050 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/components/Sheet.jsx:82` setzt den Fokus beim Öffnen ins Fenster, merkt sich aber nicht, woher er kam; beim Schliessen (`:90` bis `:99`) wird der Fokus nicht zurückgegeben.
+- Messung (`a11y5b4.txt`): dritte Zeile im Verlauf mit Enter geöffnet → Fokus im Fenster; nach Escape → `BODY`.
+- Prio P3: nur mit TalkBack oder Tastatur spürbar.
+
+**UM-27Q1-051 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/components/SubPage.jsx:14` `useLayoutEffect(() => { window.scrollTo(0, 0); enterPage(ref.current, 40); }, []);`. `enterPage` bewegt nur die Teile (`src/components/motion.js:16` bis `:24`), setzt keinen Fokus. Auch `src/screens/BeanDetailScreen.jsx` setzt keinen.
+- Messung (`a11y5b4.txt`): nach «Geräte» und nach dem Öffnen einer Bohne liegt der Fokus auf `BODY`.
+- Prio P3: nur mit TalkBack oder Tastatur spürbar.
+
+**UM-27Q1-052 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/components/Stepper.jsx:69` bis `:88`: Gruppe mit Textfeld und zwei Knöpfen, kein `aria-live`, kein `spinbutton`. Der Name des Knopfs bleibt «Mahlgrad erhöhen» (`:86`), auch wenn sich die Zahl ändert. TalkBack sagt nur an, was sich am fokussierten Knopf oder in einem Ansage-Bereich ändert; beides passiert hier nicht. Darum am Code entscheidbar.
+- Hängt mit UM-27Q1-022 zusammen (zählt der Doppeltipp überhaupt?); beides lässt sich im selben Handgriff bauen.
+- Prio P3: nur mit TalkBack spürbar.
+
+**UM-27Q1-053 · [ENTKRÄFTET] · – (war P2)**
+- Behauptung: Vorgelesen werde «Flat WhitePG», Getränk und Kürzel seien ein Wort.
+- Gegenbeweis: Das Kürzel ist ein eigener Block (`src/styles.css:1113` `.line-title .who-tag { display: inline-block; margin-left: 8px; … }`). Chromium trennt es darum mit einem Leerschlag. Der Accessibility-Baum (`axname5b.txt`) liefert «Flat White PG Haus-Blend (Beispiel) Stufe 12 · 18 → 41 g · 25 s Gut 06:05», ebenso «Espresso PG …».
+- Bleibt: TalkBack sagt «P G» statt «Paloma». Die Kürzel YZ und PG sind aber entschieden (`docs/entscheidungen.md:320`), und beide kennen sie. Kein eigener Fund.
+
+**UM-27Q1-054 · [OFFEN – Gerätetest] · P3 (war P2)**
+- Code: `src/components/ShotRow.jsx` setzt «18 → 42 g» als normalen Text; ob «→» vorgelesen wird, hängt von der Sprachausgabe am Handy ab. Am Code nicht entscheidbar.
+- Gerätetest: TalkBack ein, im Verlauf eine Zeile einmal antippen. Erwartet: Man hört beide Zahlen so, dass klar ist, welche die Dosis und welche der Ertrag ist (zum Beispiel «18 Pfeil nach rechts 42 Gramm»). Hört man nur «18 42 Gramm», gilt der Fund.
+- Prio P3: nur mit TalkBack.
+
+**UM-27Q1-055 · [VERIFIZIERT] · P3 (war P2)**
+- Code: sichtbar `src/i18n/de.js:478` `'quick.button': 'Nur {g}\u00a0g'`, Vorlese-Name `:479` `'quick.aria': 'Nur Verbrauch erfassen: {g} g'`; benutzt in `src/screens/ShotScreen.jsx:515` und `src/screens/BeanDetailScreen.jsx:147`.
+- Messung (`a11y5b4.txt`): sichtbar «Nur 18 g», Name «Nur Verbrauch erfassen: 18 g». Der sichtbare Text kommt im Namen nicht vor (WCAG 2.5.3).
+- Prio P3: nur mit Sprachsteuerung (Voice Access) spürbar.
+
+**UM-27Q1-056 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/components/CompareSheet.jsx:49` bis `:52` (Zeile mit Zelle, Zeilenkopf, Zelle), Tabelle `:76` ohne Spaltenköpfe; die Köpfe mit Datum und «Dieser Bezug» stehen ausserhalb (`:64`).
+- Prio P3: nur mit TalkBack spürbar; sichtbar ist die Zuordnung klar.
+
+**UM-27Q1-057 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `index.html:2` `<html lang="de">`; in `src/` setzt niemand `document.documentElement.lang` (Suche nach `documentElement.lang` ohne Treffer). Die App startet auf Englisch, wenn das Handy nicht Deutsch eingestellt ist (`src/i18n/i18n.jsx:15`).
+- Messung (`a11y5b4.txt`): Nach «English» ist die Tab-Leiste englisch («Shot History Beans Analysis More»), `lang` bleibt `de`.
+- Prio P3: nur mit Vorlesen und Englisch spürbar; beide nutzen Deutsch.
+
+**UM-27Q1-058 · [OFFEN – Gerätetest] · P3 (war P2)**
+- Code: `src/components/TipList.jsx:7` `if (!tips.length) return null;`, der Ansage-Bereich (`:9` `aria-live="polite"`) entsteht erst zusammen mit dem Hinweis. Ob TalkBack einen solchen Bereich ansagt, ist von Version zu Version verschieden; am Code nicht entscheidbar.
+- Gerätetest: TalkBack ein, auf dem Bezug «Bewertung» öffnen und den Regler auf «Sauer» stellen. Erwartet: TalkBack sagt den Hinweis für den nächsten Bezug («Feiner mahlen» oder ähnlich) von sich aus an. Bleibt es still, gilt der Fund.
+- Prio P3: nur mit TalkBack.
+
+**UM-27Q1-059 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/screens/KnowledgeScreen.jsx:139` `{found.size === 0 && <p className="muted">{t('knowledge.none')}</p>}`; in der Datei gibt es kein `aria-live` und kein `role="status"`.
+- Prio P3: nur mit TalkBack spürbar.
+
+**UM-27Q1-060 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/components/OnboardingSheet.jsx:28` «Weiter» wechselt nur die Karte (`setI(i + 1)`), der Titel `:33` bekommt keinen Fokus und steht in keinem Ansage-Bereich.
+- Messung (`a11y5b4.txt`): Titel wechselt von «Bezug in wenigen Tipps erfassen» zu «Bewerten, wenn er abgekühlt ist», der Fokus bleibt auf «Weiter», kein Ansage-Bereich. Claude hatte das nur vermutet; die Messung bestätigt es.
+- Prio P3: nur mit TalkBack spürbar.
+
 ---
 
 ## Prüfstand 5B
@@ -443,13 +520,13 @@ Blöcke à höchstens 15 Funde, P0 zuerst. Nach jedem Block wird committet.
 | 1 | UM-27Q1-001 bis UM-27Q1-015 | P0, P1 | erledigt (2026-12-31) |
 | 2 | UM-27Q1-016 bis UM-27Q1-030 | P1, P2 | erledigt (2026-12-31) |
 | 3 | UM-27Q1-031 bis UM-27Q1-045 | P2 | erledigt (2026-12-31) |
-| 4 | UM-27Q1-046 bis UM-27Q1-060 | P2 | offen |
+| 4 | UM-27Q1-046 bis UM-27Q1-060 | P2 | erledigt (2026-12-31) |
 | 5 | UM-27Q1-061 bis UM-27Q1-075 | P2, P3 | offen |
 | 6 | UM-27Q1-076 bis UM-27Q1-087 | P3 | offen |
 
-Nächste ID für 5B: **UM-27Q1-046**.
+Nächste ID für 5B: **UM-27Q1-061**.
 
-Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 41 · `[ENTKRÄFTET]` 0 · `[OFFEN – Gerätetest]` 2 · `[OFFEN – Entscheid]` 2 · zu prüfen 42.
+Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 53 · `[ENTKRÄFTET]` 1 · `[OFFEN – Gerätetest]` 4 · `[OFFEN – Entscheid]` 2 · zu prüfen 27.
 
 ---
 
@@ -460,6 +537,8 @@ Block 1: kein Fund entkräftet. Korrigierte Teilaussagen (der Fund bleibt): UM-2
 Block 2: kein Fund entkräftet. Korrigierte Teilaussagen: keine. UM-27Q1-025 und UM-27Q1-027 tun, was entschieden ist (`docs/entscheidungen.md:289` und `:43`); sie sind darum nicht entkräftet, sondern offene Entscheide.
 
 Block 3: kein ganzer Fund entkräftet. Entkräftete Teilaussage (der Fund bleibt): **UM-27Q1-036, Teil von Gemini (UG-010): Trennlinien zwischen den Plus/Minus-Feldern brauchen 3 : 1.** Gegenbeweis: Die Linien (`src/styles.css:978`, `:980`) braucht man nicht, um ein Bedienelement zu erkennen; Plus und Minus erkennt man am Zeichen (12.76 : 1, `src/styles.css:963` bis `:964`), das Zahlenfeld an Name und Zahl (`:970`, `:971`). WCAG 1.4.11 verlangt hier keinen Kontrast. Korrigierte Teilaussagen: UM-27Q1-032 (bei 360/130 % ragt «Cappuccino» schon hinaus), UM-27Q1-033 (Datum passt schon ab 130 % bei 360 px nicht mehr, nicht erst bei 200 %), UM-27Q1-035 (nur hell und nur in Formular-Karten, 4.25 statt 4.27 : 1).
+
+Block 4: **UM-27Q1-053 entkräftet** (Quelle UC-057). Behauptung: vorgelesen werde «Flat WhitePG». Gegenbeweis: Das Kürzel ist ein eigener Block (`src/styles.css:1113` `display: inline-block`); der Accessibility-Baum von Chromium liefert «Flat White PG Haus-Blend (Beispiel) …» mit Leerschlag (`axname5b.txt`). Dass «PG» statt «Paloma» kommt, ist entschieden (`docs/entscheidungen.md:320`). Korrigierte Teilaussagen: keine; UM-27Q1-060 hatte Claude nur vermutet, die Messung bestätigt es.
 
 ## Offene Gerätetests
 
