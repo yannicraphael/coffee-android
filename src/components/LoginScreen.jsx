@@ -33,7 +33,8 @@ export default function LoginScreen({ sync, onLocal }) {
           <label htmlFor="login-pw">{t('sync.password')}</label>
           <input id="login-pw" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        {error && <p className="field-error" role="alert">{t(error.key)} <span className="muted small">({error.code})</span></p>}
+        {/* Ohne technischen Code; vor dem ersten Anmelden passt «wird später abgeglichen» nicht (FM-27Q1-048). */}
+        {error && <p className="field-error" role="alert">{t(error.key === 'sync.err.network' ? 'login.err.network' : error.key)}</p>}
         <button type="submit" className="btn primary big" disabled={busy || !email || !password}>{t('sync.login')}</button>
       </form>
       <button type="button" className="btn ghost btn-local" onClick={onLocal}>{t('login.local')}</button>

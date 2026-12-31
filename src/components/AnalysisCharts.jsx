@@ -195,7 +195,9 @@ export function PackAge({ data }) {
         ))}
         <polyline className="path-line" points={bins.map((b) => `${sx(midOf(b))},${y(b.avg)}`).join(' ')} />
         {bins.map((b) => <circle key={b.from} cx={sx(midOf(b))} cy={y(b.avg)} r={3.5} className="age-dot"><title>{t('age.tip', { from: b.from, to: b.to, n: b.n })}</title></circle>)}
-        {ticks(0, d1, 7).map((d) => <text key={d} x={sx(d)} y={H - 6} className="tick" textAnchor={sx(d) > W - 24 ? 'end' : 'middle'}>{t('age.day', { n: d })}</text>)}
+        {/* Nicht abgekürzt (Entscheid FM-27Q1-043): das Wort «Tag» links in der Wörter-Spalte, an der Achse nur Zahlen. */}
+        <text x={0} y={H - 6} className="tick tick-word">{t('age.axis')}</text>
+        {ticks(0, d1, 7).map((d) => <text key={d} x={sx(d)} y={H - 6} className="tick" textAnchor={sx(d) > W - 24 ? 'end' : 'middle'}>{d}</text>)}
         {best && <text x={end ? W - 2 : start ? L - 8 : cx} y={14} className="tick zone-label" textAnchor={end ? 'end' : start ? 'start' : 'middle'}>{label}</text>}
       </svg>
       {!best && <figcaption>{label}</figcaption>}

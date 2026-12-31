@@ -21,6 +21,8 @@ export default function CheckPanel({ issues, rating, onFix, onOk, idPrefix = '' 
     switch (i.type) {
       case 'balanceHigh': return t('check.balanceHigh', { side: t(`balance.${balanceKey(i.balance)}`), rating: ratingWord(t, rating) });
       case 'grindJump': return t('check.grindJump', i);
+      // Note als Wort wie überall («Schlecht»), nicht als Zahl (FM-27Q1-037).
+      case 'balanceLow': return t('check.balanceLow', { rating: ratingWord(t, i.rating) });
       default: return t(`check.${i.type}`, i);
     }
   };

@@ -9,7 +9,7 @@ export default function WhoAmI({ people, onPick }) {
   return (
     <main className="who">
       <BigCup />
-      <h1>{t('who.title')}</h1>
+      <h1>{t('whoami.title')}</h1>
       <p className="muted">{t('who.text')}</p>
       <div className="who-list">
         {people.map((p) => (
