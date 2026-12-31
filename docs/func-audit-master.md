@@ -555,6 +555,7 @@ Kurz: Beim Bearbeiten lassen sich Datum, Uhrzeit und Röstung ändern (nicht in 
 FM-27Q1-035 (nach Entscheid: «Ich» = nur selbst getrunkene), 019 (nach Entscheid: «Packung leer?» nur bei knapp oder leer), 036, 069, 071, 072, 065, 059, 024, 030, 073.
 
 ### Paket 7: Fenster und Zurück
+**Stand 2026-12-31: gebaut** (Branch `claude/project-thread-mv71om`), Tests in `src/components/__tests__/discard.test.js` und `e2e/app.spec.js`.
 FM-27Q1-023 (nach Entscheid: «Verworfen» mit «Rückgängig»), 022.
 
 ### Paket 8: Texte und Englisch

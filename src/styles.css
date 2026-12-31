@@ -1175,6 +1175,7 @@ details[open] > summary::after { transform: rotate(180deg); }
 .page-slot { display: contents; }
 .page-slot:not(:empty) ~ .screen-title { display: none; }
 .page-slot .page-back { margin-left: -12px; margin-right: auto; }
+.trail-back { margin-left: -12px; flex: none; }
 .bean-hero { display: flex; align-items: center; gap: 16px; padding: 0 2px; }
 .bean-hero > div { min-width: 0; }
 .bean-hero p { margin: 2px 0 0; overflow-wrap: anywhere; }

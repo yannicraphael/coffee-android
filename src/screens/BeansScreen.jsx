@@ -28,6 +28,7 @@ import BeanDetailScreen from './BeanDetailScreen.jsx';
 import TrashIcon from '../components/TrashIcon.jsx';
 import { formatMoney, joinParts } from '../data/format.js';
 import FilterBar from '../components/FilterBar.jsx';
+import { isDirty, useDiscard } from '../components/useDiscard.js';
 import { beanRanking, stockLow } from '../data/extras.js';
 
 const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
@@ -38,6 +39,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   // Zurück aus Wissen («Warum?» oder Buch oben): Formular und offene Bohnen-Seite wie vorher (FM-27Q1-021).
   const [kept] = useState(() => (intent?.restore && stash?.current) || null);
   const [editing, setEditing] = useState(kept?.editing ?? null); // null = zu, ohne id = neu, mit id = bearbeiten
+  const [base, setBase] = useState(kept?.base ?? null); // Formular beim Öffnen, für «Verworfen» (FM-27Q1-023)
   const [ignoreDupe, setIgnoreDupe] = useState(kept?.ignoreDupe ?? false);
   const [showArchived, setShowArchived] = useState(kept?.showArchived ?? false);
   const [pageId, setPageId] = useState(kept ? kept.pageId : intent?.page || null); // offene Bohnen-Seite
@@ -47,14 +49,13 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const [order, setOrder] = useState(kept?.order ?? 'recent'); // Liste: 'recent' (zuletzt benutzt) oder 'best' (Rangliste)
   const [person, setPerson] = useState(kept?.person ?? 'all');
   useEffect(() => {
-    if (stash) stash.current = { editing, ignoreDupe, showArchived, pageId, jumped, order, person };
-  }, [stash, editing, ignoreDupe, showArchived, pageId, jumped, order, person]);
+    if (stash) stash.current = { editing, base, ignoreDupe, showArchived, pageId, jumped, order, person };
+  }, [stash, editing, base, ignoreDupe, showArchived, pageId, jumped, order, person]);
   const pageBean = pageId ? data.beans.find((b) => b.id === pageId) || null : null;
 
   useEffect(() => {
     if (intent?.newBean) {
-      setEditing(blank());
-      setIgnoreDupe(false);
+      startEdit(blank());
       clearIntent();
     } else if (intent?.page || intent?.restore) clearIntent();
   }, [intent, clearIntent]);
@@ -79,8 +80,16 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const count = (id) => data.shots.filter((s) => s.beanId === id).length;
   const countBatch = (id) => data.shots.filter((s) => s.batchId === id).length;
 
+  const discard = useDiscard();
+  const startEdit = (v) => { setBase(v); setEditing(v); setIgnoreDupe(false); };
   const close = () => { setEditing(null); setIgnoreDupe(false); };
-  const openEdit = (b) => { setEditing({ ...b, batches: batchesOf(b).map((x) => ({ ...x, roastUnknown: !x.roastDate })) }); setIgnoreDupe(false); };
+  // Wischen, ✕ oder Zurücktaste mit Getipptem: «Verworfen» mit «Rückgängig» (FM-27Q1-023).
+  const dismiss = () => {
+    const was = { editing, base, ignoreDupe };
+    close();
+    if (isDirty(was.editing, was.base)) discard(() => { setBase(was.base); setEditing(was.editing); setIgnoreDupe(was.ignoreDupe); });
+  };
+  const openEdit = (b) => startEdit({ ...b, batches: batchesOf(b).map((x) => ({ ...x, roastUnknown: !x.roastDate })) });
   // Formular → Daten: «unbekannt» wird zu roastDate null, das Hilfsfeld roastUnknown fällt weg.
   const cleanBatch = ({ roastUnknown, ...x }) => ({ ...x, roastDate: roastUnknown ? null : x.roastDate });
   const batchesValid = editing && editing.batches.length > 0 && editing.batches.every((b) => b.roastUnknown || (b.roastDate && b.roastDate <= todayIso()));
@@ -158,9 +167,9 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     );
   };
 
-  const newButton = <button type="button" className="btn primary big block" onClick={() => { setEditing(blank()); setIgnoreDupe(false); }}><Icon name="plus" size={18} />{t('beans.new')}</button>;
+  const newButton = <button type="button" className="btn primary big block" onClick={() => startEdit(blank())}><Icon name="plus" size={18} />{t('beans.new')}</button>;
   const sheet = (
-      <Sheet open={Boolean(editing)} title={t(editing?.id ? 'beans.editTitle' : 'beans.newTitle')} onClose={close}
+      <Sheet open={Boolean(editing)} title={t(editing?.id ? 'beans.editTitle' : 'beans.newTitle')} onClose={dismiss}
         footer={editing && (dupe ? (
           <button type="button" className="btn primary big" disabled={!batchesValid} onClick={addToDupe}>
             {batchesValid ? t('beans.dupe.add', { name: dupe.name }) : t('beans.dateMissing')}

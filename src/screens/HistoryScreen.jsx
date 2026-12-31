@@ -156,7 +156,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
         onEdit={(s) => onEdit(s, here())}
         onBean={(s) => goTo('beans', { page: s.beanId, from: here({ openShot: s.id }) })} />
 
-      <RateSheet shot={data.shots.find((s) => s.id === rateId) || null} data={data} previous={null} goTo={goTo} onClose={() => setRateId(null)}
+      <RateSheet shot={data.shots.find((s) => s.id === rateId) || null} data={data} previous={null} goTo={goTo} onClose={() => setRateId(null)} onReopen={(s) => setRateId(s.id)}
         onSave={(patch, tip) => {
           const shot = data.shots.find((s) => s.id === rateId);
           actions.rateShot(rateId, patch);

@@ -14,6 +14,7 @@ import Stepper from '../components/Stepper.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n, LANGUAGES, makeT } from '../i18n/i18n.jsx';
 import { CURRENCIES, NOTE_MAX, TEXT_MAX } from '../data/model.js';
+import { isDirty, useDiscard } from '../components/useDiscard.js';
 import SyncSection from '../components/SyncSection.jsx';
 import { parseBackupJson } from '../data/exportImport.js';
 import { readFileAsText } from '../platform/files.js';
@@ -73,6 +74,17 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
     }
   };
 
+  // Geräte-Formular: Wischen, ✕ oder Zurücktaste mit Getipptem zeigt «Verworfen» mit «Rückgängig» (FM-27Q1-023).
+  const discard = useDiscard();
+  const deviceBase = useRef(null);
+  const openDevice = (d) => { deviceBase.current = d; setDevice(d); };
+  const dismissDevice = () => {
+    const was = device;
+    const base = deviceBase.current;
+    setDevice(null);
+    if (was && isDirty(was, base)) discard(() => { deviceBase.current = base; setDevice(was); });
+  };
+
   const devicesOf = (kind) => data.devices.filter((d) => d.kind === kind && (!d.retired || d.id === data.active[kind]));
   const saveDevice = () => {
     if (!device.name.trim()) return;
@@ -110,7 +122,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
       const retired = data.devices.filter((d) => d.kind === k && d.retired && d.id !== data.active[k]);
       // Jedes Gerät hat seinen Stift: So ist auch «Ausmustern» erreichbar, das es nur bei nicht aktiven Geräten gibt (FM-27Q1-033).
       const editBtn = (d) => (
-        <button type="button" className="icon-btn" aria-label={t('more.editDeviceName', { name: d.name })} onClick={() => setDevice(structuredClone(d))}>
+        <button type="button" className="icon-btn" aria-label={t('more.editDeviceName', { name: d.name })} onClick={() => openDevice(structuredClone(d))}>
           <Icon name="pen" size={20} />
         </button>
       );
@@ -142,7 +154,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
                 ))}
               </FoldRow>
             )}
-            <GoRow icon="plus" title={t('more.addDevice')} onClick={() => setDevice(newDevice(k))} />
+            <GoRow icon="plus" title={t('more.addDevice')} onClick={() => openDevice(newDevice(k))} />
           </div>
         </section>
       );
@@ -250,7 +262,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
       </Sheet>
 
       {/* Gerät anlegen/bearbeiten */}
-      <Sheet open={Boolean(device)} title={device?.id ? t('more.editDevice') : t('more.newDevice', { kind: device ? kindLabel(device.kind) : '' })} onClose={() => setDevice(null)}
+      <Sheet open={Boolean(device)} title={device?.id ? t('more.editDevice') : t('more.newDevice', { kind: device ? kindLabel(device.kind) : '' })} onClose={dismissDevice}
         footer={device && (
           <button type="button" className="btn primary big" disabled={!device.name.trim()} onClick={saveDevice}>
             {device.name.trim() ? t('common.save') : t('common.nameMissing')}

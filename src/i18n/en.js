@@ -38,7 +38,7 @@ export default {
   'toast.pickRating': 'Tap a rating first', 'toast.shotSaved': 'Shot saved',
   'toast.shotUpdated': 'Changes saved', 'toast.shotDeleted': 'Shot deleted',
   'toast.beanSaved': 'Bean saved', 'toast.beanAdded': 'Bean added', 'toast.beanDeletedOnly': 'Bean deleted',
-  'toast.beanDeletedOne': 'Bean and 1 shot deleted', 'toast.beanDeletedN': 'Bean and {n} shots deleted', 'toast.restored': 'Restored',
+  'toast.beanDeletedOne': 'Bean and 1 shot deleted', 'toast.beanDeletedN': 'Bean and {n} shots deleted', 'toast.discarded': 'Discarded', 'toast.restored': 'Restored',
   'toast.beanActive': 'Bean active again', 'toast.beanArchived': 'Bean archived', 'toast.beanChanged': 'Bean changed',
   'toast.allDeleted': 'All data deleted',
  'toast.imported': 'Backup restored',

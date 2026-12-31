@@ -231,6 +231,10 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
         <div className="topbar-inner">
           {/* Eine Unterseite (z. B. eine Bohne) setzt hier «Zurück» und ihre Knöpfe ein, der Titel macht dann Platz. */}
           <div id="page-slot" className="page-slot" />
+          {/* Nach einem Sprung (z. B. von der Bohnen-Seite in den Verlauf) führt «Zurück» dorthin, nicht nur die Zurücktaste (FM-27Q1-022). */}
+          {trail.length > 0 && (tab === 'history' || tab === 'analysis') && (
+            <button type="button" className="icon-btn trail-back" aria-label={t('common.back')} onClick={goBack}><Icon name="left" size={24} /></button>
+          )}
           <h1 className="screen-title">{editShot && tab === 'shot' ? t('title.editShot') : t(`title.${tab}`)}</h1>
           {!persistent && <button type="button" className="badge warn-badge badge-btn" onClick={() => goTo('more')}>{t('badge.notSaved')}</button>}
           {sync.attention && (

@@ -2,6 +2,10 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-31 (Funktions-Audit 2027-q1: Paket 7 gebaut)
+- **«Verworfen» mit «Rückgängig»:** Wer ein Fenster mit Getipptem wegwischt, mit ✕ oder der Zurücktaste schliesst, sieht 5 Sekunden lang «Verworfen». «Rückgängig» öffnet das Fenster mit allem Getippten wieder. Gilt für Bohne anlegen und bearbeiten, neue Röstung, Bewerten und Geräte. Ohne Änderung kommt keine Meldung.
+- **Zurück-Knopf:** Nach einem Sprung von der Bohnen-Seite in den Verlauf oder die Auswertung steht oben links ein Pfeil zurück, wie bei der Zurücktaste.
+
 ## 2026-12-31 (Funktions-Audit 2027-q1: Paket 6 gebaut)
 - **«Beste Bezüge» unter «Ich»:** nur Kaffees, die du getrunken hast, wie die Rangliste.
 - **«Packung leer»** auf der Bohnen-Seite erst, wenn die Packung knapp oder leer ist. Archivieren geht sonst im Bearbeiten der Bohne.

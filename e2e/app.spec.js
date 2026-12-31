@@ -316,3 +316,34 @@ test('Ristretto: Ertrag passt zum Getränk', async ({ page }) => {
   await prep.getByRole('button', { name: 'Schliessen' }).tap().catch(() => page.keyboard.press('Escape'));
   await expect(page.locator('#yield')).toHaveValue('24.0');
 });
+
+// Paket 7, FM-27Q1-023: Fenster mit Getipptem schliessen zeigt «Verworfen» mit «Rückgängig».
+test('Neue Bohne wegwischen und mit «Rückgängig» zurückholen', async ({ page }) => {
+  await tab(page, 'Bohnen').tap();
+  await page.getByRole('button', { name: /Neue Bohne/ }).first().tap();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('textbox', { name: 'Name', exact: true }).fill('Kenia Test');
+  await sheet.getByRole('button', { name: 'Schliessen' }).tap();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Verworfen')).toBeVisible();
+  await page.getByRole('button', { name: 'Rückgängig' }).tap();
+  await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Kenia Test');
+});
+
+test('Leeres Fenster schliessen meldet nichts', async ({ page }) => {
+  await tab(page, 'Bohnen').tap();
+  await page.getByRole('button', { name: /Neue Bohne/ }).first().tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Schliessen' }).tap();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Verworfen')).toHaveCount(0);
+});
+
+// Paket 7, FM-27Q1-022: Nach dem Sprung von der Bohnen-Seite in den Verlauf gibt es oben «Zurück».
+test('Bohnen-Seite → Alle Bezüge → Zurück', async ({ page }) => {
+  await tab(page, 'Bohnen').tap();
+  await page.locator('.bean-card').first().tap();
+  await page.getByRole('button', { name: /^Alle Bezüge/ }).tap();
+  await expect(page.locator('.topbar')).toContainText('Verlauf');
+  await page.locator('.topbar').getByRole('button', { name: 'Zurück' }).tap();
+  await expect(page.getByRole('button', { name: /^Alle Bezüge/ })).toBeVisible();
+});
