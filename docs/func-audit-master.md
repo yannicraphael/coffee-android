@@ -551,6 +551,7 @@ FM-27Q1-062, 057, 034, 074, 061, 067, 068.
 Kurz: Beim Bearbeiten lassen sich Datum, Uhrzeit und Röstung ändern (nicht in der Zukunft). Sprache, Hell/Dunkel, Vibration und Person kommen in die Sicherungsdatei. Die Sicherung im Handy behält Rezept, Währung, aktive Geräte, Personen und Löschmarker. Notizen und kurze Felder werden getrimmt und begrenzt (500 und 80 Zeichen). Ein offenes Formular übernimmt eine neue Mühle oder Person. Ristretto und Lungo bekommen die Mitte ihres eigenen Fensters vorbelegt. `yieldWindow` stürzt ohne Rezept nicht ab.
 
 ### Paket 6: Bohnen und Auswertung
+**Stand 2026-12-31: gebaut** (Branch `claude/project-thread-mv71om`), Tests in `src/data/__tests__/paket6.test.js`.
 FM-27Q1-035 (nach Entscheid: «Ich» = nur selbst getrunkene), 019 (nach Entscheid: «Packung leer?» nur bei knapp oder leer), 036, 069, 071, 072, 065, 059, 024, 030, 073.
 
 ### Paket 7: Fenster und Zurück

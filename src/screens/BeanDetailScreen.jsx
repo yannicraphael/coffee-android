@@ -58,7 +58,8 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const rated = shots.filter((s) => s.rating);
   // Mahlgrad-Kurve: nur Bezüge mit bekanntem Röstdatum (ohne Datum keine Tage seit Röstung).
   const charted = sameGrinder(rated, data.active.grinder).filter((s) => s.daysSinceRoast != null && drinkGroup(s.drink) === 'espresso');
-  const top = topShots(shots);
+  // «Beste Bezüge» unter «Ich»: nur Kaffees, die du getrunken hast, wie die Rangliste (FM-27Q1-035).
+  const top = topShots(filterShots(own, { person, role: 'drink' }));
 
   const grinder = data.devices.find((d) => d.id === data.active.grinder);
   const cur = currentBatch(bean);
@@ -203,7 +204,8 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
             <span className="line-pic"><Icon name="out" /></span><span className="line-title">{t('beans.shopOpen')}</span><Icon name="right" size={20} className="line-go" />
           </a>
         )}
-        {!bean.archived && <GoRow icon="box" title={t('pack.title')} onClick={() => setPackOpen(true)} />}
+        {/* «Packung leer?» erst, wenn sie knapp oder leer ist (FM-27Q1-019). Archivieren geht sonst im Bearbeiten. */}
+        {low && <GoRow icon="box" title={t('pack.title')} onClick={() => setPackOpen(true)} />}
       </section>
 
       <ShotDetailSheet shot={own.find((s) => s.id === openId)} data={data} onClose={() => setOpenId(null)}

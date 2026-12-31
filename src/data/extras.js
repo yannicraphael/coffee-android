@@ -1,10 +1,9 @@
 // Erweiterungen aus docs/audit-features-2026-12.md: Vorrat-Hinweis (B), Sicherungen im Handy (C),
 // Bohnen-Rangliste (D) und Monatsübersicht (F). Reine Funktionen ohne Oberfläche, mit Tests.
-import { currentBatch, shotCost, stockLeft } from './coffee.js';
+import { currentBatch, stockLeft } from './coffee.js';
 import { filterShots } from './beanStats.js';
 import { emptyData, migrate } from './model.js';
 
-const DAY = 86400000;
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 
 // ---------- B: Vorrat ----------
@@ -46,48 +45,6 @@ export function beanRanking(beans, shots, { person = 'all' } = {}) {
   const ranked = rows.filter((r) => r.n >= RANK_MIN).sort((a, b) => b.score - a.score || b.n - a.n);
   const few = rows.filter((r) => r.n < RANK_MIN).sort((a, b) => b.n - a.n || (b.bean.createdAt || 0) - (a.bean.createdAt || 0));
   return { ranked, few };
-}
-
-// ---------- F: Monatsübersicht ----------
-export const monthKey = (ts) => {
-  const d = new Date(ts);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-};
-
-// Pro Monat (neueste zuerst): Anzahl Bezüge, Kosten (nur wo Preis und Packungsgrösse bekannt), Ø Note,
-// meistgenutzte Bohne und bester Bezug. person filtert wie im Verlauf.
-export function monthlySummary(shots, beans, { person = 'all' } = {}) {
-  const byId = new Map(beans.map((b) => [b.id, b]));
-  const months = new Map();
-  for (const s of filterShots(shots, { person })) {
-    const k = monthKey(s.createdAt);
-    if (!months.has(k)) months.set(k, []);
-    months.get(k).push(s);
-  }
-  return [...months.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([key, list]) => {
-    let cost = 0;
-    let costed = 0;
-    const uses = new Map();
-    for (const s of list) {
-      const bean = byId.get(s.beanId);
-      const c = shotCost(s, bean);
-      if (c != null) { cost += c; costed += 1; }
-      uses.set(s.beanId, (uses.get(s.beanId) || 0) + 1);
-    }
-    const rated = list.filter((s) => s.rating);
-    const [topId, topN] = [...uses.entries()].sort((a, b) => b[1] - a[1])[0];
-    const best = rated.slice().sort((a, b) => b.rating - a.rating || b.createdAt - a.createdAt)[0] || null;
-    return {
-      key,
-      count: list.length,
-      cost: costed ? Math.round(cost * 100) / 100 : null,
-      costPartial: costed > 0 && costed < list.length,
-      avgRating: rated.length ? Math.round(mean(rated.map((s) => s.rating)) * 10) / 10 : null,
-      topBean: byId.get(topId) || null,
-      topBeanCount: topN,
-      best,
-    };
-  });
 }
 
 // ---------- C: Sicherungen im Handy ----------
@@ -170,4 +127,3 @@ export function restoreMissing(data, snap, now = Date.now()) {
   };
 }
 
-export const daysAgo = (ts, now = Date.now()) => Math.floor((now - ts) / DAY);

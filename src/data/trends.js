@@ -28,7 +28,7 @@ export function monthlySeries(shots, beans, { person = 'all', now = Date.now() }
   const first = Math.max(last - MONTHS_MAX + 1, monthIndex(Math.min(...list.map((s) => s.createdAt))));
   const months = [];
   for (let i = first; i <= last; i += 1) {
-    months.push({ key: i, year: Math.floor(i / 12), month: i % 12, count: 0, grams: 0, cost: 0, costed: 0, parts: {} });
+    months.push({ key: i, year: Math.floor(i / 12), month: i % 12, count: 0, grams: 0, cost: 0, costed: 0, parts: {}, uses: {} });
   }
   for (const s of list) {
     const m = months[monthIndex(s.createdAt) - first];
@@ -37,8 +37,13 @@ export function monthlySeries(shots, beans, { person = 'all', now = Date.now() }
     const c = costOf(byId, s);
     for (const x of [m, part]) { x.count += 1; x.grams += Number(s.dose) || 0; x.cost += c || 0; }
     if (c != null) m.costed += 1;
+    m.uses[s.beanId] = (m.uses[s.beanId] || 0) + 1;
   }
-  return months.map((m) => ({ ...m, costPartial: m.costed < m.count }));
+  // Meistgenutzte Bohne pro Monat: früher eine zweite Zählung in extras.js (monthlySummary), jetzt hier (FM-27Q1-024).
+  return months.map(({ uses, ...m }) => {
+    const [topId, topN] = Object.entries(uses).sort((a, b) => b[1] - a[1])[0] || [];
+    return { ...m, costPartial: m.costed < m.count, topBean: (topId && byId.get(topId)) || null, topBeanCount: topN || 0 };
+  });
 }
 
 // Ø Tassen pro Tag über die letzten 30 Tage (kürzer, wenn ihr noch nicht so lange erfasst; unter 7 Tagen keine Aussage).

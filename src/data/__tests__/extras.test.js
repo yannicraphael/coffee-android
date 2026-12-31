@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addSnapshot, beanRanking, makeSnapshot, missingFrom, monthlySummary, restoreMissing, shopHref, snapshotDue, stockLow, SNAPSHOT_KEEP } from '../extras.js';
+import { monthlySeries } from '../trends.js';
+import { addSnapshot, beanRanking, makeSnapshot, missingFrom, restoreMissing, shopHref, snapshotDue, stockLow, SNAPSHOT_KEEP } from '../extras.js';
 import { suggestStart } from '../profile.js';
 import { mergeRemote, pendingPushes } from '../../sync/merge.js';
 
@@ -104,10 +105,11 @@ describe('F · Monatsübersicht', () => {
       shot('2', 'a', { createdAt: dec, rating: 2 }),
       shot('3', 'n', { createdAt: dec, rating: 4 }),
     ];
-    const m = monthlySummary(shots, beans);
-    expect(m.map((x) => x.key)).toEqual(['2026-12', '2026-11']);
-    expect(m[0]).toMatchObject({ count: 2, cost: 1.44, costPartial: true, avgRating: 3 });
-    expect(m[0].best.id).toBe('3');
-    expect(m[1]).toMatchObject({ count: 1, costPartial: false, topBeanCount: 1 });
+    // Seit Paket 6 (FM-27Q1-024) zählt nur noch monthlySeries die Monate.
+    const m = monthlySeries(shots, beans, { now: new Date(2026, 11, 20).getTime() });
+    expect(m.map((x) => [x.year, x.month])).toEqual([[2026, 10], [2026, 11]]);
+    expect(m[1]).toMatchObject({ count: 2, cost: 1.44, costPartial: true, topBeanCount: 1 });
+    expect(m[0]).toMatchObject({ count: 1, costPartial: false, topBeanCount: 1 });
+    expect(m[0].topBean.id).toBe('a');
   });
 });

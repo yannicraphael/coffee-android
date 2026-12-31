@@ -2,6 +2,15 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-31 (Funktions-Audit 2027-q1: Paket 6 gebaut)
+- **«Beste Bezüge» unter «Ich»:** nur Kaffees, die du getrunken hast, wie die Rangliste.
+- **«Packung leer»** auf der Bohnen-Seite erst, wenn die Packung knapp oder leer ist. Archivieren geht sonst im Bearbeiten der Bohne.
+- **Gleichnamige Bohnen:** In den Filtern steht die Rösterei dahinter, sonst das Röstdatum. Beim Umbenennen ein kurzer Hinweis, ohne Sperre.
+- **Rangliste:** «Noch zu wenig Noten» sieht nicht mehr blass wie das Archiv aus; archivierte Bohnen tragen dort das Schild «archiviert».
+- **Temperatur in der Auswertung:** halbe Werte runden zum Standard 0 hin (−1.5 → −1, 1.5 → 1), nicht mehr immer Richtung wärmer.
+- **Geld** überall als «CHF 0.54», die Hochrechnung aufs Jahr als «CHF 420».
+- **Monatsbalken:** über den Jahreswechsel steht unter dem ersten Balken und unter jedem Januar das Jahr («’27»). Vergleich zeigt Tag und Uhrzeit.
+
 ## 2026-12-31 (Funktions-Audit 2027-q1: Paket 5 gebaut)
 - **Bezug nachträglich datieren:** Beim Bearbeiten gibt es die Zeile «Zeitpunkt» mit Datum, Uhrzeit und, wenn die Bohne mehrere hat, der Röstung. Ein Zeitpunkt in der Zukunft lässt sich nicht speichern. Die Tage seit Röstung rechnet die App neu.
 - **Sicherungsdatei mit Handy-Einstellungen:** Sprache, Hell/Dunkel, Vibration und «Wer bist du?» kommen mit und werden beim Einlesen übernommen. Abgeglichen werden sie weiterhin nicht. Mit Konto bestimmt das Konto, wer du bist.

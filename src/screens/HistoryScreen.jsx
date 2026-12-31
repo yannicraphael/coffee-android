@@ -20,7 +20,7 @@ import { planAfterRating } from '../data/plan.js';
 import { joinParts } from '../data/format.js';
 import { shotsUpToStage } from '../data/historyPages.js';
 import { whoTag } from '../data/who.js';
-import { filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
+import { beanLabels, filterShots, openToRate, sortBeansByUse } from '../data/beanStats.js';
 
 // Mehrere «Nur Verbrauch» am selben Tag: eine Zeile, die sich aufklappen lässt.
 function QuickGroup({ label, children }) {
@@ -81,7 +81,10 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   const open = data.shots.find((s) => s.id === openId);
   const close = () => setOpenId(null);
   const usedBeans = sortBeansByUse(data.beans.filter((b) => data.shots.some((s) => s.beanId === b.id)), data.shots);
-  const beanOptions = usedBeans.map((b) => ({ id: b.id, label: b.name, meta: t('beans.shots', { n: data.shots.filter((s) => s.beanId === b.id).length }) }));
+  // Zahl hinter der Bohne nach dem Filter Person (FM-27Q1-071), gleichnamige Bohnen unterscheidbar (FM-27Q1-072).
+  const labels = beanLabels(usedBeans, locale);
+  const byPerson = filterShots(data.shots, { person, role: 'any' });
+  const beanOptions = usedBeans.map((b) => ({ id: b.id, label: labels.get(b.id), meta: t('beans.shots', { n: byPerson.filter((s) => s.beanId === b.id).length }) }));
   // Bohnen-Filter auf eine gelöschte Bohne zeigt sonst ins Leere.
   const beanFilter = filter === 'all' || data.shots.some((s) => s.beanId === filter) ? filter : 'all';
   const toRate = openToRate(filterShots(data.shots, { bean: beanFilter }), me, { synced }).filter((s) => !isToday(s.createdAt));

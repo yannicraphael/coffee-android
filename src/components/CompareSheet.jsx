@@ -6,7 +6,7 @@ import { Cup } from './Drawings.jsx';
 import RatingBadge from './RatingBadge.jsx';
 import Reveal from './Reveal.jsx';
 import { tasteText } from './ratingText.js';
-import { dayText } from './when.js';
+import { clockText, dayText } from './when.js';
 import { useState } from 'react';
 import Sheet from './Sheet.jsx';
 import { compareCandidates } from '../data/compare.js';
@@ -22,7 +22,8 @@ export default function CompareSheet({ shot, data, onClose }) {
   const [picking, setPicking] = useState(false);
   const [sameOpen, setSameOpen] = useState(false);
   const other = list.find((s) => s.id === otherId) || null;
-  const date = (s) => dayText(t, locale, s.createdAt, { short: true });
+  // Tag und Uhrzeit: zwei Bezüge vom selben Morgen sehen sonst gleich aus (FM-27Q1-073).
+  const date = (s) => `${dayText(t, locale, s.createdAt, { short: true })}, ${clockText(locale, s.createdAt)}`;
   const tag = (s) => (s.id === best?.id ? t('cmp.best') : s.id === prev?.id ? t('cmp.prev') : null);
 
   const prep = (s) => ([s.wdt && t('prep.wdt'), s.leveler && t('prep.leveler')].filter(Boolean).join(', ') || '–');

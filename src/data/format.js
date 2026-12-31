@@ -7,10 +7,11 @@ export const nb = (s) => String(s).replace(/ /g, '\u00a0');
 export const joinParts = (parts) => parts.filter(Boolean).map(nb).join(' · ');
 
 // Geld in Schweizer Schreibweise: Währung vor dem Betrag, zwei Stellen, festes Leerzeichen ("CHF 0.54").
-export const formatMoney = (value, currency = 'CHF') => {
+// digits 0 für gerundete Hochrechnungen («CHF 420»). Überall in der App gleich (FM-27Q1-059).
+export const formatMoney = (value, currency = 'CHF', digits = 2) => {
   const n = Number(value);
   if (value == null || value === '' || !Number.isFinite(n)) return '';
-  return `${currency || 'CHF'} ${n.toFixed(2)}`;
+  return `${currency || 'CHF'} ${n.toFixed(digits)}`;
 };
 
 // Getippte Zahl für Preis und Packungsgrösse lesen (Audit FM-27Q1-015). Liefert eine Zahl,

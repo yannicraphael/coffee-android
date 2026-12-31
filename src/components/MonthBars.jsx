@@ -27,6 +27,7 @@ export default function MonthBars({ months, series, value, total, fmt = String, 
   const name = (m, month) => new Date(m.year, m.month, 1).toLocaleDateString(locale, month === 'long' ? { month, year: 'numeric' } : { month });
   const split = (m) => (series.length > 1 ? series.map((s) => `${s.name} ${fmt(value(m, s.id))}`) : []);
   const text = (m) => [`${name(m, 'long')}: ${total(m)}`, ...split(m), extra(m)].filter(Boolean).join(', ');
+  const years = months.length > 1 && months[0].year !== months[months.length - 1].year;
   const most = Math.max(...series.map((s) => value(cur, s.id)), 0);
   return (
     <div className="bars-wrap">
@@ -57,6 +58,8 @@ export default function MonthBars({ months, series, value, total, fmt = String, 
                   ? <span key={s.id} className={`bar-part ${s.cls}`} style={{ height: `${(value(m, s.id) / top) * 100}%` }} /> : null))}
               </span>
               <span className="bar-label">{months.length > 6 ? name(m, 'narrow') : name(m, 'short')}</span>
+              {/* Über den Jahreswechsel steht unter dem ersten Balken und unter jedem Januar das Jahr (FM-27Q1-030). */}
+              {years && <span className="bar-year num">{m.month === 0 || m.key === months[0].key ? `’${String(m.year).slice(2)}` : '\u00a0'}</span>}
             </button>
           ))}
         </div>
