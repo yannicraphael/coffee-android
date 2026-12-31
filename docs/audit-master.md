@@ -3,7 +3,7 @@
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1), Pass 5. Branch: `audit/ux-2027-q1`. App-Code: `main` = `50c536e` (seit dem Claude-Bericht unverändert).
 Quellen: `docs/audit-claude.md` (Claude, UC-001 bis UC-083, geprüft auf `50c536e`) und `docs/audit-gemini.md` (Gemini, UG-001 bis UG-026, Export ohne Commit-Angabe, 131 Dateien, nur `src`; kann älter sein).
 
-**Stand: Pass 5A erledigt, Pass 5B Block 1 bis 5 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 6 (UM-27Q1-076 bis UM-27Q1-087).
+**Stand: Pass 5A und 5B erledigt (2026-12-31), alle 87 Funde geprüft.** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5C.
 
 So liest du die Tabelle:
 - **ID:** Master-ID `UM-27Q1-…`, geordnet nach Prio (P0 zuerst), damit Pass 5B in Blöcken à 15 prüfen kann.
@@ -161,18 +161,18 @@ Ergebnis: **87 Master-Funde** aus 83 Claude- und 26 Gemini-Funden. 22 Paare sind
 | UM-27Q1-073 | UG-018 | P3 (war P2) | G [Belegt] | Datumsfeld · `DateField.jsx` | Kalender-Knopf hat `tabIndex={-1}` und ist per Tastatur nicht erreichbar. | `tabIndex={-1}` entfernen und Tastatur-Fokus am Kalender-Auslöser sichtbar machen. | Klein | [VERIFIZIERT] |
 | UM-27Q1-074 | UC-023 | P3 | C [Belegt] / [Wahrscheinlich] · T8 | Monatsbalken · `styles.css` | Jahr 11 px, feste Höhe. | 12 px, Höhe wächst mit. | Klein | [VERIFIZIERT] |
 | UM-27Q1-075 | UC-040 | P3 | C [Belegt] · T8 | Verlauf · `format.js` | Zeile beginnt mit «·». | «·» an den vorderen Teil binden. | Klein | [VERIFIZIERT] |
-| UM-27Q1-076 | UC-041 | P3 | C [Belegt] · T8 | Mehr, Profil · `styles.css` | Kürzel bei 200 % grösser als der Kreis. | Kreis wächst mit der Schrift. | Klein | zu prüfen |
-| UM-27Q1-077 | UC-042 | P3 | C [Belegt] | Verlauf, Bohnen · `styles.css` | Uhrzeiten nicht bündig. | Gleich breite Ziffern. | Klein | zu prüfen |
-| UM-27Q1-078 | UC-043 | P3 | C [Belegt] | `styles.css` | 70 feste Schriftgrössen, 15 px nicht in der Skala. | Nur Grössen aus der Skala. | Mittel | zu prüfen |
-| UM-27Q1-079 | UC-044 | P3 | C [Belegt] | `styles.css` | Regeln und Dunkel-Farben doppelt. (Die alte `.rate`-Regel nennt Gemini in UM-27Q1-004 mit.) | Jede Regel einmal, Aussehen gleich. | Mittel | zu prüfen |
-| UM-27Q1-080 | UC-045 / UG-013 | P3 | C [Belegt] / G [Belegt] | Farben · `styles.css`, `Drawings.jsx`, `theme.js` | Feste Farben ausserhalb der Farbliste (`#fff`, `#fffaf5`, `#9cc3cf`, `BAG_COLORS`); dunkel bleiben sie hell (bekannt: P1-15). | In die Farbliste aufnehmen, hell und dunkel. | Klein | zu prüfen |
-| UM-27Q1-081 | UC-046 / UG-014 | P3 | C [Belegt] / G [Belegt] | Start, «Wer bist du?», Notiz · `styles.css` | `vh` statt `dvh` (`.splash`, `textarea`, `.who`): Die Höhe rechnet ohne Tastatur (bekannt: P1-16). | Mit der sichtbaren Höhe rechnen (`dvh`). | Klein | zu prüfen |
-| UM-27Q1-082 | UC-062 | P3 | C [Belegt] | Umschalter, Chips · `Segmented.jsx` | Mit Tastatur jede Option ein Halt, Pfeile tun nichts. | Pfeiltasten wechseln, ein Halt pro Gruppe. | Mittel | zu prüfen |
-| UM-27Q1-083 | UC-065 | P3 | C [Belegt] | Start · `App.jsx` | Beim Laden nichts zum Vorlesen. | «Barista lädt» unsichtbar ansagen. | Klein | zu prüfen |
-| UM-27Q1-084 | UC-069 | P3 | C [Belegt] | Meldung, dunkel · `styles.css` | Fokus-Ring 1.81 : 1. | Ring in der Textfarbe der Meldung. | Klein | zu prüfen |
-| UM-27Q1-085 | UC-070 | P3 | C [Belegt] | Bezug · `ShotScreen.jsx` | Scrollt weich trotz «Bewegung reduzieren». | Einstellung auch hier beachten. | Klein | zu prüfen |
-| UM-27Q1-086 | UC-072 | P3 | C [Belegt] | Zwei Fenster · `Sheet.jsx` | Escape schliesst beide. | Nur das oberste schliessen. | Klein | zu prüfen |
-| UM-27Q1-087 | UC-074 | P3 | C [Belegt] | Bohnenliste · `BeansScreen.jsx` | Nach der Bohnen-Seite wieder ganz oben. | Scroll-Stelle merken. | Klein | zu prüfen |
+| UM-27Q1-076 | UC-041 | P3 | C [Belegt] · T8 | Mehr, Profil · `styles.css` | Kürzel bei 200 % grösser als der Kreis. | Kreis wächst mit der Schrift. | Klein | [VERIFIZIERT] |
+| UM-27Q1-077 | UC-042 | P3 | C [Belegt] | Verlauf, Bohnen · `styles.css` | Uhrzeiten nicht bündig. | Gleich breite Ziffern. | Klein | [VERIFIZIERT] |
+| UM-27Q1-078 | UC-043 | P3 | C [Belegt] | `styles.css` | 70 feste Schriftgrössen, 15 px nicht in der Skala. | Nur Grössen aus der Skala. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-079 | UC-044 | P3 | C [Belegt] | `styles.css` | Regeln und Dunkel-Farben doppelt. (Die alte `.rate`-Regel nennt Gemini in UM-27Q1-004 mit.) | Jede Regel einmal, Aussehen gleich. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-080 | UC-045 / UG-013 | P3 | C [Belegt] / G [Belegt] | Farben · `styles.css`, `Drawings.jsx`, `theme.js` | Feste Farben ausserhalb der Farbliste (`#fff`, `#fffaf5`, `#9cc3cf`, `BAG_COLORS`); dunkel bleiben sie hell (bekannt: P1-15). | In die Farbliste aufnehmen, hell und dunkel. | Klein | [VERIFIZIERT] |
+| UM-27Q1-081 | UC-046 / UG-014 | – (war P3) | C [Belegt] / G [Belegt] | Start, «Wer bist du?», Notiz · `styles.css` | `vh` statt `dvh` (`.splash`, `textarea`, `.who`): Die Höhe rechnet ohne Tastatur (bekannt: P1-16). | Mit der sichtbaren Höhe rechnen (`dvh`). | Klein | [ENTKRÄFTET] |
+| UM-27Q1-082 | UC-062 | P3 | C [Belegt] | Umschalter, Chips · `Segmented.jsx` | Mit Tastatur jede Option ein Halt, Pfeile tun nichts. | Pfeiltasten wechseln, ein Halt pro Gruppe. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-083 | UC-065 | P3 | C [Belegt] | Start · `App.jsx` | Beim Laden nichts zum Vorlesen. | «Barista lädt» unsichtbar ansagen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-084 | UC-069 | P3 | C [Belegt] | Meldung, dunkel · `styles.css` | Fokus-Ring 1.81 : 1. | Ring in der Textfarbe der Meldung. | Klein | [VERIFIZIERT] |
+| UM-27Q1-085 | UC-070 | P3 | C [Belegt] | Bezug · `ShotScreen.jsx` | Scrollt weich trotz «Bewegung reduzieren». | Einstellung auch hier beachten. | Klein | [VERIFIZIERT] |
+| UM-27Q1-086 | UC-072 | P3 | C [Belegt] | Zwei Fenster · `Sheet.jsx` | Escape schliesst beide. | Nur das oberste schliessen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-087 | UC-074 | P3 | C [Belegt] | Bohnenliste · `BeansScreen.jsx` | Nach der Bohnen-Seite wieder ganz oben. | Scroll-Stelle merken. | Klein | [VERIFIZIERT] |
 
 ## Prüfung 5B: Belege pro Fund
 
@@ -592,6 +592,73 @@ Regel wie in Block 2 bis 4: Was nur mit TalkBack, Tastatur oder Sprachsteuerung,
 - Messung (`b5.txt`, Verlauf, 25 Zeilen): 360 px: bei 130 % beginnt 1 Zeile mit «·» («Stufe 13 · 18 → 42 g · 26 s»), bei 200 % 5. 384 px: bei 130 % keine, bei 200 % 1. Bei 100 % keine.
 - Prio P3: schon ab 130 %, nur optisch.
 
+### Block 6 (UM-27Q1-076 bis UM-27Q1-087)
+
+**Zusätzliche Messung für diesen Block** (Projektdateien `audits-ux-2027q1/pass5/`): `b6.cjs` mit `b6.txt` (Kürzel-Kreis mit YZ und PG, Ziffernbreiten im Verlauf, `vh` gegen `dvh`, Tab-Halte in Note und Geschmack, Scrollen nach dem Speichern mit «Bewegungen reduzieren», Bohnenliste mit 14 Bohnen), `b6sheets.cjs` mit `b6sheets.txt` (zwei Fenster übereinander: Zurücktaste, ✕ und Escape), `contrast5b5.txt` (Fokus-Ring auf der Meldung). Bilder: `shots/b6-um076-<Person>-<Breite>-200.png`.
+
+Alle Funde in diesem Block sind schon P3, die tiefste Stufe. Wo die Regel «eine Stufe tiefer» greifen würde, bleibt es darum bei P3.
+
+**UM-27Q1-076 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: `src/styles.css:1267` `.who-initials.small { width: 38px; height: 38px; font-size: 14px; }`: Der Kreis ist fest, die Schrift wächst mit (benutzt in `src/screens/MoreScreen.jsx:203`).
+- Messung (`b6.txt`): Bei 200 % ist die Schrift 28 px. «YZ» ist 34 px breit und passt noch knapp in den 38-px-Kreis. «PG» ist genau 38 px breit und stösst am Rand an (Bild `shots/b6-um076-p_pg-360-200.png`).
+- Korrigiert: Claude schreibt, «YZ» sei breiter als der Kreis. Das stimmt nicht; nur «PG» füllt den Kreis ganz aus. Abgeschnitten wird nichts.
+- Prio P3: nur bei 200 %, nur optisch.
+
+**UM-27Q1-077 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: `src/styles.css:952` `.line-sub { … font-variant-numeric: tabular-nums; }` steht in DM Sans. Die Datei sagt selbst, dass DM Sans keine gleich breiten Ziffern hat (`:49`). Gleich breite Ziffern gibt es nur mit `.num` oder `.num-line` (`:626`, `:628`, Schrift Bricolage). Die Verlauf-Zeile nutzt beides nicht (`src/components/ShotRow.jsx:20` Werte, `:25` Uhrzeit).
+- Messung (`b6.txt`): In der Schrift der Metazeile ist «1111» 19.8 px breit, «0000» 43.9 px. Die Uhrzeiten rechts sind 36.5 bis 39.3 px breit und beginnen an verschiedenen Stellen (289.7 bis 292.5 px).
+- Regel: `docs/ui-standards.md` (Upload, Zeile 13) «Zahlen in Tabellen und Listen … tnum».
+- Prio P3: nur optisch, man liest alles.
+
+**UM-27Q1-078 · [VERIFIZIERT] · P3 (bleibt)**
+- Code (Suche in `src/styles.css`): 70 feste px-Schriftgrössen, 36 mit Token `--fs-*`. 17-mal steht `font-size: 13px` fest statt `--fs-label`, 11-mal `15px`, eine Grösse, die in der Skala fehlt (`:78` bis `:81`: 16, 14, 13, 12 px). Beispiel `:319` in `.chip`. Gleiche Zahlen wie Claude.
+- Regel: «Neue Stile verwenden nur noch diese Namen» (`docs/entscheidungen.md:302`).
+- Prio P3: Aufräumen, für Yannic und Paloma nicht sichtbar.
+
+**UM-27Q1-079 · [VERIFIZIERT] · P3 (bleibt)**
+- Code (eigene Zählung der Regeln ausserhalb von `@media`): `.topbar-inner` steht dreimal (`src/styles.css:207`, `:581`, `:766`), `.shot-form` dreimal (`:301`, `:583`, `:783`), je zweimal `.sheet-head` (`:465`, `:602`), `.roast-pick` (`:734`, `:754`), `.drink-track` (`:922`, `:1246`), `.badge-row` (`:1101`, `:1162`), `.screen` (`:223`, `:582`), `.toast` (`:500`, `:604`), `.chips` (`:311`, `:585`). Die alte `.rate`-Regel (`:334`) wird von `.rating5 .rate` überschrieben (`:906`). Dunkel-Farben stehen zweimal (`:99` Media-Query, `:133` `data-theme`), die Röst-Farben in einem dritten Block (`:748` bis `:750`).
+- Prio P3: Aufräumen, Aussehen bleibt gleich.
+
+**UM-27Q1-080 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: `src/styles.css:931` `.cup-water { fill: #9cc3cf; }`, `:932` `#e9cfae`, `:933` `.cup-foam { fill: #fff; }`, `:1071` Regler-Knopf `#fffaf5`, `:1082` Schalter-Knopf `#fff`; `src/components/Drawings.jsx:38` `BAG_COLORS`, `:52` und `:55` Etikett `#fffaf5`; `src/platform/theme.js:6` `COLORS` als Kopie von `--bg` (gleiche Werte wie `src/styles.css:20` und `:100`). Gemini und Claude haben dieselben Stellen.
+- Regel: `docs/ui-standards.md` (Upload, Zeile 7) «Farbrollen zentral im Theme definieren».
+- Dunkel bleiben diese Farben hell. Beim Schalter-Knopf ist das unproblematisch (6.43 : 1 gegen die Schiene, Block 3), bei Milchschaum ist Weiss die Farbe der Sache selbst. Es ist also vor allem Aufräumen.
+- Prio P3.
+
+**UM-27Q1-081 · [ENTKRÄFTET] · – (war P3)**
+- Behauptung (Claude und Gemini): `vh` rechne mit der Höhe ohne Tastatur, `dvh` mit der sichtbaren Höhe. Darum sollen `.splash`, `textarea` und `.who` auf `dvh` wechseln.
+- Gegenbeweis: Die drei Stellen gibt es (`src/styles.css:234` `60vh`, `:383` `max-height: 40vh`, `:642` `min-height: 90vh`). Aber `dvh` unterscheidet sich von `vh` nur durch ein- und ausfahrende Browser-Leisten (Adresszeile). Die Tastatur verändert beide Werte gleich oder keinen, je nach Einstellung des Fensters. Die App läuft nur im WebView ohne Browser-Leiste (`capacitor.config.json`, `"webDir": "dist"`; `firebase.json` hat kein Hosting), und `index.html:5` setzt kein `interactive-widget`. Messung (`b6.txt`): `vh`, `dvh`, `svh` und `lvh` sind alle 800 px. Der Wechsel auf `dvh` ändert in dieser App also nichts.
+- Bleibt: Ob das Notizfeld mit offener Tastatur ganz sichtbar bleibt, ist eine Frage der Tastatur-Behandlung. Die prüft schon der Gerätetest zu UM-27Q1-003.
+
+**UM-27Q1-082 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: `src/components/Segmented.jsx:6` meldet eine Auswahlgruppe (`role="radiogroup"`), jede Option ist aber ein normaler Knopf ohne Pfeiltasten (`:9`). Gleich in `src/components/RatingPicker.jsx:8` bis `:10` und `src/components/BalanceSlider.jsx:36` bis `:39`; in keiner der vier Dateien gibt es `onKeyDown` oder `tabIndex`.
+- Messung (`b6.txt`, Bezug mit offener Bewertung): Note 5 Tab-Halte, Geschmack 5 Tab-Halte, zusammen 10.
+- Prio P3: nur mit einer Tastatur spürbar.
+
+**UM-27Q1-083 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: Beim Laden und beim Warten auf das Konto steht nur die Bohne da (`src/App.jsx:60` bis `:62` und `:74` bis `:76`), und die ist für Vorlesen ausgeblendet (`src/components/BeanIcon.jsx:4` `aria-hidden="true"`). Kein Text, kein `role="status"`.
+- Prio P3: nur mit TalkBack spürbar, und meist nur kurz.
+
+**UM-27Q1-084 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: Fokus-Ring überall in `--crema` (`src/styles.css:189`), die Meldung hat die Fläche `--fg` (`:504`).
+- Skript (`contrast5b5.txt`): Ring gegen Meldung hell 3.62 : 1, **dunkel 1.81 : 1** (nötig 3 : 1). Vorschlag Ring in `--bg`: 14.32 und 16.06 : 1. Zum Vergleich: Ring gegen Seite und Karte sonst 3.95 bis 8.86 : 1.
+- Prio P3: nur mit einer Tastatur und nur dunkel.
+
+**UM-27Q1-085 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: `src/screens/ShotScreen.jsx:359` `window.scrollTo({ top: 0, behavior: 'smooth' })`, `:387` und `:391` `scrollIntoView({ behavior: 'smooth', … })`, ohne Prüfung. Die anderen Bewegungen prüfen die Einstellung (`src/components/motion.js:4`, `src/components/Sheet.jsx:12`). Die CSS-Regel (`src/styles.css:530` bis `:532`) stoppt nur Animationen und Übergänge, nicht Scrollen aus dem Code.
+- Messung (`b6.txt`, «Bewegungen reduzieren» an): Nach «Bezug speichern» läuft die Seite in 12 Schritten von 142 px auf 0, also weich.
+- Prio P3: kurz, und nur für Menschen, die «Bewegungen reduzieren» eingeschaltet haben.
+
+**UM-27Q1-086 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: Jedes offene Fenster hört selbst auf Escape (`src/components/Sheet.jsx:78` `const onKey = (e) => e.key === 'Escape' && dismissRef.current();`). Die Zurücktaste schliesst nur das oberste (`src/platform/backStack.js:13` bis `:16` `closeTopLayer`).
+- Messung (`b6sheets.txt`, «Flat White» und darüber «Vergleich»): Zurücktaste und ✕ schliessen nur «Vergleich», Escape schliesst beide.
+- Prio P3: nur mit einer Tastatur spürbar.
+
+**UM-27Q1-087 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: `src/screens/BeansScreen.jsx:268` `onBack={() => { … else { setPageId(null); window.scrollTo(0, 0); } }}`. Beim Öffnen merkt sich die Liste die Stelle nicht (`:140` `onClick={() => setPageId(b.id)}`).
+- Messung (`b6.txt`, 14 Bohnen): 700 px gescrollt, «Testbohne 5» geöffnet, zurück: Scroll-Stelle 0.
+- Prio P3: Mit zwei bis vier Bohnen fällt es kaum auf. Erst mit vielen Bohnen sucht man die Stelle wieder.
+
 ---
 
 ## Prüfstand 5B
@@ -605,11 +672,11 @@ Blöcke à höchstens 15 Funde, P0 zuerst. Nach jedem Block wird committet.
 | 3 | UM-27Q1-031 bis UM-27Q1-045 | P2 | erledigt (2026-12-31) |
 | 4 | UM-27Q1-046 bis UM-27Q1-060 | P2 | erledigt (2026-12-31) |
 | 5 | UM-27Q1-061 bis UM-27Q1-075 | P2, P3 | erledigt (2026-12-31) |
-| 6 | UM-27Q1-076 bis UM-27Q1-087 | P3 | offen |
+| 6 | UM-27Q1-076 bis UM-27Q1-087 | P3 | erledigt (2026-12-31) |
 
-Nächste ID für 5B: **UM-27Q1-076**.
+Pass 5B ist abgeschlossen: alle 87 Funde haben einen Status. Nächster Schritt: Pass 5C.
 
-Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 67 · `[ENTKRÄFTET]` 1 · `[OFFEN – Gerätetest]` 4 · `[OFFEN – Entscheid]` 3 · zu prüfen 12.
+Zählung (Ende 5B): `[VERIFIZIERT]` 78 · `[ENTKRÄFTET]` 2 · `[OFFEN – Gerätetest]` 4 · `[OFFEN – Entscheid]` 3 · zu prüfen 0 (zusammen 87).
 
 ---
 
@@ -624,6 +691,8 @@ Block 3: kein ganzer Fund entkräftet. Entkräftete Teilaussage (der Fund bleibt
 Block 4: **UM-27Q1-053 entkräftet** (Quelle UC-057). Behauptung: vorgelesen werde «Flat WhitePG». Gegenbeweis: Das Kürzel ist ein eigener Block (`src/styles.css:1113` `display: inline-block`); der Accessibility-Baum von Chromium liefert «Flat White PG Haus-Blend (Beispiel) …» mit Leerschlag (`axname5b.txt`). Dass «PG» statt «Paloma» kommt, ist entschieden (`docs/entscheidungen.md:320`). Korrigierte Teilaussagen: keine; UM-27Q1-060 hatte Claude nur vermutet, die Messung bestätigt es.
 
 Block 5: kein Fund entkräftet. Korrigierte Teilaussagen (der Fund bleibt): UM-27Q1-061 («Notiz» lag in der eigenen Messung ganz unter den Leisten, nicht nur bis auf 6 px; WCAG 2.4.11 ist damit nicht erfüllt), UM-27Q1-065 (auch die Leerseite «Geschmack» hat keinen Knopf, nicht nur «Einstellen»), UM-27Q1-072 (bei 384 und 393 px schon bei normaler Schrift). UM-27Q1-068 ist nicht entkräftet, sondern ein offener Entscheid (Challenge-Frage 5).
+
+Block 6: **UM-27Q1-081 entkräftet** (Quellen UC-046 / UG-014, bekannt: P1-16). Behauptung: `vh` rechne ohne Tastatur, `dvh` mit der sichtbaren Höhe. Gegenbeweis: `dvh` unterscheidet sich von `vh` nur durch Browser-Leisten; die App läuft im WebView ohne solche Leiste (`capacitor.config.json`), `index.html:5` setzt kein `interactive-widget`, gemessen sind `vh` und `dvh` gleich (800 px, `b6.txt`). Der Wechsel auf `dvh` ändert nichts; die Tastatur prüft der Gerätetest zu UM-27Q1-003. Korrigierte Teilaussage: UM-27Q1-076 («YZ» passt bei 200 % noch in den Kreis, nur «PG» stösst an).
 
 ## Offene Gerätetests
 
