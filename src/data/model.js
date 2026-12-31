@@ -75,7 +75,8 @@ export function defaultPeople() {
 }
 
 export function defaultRecipe() {
-  return { dose: 18, yieldMin: 36, yieldMax: 45, time: 25, timeTolerance: 4 };
+  // Ohne «± 4 s»: Die App meldet die Zeit nicht, gemessen wird am Ertrag (FM-27Q1-066).
+  return { dose: 18, yieldMin: 36, yieldMax: 45, time: 25 };
 }
 
 export function emptyData(t) {
