@@ -443,7 +443,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
           </FoldRow>
         )}
       </section>
-      <BatchSheet open={batchOpen} beanId={bean?.id} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)}
+      <BatchSheet open={batchOpen} beanId={bean?.id} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)} onReopen={() => setBatchOpen(true)}
         onAdd={(date, extra) => {
           actions.addBatch(bean.id, date, undefined, extra);
           setBatchOpen(false);
@@ -521,7 +521,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         )}
       </div>
 
-      <RateSheet shot={rating} data={data} previous={null} goTo={goTo} onClose={() => setRating(null)} onSave={saveRating} />
+      <RateSheet shot={rating} data={data} previous={null} goTo={goTo} onClose={() => setRating(null)} onReopen={setRating} onSave={saveRating} />
     </div>
   );
 }

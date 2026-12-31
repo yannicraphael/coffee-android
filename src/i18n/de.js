@@ -38,7 +38,7 @@ export default {
   'toast.pickRating': 'Bitte noch eine Bewertung antippen', 'toast.shotSaved': 'Bezug gespeichert',
   'toast.shotUpdated': 'Änderung gespeichert', 'toast.shotDeleted': 'Bezug gelöscht',
   'toast.beanSaved': 'Bohne gespeichert', 'toast.beanAdded': 'Bohne angelegt', 'toast.beanDeletedOnly': 'Bohne gelöscht',
-  'toast.beanDeletedOne': 'Bohne und 1 Bezug gelöscht', 'toast.beanDeletedN': 'Bohne und {n} Bezüge gelöscht', 'toast.restored': 'Wiederhergestellt',
+  'toast.beanDeletedOne': 'Bohne und 1 Bezug gelöscht', 'toast.beanDeletedN': 'Bohne und {n} Bezüge gelöscht', 'toast.discarded': 'Verworfen', 'toast.restored': 'Wiederhergestellt',
   'toast.beanActive': 'Bohne wieder aktiv', 'toast.beanArchived': 'Bohne archiviert', 'toast.beanChanged': 'Bohne gewechselt',
   'toast.allDeleted': 'Alle Daten gelöscht',
  'toast.imported': 'Sicherung eingelesen',
