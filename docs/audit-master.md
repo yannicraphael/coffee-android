@@ -3,7 +3,7 @@
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1), Pass 5. Branch: `audit/ux-2027-q1`. App-Code: `main` = `50c536e` (seit dem Claude-Bericht unverändert).
 Quellen: `docs/audit-claude.md` (Claude, UC-001 bis UC-083, geprüft auf `50c536e`) und `docs/audit-gemini.md` (Gemini, UG-001 bis UG-026, Export ohne Commit-Angabe, 131 Dateien, nur `src`; kann älter sein).
 
-**Stand: Pass 5A erledigt, Pass 5B Block 1 bis 4 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 5 (UM-27Q1-061 bis UM-27Q1-075).
+**Stand: Pass 5A erledigt, Pass 5B Block 1 bis 5 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 6 (UM-27Q1-076 bis UM-27Q1-087).
 
 So liest du die Tabelle:
 - **ID:** Master-ID `UM-27Q1-…`, geordnet nach Prio (P0 zuerst), damit Pass 5B in Blöcken à 15 prüfen kann.
@@ -146,21 +146,21 @@ Ergebnis: **87 Master-Funde** aus 83 Claude- und 26 Gemini-Funden. 22 Paare sind
 | UM-27Q1-058 | UC-063 | P3 (war P2) | C [Wahrscheinlich] · T8 | Hinweis nächster Bezug · `TipList.jsx` | Neuer Rat wird nicht angesagt. | Bereich immer da, nur Inhalt wechselt. | Klein | [OFFEN – Gerätetest] |
 | UM-27Q1-059 | UC-064 | P3 (war P2) | C [Belegt] | Wissen-Suche · `KnowledgeScreen.jsx` | Treffer werden nicht angesagt. | Trefferzahl ansagen. | Klein | [VERIFIZIERT] |
 | UM-27Q1-060 | UC-066 | P3 (war P2) | C [Wahrscheinlich] · T8 | Einstieg · `OnboardingSheet.jsx` | Neue Karte wird nicht vorgelesen. | Fokus auf den Titel der Karte. | Klein | [VERIFIZIERT] |
-| UM-27Q1-061 | UC-067 / UG-017 | P2 | C [Belegt] / G [Belegt] | Seiten mit Leisten · `styles.css` | Fokus mit Tastatur rutscht unter Kopf-, Speichern- und Tab-Leiste; es ist kein Abstand für die Leisten beim Scrollen gesetzt. | Abstand für die Leisten beim Scrollen setzen. | Klein | zu prüfen |
-| UM-27Q1-062 | UC-068 / UG-021 | P2 | C [Belegt] / G [Wahrscheinlich] | Zahlenfelder · `styles.css` (`.stepper-input:focus`) | Fokus im Zahlenfeld kaum sichtbar (Claude: 1.24 : 1; Gemini: dunkel vermutlich unter 3 : 1). | Rand in der Hauptfarbe. | Klein | zu prüfen |
-| UM-27Q1-063 | UC-073 | P2 | C [Belegt] | Verlauf · `App.jsx` | Tab-Wechsel: Scroll-Stelle, «Ich» und Etappen weg. | Stand merken, solange die App offen ist. | Mittel | zu prüfen |
-| UM-27Q1-064 | UC-075 | P2 | C [Belegt] | Wissen · `KnowledgeScreen.jsx` | Nach einem Kapitel wieder ganz oben. | Scroll-Stelle merken. | Klein | zu prüfen |
-| UM-27Q1-065 | UC-077 | P2 | C [Belegt] | Auswertung · `AnalysisScreen.jsx` | Öffnet leer auf «Einstellen», ohne Knopf. | Ersten Bereich mit Inhalt zeigen; «Bewerten», wenn ein Bezug wartet. | Klein | zu prüfen |
-| UM-27Q1-066 | UC-078 | P2 | C [Belegt] | Auswertung, Bohnen · `App.jsx` | Tab-Wechsel: Bereich, Person, Sortierung weg. | Stand merken, solange die App offen ist. | Mittel | zu prüfen |
-| UM-27Q1-067 | UC-079 | P2 | C [Belegt] | Filter «Ich · Beide» · `FilterBar.jsx` | Steht da, auch wenn alles von einer Person ist. | Nur zeigen, wenn die andere Person vorkommt. | Klein | zu prüfen |
-| UM-27Q1-068 | UC-080 | P2 | C [Belegt] · Frage 5 | Beispieldaten · `MoreScreen.jsx` | Bleiben nach dem echten Start und zählen mit. | Nach der ersten Bohne «Beispiele entfernen» anbieten. | Mittel | zu prüfen |
-| UM-27Q1-069 | UC-081 | P2 | C [Belegt] | Meldung nach Speichern · `de.js` | Fast jedes Mal derselbe lange Satz. | Nur «Bezug gespeichert», Satz höchstens am Anfang. | Klein | zu prüfen |
-| UM-27Q1-070 | UC-082 | P2 | C [Belegt] | Doppelte Namen, Vorschläge · `NameMerge.jsx` | Lange Namen mit «…», Ende und Anzahl fehlen. | Zweizeilig oder Liste mit Anzahl rechts. | Mittel | zu prüfen |
-| UM-27Q1-071 | UC-083 | P2 | C [Belegt] · Frage 3 | Sprung zum Bezug · `App.jsx` | Zurücktaste schliesst nach dem Sprung die App. | Zurück führt dorthin, wo man herkam. | Klein | zu prüfen |
-| UM-27Q1-072 | UG-002 | P2 | G [Belegt] | Bezug · `CoachLine.jsx`, `styles.css` | Der Aufklapp-Pfeil in der Hinweiskarte rutscht bei wenig Platz allein auf eine neue Zeile unter «Nach deiner Bewertung». | Text und Pfeil sauber in einer Flex-Zeile oder mit festem Abstand halten, damit der Pfeil nie einsam umbricht. | Klein | zu prüfen |
-| UM-27Q1-073 | UG-018 | P2 | G [Belegt] | Datumsfeld · `DateField.jsx` | Kalender-Knopf hat `tabIndex={-1}` und ist per Tastatur nicht erreichbar. | `tabIndex={-1}` entfernen und Tastatur-Fokus am Kalender-Auslöser sichtbar machen. | Klein | zu prüfen |
-| UM-27Q1-074 | UC-023 | P3 | C [Belegt] / [Wahrscheinlich] · T8 | Monatsbalken · `styles.css` | Jahr 11 px, feste Höhe. | 12 px, Höhe wächst mit. | Klein | zu prüfen |
-| UM-27Q1-075 | UC-040 | P3 | C [Belegt] · T8 | Verlauf · `format.js` | Zeile beginnt mit «·». | «·» an den vorderen Teil binden. | Klein | zu prüfen |
+| UM-27Q1-061 | UC-067 / UG-017 | P3 (war P2) | C [Belegt] / G [Belegt] | Seiten mit Leisten · `styles.css` | Fokus mit Tastatur rutscht unter Kopf-, Speichern- und Tab-Leiste; es ist kein Abstand für die Leisten beim Scrollen gesetzt. | Abstand für die Leisten beim Scrollen setzen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-062 | UC-068 / UG-021 | P3 (war P2) | C [Belegt] / G [Wahrscheinlich] | Zahlenfelder · `styles.css` (`.stepper-input:focus`) | Fokus im Zahlenfeld kaum sichtbar (Claude: 1.24 : 1; Gemini: dunkel vermutlich unter 3 : 1). | Rand in der Hauptfarbe. | Klein | [VERIFIZIERT] |
+| UM-27Q1-063 | UC-073 | P2 | C [Belegt] | Verlauf · `App.jsx` | Tab-Wechsel: Scroll-Stelle, «Ich» und Etappen weg. | Stand merken, solange die App offen ist. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-064 | UC-075 | P3 (war P2) | C [Belegt] | Wissen · `KnowledgeScreen.jsx` | Nach einem Kapitel wieder ganz oben. | Scroll-Stelle merken. | Klein | [VERIFIZIERT] |
+| UM-27Q1-065 | UC-077 | P3 (war P2) | C [Belegt] | Auswertung · `AnalysisScreen.jsx` | Öffnet leer auf «Einstellen», ohne Knopf. | Ersten Bereich mit Inhalt zeigen; «Bewerten», wenn ein Bezug wartet. | Klein | [VERIFIZIERT] |
+| UM-27Q1-066 | UC-078 | P2 | C [Belegt] | Auswertung, Bohnen · `App.jsx` | Tab-Wechsel: Bereich, Person, Sortierung weg. | Stand merken, solange die App offen ist. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-067 | UC-079 | P3 (war P2) | C [Belegt] | Filter «Ich · Beide» · `FilterBar.jsx` | Steht da, auch wenn alles von einer Person ist. | Nur zeigen, wenn die andere Person vorkommt. | Klein | [VERIFIZIERT] |
+| UM-27Q1-068 | UC-080 | P2 | C [Belegt] · Frage 5 | Beispieldaten · `MoreScreen.jsx` | Bleiben nach dem echten Start und zählen mit. | Nach der ersten Bohne «Beispiele entfernen» anbieten. | Mittel | [OFFEN – Entscheid] |
+| UM-27Q1-069 | UC-081 | P2 | C [Belegt] | Meldung nach Speichern · `de.js` | Fast jedes Mal derselbe lange Satz. | Nur «Bezug gespeichert», Satz höchstens am Anfang. | Klein | [VERIFIZIERT] |
+| UM-27Q1-070 | UC-082 | P3 (war P2) | C [Belegt] | Doppelte Namen, Vorschläge · `NameMerge.jsx` | Lange Namen mit «…», Ende und Anzahl fehlen. | Zweizeilig oder Liste mit Anzahl rechts. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-071 | UC-083 | P2 | C [Belegt] · Frage 3 | Sprung zum Bezug · `App.jsx` | Zurücktaste schliesst nach dem Sprung die App. | Zurück führt dorthin, wo man herkam. | Klein | [VERIFIZIERT] |
+| UM-27Q1-072 | UG-002 | P3 (war P2) | G [Belegt] | Bezug · `CoachLine.jsx`, `styles.css` | Der Aufklapp-Pfeil in der Hinweiskarte rutscht bei wenig Platz allein auf eine neue Zeile unter «Nach deiner Bewertung». | Text und Pfeil sauber in einer Flex-Zeile oder mit festem Abstand halten, damit der Pfeil nie einsam umbricht. | Klein | [VERIFIZIERT] |
+| UM-27Q1-073 | UG-018 | P3 (war P2) | G [Belegt] | Datumsfeld · `DateField.jsx` | Kalender-Knopf hat `tabIndex={-1}` und ist per Tastatur nicht erreichbar. | `tabIndex={-1}` entfernen und Tastatur-Fokus am Kalender-Auslöser sichtbar machen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-074 | UC-023 | P3 | C [Belegt] / [Wahrscheinlich] · T8 | Monatsbalken · `styles.css` | Jahr 11 px, feste Höhe. | 12 px, Höhe wächst mit. | Klein | [VERIFIZIERT] |
+| UM-27Q1-075 | UC-040 | P3 | C [Belegt] · T8 | Verlauf · `format.js` | Zeile beginnt mit «·». | «·» an den vorderen Teil binden. | Klein | [VERIFIZIERT] |
 | UM-27Q1-076 | UC-041 | P3 | C [Belegt] · T8 | Mehr, Profil · `styles.css` | Kürzel bei 200 % grösser als der Kreis. | Kreis wächst mit der Schrift. | Klein | zu prüfen |
 | UM-27Q1-077 | UC-042 | P3 | C [Belegt] | Verlauf, Bohnen · `styles.css` | Uhrzeiten nicht bündig. | Gleich breite Ziffern. | Klein | zu prüfen |
 | UM-27Q1-078 | UC-043 | P3 | C [Belegt] | `styles.css` | 70 feste Schriftgrössen, 15 px nicht in der Skala. | Nur Grössen aus der Skala. | Mittel | zu prüfen |
@@ -509,6 +509,89 @@ Wie in Block 2: Was nur mit TalkBack, Tastatur oder Sprachsteuerung spürbar ist
 - Messung (`a11y5b4.txt`): Titel wechselt von «Bezug in wenigen Tipps erfassen» zu «Bewerten, wenn er abgekühlt ist», der Fokus bleibt auf «Weiter», kein Ansage-Bereich. Claude hatte das nur vermutet; die Messung bestätigt es.
 - Prio P3: nur mit TalkBack spürbar.
 
+### Block 5 (UM-27Q1-061 bis UM-27Q1-075)
+
+**Zusätzliche Messung für diesen Block** (Projektdateien `audits-ux-2027q1/pass5/`, App frisch gebaut aus dem heutigen Stand, gleicher Aufbau wie oben): `b5.cjs` mit `b5.txt` (Fokus unter den Leisten, Tab-Wechsel in Verlauf, Auswertung und Bohnen, Wissen, Auswertung mit einem einzigen unbewerteten Bezug, «Doppelte Namen», Zurücktaste nach Sprüngen, Tab-Folge im Datumsfeld, «·» am Zeilenanfang), `b5coach.cjs` mit `b5coach.txt` (Hinweis «Nach deiner Bewertung» mit Pfeil, 320 bis 412 px, 100 bis 200 %), `b5bars.cjs` mit `b5bars.txt` (Monatsbalken über den Jahreswechsel; dafür ist die Uhr des Browsers auf den 25. Januar 2027 gestellt), `contrast5b5.py` mit `contrast5b5.txt` (Fokus-Kontraste). Bilder: `shots/b5-um070-namen.png`, `shots/b5-um072-<Breite>-<Schrift>.png`, `shots/b5-um074-<Schrift>.png`.
+
+Regel wie in Block 2 bis 4: Was nur mit TalkBack, Tastatur oder Sprachsteuerung, nur bei 200 % oder nur mit einem zweiten Weg spürbar ist, geht genau eine Stufe tiefer.
+
+**UM-27Q1-061 · [VERIFIZIERT] · P3 (war P2)**
+- Code: Speichern-Leiste und Tab-Leiste stehen fest unten (`src/styles.css:388` `position: fixed;`, `:390`), die Kopfzeile klebt oben (`:202` `position: sticky;`). In `src/styles.css` gibt es kein `scroll-padding` (Suche: 0 Treffer). Nur Sprungziele haben einen Abstand oben (`:866` `.jump-target { scroll-margin-top: … }`).
+- Messung (`b5.txt`, 360 × 800, mit Tab durch die Seite): Auf dem Bezug ist «Bewertung» nur 17 von 60 px sichtbar, «Notiz» liegt **ganz** unter den Leisten (0 von 60 px). Im Verlauf liegen Bezug-Zeilen zu 12 bis 63 px unter der Tab-Leiste. Claude hatte bei «Notiz» noch 6 px gesehen; in dieser Messung ist sie ganz verdeckt (der App-Code ist gleich, der Unterschied kommt vom Scroll-Stand). Damit ist WCAG 2.4.11 (Fokus nicht verdeckt) nicht erfüllt.
+- Gemini hat die Ursache richtig benannt (`html, body { margin: 0; }` in `src/styles.css:168`, kein `scroll-padding`).
+- Prio P3: nur mit einer Tastatur spürbar. Was mit offener Bildschirmtastatur passiert, prüft schon der Gerätetest zu UM-27Q1-003.
+
+**UM-27Q1-062 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/styles.css:973` `.stepper-value .stepper-input:focus { outline: none; border: 0; background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }`. Diese Regel ist stärker als der allgemeine Fokus-Ring (`:189` `:focus-visible { outline: 3px solid var(--crema); … }`). Es bleibt nur die zarte Fläche.
+- Skript (`contrast5b5.py`, Gemini hatte nur geschätzt): Fläche `--accent-soft` gegen Karte `--surface` hell **1.24 : 1**, dunkel **1.21 : 1** (nötig 3 : 1). Gemini lag mit «dunkel unter 3 : 1» richtig, hell ist es genau so schwach. Vorschlag Rand in `--primary`: 7.54 und 7.67 : 1. Der Vorschlag von Gemini mit `--crema` reicht auch (4.46 und 7.67 : 1).
+- Prio P3: nur mit einer Tastatur spürbar. Wer tippt, sieht die Bildschirmtastatur und den Strich im Feld.
+
+**UM-27Q1-063 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: Der Verlauf wird nur gezeigt, solange sein Tab offen ist (`src/App.jsx:265` `{tab === 'history' && <HistoryScreen … />}`). Filter, Person und Etappen liegen im Verlauf selbst (`src/screens/HistoryScreen.jsx:44` bis `:46`) und sind beim Zurückkommen neu. Jeder Tab-Wechsel springt nach oben (`src/App.jsx:159` `window.scrollTo(0, 0);`). Nur ein Sprung mit Rückweg merkt sich den Stand (`src/screens/HistoryScreen.jsx:52` `here`).
+- Messung (`b5.txt`): 598 px gescrollt und «Ich» gewählt, Tab «Bezug», zurück: oben und «Beide». «Ältere laden» gibt es mit den Beispieldaten nicht; am Code verliert es denselben Stand (`stages`, `:46`).
+- Prio P2: im Alltag häufig (zwischen Bezug und Verlauf hin und her), kein zweiter Weg.
+
+**UM-27Q1-064 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/screens/KnowledgeScreen.jsx:89` `if (!openId && wasOpen.current) { window.scrollTo(0, 0); enterPage(listRef.current, -28); }`.
+- Messung (`b5.txt`): Liste 600 px gescrollt, «Druck, Vorinfusion und Profile» geöffnet, zurück: Scroll-Stelle 0.
+- Prio P3: Wissen schlägt man selten nach, es geht nichts verloren. Gleiche Stufe wie die Bohnenliste (UM-27Q1-087).
+
+**UM-27Q1-065 · [VERIFIZIERT] · P3 (war P2)**
+- Code: Die Auswertung startet immer auf «Einstellen» (`src/screens/AnalysisScreen.jsx:28` `useState(intent?.section || 'tune')`). Die Leerseite dort hat keinen Knopf (`:125` `<EmptyState title={t('ana.few')} text={t('ana.tuneEmpty')} />`), obwohl die Leerseiten sonst einen Knopf haben (`src/components/EmptyState.jsx:1`, Kommentar «der Knopf direkt darunter»; ganz leere Auswertung `src/screens/AnalysisScreen.jsx:80` bis `:82`).
+- Messung (`b5.txt`, eigene Bohne mit einem unbewerteten Bezug, ohne Beispieldaten): «Einstellen» und «Noch zu wenig Noten», 0 Knöpfe. «Verbrauch» zeigt im selben Zustand schon «Tassen 1», «18 g».
+- Korrigiert: Claude schreibt, es sei die einzige Leerseite ohne Knopf. Auch «Geschmack» ist leer und ohne Knopf (`:174`; Messung: 0 Knöpfe).
+- Prio P3: nur in den ersten Tagen, und «Verbrauch» steht direkt daneben im Umschalter (zweiter Weg).
+
+**UM-27Q1-066 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: Auswertung und Bohnen werden beim Tab-Wechsel abgebaut (`src/App.jsx:266`, `:267`). Bereich und Person liegen in der Auswertung selbst (`src/screens/AnalysisScreen.jsx:26`, `:28`), Sortierung und Person in der Bohnenliste (`src/screens/BeansScreen.jsx:49`, `:50`); dort nur mit `restore` aus dem Wissen behalten (`:40`, `src/App.jsx:174`).
+- Messung (`b5.txt`): Auswertung «Verbrauch · Ich» → Tab «Bezug» → zurück: «Einstellen · Beide». Bohnen «Beste» → Tab «Verlauf» → zurück: «Zuletzt».
+- Prio P2: wie UM-27Q1-063, im Alltag häufig, kein zweiter Weg.
+
+**UM-27Q1-067 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/components/FilterBar.jsx:13` `const showPeople = people && people.length > 1 && me;`. Die App legt immer zwei Personen an (`src/data/model.js:73`, `:90`), die Bedingung ist also immer erfüllt. Der Kommentar oben in der Datei (`:1`, «nur wenn ihr zu zweit seid») sagt etwas anderes als der Code.
+- Messung (`b5.txt`): Alle Bezüge von Yannic, trotzdem steht «Ich · Beide» zuoberst im Verlauf.
+- Prio P3: Sobald beide Bezüge erfassen, ist der Umschalter sinnvoll. Leer ist er nur am Anfang oder wenn eine Person allein erfasst.
+
+**UM-27Q1-068 · [OFFEN – Entscheid] · P2 (bleibt)**
+- Am Code bestätigt: Entfernen gibt es nur unter Mehr (`src/screens/MoreScreen.jsx:244`, «Beispieldaten entfernen»). Nach «Bohne anlegen» kommt nur «Bohne angelegt» (`src/screens/BeansScreen.jsx:117`), ohne Angebot. Beim Entfernen bleibt eine Beispielbohne mit echten Bezügen stehen (`src/data/updates.js:37` bis `:41`).
+- Warum ein Entscheid: Dass Beispielbohnen mit echten Bezügen bleiben, ist entschieden (`docs/entscheidungen.md:72`). Ob die App nach der ersten eigenen Bohne von sich aus «Beispiele entfernen» anbieten soll oder das bewusst nur unter Mehr bleibt, kann nur Yannic sagen. Das ist Challenge-Frage 5 im Claude-Bericht.
+- Nicht selbst nachgemessen: Dass die neue Bohne mit dem Mahlgrad eines Beispiel-Bezugs startet (Messung von Claude, `flows/D-shot-long.png`).
+
+**UM-27Q1-069 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/screens/ShotScreen.jsx:352` wählt ohne Bewertung `'toast.shotSavedOpen'`, also `src/i18n/de.js:165` «Bezug gespeichert. Bewerten kannst du ihn nach dem Probieren.» Mit Bewertung nur «Bezug gespeichert» (`:36`).
+- Später bewerten ist der gewollte Normalfall (Einstieg, Karte 2 «Bewerten, wenn er abgekühlt ist», `a11y5b4.txt`). Darum kommt der lange Satz fast jedes Mal. Das widerspricht «Wenig Hinweistexte» (`docs/entscheidungen.md:171`).
+- Prio P2: jeden Tag, gegen einen klaren Wunsch von Yannic. Die längere Meldung deckt mehr zu (UM-27Q1-002).
+
+**UM-27Q1-070 · [VERIFIZIERT] · P3 (war P2)**
+- Code: Chips schreiben einzeilig und kürzen (`src/styles.css:322` bis `:324` `overflow: hidden; text-overflow: ellipsis; white-space: nowrap;`). Die Anzahl steht am Ende (`src/components/NameMerge.jsx:36` `` label: `${v.value} (${v.count})` ``). Vorschläge zusätzlich höchstens 70 % breit (`src/styles.css:873`).
+- Messung (`b5.txt`, Bild `shots/b5-um070-namen.png`, 360 px): «Kaffeerösterei Schwarzenbach am …» und «Kaffeeroesterei Schwarzenbach a…», Text 374 und 392 px, Chip 292 px. Ende und Anzahl fehlen. Gleich wie Claude.
+- Prio P3: selten (nur unter Mehr → Doppelte Namen), und der Knopf darunter zeigt den gewählten Namen ganz («Alle als «Kaffeerösterei Schwarzenbach am Zürichsee»», im Bild). Das ist ein zweiter Weg.
+
+**UM-27Q1-071 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: «Bezug erfassen» und «Übernehmen» geben keinen Rückweg mit (`src/screens/BeanDetailScreen.jsx:82` `goTo('shot', { useBean: bean.id })`, `:153`), ebenso die neue Bohne (`src/screens/BeansScreen.jsx:120`). Ohne `from` leert `goTo` den Rückweg (`src/App.jsx:150`). Auf dem Bezug liefert die Zurücktaste dann `false` (`:186` bis `:189`), und die App schliesst (`src/platform/native.js:17` `if (!onBack()) App.exitApp();`).
+- Messung (`b5.txt`): Bohnen-Seite → «Bezug erfassen» → Zurück liefert `false`. Verlauf → Bezug → Bohne → Zurück liefert `true` und führt in den Verlauf.
+- Kein Widerspruch zum Entscheid «neu angelegte Bohne lädt ins Formular» (`docs/entscheidungen.md:256`): Der sagt nichts über die Zurücktaste. Ob eine Bohne auf Vorrat überhaupt zum Bezug springen soll, bleibt Challenge-Frage 3. Der Fund gilt auch ohne diese Antwort, für «Bezug erfassen» und «Übernehmen».
+
+**UM-27Q1-072 · [VERIFIZIERT] · P3 (war P2)**
+- Code: Der Pfeil steht im selben Text wie der Grund (`src/components/CoachLine.jsx:19` `<span className="coach-label">{label}{detail && <Icon name="down" … />}</span>`, `src/styles.css:1011` `display: inline-block`). Nichts hält ihn am letzten Wort fest.
+- Messung (`b5coach.txt`, Hinweis «Temperatur +2 → +3 · Nach deiner Bewertung»): Der Pfeil steht allein in einer neuen Zeile bei **384 und 393 px schon bei 100 %** (Bild `shots/b5-um072-384-100.png`), bei 360 px ab 130 %, bei 320 und 340 px ab 130 %, bei 412 px nur bei 200 %. Gemini hat das richtig gesehen.
+- Prio P3: rein optisch. Der ganze Text ist der Knopf, das Aufklappen funktioniert.
+
+**UM-27Q1-073 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/components/DateField.jsx:93` `<input type="date" className="date-native" … tabIndex={-1}`. Es ist das einzige Element im Kalender-Knopf (`:89` bis `:96`).
+- Messung (`b5.txt`, Neue Bohne, Tab ab Röstdatum): «Heute» → «Röstdatum unbekannt» → nächstes Feld, der Kalender wird übersprungen.
+- Prio P3: nur mit einer Tastatur spürbar, und das Datum lässt sich ins Feld tippen oder mit «Heute» setzen (zweiter Weg). TalkBack erreicht den Kalender trotzdem: Er steht mit dem Namen «Kalender öffnen» im Accessibility-Baum (`:91`).
+
+**UM-27Q1-074 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: `src/styles.css:899` `.bar-year { height: 16px; line-height: 16px; font-size: 11px; … }`, Monat mit fester Höhe (`:897` `height: 24px; line-height: 24px;`). Regel «nichts unter 12 px» (`docs/entscheidungen.md:107`).
+- Messung (`b5bars.txt`, Bild `shots/b5-um074-200.png`, Dezember und Januar): Jahr 11 px. Bei 200 % sind die Zeichen 26 px hoch im 16-px-Kasten; Monat und Jahr berühren sich (8 px Überlappung der Zeichenflächen), das Jahr ragt 5 px unter den Balkenbereich. Lesbar bleibt es. Claude hatte das nur vermutet.
+- Prio P3: Die 11 px gelten schon bei normaler Schrift; der Rest ist nur bei 200 %.
+
+**UM-27Q1-075 · [VERIFIZIERT] · P3 (bleibt)**
+- Code: `src/data/format.js:7` `` export const joinParts = (parts) => parts.filter(Boolean).map(nb).join(' · '); ``: Vor dem «·» steht ein normales Leerzeichen, dort darf die Zeile umbrechen. Benutzt in `src/components/ShotRow.jsx:20`.
+- Messung (`b5.txt`, Verlauf, 25 Zeilen): 360 px: bei 130 % beginnt 1 Zeile mit «·» («Stufe 13 · 18 → 42 g · 26 s»), bei 200 % 5. 384 px: bei 130 % keine, bei 200 % 1. Bei 100 % keine.
+- Prio P3: schon ab 130 %, nur optisch.
+
 ---
 
 ## Prüfstand 5B
@@ -521,12 +604,12 @@ Blöcke à höchstens 15 Funde, P0 zuerst. Nach jedem Block wird committet.
 | 2 | UM-27Q1-016 bis UM-27Q1-030 | P1, P2 | erledigt (2026-12-31) |
 | 3 | UM-27Q1-031 bis UM-27Q1-045 | P2 | erledigt (2026-12-31) |
 | 4 | UM-27Q1-046 bis UM-27Q1-060 | P2 | erledigt (2026-12-31) |
-| 5 | UM-27Q1-061 bis UM-27Q1-075 | P2, P3 | offen |
+| 5 | UM-27Q1-061 bis UM-27Q1-075 | P2, P3 | erledigt (2026-12-31) |
 | 6 | UM-27Q1-076 bis UM-27Q1-087 | P3 | offen |
 
-Nächste ID für 5B: **UM-27Q1-061**.
+Nächste ID für 5B: **UM-27Q1-076**.
 
-Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 53 · `[ENTKRÄFTET]` 1 · `[OFFEN – Gerätetest]` 4 · `[OFFEN – Entscheid]` 2 · zu prüfen 27.
+Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 67 · `[ENTKRÄFTET]` 1 · `[OFFEN – Gerätetest]` 4 · `[OFFEN – Entscheid]` 3 · zu prüfen 12.
 
 ---
 
@@ -539,6 +622,8 @@ Block 2: kein Fund entkräftet. Korrigierte Teilaussagen: keine. UM-27Q1-025 und
 Block 3: kein ganzer Fund entkräftet. Entkräftete Teilaussage (der Fund bleibt): **UM-27Q1-036, Teil von Gemini (UG-010): Trennlinien zwischen den Plus/Minus-Feldern brauchen 3 : 1.** Gegenbeweis: Die Linien (`src/styles.css:978`, `:980`) braucht man nicht, um ein Bedienelement zu erkennen; Plus und Minus erkennt man am Zeichen (12.76 : 1, `src/styles.css:963` bis `:964`), das Zahlenfeld an Name und Zahl (`:970`, `:971`). WCAG 1.4.11 verlangt hier keinen Kontrast. Korrigierte Teilaussagen: UM-27Q1-032 (bei 360/130 % ragt «Cappuccino» schon hinaus), UM-27Q1-033 (Datum passt schon ab 130 % bei 360 px nicht mehr, nicht erst bei 200 %), UM-27Q1-035 (nur hell und nur in Formular-Karten, 4.25 statt 4.27 : 1).
 
 Block 4: **UM-27Q1-053 entkräftet** (Quelle UC-057). Behauptung: vorgelesen werde «Flat WhitePG». Gegenbeweis: Das Kürzel ist ein eigener Block (`src/styles.css:1113` `display: inline-block`); der Accessibility-Baum von Chromium liefert «Flat White PG Haus-Blend (Beispiel) …» mit Leerschlag (`axname5b.txt`). Dass «PG» statt «Paloma» kommt, ist entschieden (`docs/entscheidungen.md:320`). Korrigierte Teilaussagen: keine; UM-27Q1-060 hatte Claude nur vermutet, die Messung bestätigt es.
+
+Block 5: kein Fund entkräftet. Korrigierte Teilaussagen (der Fund bleibt): UM-27Q1-061 («Notiz» lag in der eigenen Messung ganz unter den Leisten, nicht nur bis auf 6 px; WCAG 2.4.11 ist damit nicht erfüllt), UM-27Q1-065 (auch die Leerseite «Geschmack» hat keinen Knopf, nicht nur «Einstellen»), UM-27Q1-072 (bei 384 und 393 px schon bei normaler Schrift). UM-27Q1-068 ist nicht entkräftet, sondern ein offener Entscheid (Challenge-Frage 5).
 
 ## Offene Gerätetests
 
