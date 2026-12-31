@@ -34,6 +34,7 @@ import { rememberAdvice } from '../data/memory.js';
 import { applyAction, batchesOf, changedLevers, checkShot, sameDrinkGroup, sameGrinder, daysSince, toIso, todayIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, yieldStatus, yieldWindow } from '../data/coffee.js';
 import { backupDue, backupSnoozeUntil, freshHidden, pickCoach, recentUnrated, startWanted, yieldDrift } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
+import { sortBeansByUse } from '../data/beanStats.js';
 import { suggestStart } from '../data/profile.js';
 import { fullShots } from '../data/quick.js';
 import { cleanWho, drinkerOf, makerOf, usualDrink } from '../data/who.js';
@@ -116,10 +117,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const learn = useMemo(() => ({ ...data, shots: fullShots(data.shots) }), [data]);
   const quick = useQuickEntry({ data, actions, me });
   const lastUse = (id) => lastShotOf(data.shots, id)?.createdAt || 0;
-  const activeBeans = useMemo(() => data.beans
-    .filter((b) => !b.archived || b.id === editShot?.beanId)
-    .sort((a, b) => lastUse(b.id) - lastUse(a.id) || (b.createdAt || 0) - (a.createdAt || 0)),
-  [data.beans, data.shots, editShot]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Gleiche Reihenfolge wie die Bohnenliste, auch bei Gleichstand (FM-27Q1-036).
+  const activeBeans = useMemo(() => sortBeansByUse(data.beans.filter((b) => !b.archived || b.id === editShot?.beanId), data.shots),
+    [data.beans, data.shots, editShot]);
 
   // Eine Beispielbohne nur vorwählen, wenn es keine eigene gibt (Audit FM-27Q1-032).
   const firstBean = activeBeans.find((b) => !b.demo) || activeBeans[0];

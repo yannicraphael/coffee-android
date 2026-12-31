@@ -45,3 +45,17 @@ export function beanRating(shots, beanId) {
   if (!ratings.length) return null;
   return Math.round(ratings.reduce((a, n) => a + n, 0) / ratings.length);
 }
+
+// Name einer Bohne in Auswahllisten. Heissen zwei gleich, kommt die Rösterei dazu, sonst das jüngste Röstdatum (FM-27Q1-072).
+export function beanLabels(beans, locale = 'de-CH') {
+  const norm = (s) => String(s || '').trim().toLowerCase();
+  const same = (b) => beans.filter((x) => norm(x.name) === norm(b.name));
+  return new Map(beans.map((b) => {
+    const twins = same(b);
+    if (twins.length < 2) return [b.id, b.name];
+    const roasterUnique = b.roaster && twins.filter((x) => norm(x.roaster) === norm(b.roaster)).length === 1;
+    if (roasterUnique) return [b.id, `${b.name} · ${b.roaster}`];
+    const d = currentBatch(b)?.roastDate;
+    return [b.id, d ? `${b.name} · ${new Date(`${d}T12:00`).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' })}` : b.name];
+  }));
+}

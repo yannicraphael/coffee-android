@@ -10,10 +10,9 @@ import Segmented from '../components/Segmented.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { insights } from '../data/insights.js';
 import { formatMoney, joinParts } from '../data/format.js';
-import { monthlySummary } from '../data/extras.js';
 import { costOutlook, cupsPerDay, freshShare, monthlySeries, packDuration } from '../data/trends.js';
 import { beanDrinks, beanValue, drinkCounts, packAge, packPath, pairCompare, ratingByDrink, recipeOf, reorder, steadiness, tasteByRatio, tempByRoast, yieldReaction } from '../data/analysis.js';
-import { sortBeansByUse } from '../data/beanStats.js';
+import { beanLabels, sortBeansByUse } from '../data/beanStats.js';
 import { yieldWindow } from '../data/coffee.js';
 import { fullShots } from '../data/quick.js';
 import ShareBar from '../components/ShareBar.jsx';
@@ -40,7 +39,6 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
   const finerIsLower = data.devices?.find?.((d) => d.id === data.active?.grinder)?.grind?.finerIsLower !== false;
 
   const { totals } = insights(data.shots, data.beans, { person });
-  const months = monthlySummary(data.shots, data.beans, { person });
   // Diagramme. Jede Person behält ihre Farbe, auch wenn nur eine angezeigt wird.
   const series = data.people.map((p, i) => ({ id: p.id, name: p.name, cls: i === 0 ? 'who-a' : 'who-b' })).filter((p) => person === 'all' || p.id === person);
   const bars = monthlySeries(data.shots, data.beans, { person });
@@ -52,7 +50,7 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
   const n1 = (v) => v.toLocaleString(locale, { maximumFractionDigits: 1 });
   const weight = (g) => (g >= 1000 ? `${(g / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })}\u00a0kg` : `${Math.round(g)}\u00a0g`);
   const money = (v, partial) => `${formatMoney(v, data.currency)}${partial ? '*' : ''}`;
-  const money2 = (v) => v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money2 = (v) => formatMoney(v, data.currency);
   const path = beanId !== 'all' ? packPath(data.shots, { beanId, person, finerIsLower }) : null;
   const tune = { beanId, person, grinderId: data.active?.grinder, finerIsLower, dose: data.recipe?.dose };
   const one = beanId !== 'all';
@@ -72,15 +70,10 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
   const shortDate = (d) => d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
   const pair = person === 'all' ? pairCompare(data.shots, data.beans, data.people) : null;
   const drinks = ratingByDrink(data.shots, { person });
-  const beanOptions = used.map((b) => ({ id: b.id, label: b.name }));
+  const labels = beanLabels(used, locale);
+  const beanOptions = used.map((b) => ({ id: b.id, label: labels.get(b.id) }));
   // Nr. 13: Die Monatsdetails stehen jetzt in der Zeile über den Balken (Antippen wählt den Monat).
-  const monthByKey = new Map(months.map((m) => [m.key, m]));
-  const monthOf = (m) => monthByKey.get(`${m.year}-${String(m.month + 1).padStart(2, '0')}`);
-  const monthExtra = (m) => {
-    const x = monthOf(m);
-    if (!x) return '';
-    return x.topBean ? t('month.top', { name: x.topBean.name, n: x.topBeanCount }) : '';
-  };
+  const monthExtra = (m) => (m.topBean ? t('month.top', { name: m.topBean.name, n: m.topBeanCount }) : '');
 
   if (!data.shots.length) {
     return (
@@ -189,7 +182,7 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
             <div><dt>{t('ins.shots')}</dt><dd>{totals.shots}</dd></div>
             <div><dt>{t('tab.beans')}</dt><dd>{weight(totals.grams)}</dd></div>
             <div><dt>{t('ins.perDay')}</dt><dd>{perDay ? n1(perDay.avg) : '–'}</dd></div>
-            {totals.avgCost != null && <div><dt>{t('ins.perShot', { cur: data.currency || 'CHF' })}</dt><dd>{money2(totals.avgCost)}</dd></div>}
+            {totals.avgCost != null && <div><dt>{t('ins.perShot')}</dt><dd>{money2(totals.avgCost)}</dd></div>}
           </dl>
         </section>
 
@@ -223,7 +216,7 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
                   total={(m) => money(m.cost, m.costPartial)} />
                 <p className="muted small num-line">{joinParts([
                   t('cost.year', { money: money(cost.year, cost.partial) }),
-                  cost.perYear != null && t('cost.perYear', { money: `${data.currency || 'CHF'} ${cost.perYear}${cost.perYearPartial ? '*' : ''}` }),
+                  cost.perYear != null && t('cost.perYear', { money: `${formatMoney(cost.perYear, data.currency, 0)}${cost.perYearPartial ? '*' : ''}` }),
                 ])}</p>
                 {(cost.partial || cost.perYearPartial || bars.some((m) => m.costPartial)) && <p className="muted small">{t('month.costPartial')}</p>}
               </>

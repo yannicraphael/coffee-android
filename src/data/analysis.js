@@ -22,6 +22,8 @@ const rated = (s) => s.rating != null && s.rating > 0;
 const mean = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 const round1 = (n) => Math.round(n * 10) / 10;
 const byTime = (a, b) => a.createdAt - b.createdAt;
+// Temperatur: halbe Werte zum Standard 0 hin, nicht immer Richtung wärmer (FM-27Q1-065). −1.5 → −1, 1.5 → 1.
+export const roundTemp = (x) => { const a = Math.abs(x); const r = a % 1 === 0.5 ? Math.floor(a) : Math.round(a); return (Math.sign(x) * r) + 0; };
 const median = (l) => { const v = [...l].sort((a, b) => a - b); const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
 const isTop = (s) => s.rating >= TOP_RATING;
 const share = (l) => Math.round((l.filter(isTop).length / l.length) * 100);
@@ -64,7 +66,7 @@ export function recipeOf(shots, { beanId, person = 'all', grinderId = null } = {
   const list = preferReliable(good, MIN.recipe);
   if (list.length < MIN.recipe) return null;
   const mid = (key) => median(list.map((s) => Number(s[key]) || 0));
-  return { n: list.length, grind: Math.round(mid('grind')), time: Math.round(mid('time')), temperature: Math.round(mid('temperature')), dose: round1(mid('dose')), yield: Math.round(mid('yield')) };
+  return { n: list.length, grind: Math.round(mid('grind')), time: Math.round(mid('time')), temperature: roundTemp(mid('temperature')), dose: round1(mid('dose')), yield: Math.round(mid('yield')) };
 }
 
 // 2 · So reagiert dein Ertrag: wie viel Gramm eine Stufe feiner und eine Sekunde länger ausmachen.
@@ -178,7 +180,7 @@ export function tempByRoast(shots, beans, { person = 'all' } = {}) {
     const own = pool.filter((s) => s.beanId === b.id).map((s) => Number(s.temperature));
     if (b.roastLevel && own.length) groups[roastGroup(b.roastLevel)].push(median(own));
   }
-  const rows = Object.entries(groups).filter(([, l]) => l.length >= MIN.tempBeans).map(([key, l]) => ({ key, beans: l.length, temp: Math.round(median(l)) + 0 }));
+  const rows = Object.entries(groups).filter(([, l]) => l.length >= MIN.tempBeans).map(([key, l]) => ({ key, beans: l.length, temp: roundTemp(median(l)) }));
   return rows.length ? rows : null;
 }
 

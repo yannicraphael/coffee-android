@@ -896,6 +896,7 @@ details[open] > summary::after { transform: rotate(180deg); }
 .bar-col.on .bar-part { opacity: 1; }
 .bar-label { height: 24px; line-height: 24px; font-size: var(--fs-small); color: var(--muted); }
 .bar-col.on .bar-label { color: var(--fg); font-weight: 700; }
+.bar-year { height: 16px; line-height: 16px; font-size: 11px; color: var(--muted); }
 .chart .trend-line { fill: none; stroke: var(--who); stroke-width: 2; stroke-linejoin: round; }
 .chart .trend-dot { fill: var(--who); stroke: var(--surface); stroke-width: 2; }
 .trend-text { display: block; color: var(--fg); margin-bottom: var(--sp-1); }

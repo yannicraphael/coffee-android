@@ -88,6 +88,8 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
 
   // Beim Anlegen: gibt es die Bohne schon, wird statt einer Doppelten eine neue Röstung angeboten.
   const dupe = editing && !editing.id && !ignoreDupe ? findSameBean(data.beans, editing.name, editing.roaster) : null;
+  // Beim Umbenennen nur ein Hinweis, nicht blockierend (FM-27Q1-072).
+  const renameDupe = editing?.id ? findSameBean(data.beans, editing.name, editing.roaster, editing.id) : null;
 
   const addToDupe = () => {
     const { roastDate, price, grams } = cleanBatch(editing.batches[0]);
@@ -138,6 +140,8 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
                 {!b.archived && (cur && !cur.roastDate
                   ? <span className="badge badge-plain">{t('bean.noDate')}</span>
                   : <FreshnessBadge roastDate={cur?.roastDate} roastLevel={b.roastLevel} />)}
+                {/* In der Rangliste stehen auch archivierte Bohnen: dort immer mit Kennzeichen (FM-27Q1-069). */}
+                {b.archived && rank && <span className="badge badge-plain">{t('beans.archivedBadge')}</span>}
                 {b.archived && b.rebuy && <span className={`badge rebuy-${b.rebuy}`}>{t(`rebuy.short.${b.rebuy}`)}</span>}
               </span>
             </span>
@@ -172,6 +176,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
               <label htmlFor="bean-name">{t('beans.name')}</label>
               <input id="bean-name" maxLength={TEXT_MAX} autoFocus={!editing.id} value={editing.name} autoComplete="off" placeholder={t('beans.namePh')}
                 onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+              {renameDupe && <div className="field-error" role="status">{t('beans.renameDupe', { name: renameDupe.name })}</div>}
               <label htmlFor="bean-roaster">{t('beans.roaster')}</label>
               <input id="bean-roaster" maxLength={TEXT_MAX} value={editing.roaster} autoComplete="off" placeholder={t('common.optional')}
                 onChange={(e) => setEditing({ ...editing, roaster: e.target.value })} />
@@ -279,7 +284,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
           {ranking.few.length > 0 && (
             <section className="day-group">
               <h2 className="day-title">{t('rank.few')}</h2>
-              <ul className="bean-list archived">{ranking.few.map((r) => card(r.bean, r))}</ul>
+              <ul className="bean-list">{ranking.few.map((r) => card(r.bean, r))}</ul>
             </section>
           )}
         </>
