@@ -79,7 +79,8 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
   const quick = useQuickEntry({ data, actions, me });
   const quickDose = data.recipe?.dose || 18;
   const lastDrink = own.filter((s) => drinkerOf(s) === me).sort((a, b) => b.createdAt - a.createdAt)[0]?.drink || 'espresso';
-  const startShot = () => goTo('shot', { useBean: bean.id });
+  // Rückweg auf diese Seite: Die Zurücktaste führt vom Bezug hierher, nicht aus der App (UM-27Q1-071).
+  const startShot = () => goTo('shot', { useBean: bean.id, from: here() });
   const avg = beanRating(own, bean.id);
   // Start für den nächsten Bezug: bester Bezug (zuerst deiner), Mahlgrad ans heutige Bohnenalter angepasst.
   const grind = grinder?.grind || null;
@@ -150,14 +151,14 @@ export default function BeanDetailScreen({ bean, data, actions, me, goTo, onEdit
 
       {ownStart && (
         <CoachLine item={{ kind: 'start', text: ownStart.text, label: ownStart.label,
-          action: { label: t('start.apply'), aria: t('bean.useStart'), onClick: () => goTo('shot', { useBean: bean.id, start: ownStart.values }) } }} />
+          action: { label: t('start.apply'), aria: t('bean.useStart'), onClick: () => goTo('shot', { useBean: bean.id, start: ownStart.values, from: here() }) } }} />
       )}
 
       {!own.length ? (
         <p className="muted center-note">{t('bean.noShots')}</p>
       ) : (
         <>
-          <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} />
+          <FilterBar people={data.people} me={me} shots={own} person={person} onPerson={setPerson} />
 
           <section className="card line-card">
             <h3 className="card-title line-head">{t('bean.best')}</h3>

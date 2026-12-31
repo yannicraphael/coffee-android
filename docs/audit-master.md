@@ -7,6 +7,8 @@ Quellen: `docs/audit-claude.md` (Claude, UC-001 bis UC-083, geprüft auf `50c536
 
 ## Kurz gesagt
 
+> **Stand 2026-12-31:** Yannic hat die Fragen beantwortet, gebaut ist alles mit P1 und P2, siehe «Nach dem Entscheid vom 2026-12-31» unten.
+
 - Claude und Gemini haben zusammen 87 verschiedene Punkte gefunden. Jeder ist am heutigen Code nachgeprüft.
 - **Status:** 78 bestätigt (`[VERIFIZIERT]`), 2 widerlegt (`[ENTKRÄFTET]`), 4 brauchen einen Test am Handy (`[OFFEN – Gerätetest]`), 3 brauchen deinen Entscheid (`[OFFEN – Entscheid]`).
 - **Prio:** P0 1 · P1 13 · P2 27 · P3 44 · ohne Prio 2 (die widerlegten).
@@ -803,6 +805,15 @@ UM-27Q1-029, 031, 035, 036, 039, 040, 041, 044, 045, 046, 047, 048, 049, 050, 05
 Grob sortiert: Grosse Schrift (029, 031, 047, 072, 074, 075, 076), Kontrast und Farbe (035, 036, 039, 040, 041, 062, 084), Tippflächen (044, 045, 046), Vorlesen, Tastatur und Bewegung (048 bis 052, 055 bis 057, 059 bis 061, 073, 082, 083, 085, 086), Alltag (064, 065, 067, 070, 087), Aufräumen im Code (077 bis 080).
 
 ---
+
+## Nach dem Entscheid vom 2026-12-31
+
+Yannic: kein TalkBack, keine externe Tastatur, keine Sprachsteuerung, kein Vorlesen, Schriftgrösse bleibt normal; alles andere nach Empfehlung (`docs/entscheidungen.md`, 2026-12-31).
+
+- **Gebaut (25):** UM-27Q1-002, 003, 006, 016, 017, 018, 019, 024, 025, 026, 027, 034, 037, 038, 042, 043, 063, 064, 065, 066, 067, 068, 069, 071, 087. Dazu die offenen Entscheide nach Empfehlung (025, 027, 068 ja) und der Vorschlag zur Bildschirmtastatur (003; Test am Handy steht in `docs/backlog.md`, Abschnitt H).
+- **Später, P3 (17):** UM-27Q1-035, 036, 039, 040, 041, 044, 045, 046, 047, 049, 070, 072, 077, 078, 079, 080, 085. Liste in `docs/backlog.md`, Abschnitt H.
+- **[ENTKRÄFTET] durch Entscheid (43):** UM-27Q1-001, 004, 005, 007, 008, 009, 010, 011, 012, 013, 014, 015, 020, 021, 022, 023, 028, 029, 030, 031, 032, 033, 048, 050, 051, 052, 054, 055, 056, 057, 058, 059, 060, 061, 062, 073, 074, 075, 076, 082, 083, 084, 086. Sie treten nur bei grosser Schrift, mit TalkBack, externer Tastatur oder Vorlesen auf. Die Gerätetests 2 bis 5 entfallen damit.
+- **Schon vorher entkräftet (2):** UM-27Q1-053, 081.
 
 ## Zuordnungs-Prüfung (Skript-Ausgabe)
 

@@ -21,14 +21,17 @@ import { BeanDrinks, DrinkBars, DrinkCounts, PackAge, PackPath, PairCompare, Rec
 
 export const SECTIONS = ['tune', 'taste', 'use'];
 
-export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) {
+export default function AnalysisScreen({ data, me, goTo, intent, clearIntent, keep = null }) {
   const { t, locale } = useI18n();
-  const [person, setPerson] = useState('all');
-  const [unit, setUnit] = useState('cups'); // Monatsbalken: Tassen oder Geld
-  const [section, setSection] = useState(intent?.section || 'tune');
+  // Ohne Auftrag (Tab angetippt): Stand vom letzten Besuch, solange die App offen ist (keep in App.jsx, UM-27Q1-066).
+  const last = intent ? null : keep?.analysis;
+  const [person, setPerson] = useState(last?.person || 'all');
+  const [unit, setUnit] = useState(last?.unit || 'cups'); // Monatsbalken: Tassen oder Geld
+  const [chosen, setSection] = useState(intent?.section || last?.section || null); // null = erster Bereich mit Inhalt
   // Bohne für «Einstellen»: vom Auftrag (Bohnen-Seite) oder die zuletzt benutzte.
   const used = sortBeansByUse(data.beans.filter((b) => fullShots(data.shots).some((s) => s.beanId === b.id)), data.shots);
-  const [bean, setBean] = useState(intent?.bean || used[0]?.id || 'all');
+  const [bean, setBean] = useState(intent?.bean || last?.bean || used[0]?.id || 'all');
+  useEffect(() => { if (keep) keep.analysis = { person, unit, section: chosen, bean }; }, [keep, person, unit, chosen, bean]);
   useEffect(() => {
     if (!intent) return;
     if (intent.bean) { setBean(intent.bean); setSection('tune'); }
@@ -72,6 +75,10 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
   const drinks = ratingByDrink(data.shots, { person });
   const labels = beanLabels(used, locale);
   const beanOptions = used.map((b) => ({ id: b.id, label: labels.get(b.id) }));
+  // Ohne Wahl öffnet die Auswertung den ersten Bereich mit Inhalt, nicht eine leere Seite (UM-27Q1-065).
+  const hasTune = Boolean(recipe || react || tip || steady || path);
+  const hasTaste = Boolean(age || temps || value || beanFit || pair || drinks);
+  const section = chosen || (hasTune ? 'tune' : hasTaste ? 'taste' : 'use');
   // Nr. 13: Die Monatsdetails stehen jetzt in der Zeile über den Balken (Antippen wählt den Monat).
   const monthExtra = (m) => (m.topBean ? t('month.top', { name: m.topBean.name, n: m.topBeanCount }) : '');
 
@@ -87,7 +94,7 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
     <div className="stack insights-page">
       <Segmented label={t('ana.sections')} value={section} onChange={pickSection}
         options={SECTIONS.map((id) => ({ id, label: t(`ana.${id}`) }))} />
-      <FilterBar people={data.people} me={me} person={person} onPerson={setPerson}
+      <FilterBar people={data.people} me={me} shots={data.shots} person={person} onPerson={setPerson}
         {...(section === 'tune' ? { bean: beanId, onBean: setBean, beanOptions } : {})} />
 
       {section === 'tune' && (
@@ -122,7 +129,7 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
               <PackPath path={path} />
             </section>
           )}
-          {!recipe && !react && !tip && !steady && !path && <EmptyState title={t('ana.few')} text={t('ana.tuneEmpty')} />}
+          {!hasTune && <EmptyState title={t('ana.few')} text={t('ana.tuneEmpty')} />}
         </>
       )}
 
@@ -171,7 +178,7 @@ export default function AnalysisScreen({ data, me, goTo, intent, clearIntent }) 
               <p className="line-foot muted">{t('share.top')}</p>
             </section>
           )}
-          {!age && !temps && !value && !beanFit && !pair && !drinks && <EmptyState title={t('ana.few')} text={t('ins.more')} />}
+          {!hasTaste && <EmptyState title={t('ana.few')} text={t('ins.more')} />}
         </>
       )}
 

@@ -33,7 +33,7 @@ import { beanRanking, stockLow } from '../data/extras.js';
 
 const blank = () => ({ name: '', roaster: '', note: '', origin: '', variety: '', process: null, roastLevel: null, batches: [{ id: uid('batch'), roastDate: '' }] });
 
-export default function BeansScreen({ data, actions, intent, clearIntent, goTo, goBack, onEditShot, me, stash = null }) {
+export default function BeansScreen({ data, actions, intent, clearIntent, goTo, goBack, onEditShot, me, stash = null, keep = null }) {
   const toast = useToast();
   const { t } = useI18n();
   // Zurück aus Wissen («Warum?» oder Buch oben): Formular und offene Bohnen-Seite wie vorher (FM-27Q1-021).
@@ -41,21 +41,33 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
   const [editing, setEditing] = useState(kept?.editing ?? null); // null = zu, ohne id = neu, mit id = bearbeiten
   const [base, setBase] = useState(kept?.base ?? null); // Formular beim Öffnen, für «Verworfen» (FM-27Q1-023)
   const [ignoreDupe, setIgnoreDupe] = useState(kept?.ignoreDupe ?? false);
-  const [showArchived, setShowArchived] = useState(kept?.showArchived ?? false);
+  const [showArchived, setShowArchived] = useState(kept?.showArchived ?? keep?.beans?.showArchived ?? false);
   const [pageId, setPageId] = useState(kept ? kept.pageId : intent?.page || null); // offene Bohnen-Seite
   // Von einem Bezug im Verlauf hierher gesprungen: «Zurück» führt dorthin statt in die Bohnenliste.
   const [jumped, setJumped] = useState(kept ? kept.jumped : Boolean(intent?.page && goBack));
   const [pageStart] = useState(intent?.page ? intent : null); // Stand der Seite beim Zurückkommen
-  const [order, setOrder] = useState(kept?.order ?? 'recent'); // Liste: 'recent' (zuletzt benutzt) oder 'best' (Rangliste)
-  const [person, setPerson] = useState(kept?.person ?? 'all');
+  // Sortierung und Person bleiben beim Tab-Wechsel, solange die App offen ist (keep in App.jsx, UM-27Q1-066).
+  const [order, setOrder] = useState(kept?.order ?? keep?.beans?.order ?? 'recent'); // Liste: 'recent' (zuletzt benutzt) oder 'best' (Rangliste)
+  const [person, setPerson] = useState(kept?.person ?? keep?.beans?.person ?? 'all');
+  useEffect(() => { if (keep) keep.beans = { order, person, showArchived }; }, [keep, order, person, showArchived]);
+  // Zurück von der Bohnen-Seite: wieder an derselben Stelle der Liste (UM-27Q1-087).
+  const listScroll = useRef(0);
+  const openPage = (id) => { listScroll.current = window.scrollY; setPageId(id); };
+  const backToList = useRef(false);
+  useLayoutEffect(() => {
+    if (!pageId && backToList.current) { backToList.current = false; window.scrollTo(0, listScroll.current); }
+  }, [pageId]);
   useEffect(() => {
     if (stash) stash.current = { editing, base, ignoreDupe, showArchived, pageId, jumped, order, person };
   }, [stash, editing, base, ignoreDupe, showArchived, pageId, jumped, order, person]);
   const pageBean = pageId ? data.beans.find((b) => b.id === pageId) || null : null;
 
+  // «Neue Bohne» aus dem Bezug-Formular: danach zurück ins Formular, ohne Rückweg in die Bohnen.
+  const [viaShot, setViaShot] = useState(false);
   useEffect(() => {
     if (intent?.newBean) {
       startEdit(blank());
+      setViaShot(true);
       clearIntent();
     } else if (intent?.page || intent?.restore) clearIntent();
   }, [intent, clearIntent]);
@@ -106,7 +118,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     if (!known) actions.addBatch(dupe.id, roastDate, undefined, { price, grams });
     toast(t(known ? 'toast.batchKnown' : 'toast.batchAdded'));
     close();
-    goTo('shot', { useBean: dupe.id });
+    goTo('shot', { useBean: dupe.id, ...(viaShot ? {} : { from: { tab: 'beans' } }) });
   };
 
   const save = () => {
@@ -114,10 +126,16 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     if (dupe) return;
     const isNew = !editing.id;
     const id = actions.saveBean({ ...editing, name: editing.name.trim(), roaster: editing.roaster.trim(), note: (editing.note || '').trim(), origin: (editing.origin || '').trim(), variety: (editing.variety || '').trim(), shopUrl: (editing.shopUrl || '').trim() || undefined, batches: editing.batches.map(cleanBatch) });
-    toast(t(isNew ? 'toast.beanAdded' : 'toast.beanSaved'));
+    // Erste eigene Bohne neben den Beispielen: einmal anbieten, die Beispiele zu entfernen (UM-27Q1-068).
+    const firstOwn = isNew && data.beans.some((b) => b.demo) && !data.beans.some((b) => !b.demo);
+    toast(t(isNew ? 'toast.beanAdded' : 'toast.beanSaved'), firstOwn ? {
+      duration: 8000,
+      action: { label: t('toast.demoOff'), onClick: () => { actions.removeDemo(); toast(t('toast.demoRemoved')); } },
+    } : {});
     close();
     // Das Bezug-Formular bleibt beim Tab-Wechsel offen: die neue Bohne ausdrücklich laden.
-    if (isNew) goTo('shot', { useBean: id });
+    // Kam man aus dem Tab Bohnen, führt die Zurücktaste danach dorthin zurück, nicht aus der App (UM-27Q1-071).
+    if (isNew) goTo('shot', { useBean: id, ...(viaShot ? {} : { from: { tab: 'beans' } }) });
   };
 
   const setBatchExtra = (id) => (extra) =>
@@ -137,7 +155,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     const score = rank ? Math.round(rank.score) : beanRating(data.shots, b.id);
     return (
       <li key={b.id}>
-        <button type="button" className="card bean-card" onClick={() => setPageId(b.id)}>
+        <button type="button" className="card bean-card" onClick={() => openPage(b.id)}>
           <span className="bean-card-top">
             {rank?.place && <span className="rank-place">{rank.place}</span>}
             <Bag beanId={b.id} size={48} />
@@ -167,7 +185,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     );
   };
 
-  const newButton = <button type="button" className="btn primary big block" onClick={() => startEdit(blank())}><Icon name="plus" size={18} />{t('beans.new')}</button>;
+  const newButton = <button type="button" className="btn primary big block" onClick={() => { setViaShot(false); startEdit(blank()); }}><Icon name="plus" size={18} />{t('beans.new')}</button>;
   const sheet = (
       <Sheet open={Boolean(editing)} title={t(editing?.id ? 'beans.editTitle' : 'beans.newTitle')} onClose={dismiss}
         footer={editing && (dupe ? (
@@ -265,7 +283,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
       <div ref={rootRef}>
         <BeanDetailScreen bean={pageBean} data={data} actions={actions} me={me} goTo={goTo}
           start={pageStart?.page === pageBean.id ? pageStart : null} backLabel={t(jumped ? 'bean.backHistory' : 'bean.back')} onEditShot={onEditShot}
-          onEdit={() => openEdit(pageBean)} onBack={() => { if (jumped && goBack) goBack(); else { setPageId(null); window.scrollTo(0, 0); } }} />
+          onEdit={() => openEdit(pageBean)} onBack={() => { if (jumped && goBack) goBack(); else { backToList.current = true; setPageId(null); } }} />
         {sheet}
       </div>
     );
@@ -285,7 +303,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
         <>
           <div className="rank-head">
             <p className="muted small">{t('rank.hint')}</p>
-            <FilterBar people={data.people} me={me} person={person} onPerson={setPerson} />
+            <FilterBar people={data.people} me={me} shots={data.shots} person={person} onPerson={setPerson} />
           </div>
           {ranking.ranked.length
             ? <ol className="bean-list">{ranking.ranked.map((r, i) => card(r.bean, { ...r, place: i + 1 }))}</ol>

@@ -143,9 +143,16 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
   // Tab-Wechsel ändert nichts am angefangenen Bezug (Audit 2.12): Das Formular bleibt immer geladen, nur versteckt.
   // Auch ein angefangenes Bearbeiten bleibt offen, bis du speicherst oder abbrichst. Nur ein Sprung mit Auftrag
   // (z. B. «Als Start verwenden» auf der Bohnen-Seite) beendet das Bearbeiten, weil er das neue Formular füllt.
+  // Stand von Verlauf, Auswertung und Bohnenliste beim Tab-Wechsel merken, solange die App offen ist (UM-27Q1-063, 066).
+  const keep = useRef({});
+  const scrolls = useRef({});
+  const pendingScroll = useRef(null);
   const goTo = useCallback((id, options = null) => {
     const { from, ...rest } = options || {};
     const opts = options && rest;
+    // Ohne Auftrag (Tab angetippt) zurück an die alte Scroll-Stelle; mit Auftrag nach oben.
+    if (tab !== 'knowledge') scrolls.current[tab] = window.scrollY;
+    pendingScroll.current = !opts && id !== tab ? scrolls.current[id] || 0 : null;
     // Wissen ist ein Abstecher: Der Weg zurück (trail) bleibt, damit nach dem Zurückkommen alles wie vorher ist.
     if (id !== 'knowledge') setTrail((tr) => (from ? [...tr, from] : []));
     if (id === 'knowledge') {
@@ -161,8 +168,12 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
   }, [tab, intent]);
   const show = (target) => { setTab(target.tab); setIntent(target.intent || null); window.scrollTo(0, 0); };
   const goBack = () => { show(trail[trail.length - 1]); setTrail(trail.slice(0, -1)); };
-  const startEdit = (s, from) => { setEditShot(s); setEditFrom(from); setTab('shot'); setIntent(null); window.scrollTo(0, 0); };
+  const [editDraft, setEditDraft] = useState(null); // Getipptes nach «Rückgängig» bei «Verworfen»
+  const editLeave = useRef(null);
+  const startEdit = (s, from) => { setEditShot(s); setEditDraft(null); setEditFrom(from); setTab('shot'); setIntent(null); window.scrollTo(0, 0); };
   const endEdit = () => { setEditShot(null); show(editFrom || { tab: 'history' }); };
+  // «Rückgängig» nach «Verworfen»: Bearbeiten mit dem Getippten wieder öffnen, Rückweg bleibt.
+  const reopenEdit = (s, kept) => { setEditShot(s); setEditDraft(kept); setTab('shot'); setIntent(null); window.scrollTo(0, 0); };
   // Bezug, der gerade bearbeitet wird, wurde gelöscht (hier oder auf dem anderen Handy): Bearbeiten beenden.
   useEffect(() => {
     if (editShot && !data.shots.some((s) => s.id === editShot.id)) setEditShot(null);
@@ -182,10 +193,10 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
   backRef.current = () => {
     if (closeTopLayer()) return true;
     if (tab === 'knowledge') { leaveKnowledge(); return true; }
-    if (trail.length && (tab === 'history' || tab === 'analysis')) { goBack(); return true; }
+    if (trail.length && (tab === 'history' || tab === 'analysis' || (tab === 'shot' && !editShot))) { goBack(); return true; }
     if (tab !== 'shot') { goTo('shot'); return true; }
     // Wie «Abbrechen»: zurück an den Ausgangsort, nicht ins leere «Bezug erfassen» (FM-27Q1-007).
-    if (editShot) { endEdit(); return true; }
+    if (editShot) { (editLeave.current || endEdit)(); return true; }
     return false;
   };
   useEffect(() => {
@@ -212,6 +223,39 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
     };
   }, [tab]);
 
+  useLayoutEffect(() => {
+    if (pendingScroll.current == null) return;
+    window.scrollTo(0, pendingScroll.current);
+    pendingScroll.current = null;
+  }, [tab]);
+
+  // Bildschirmtastatur offen (die App wird darüber kürzer, MainActivity.java): Tab-Leiste weg, Speichern-Leiste
+  // direkt über der Tastatur, das gewählte Feld frei sichtbar (UM-27Q1-003).
+  useEffect(() => {
+    let full = window.innerHeight;
+    const typing = () => {
+      const el = document.activeElement;
+      return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'range'].includes(el.type)));
+    };
+    const update = () => {
+      if (!typing()) full = Math.max(full, window.innerHeight);
+      const open = typing() && window.innerHeight < full - 120;
+      const was = document.documentElement.classList.contains('kb-open');
+      document.documentElement.classList.toggle('kb-open', open);
+      if (open && !was) requestAnimationFrame(() => document.activeElement?.scrollIntoView?.({ block: 'center' }));
+    };
+    window.addEventListener('resize', update);
+    document.addEventListener('focusin', update);
+    const later = () => setTimeout(update, 0);
+    document.addEventListener('focusout', later);
+    return () => {
+      window.removeEventListener('resize', update);
+      document.removeEventListener('focusin', update);
+      document.removeEventListener('focusout', later);
+      document.documentElement.classList.remove('kb-open');
+    };
+  }, []);
+
   // Seitenwechsel: Die neue Seite gleitet kurz aus der Richtung des Tabs herein. Wissen und Bearbeiten kommen von rechts.
   const mainRef = useRef(null);
   const tabIndex = TABS.findIndex((tb) => tb.id === (tab === 'knowledge' ? intent?.from || 'more' : tab));
@@ -232,7 +276,7 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
           {/* Eine Unterseite (z. B. eine Bohne) setzt hier «Zurück» und ihre Knöpfe ein, der Titel macht dann Platz. */}
           <div id="page-slot" className="page-slot" />
           {/* Nach einem Sprung (z. B. von der Bohnen-Seite in den Verlauf) führt «Zurück» dorthin, nicht nur die Zurücktaste (FM-27Q1-022). */}
-          {trail.length > 0 && (tab === 'history' || tab === 'analysis') && (
+          {trail.length > 0 && (tab === 'history' || tab === 'analysis' || (tab === 'shot' && !editShot)) && (
             <button type="button" className="icon-btn trail-back" aria-label={t('common.back')} onClick={goBack}><Icon name="left" size={24} /></button>
           )}
           <h1 className="screen-title">{editShot && tab === 'shot' ? t('title.editShot') : t(`title.${tab}`)}</h1>
@@ -254,17 +298,17 @@ function AppBody({ sync, data: realData, persistent, snapshots, actions: realAct
       <main ref={mainRef} className={`screen screen-${tab}`}>
         {/* Neues Formular bleibt immer geladen (auch während des Bearbeitens), damit nichts verloren geht. */}
         <div hidden={tab !== 'shot' || Boolean(editShot)}>
-          <ShotScreen key="new" {...screenProps} editShot={null} intent={tab === 'shot' && !editShot ? intent : null} clearIntent={clearIntent} />
+          <ShotScreen key="new" {...screenProps} editShot={null} active={tab === 'shot' && !editShot} intent={tab === 'shot' && !editShot ? intent : null} clearIntent={clearIntent} />
         </div>
         {editShot && (
           <div hidden={tab !== 'shot'}>
-            <ShotScreen key={editShot.id} {...screenProps} editShot={editShot} intent={null} clearIntent={clearIntent}
-              onDone={endEdit} />
+            <ShotScreen key={editShot.id} {...screenProps} editShot={editShot} draft={editDraft} active={tab === 'shot'} intent={null} clearIntent={clearIntent}
+              onDone={endEdit} onReopen={reopenEdit} leaveRef={editLeave} />
           </div>
         )}
-        {tab === 'history' && <HistoryScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEdit={startEdit} />}
-        {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEditShot={startEdit} goBack={trail.length ? goBack : null} stash={beansStash} />}
-        {tab === 'analysis' && <AnalysisScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}
+        {tab === 'history' && <HistoryScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEdit={startEdit} keep={keep.current} />}
+        {tab === 'beans' && <BeansScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEditShot={startEdit} goBack={trail.length ? goBack : null} stash={beansStash} keep={keep.current} />}
+        {tab === 'analysis' && <AnalysisScreen {...screenProps} intent={intent} clearIntent={clearIntent} keep={keep.current} />}
         {tab === 'knowledge' && <KnowledgeScreen key={intent?.chapter || 'list'} initialId={intent?.chapter || null} fromLink={Boolean(intent?.chapter)} onBack={leaveKnowledge} />}
         {tab === 'more' && <MoreScreen {...screenProps} persistent={persistent} snapshots={snapshots} setMe={setMe} account={account} onIntro={() => setIntroOpen(true)} />}
       </main>
