@@ -364,10 +364,10 @@ p { margin: 0; }
 .badge.fresh-sweet { background: var(--good-soft); }
 .warn-badge { background: var(--warn-soft); color: var(--warn); }
 
-/* Dial-in-Hinweis */
+/* Dial-in-Hinweis. Beschriftungen in normaler Schreibweise, keine Grossbuchstaben (FM-27Q1-084). */
 
 .tag-rule {
-  font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  font-size: var(--fs-small); font-weight: 700;
   color: var(--crema-ink);
 }
 
@@ -675,7 +675,7 @@ h1, h2, .screen-title, .brand-name, .card-title, .rate, .sheet-head h2 {
 .topbar-btn.on { background: var(--accent-soft); color: var(--primary); }
 .badge.warn-badge + .topbar-btn { margin-left: 0; }
 .knowledge { gap: 14px; }
-.k-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--crema-ink); margin: 0; }
+.k-kicker { font-size: 13px; font-weight: 700; color: var(--crema-ink); margin: 0; }
 .k-title { font-family: var(--font-display); font-size: 26px; line-height: 1.15; margin: 0; }
 .k-lead { font-size: 18px; color: var(--muted); margin: 0; }
 /* Legende, keine Filter: Farbstrich wie bei den Kästen, ohne Knopf-Form. */
@@ -685,7 +685,7 @@ h1, h2, .screen-title, .brand-name, .card-title, .rate, .sheet-head h2 {
 .k-ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
 .k-note { border-radius: var(--radius); padding: var(--sp-3) 14px var(--sp-3) var(--sp-4); border-left: 4px solid var(--line); background: var(--surface); box-shadow: var(--lift); }
 .k-note p { margin: var(--sp-1) 0 0; line-height: 1.5; }
-.k-note-label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.k-note-label { font-size: 13px; font-weight: 800; }
 .k-fact { border-left-color: var(--good); } .k-fact .k-note-label { color: var(--good); }
 .k-rule { border-left-color: var(--crema); } .k-rule .k-note-label { color: var(--crema-ink); }
 .k-tip { border-left-color: var(--primary); } .k-tip .k-note-label { color: var(--primary); }
@@ -696,7 +696,7 @@ h1, h2, .screen-title, .brand-name, .card-title, .rate, .sheet-head h2 {
 .k-row-title { font-weight: 800; }
 .k-row dl { margin: 6px 0 0; display: grid; gap: var(--sp-1); }
 .k-row dl > div { display: grid; grid-template-columns: minmax(84px, 34%) 1fr; gap: 10px; font-size: 15px; line-height: 1.4; }
-.k-row dt { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding-top: 2px; }
+.k-row dt { color: var(--muted); font-size: 13px; font-weight: 700; padding-top: 2px; }
 .k-row dd { margin: 0; }
 .k-glossary { margin: 0; display: grid; gap: 10px; }
 .k-glossary dt { font-weight: 800; }

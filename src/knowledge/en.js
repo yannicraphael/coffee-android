@@ -38,7 +38,7 @@ export const knowledgeEn = {
           'Water quality',
           'Temperature',
         ]],
-        ['rule', 'When dialing in, change only one thing at a time and write it down. That is exactly what logging in the Barista app is for.'],
+        ['rule', 'When dialling in, change only one thing at a time and write it down. That is exactly what logging in the Barista app is for.'],
         ['fact', 'Taste is not a matter of right or wrong. The numbers in this knowledge section get you close to a good result. Your palate decides the last step.'],
       ],
     },
@@ -114,7 +114,7 @@ export const knowledgeEn = {
           'Freezing works: freeze in airtight portions, thaw only once, open the bag only when it is at room temperature',
         ]],
         ['device', 'In the app you see the days since roast for every bean and a freshness hint.'],
-        ['tip', 'Buy small amounts (250 g) from one roast and note the roast date. The curve "Grind over rest time" on the bean page will then show your own pattern.'],
+        ['tip', 'Buy small amounts (250 g) from one roast and note the roast date. The curve “Grind over rest time” on the bean page will then show your own pattern.'],
       ],
     },
     {
@@ -136,7 +136,7 @@ export const knowledgeEn = {
         ['tip', 'Ask your water supplier for the hardness or measure it with a test strip. Many tap waters are too hard for espresso. Filtered waters with a known hardness are usually better than still mineral water.'],
         ['device', 'The Sage machine tells you when to descale. A suitable water filter in the tank stretches those intervals. Follow the manual when setting the hardness.'],
         ['warn', 'Distilled or reverse-osmosis water without remineralization makes poor coffee and can confuse the sensors of some machines.'],
-        ['rule', 'If the coffee stays hollow or sour despite good dialing-in, a test with a different water is worthwhile. It is often the underrated lever.'],
+        ['rule', 'If the coffee stays hollow or sour despite good dialling-in, a test with a different water is worthwhile. It is often the underrated lever.'],
       ],
     },
     {
@@ -153,7 +153,7 @@ export const knowledgeEn = {
           'Flat: often more clarity and separation of flavors',
         ]],
         ['rule', 'The difference is smaller than bean, freshness and technique. What matters is that the grinder is clean and well adjusted.'],
-        ['h', 'Dialing in the grind'],
+        ['h', 'Dialling in the grind'],
         ['ul', [
           'Start with 18 g of grounds and 36 g yield (1:2)',
           'Time counts from pump start',
@@ -233,7 +233,7 @@ export const knowledgeEn = {
           'Remedy: WDT, tamp evenly, dose that fits the basket, fresh beans, do not use too much pressure',
         ]],
         ['h', 'Baskets'],
-        ['device', 'The Sage machine comes with single-wall and dual-wall baskets. The dual-wall basket forgives grind-size mistakes but can also hide problems. For precise dialing-in, the single-wall basket is more honest.'],
+        ['device', 'The Sage machine comes with single-wall and dual-wall baskets. The dual-wall basket forgives grind-size mistakes but can also hide problems. For precise dialling-in, the single-wall basket is more honest.'],
       ],
     },
     {
@@ -365,7 +365,7 @@ export const knowledgeEn = {
       blocks: [
         ['p', 'To dial in better, it helps to have words for what you taste. Taste consciously, not on the side.'],
         ['ul', [
-          'Acidity: lively, fresh like citrus or berries. Good acidity is desirable; it is not "sour".',
+          'Acidity: lively, fresh like citrus or berries. Good acidity is desirable; it is not “sour”.',
           'Sour: sharp, pointed, unripe, with a vinegar or salt aftertaste. A sign of under-extraction.',
           'Sweetness: round, caramel, honey, sugar. The core of a good shot.',
           'Bitterness: a little is normal and lovely (chocolate). Too much is dry and ashy.',
@@ -378,10 +378,10 @@ export const knowledgeEn = {
         ['ul', [
           'Smell first, then a small sip, then pay attention to the aftertaste',
           'Always the same cup and the same amount',
-          'Write it down: the slider from sour to bitter and a rating from "Bad" to "Top"',
-          'If it tastes sour at the front and bitter and dry at the back, it is both at once: then pick "Sour and bitter at once"',
+          'Write it down: the slider from sour to bitter and a rating from “Bad” to “Top”',
+          'If it tastes sour at the front and bitter and dry at the back, it is both at once: then pick “Sour and bitter at once”',
         ]],
-        ['device', 'The app checks whether score and slider fit together, for example when the slider is on "Sour" and you give a high score. It is only a reminder and does not stop you.'],
+        ['device', 'The app checks whether rating and slider fit together, for example when the slider is on “Sour” and you give a high rating. It is only a reminder and does not stop you.'],
         ['h', 'Practise tasting'],
         ['p', 'You learn to tell sour from bitter fastest by comparing side by side. Three exercises for home, about ten minutes each:'],
         ['ul', [
@@ -390,12 +390,12 @@ export const knowledgeEn = {
           'Sour and bitter at once: make one shot without distributing and tamp it crooked on purpose. You will usually taste both, and the puck often shows wet spots or small holes.',
         ]],
         ['tip', 'Always taste the same way: same cup, same amount, after 20 to 30 seconds of cooling. With milk or water in the drink, sourness is weaker. Then briefly taste the espresso first.'],
-        ['tip', 'The SCA "Coffee Taster’s Flavor Wheel" helps you find words: from the center (for example fruity) to the outer rim (blueberry, lemon).'],
+        ['tip', 'The SCA “Coffee Taster’s Flavor Wheel” helps you find words: from the center (for example fruity) to the outer rim (blueberry, lemon).'],
       ],
     },
     {
       id: 'troubleshooting',
-      title: 'Troubleshooting and dialing in',
+      title: 'Troubleshooting and dialling in',
       lead: 'Symptom, cause, what you can change.',
       minutes: 6,
       blocks: [
@@ -413,14 +413,14 @@ export const knowledgeEn = {
             ['Inconsistent results', 'Varying dose or distribution', 'Weigh, always prepare the same way'],
           ],
         }],
-        ['device', 'With your Barista Touch you have grind size (steps of the Smart Grinder Pro), dose, brew temperature (−4 to +4) and brew time available for dialing in. The Barista app derives its hints from these rules.'],
+        ['device', 'With your Barista Touch you have grind size (steps of the Smart Grinder Pro), dose, brew temperature (−4 to +4) and brew time available for dialling in. The Barista app derives its hints from these rules.'],
         ['rule', 'If you find no good point after three attempts: first rule out fresh beans and a cleaned grinder, then keep adjusting.'],
         ['h', 'The workflow in the app'],
         ['ul', [
           'Set grind, dose and time, weigh the yield',
-          'Taste, enter score and the sour–bitter slider',
+          'Taste, enter rating and the sour–bitter slider',
           'Read the hint, change exactly one thing',
-          'Repeat until the score is right, then that setting stays saved',
+          'Repeat until the rating is right, then that setting stays saved',
         ]],
       ],
     },
@@ -449,14 +449,14 @@ export const knowledgeEn = {
     {
       id: 'app',
       title: 'Working with Barista',
-      lead: 'How to use the app for dialing in.',
+      lead: 'How to use the app for dialling in.',
       minutes: 3,
       blocks: [
         ['ul', [
           'Create a bean with name, roaster and roast date',
           'Per shot: grind size, dose, yield, time, temperature, drink',
-          'Slider from sour to bitter, "Sour and bitter at once", rating from "Bad" to "Top", optional note',
-          'History: filter "Me · Both" and bean, your shots still to rate at the top',
+          'Slider from sour to bitter, “Sour and bitter at once”, rating from “Bad” to “Top”, optional note',
+          'History: filter “Me · Both” and bean, your shots still to rate at the top',
           'Bean page (tap a bean): start for the next shot, best shots and grind over rest time',
           'The hint remembers what you already tried with a bag and speaks up when the yield drifts with the same setting',
         ]],
@@ -468,6 +468,7 @@ export const knowledgeEn = {
   ],
   glossary: [
     ['Backflush', 'Flushing the brew group backwards on machines with a 3-way valve, usually with cleaner.'],
+    ['Basket size', 'Basket diameter in millimetres, for example 54 mm on Sage machines.'],
     ['Bloom', 'First wetting of the grounds. CO₂ escapes and the grounds swell.'],
     ['Brew ratio', 'Ratio of ground coffee to drink in grams, for example 1:2.'],
     ['Channeling', 'Water flows through cracks in the puck and extracts unevenly.'],
@@ -495,7 +496,7 @@ export const knowledgeEn = {
     ['Ristretto', 'Short, concentrated espresso, for example 1:1.5.'],
     ['Robusta', 'Coffee species with more caffeine, bitter and strong.'],
     ['SCA', 'Specialty Coffee Association, sets standards for quality and water.'],
-    ['Single wall', 'Single-wall basket with many holes, honest when dialing in.'],
+    ['Single wall', 'Single-wall basket with many holes, honest when dialling in.'],
     ['Tamper', 'Stamp for pressing the ground coffee.'],
     ['TDS', 'Dissolved solids in the drink in percent or mg/l.'],
     ['ThermoJet', 'Sage heating system that heats up in a few seconds.'],

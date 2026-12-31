@@ -559,4 +559,5 @@ FM-27Q1-035 (nach Entscheid: «Ich» = nur selbst getrunkene), 019 (nach Entsche
 FM-27Q1-023 (nach Entscheid: «Verworfen» mit «Rückgängig»), 022.
 
 ### Paket 8: Texte und Englisch
+**Stand 2026-12-31: gebaut** (Branch `claude/project-thread-mv71om`), Tests in `src/data/__tests__/paket8.test.js`. Damit sind alle Funde ausser 006 und 070 (bewusst so gelassen) und den Gerätetests 063 und 064 erledigt.
 FM-27Q1-066 (nach Entscheid: «± 4 s» fällt weg, keine Meldung), 050, 076, 077, 078, 054, 080, 081, 082, 083, 084, 075.

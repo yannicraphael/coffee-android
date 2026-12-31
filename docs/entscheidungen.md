@@ -2,6 +2,13 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-31 (Funktions-Audit 2027-q1: Paket 8 gebaut)
+- **Standardrezept ohne «± 4 s»:** Der Wert wurde nie benutzt. Die App meldet die Zeit nicht, gemessen wird am Ertrag.
+- **Englisch:** überall «rating» (nicht «score»), «Step {n}» für den Mahlgrad, britisch «dialled», typografische Anführungszeichen. Versionszeile «Barista» wie auf Deutsch. Glossar mit «Basket size».
+- **Deutsch:** Startvorschlag «Sobald du bewertest, lernt die App mit», Einstieg «Beim nächsten Bezug ist er schon eingestellt», Profil-Texte ohne «deine» (gelten auch bei «Beide»), Rangliste «3 Noten».
+- **Wissen:** Beschriftungen in normaler Schreibweise statt Grossbuchstaben.
+- **Aufgeräumt:** 40 Texte, die nirgends mehr vorkamen, sind weg. Ein Test meldet künftig jeden unbenutzten Text.
+
 ## 2026-12-31 (Funktions-Audit 2027-q1: Paket 7 gebaut)
 - **«Verworfen» mit «Rückgängig»:** Wer ein Fenster mit Getipptem wegwischt, mit ✕ oder der Zurücktaste schliesst, sieht 5 Sekunden lang «Verworfen». «Rückgängig» öffnet das Fenster mit allem Getippten wieder. Gilt für Bohne anlegen und bearbeiten, neue Röstung, Bewerten und Geräte. Ohne Änderung kommt keine Meldung.
 - **Zurück-Knopf:** Nach einem Sprung von der Bohnen-Seite in den Verlauf oder die Auswertung steht oben links ein Pfeil zurück, wie bei der Zurücktaste.
