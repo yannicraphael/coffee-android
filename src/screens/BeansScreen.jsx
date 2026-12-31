@@ -21,7 +21,7 @@ import InfoLink from '../components/InfoLink.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { batchesOf, costPerShot, currentBatch, findSameBean, stockLeft, todayIso } from '../data/coffee.js';
-import { PROCESSES, uid } from '../data/model.js';
+import { NOTE_MAX, PROCESSES, TEXT_MAX, uid } from '../data/model.js';
 import RoastScale from '../components/RoastScale.jsx';
 import { beanRating, sortBeansByUse } from '../data/beanStats.js';
 import BeanDetailScreen from './BeanDetailScreen.jsx';
@@ -102,7 +102,7 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
     if (!valid) return;
     if (dupe) return;
     const isNew = !editing.id;
-    const id = actions.saveBean({ ...editing, name: editing.name.trim(), roaster: editing.roaster.trim(), shopUrl: (editing.shopUrl || '').trim() || undefined, batches: editing.batches.map(cleanBatch) });
+    const id = actions.saveBean({ ...editing, name: editing.name.trim(), roaster: editing.roaster.trim(), note: (editing.note || '').trim(), origin: (editing.origin || '').trim(), variety: (editing.variety || '').trim(), shopUrl: (editing.shopUrl || '').trim() || undefined, batches: editing.batches.map(cleanBatch) });
     toast(t(isNew ? 'toast.beanAdded' : 'toast.beanSaved'));
     close();
     // Das Bezug-Formular bleibt beim Tab-Wechsel offen: die neue Bohne ausdrücklich laden.
@@ -170,14 +170,14 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
           <form className="form form-cards" onSubmit={(e) => { e.preventDefault(); save(); }}>
             <section className="card form-card">
               <label htmlFor="bean-name">{t('beans.name')}</label>
-              <input id="bean-name" autoFocus={!editing.id} value={editing.name} autoComplete="off" placeholder={t('beans.namePh')}
+              <input id="bean-name" maxLength={TEXT_MAX} autoFocus={!editing.id} value={editing.name} autoComplete="off" placeholder={t('beans.namePh')}
                 onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
               <label htmlFor="bean-roaster">{t('beans.roaster')}</label>
-              <input id="bean-roaster" value={editing.roaster} autoComplete="off" placeholder={t('common.optional')}
+              <input id="bean-roaster" maxLength={TEXT_MAX} value={editing.roaster} autoComplete="off" placeholder={t('common.optional')}
                 onChange={(e) => setEditing({ ...editing, roaster: e.target.value })} />
               <NameSuggest beans={data.beans} field="roaster" value={editing.roaster} selfId={editing.id} onPick={(v) => setEditing({ ...editing, roaster: v })} />
               <label htmlFor="bean-note">{t('beans.note')}</label>
-              <textarea id="bean-note" rows={1} value={editing.note} placeholder={t('beans.notePh')}
+              <textarea id="bean-note" rows={1} maxLength={NOTE_MAX} value={editing.note} placeholder={t('beans.notePh')}
                 onChange={(e) => setEditing({ ...editing, note: e.target.value })} />
             </section>
 
@@ -214,10 +214,10 @@ export default function BeansScreen({ data, actions, intent, clearIntent, goTo, 
             <section className="card line-card">
               <FoldRow title={t('beans.details')} value={t('common.optional')}>
                 <label htmlFor="bean-origin">{t('beans.origin')}</label>
-                <input id="bean-origin" value={editing.origin || ''} autoComplete="off" placeholder={t('beans.originPh')} onChange={(e) => setEditing({ ...editing, origin: e.target.value })} />
+                <input id="bean-origin" maxLength={TEXT_MAX} value={editing.origin || ''} autoComplete="off" placeholder={t('beans.originPh')} onChange={(e) => setEditing({ ...editing, origin: e.target.value })} />
                 <NameSuggest beans={data.beans} field="origin" value={editing.origin} selfId={editing.id} onPick={(v) => setEditing({ ...editing, origin: v })} />
                 <label htmlFor="bean-variety">{t('beans.variety')}</label>
-                <input id="bean-variety" value={editing.variety || ''} autoComplete="off" placeholder={t('beans.varietyPh')} onChange={(e) => setEditing({ ...editing, variety: e.target.value })} />
+                <input id="bean-variety" maxLength={TEXT_MAX} value={editing.variety || ''} autoComplete="off" placeholder={t('beans.varietyPh')} onChange={(e) => setEditing({ ...editing, variety: e.target.value })} />
                 <div className="field-label">{t('beans.process')} <InfoLink goTo={goTo} chapter="beans" label={t('knowledge.why')} /></div>
                 <Chips label={t('beans.process')} value={editing.process} onChange={(v) => setEditing({ ...editing, process: editing.process === v ? null : v })}
                   options={PROCESSES.map((p) => ({ id: p, label: t(`process.${p}`) }))} />

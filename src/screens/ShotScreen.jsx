@@ -22,12 +22,16 @@ import { startText } from '../components/startText.js';
 import ChangeLine, { signed, useLeverText } from '../components/ChangeLine.jsx';
 import TipList from '../components/TipList.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import FoldRow from '../components/FoldRow.jsx';
+import DateField from '../components/DateField.jsx';
+import Chips from '../components/Chips.jsx';
+import { clockText, inFuture, withClock, withDay } from '../data/shotTime.js';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
-import { MILK_DRINKS, MILK_TYPES } from '../data/model.js';
+import { MILK_DRINKS, MILK_TYPES, NOTE_MAX } from '../data/model.js';
 import { planAfterRating } from '../data/plan.js';
 import { rememberAdvice } from '../data/memory.js';
-import { applyAction, batchesOf, changedLevers, checkShot, sameDrinkGroup, sameGrinder, daysSince, toIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, yieldStatus, yieldWindow } from '../data/coffee.js';
+import { applyAction, batchesOf, changedLevers, checkShot, sameDrinkGroup, sameGrinder, daysSince, toIso, todayIso, dialInAdvice, formatRatio, freshness, isRated, ratio, roastGroup, yieldStatus, yieldWindow } from '../data/coffee.js';
 import { backupDue, backupSnoozeUntil, freshHidden, pickCoach, recentUnrated, startWanted, yieldDrift } from '../data/coach.js';
 import { batchInfo } from '../data/batchInfo.js';
 import { suggestStart } from '../data/profile.js';
@@ -36,6 +40,9 @@ import { cleanWho, drinkerOf, makerOf, usualDrink } from '../data/who.js';
 import { useQuickEntry } from '../components/useQuickEntry.js';
 
 const FALLBACK_GRIND = 15; // Annahme für den allerersten Bezug ohne Vorlage
+
+// Mitte des Ertragsfensters, auf ganze Gramm gerundet: Ristretto 18 g → 24 g, Espresso → 41 g.
+const midYield = (drink, dose, recipe) => { const w = yieldWindow(drink, dose, recipe); return Math.round((w.lo + w.hi) / 2); };
 
 function lastShotOf(shots, beanId) {
   return shots.filter((s) => !beanId || s.beanId === beanId).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
@@ -64,7 +71,8 @@ function templateFor(data, beanId, prefs, me) {
     drinker: me,
     grind: plan?.grind ?? grindFrom?.grind ?? FALLBACK_GRIND,
     dose: last?.dose ?? r.dose,
-    yield: plan?.yield ?? last?.yield ?? Math.round((r.yieldMin + r.yieldMax) / 2),
+    // Ohne passenden Bezug: Mitte des Fensters für dieses Getränk, nicht des Standardrezepts (FM-27Q1-067).
+    yield: plan?.yield ?? last?.yield ?? midYield(drink, last?.dose ?? r.dose, r),
     time: plan?.time ?? last?.time ?? r.time,
     temperature: plan?.temperature ?? last?.temperature ?? 0,
     dosing: prefs?.dosing || 'single',
@@ -153,6 +161,22 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       : f));
   }, [nextKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // In «Mehr» kam eine neue Mühle dazu oder «Wer bist du?» hat gewechselt, während das Formular offen blieb (FM-27Q1-061):
+  // Mahlgrad aus Bezügen der neuen Mühle, Person neu. Alles andere bleibt, wie du es eingestellt hast.
+  const activeGrinder = data.active?.grinder;
+  const firstGrinder = useRef(true);
+  useEffect(() => {
+    if (firstGrinder.current) { firstGrinder.current = false; return; }
+    if (editShot || !form.beanId) return;
+    setForm((f) => ({ ...f, grind: templateFor(learn, f.beanId, prefs, me).grind }));
+  }, [activeGrinder]); // eslint-disable-line react-hooks/exhaustive-deps
+  const firstMe = useRef(true);
+  useEffect(() => {
+    if (firstMe.current) { firstMe.current = false; return; }
+    if (editShot) return;
+    setForm((f) => (f.maker === f.drinker ? { ...f, maker: me, drinker: me } : f));
+  }, [me]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const set = (key) => (value) => {
     setIssues(null);
     setForm((f) => ({ ...f, [key]: value }));
@@ -161,6 +185,17 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     if (editShot) return set('beanId')(id);
     setYieldTouched(false);
     setForm((f) => ({ ...templateFor(learn, id, prefs, me), ...keepOf(f) }));
+  };
+
+  // Anderes Getränk, Ertrag noch nicht gewogen und ausserhalb des neuen Fensters: Mitte des neuen Fensters vorbelegen (FM-27Q1-067).
+  const changePrep = (patch) => {
+    setIssues(null);
+    setForm((f) => {
+      const next = { ...f, ...patch };
+      if (!editShot && !yieldTouched && patch.drink && patch.drink !== f.drink
+        && yieldStatus(next.yield, yieldWindow(next.drink, next.dose, data.recipe)) !== 'ok') next.yield = midYield(next.drink, next.dose, data.recipe);
+      return next;
+    });
   };
 
   // «Für wen?»: Beim Erfassen kommt das übliche Getränk der Person mit, die trinkt. Die Einstellungen bleiben.
@@ -198,7 +233,9 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   const bean = data.beans.find((b) => b.id === form.beanId);
   const batches = batchesOf(bean);
   // Beim Erfassen zählt nur die aktuelle (jüngste) Röstung. Ältere sind aufgebraucht und nur noch für Verlauf und Auswertung da.
-  const batch = (editShot && batches.find((b) => b.id === editShot.batchId)) || batches[0] || null;
+  // Beim Bearbeiten lässt sich die Röstung wählen (FM-27Q1-062). Nach einem Bohnenwechsel gilt die jüngste.
+  const batch = (editShot && batches.find((b) => b.id === form.batchId)) || batches[0] || null;
+  const whenFuture = Boolean(editShot) && inFuture(form.createdAt);
   const grinder = data.devices.find((d) => d.id === (editShot?.grinderId || data.active.grinder));
   const machine = data.devices.find((d) => d.id === (editShot?.machineId || data.active.machine));
   const grind = grinder?.grind || { type: 'stepped', min: 1, max: 60, step: 1 };
@@ -279,7 +316,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
       ? (prefs.lastBackupAt ? t('backup.synced.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.synced.never'))
       : (prefs.lastBackupAt ? t('backup.ago', { n: daysSince(toIso(new Date(prefs.lastBackupAt))) }) : t('backup.never')),
     // Öffnet gleich das Teilen-Menü wie «Sicherung speichern», nicht nur die Liste «Mehr».
-    action: { label: t('backup.now'), onClick: () => exportFile('json', { data, t, locale, updatePrefs, toast }) },
+    action: { label: t('backup.now'), onClick: () => exportFile('json', { data, prefs, t, locale, updatePrefs, toast }) },
   };
   // ✕: Plan und Bewerten bis zum nächsten Bezug ausblenden; Frische für diese Packung (prefs.freshOff);
   // Startvorschlag = «Nein danke» für diese Röstung; Backup = später.
@@ -291,6 +328,8 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
   const doSave = () => {
     const { template, plan, ...shot } = cleanTaste(form.drink, form);
+    // Eine Notiz aus Leerzeichen ist keine Notiz (FM-27Q1-074).
+    shot.note = String(shot.note || '').trim().slice(0, NOTE_MAX);
     // Milchtemperatur und Schaumstufe gibt es nicht mehr (manuell geschäumt): auch bei alten Bezügen beim Speichern weg.
     delete shot.milkTemp; delete shot.milkFroth;
     if (!isMilk) { delete shot.milkType; delete shot.milkMl; }
@@ -332,6 +371,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   };
 
   const save = () => {
+    if (whenFuture) return;
     const found = checkShot(form, { recipe: data.recipe, previous, yieldTouched });
     if (found.length) setIssues(found);
     else doSave();
@@ -377,13 +417,31 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     <div className="shot-form">
       <section className="card line-card">
         <BeanPicker beans={activeBeans} value={form.beanId} batch={batch} onChange={chooseBean} lastUse={lastUse}
-          at={editShot?.createdAt} onNewBean={editShot ? null : () => goTo('beans', { newBean: true })}
+          at={editShot ? form.createdAt : undefined} onNewBean={editShot ? null : () => goTo('beans', { newBean: true })}
           onNewBatch={editShot ? null : () => setBatchOpen(true)}
           info={editShot ? [] : batchInfo(t, locale, bean, batch, data.shots, data.recipe)}
           note={!editShot && form.template
             ? `${t('shot.template', { date: new Date(form.template.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' }) })}${form.template.rating ? t('shot.templateRating', { n: ratingWord(t, form.template.rating) }) : ''}`
             : null} />
-        <PrepSummary idPrefix={px} form={form} me={me} people={data.people} onWho={chooseWho} onChange={(patch) => { setIssues(null); setForm((f) => ({ ...f, ...patch })); }} />
+        <PrepSummary idPrefix={px} form={form} me={me} people={data.people} onWho={chooseWho} onChange={changePrep} />
+        {editShot && (
+          <FoldRow title={t('shot.when')} value={`${new Date(form.createdAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })} · ${clockText(form.createdAt)}`}>
+            <label className="field-label" htmlFor="edit-day">{t('shot.whenDate')}</label>
+            <DateField id="edit-day" value={toIso(new Date(form.createdAt))} max={todayIso()} showToday={false}
+              onChange={(iso) => iso && set('createdAt')(withDay(form.createdAt, iso))} />
+            <label className="field-label" htmlFor="edit-clock">{t('shot.whenTime')}</label>
+            <input id="edit-clock" type="time" value={clockText(form.createdAt)}
+              onChange={(e) => e.target.value && set('createdAt')(withClock(form.createdAt, e.target.value))} />
+            {whenFuture && <div className="field-error">{t('shot.whenFuture')}</div>}
+            {batches.length > 1 && (
+              <>
+                <div className="field-label">{t('shot.batch')}</div>
+                <Chips label={t('shot.batch')} value={batch?.id} onChange={set('batchId')}
+                  options={batches.map((b) => ({ id: b.id, label: b.roastDate ? new Date(`${b.roastDate}T12:00`).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : t('date.unknown') }))} />
+              </>
+            )}
+          </FoldRow>
+        )}
       </section>
       <BatchSheet open={batchOpen} beanId={bean?.id} beanName={bean?.name} existing={bean?.batches} currency={data.currency} grams={batches[0]?.grams} price={batches[0]?.price} onClose={() => setBatchOpen(false)}
         onAdd={(date, extra) => {
@@ -442,7 +500,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
         </button>
         <Reveal open={noteOpen}>
           <div className="note-body">
-            <textarea id={`${px}note`} rows={3} aria-label={t('shot.note')} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
+            <textarea id={`${px}note`} rows={3} aria-label={t('shot.note')} value={form.note} maxLength={NOTE_MAX} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
           </div>
         </Reveal>
       </section>

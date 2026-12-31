@@ -95,18 +95,25 @@ export const SNAPSHOT_KEEP = 7;
 export const SNAPSHOT_EVERY = 20 * 3600000; // etwa einmal pro Tag (auch wenn die App morgens etwas früher startet)
 
 // Kopie ohne Beispieldaten. Nur Bohnen, Bezüge und Geräte zählen für «Gelöschtes zurückholen».
+// Rezept, Währung, aktive Geräte, Personen und Löschmarker kommen mit, damit «Mit Sicherung weitermachen» nach
+// einem Ladefehler nichts auf den Standard zurücksetzt (FM-27Q1-034).
+const SNAPSHOT_EXTRA = ['recipe', 'currency', 'active', 'people', 'tombstones', 'metaUpdatedAt', 'lastBeanId'];
 export function makeSnapshot(data, now = Date.now()) {
+  const extra = Object.fromEntries(SNAPSHOT_EXTRA.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
   return {
     at: now,
     beans: data.beans.filter((b) => !b.demo),
     shots: data.shots.filter((s) => !s.demo),
     devices: data.devices,
+    ...extra,
   };
 }
 
 // Vollständiger Datenstand aus einer Sicherung (nach einem Ladefehler). Wirft, wenn auch sie beschädigt ist.
+// Ältere Sicherungen ohne Rezept und Co. bekommen den Standard.
 export function snapshotData(snap, t) {
-  return migrate({ ...emptyData(t), beans: snap.beans, shots: snap.shots, devices: snap.devices });
+  const extra = Object.fromEntries(SNAPSHOT_EXTRA.filter((k) => snap[k] !== undefined).map((k) => [k, snap[k]]));
+  return migrate({ ...emptyData(t), ...extra, beans: snap.beans, shots: snap.shots, devices: snap.devices });
 }
 
 // Neueste Sicherung, die sich laden lässt, oder null.

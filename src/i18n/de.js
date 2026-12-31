@@ -73,6 +73,7 @@ export default {
   'filter.person': 'Nach Person filtern', 'detail.by': 'Von', 'csv.by': 'Von',
   'batch.title': 'Neue Röstung',
   'batch.add': 'Röstung hinzufügen', 'toast.batchAdded': 'Neue Röstung hinzugefügt',
+  'shot.when': 'Zeitpunkt', 'shot.whenDate': 'Datum', 'shot.whenTime': 'Uhrzeit', 'shot.whenFuture': 'Dieser Zeitpunkt liegt in der Zukunft.',
   'shot.batch': 'Röstung', 'shot.newBatch': 'Neue Röstung',
   'beans.roasts': 'Röstungen', 'beans.removeBatch': 'Entfernen', 'beans.roastsCount': '{n} Röstungen', 'beans.batchHasShots': '{n} Bezüge',
   'beans.dupe.title': '«{name}» gibt es schon.',

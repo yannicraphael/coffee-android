@@ -73,6 +73,7 @@ export default {
   'filter.person': 'Filter by person', 'detail.by': 'By', 'csv.by': 'By',
   'batch.title': 'New roast',
   'batch.add': 'Add roast', 'toast.batchAdded': 'New roast added',
+  'shot.when': 'When', 'shot.whenDate': 'Date', 'shot.whenTime': 'Time', 'shot.whenFuture': 'This time is in the future.',
   'shot.batch': 'Roast', 'shot.newBatch': 'New roast',
   'beans.roasts': 'Roasts', 'beans.removeBatch': 'Remove', 'beans.roastsCount': '{n} roasts', 'beans.batchHasShots': '{n} shots',
   'beans.dupe.title': '“{name}” already exists.',

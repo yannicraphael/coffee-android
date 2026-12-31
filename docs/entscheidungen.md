@@ -2,6 +2,13 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-31 (Funktions-Audit 2027-q1: Paket 5 gebaut)
+- **Bezug nachträglich datieren:** Beim Bearbeiten gibt es die Zeile «Zeitpunkt» mit Datum, Uhrzeit und, wenn die Bohne mehrere hat, der Röstung. Ein Zeitpunkt in der Zukunft lässt sich nicht speichern. Die Tage seit Röstung rechnet die App neu.
+- **Sicherungsdatei mit Handy-Einstellungen:** Sprache, Hell/Dunkel, Vibration und «Wer bist du?» kommen mit und werden beim Einlesen übernommen. Abgeglichen werden sie weiterhin nicht. Mit Konto bestimmt das Konto, wer du bist.
+- **Längengrenzen:** Notizen höchstens 500 Zeichen, Name, Rösterei, Herkunft und Sorte höchstens 80. Leerzeichen am Rand fallen weg.
+- **Ristretto und Lungo:** Ohne eigenen Bezug ist der Ertrag die Mitte des Fensters dieses Getränks (Ristretto 18 g → 24 g).
+- Plan für die übrigen Punkte: Pakete 6 bis 8 in `docs/func-audit-master.md`.
+
 ## 2026-12-31 (Funktions-Audit 2027-q1: Paket 4 gebaut)
 - **Frische:** Mittlere Röstung ist jetzt bis Tag 28 im Sweet Spot (vorher 21), danach bis Tag 42 «wird älter». So steht es auch im Wissen (Espresso 7 bis 28 Tage).
 - **Wörter:** «Bezug» statt «Shot», «Abgleich» statt «Sync», «Handy» statt «Gerät» (für das Telefon), «Ertrag» statt «Ausbeute» (nur der Prozentwert heisst «Extraktionsausbeute»), «Zeit» statt «Startzeit» oder «Brühzeit», «das Ziel» statt «dein Rezept» bei den Ertrags-Hinweisen. Keine Stoppuhr im Wissen.

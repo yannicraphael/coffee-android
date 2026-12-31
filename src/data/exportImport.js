@@ -3,11 +3,27 @@ import { currentBatch, tempLabel } from './coffee.js';
 import { drinkerOf, makerOf } from './who.js';
 import { SCHEMA_VERSION, migrate, validateImport } from './model.js';
 
-export function toBackupJson(data) {
-  return JSON.stringify({ app: 'barista', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data }, null, 2);
+// Handy-Einstellungen, die in die Sicherungsdatei kommen (FM-27Q1-057): Sprache, Hell/Dunkel, Vibration, wer du bist.
+// Sie gelten weiter pro Handy und werden nicht abgeglichen. Beim Einlesen übernimmt die App nur gültige Werte.
+const PREF_CHECKS = {
+  lang: (v) => v === 'de' || v === 'en',
+  theme: (v) => ['system', 'light', 'dark'].includes(v),
+  haptics: (v) => typeof v === 'boolean',
+  me: (v) => typeof v === 'string' && v.length > 0,
+};
+export function backupPrefs(prefs) {
+  if (!prefs || typeof prefs !== 'object') return null;
+  const out = Object.fromEntries(Object.keys(PREF_CHECKS).filter((k) => PREF_CHECKS[k](prefs[k])).map((k) => [k, prefs[k]]));
+  return Object.keys(out).length ? out : null;
 }
 
-// Liefert { data } oder { error: Fehler-Schlüssel für t() }.
+export function toBackupJson(data, prefs = null) {
+  const kept = backupPrefs(prefs);
+  return JSON.stringify({ app: 'barista', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data, ...(kept ? { prefs: kept } : {}) }, null, 2);
+}
+
+// Liefert { data, prefs } oder { error: Fehler-Schlüssel für t() }. prefs ist null, wenn die Datei keine hat.
+// «Wer bist du?» nur, wenn es die Person in den Daten gibt.
 export function parseBackupJson(text) {
   let obj;
   try {
@@ -19,7 +35,10 @@ export function parseBackupJson(text) {
   if (error) return { error };
   if (Math.max(obj.schemaVersion || 0, obj.data.schemaVersion || 0) > SCHEMA_VERSION) return { error: 'err.newer' };
   try {
-    return { data: migrate(obj.data) };
+    const data = migrate(obj.data);
+    const prefs = backupPrefs(obj.prefs);
+    if (prefs?.me && !data.people.some((p) => p.id === prefs.me)) delete prefs.me;
+    return { data, prefs: prefs && Object.keys(prefs).length ? prefs : null };
   } catch {
     return { error: 'err.broken' };
   }

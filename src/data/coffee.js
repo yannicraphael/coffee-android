@@ -140,8 +140,9 @@ export function yieldWindow(drink, dose, recipe) {
   const r = DRINK_RATIOS[drink];
   const round = (n) => Math.round(n * 2) / 2;
   const base = recipe?.dose || d;
-  const lo = r ? d * r[0] : (recipe.yieldMin / base) * d;
-  const hi = r ? d * r[1] : (recipe.yieldMax / base) * d;
+  // Ohne Rezept gilt das Standardrezept 1:2 bis 1:2,5 (FM-27Q1-068).
+  const lo = r ? d * r[0] : ((recipe?.yieldMin ?? base * 2) / base) * d;
+  const hi = r ? d * r[1] : ((recipe?.yieldMax ?? base * 2.5) / base) * d;
   // Kleine Toleranz gegen Rechenfehler mit Kommazahlen (1,7 × 18 ergibt 30,599999…).
   return { min: round(lo), max: round(hi), lo: Math.round(lo * 1000) / 1000, hi: Math.round(hi * 1000) / 1000 };
 }

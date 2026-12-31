@@ -11,6 +11,7 @@ import CheckPanel from './CheckPanel.jsx';
 import TipList from './TipList.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
 import { checkShot, dialInAdvice, isRated } from '../data/coffee.js';
+import { NOTE_MAX } from '../data/model.js';
 import { rememberAdvice } from '../data/memory.js';
 import { drinkerOf, makerOf } from '../data/who.js';
 
@@ -46,7 +47,7 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
     if (found.length && !issues) return setIssues(found);
     done();
   };
-  const done = () => { haptic.success(); onSave(clean, actionable); };
+  const done = () => { haptic.success(); onSave({ ...clean, note: String(clean.note || '').trim().slice(0, NOTE_MAX) }, actionable); };
 
   return (
     <Sheet open={Boolean(shot)} title={t('rate.title')} onClose={onClose}
@@ -69,7 +70,7 @@ export default function RateSheet({ shot, data, previous, onClose, onSave, onPla
           <TipList tips={tips} />
           <div className="field">
             <label className="field-label" htmlFor="rate-note">{t('shot.note')}</label>
-            <textarea id="rate-note" rows={2} value={form.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
+            <textarea id="rate-note" rows={2} value={form.note} maxLength={NOTE_MAX} onChange={(e) => set('note')(e.target.value)} placeholder={t('shot.notePh')} />
           </div>
           {issues && <CheckPanel issues={issues} rating={form.rating} onFix={() => setIssues(null)} onOk={done} />}
         </div>

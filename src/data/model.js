@@ -25,6 +25,9 @@ const OLD_DRINKS = { Espresso: 'espresso', 'Flat White': 'flatwhite', Cappuccino
 // Schema 8 (Audit 2026-12-27, Nr. 3): Note in fünf Wörtern statt 1 bis 10. Neue Noten tragen rs: 5.
 // Ältere Noten (ohne rs) werden beim Laden und beim Abgleich umgerechnet, auch wenn ein Handy noch die alte Version hat.
 export const RATING_MAX = 5;
+// Längengrenzen für Freitext (FM-27Q1-074): Notizen und kurze Felder wie Name, Rösterei, Herkunft, Sorte.
+export const NOTE_MAX = 500;
+export const TEXT_MAX = 80;
 export function to5(r) {
   const n = Number(r);
   if (!n) return null;

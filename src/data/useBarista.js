@@ -78,7 +78,7 @@ export function useBarista() {
     if (!isNative || !loaded.current || !data || !prefs || filing.current || !fileBackupDue(prefs, data)) return;
     filing.current = true; // höchstens ein Versuch pro Start
     const next = backupFilesNext(prefs.fileBackup);
-    writeDocument(next.name, toBackupJson(data), next.remove).then((ok) => updatePrefs({
+    writeDocument(next.name, toBackupJson(data, prefs), next.remove).then((ok) => updatePrefs({
       fileBackup: ok ? { at: Date.now(), names: next.names } : { ...prefs.fileBackup, failed: true },
     }));
   }, [data, prefs, updatePrefs]);

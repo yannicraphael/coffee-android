@@ -67,7 +67,7 @@ export default function ShotDetailSheet({ shot, data, onClose, onDelete, onEdit,
           </span>
         </ShotHead>
 
-        {shot.note && <p className="shot-note"><Icon name="note" size={18} />{shot.note}</p>}
+        {shot.note?.trim() && <p className="shot-note"><Icon name="note" size={18} />{shot.note}</p>}
 
         <dl className="card value-grid">
           {values.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
