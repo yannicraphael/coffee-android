@@ -8,8 +8,9 @@ import { makerOf, ratesIt } from './who.js';
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 
-// Reihenfolge = Priorität (Brief 3.1): Plan, Ertrag wandert (Audit 2026-12-27, Nr. 7), Startvorschlag, Frische-Warnung, offene Bewertung, Backup.
-export const COACH_ORDER = ['plan', 'drift', 'start', 'fresh', 'rate', 'backup'];
+// Reihenfolge = Priorität (Brief 3.1): Plan, Ertrag wandert (Audit 2026-12-27, Nr. 7), Startvorschlag, offene Bewertung,
+// Frische-Warnung, Backup. Bewerten kommt vor der Frische: Die Frische steht ohnehin in der Bohnenzeile (UM-27Q1-025).
+export const COACH_ORDER = ['plan', 'drift', 'start', 'rate', 'fresh', 'backup'];
 
 // Offene Bewertungen zeigt der Bezug-Bildschirm nur 24 Stunden lang, danach nur noch der Verlauf.
 export const RATE_WINDOW_MS = DAY;

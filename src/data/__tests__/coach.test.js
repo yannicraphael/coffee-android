@@ -18,11 +18,11 @@ describe('pickCoach', () => {
     expect(pickCoach()).toBeNull();
   });
 
-  it('hält die Reihenfolge Plan, Start, Frische, Bewertung, Backup ein', () => {
+  it('hält die Reihenfolge Plan, Start, Bewertung, Frische, Backup ein', () => {
     expect(pickCoach(all).kind).toBe('plan');
     expect(pickCoach({ ...all, plan: null }).kind).toBe('start');
-    expect(pickCoach({ ...all, plan: null, suggestion: null }).kind).toBe('fresh');
-    expect(pickCoach({ ...all, plan: null, suggestion: null, freshLevel: 'sweet' }).kind).toBe('rate');
+    expect(pickCoach({ ...all, plan: null, suggestion: null }).kind).toBe('rate');
+    expect(pickCoach({ ...all, plan: null, suggestion: null, unratedRecent: [] }).kind).toBe('fresh');
     expect(pickCoach({ backupDue: true, unratedRecent: [] }).kind).toBe('backup');
   });
 

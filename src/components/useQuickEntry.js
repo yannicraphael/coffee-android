@@ -16,7 +16,6 @@ export function makeQuickEntry({ data, actions, me, t, toast, gate, feedback = h
     const id = actions.saveQuick(entry);
     feedback.success();
     toast(left == null ? t('quick.saved', { g: entry.dose }) : t('quick.savedLeft', { g: entry.dose, left }), {
-      detail: bean.name,
       duration: UNDO_MS,
       action: { label: t('common.undo'), onClick: () => { actions.removeQuick(id); feedback.light(); toast(t('quick.undone')); } },
     });

@@ -157,12 +157,31 @@ Alle Punkte stammen aus dem abgebrochenen Audit (nur Claude, ohne Gegenprüfung 
 
 **Tests am Handy dazu** (ergänzen C): Ertrag nach «Korrigieren» mit offener Tastatur sichtbar? Notiz auf dem Bezug mit Tastatur sichtbar? Grosse Schrift: Dosis, «Temperatur», Hinweiskarte, Meldung (zu T8). Röstdatum korrigieren und auf dem anderen Handy die Tage prüfen (zu T1).
 
+## H. UX/UI-Audit 2027-q1: später (P3)
+
+Aus `docs/audit-master.md`, bestätigt, aber Feinschliff. Gebaut ist alles mit P1 und P2 (siehe `docs/entscheidungen.md`, 2026-12-31). Funde nur zu grosser Schrift, TalkBack, externer Tastatur oder Vorlesen sind entkräftet (Entscheid Yannic 2026-12-31).
+- **UM-27Q1-035** Beispieltext in Formular-Feldern (hell) knapp zu blass, 4.25 : 1 → volle Deckkraft
+- **UM-27Q1-036** Rand der Eingabefelder kaum sichtbar → Rand mindestens 3 : 1
+- **UM-27Q1-039** Monatsbalken von Paloma im Hellen blass → kräftiger
+- **UM-27Q1-040** «Was trinken wir?» Personen nur über Farbe → Zahl pro Person am Balken
+- **UM-27Q1-041** «Note pro Getränk» ohne Legende, andere Farben als die Notenschilder
+- **UM-27Q1-044, 045, 046** «Warum?», «Warum?» beim Hinweis und Namensvorschläge unter 48 px
+- **UM-27Q1-047** Prüffrage deckt Bewertung und Notiz → Abstand unten an ihre Höhe koppeln
+- **UM-27Q1-049** Anmelden: beim Warten «Anmelden …», fehlende Eingabe nennen
+- **UM-27Q1-070** Doppelte Namen: lange Namen mit «…», Anzahl fehlt
+- **UM-27Q1-072** Aufklapp-Pfeil in der Hinweiskarte allein in einer Zeile (384 px)
+- **UM-27Q1-077** Uhrzeiten nicht bündig → gleich breite Ziffern
+- **UM-27Q1-078, 079, 080** Aufräumen im Stil: Schriftgrössen aus der Skala, doppelte Regeln, feste Farben (hell im Dunkeln)
+- **UM-27Q1-085** Bezug scrollt weich trotz «Bewegung reduzieren»
+
+**Test am Handy:** Bildschirmtastatur (UM-27Q1-003): Ins Notizfeld tippen, dann in «Ertrag», dann «Bezug speichern» ohne Wägen und «Korrigieren». Erwartet: Tab-Leiste weg, Speichern-Leiste direkt über der Tastatur, Feld frei sichtbar.
+
 ## D. Geparkt (kommt später von selbst wieder)
 
 - **F1 Bluetooth-Waage:** warten, bis eine unterstützbare Waage da ist (z. B. Decent, Bookoo, Acaia, Felicita; die Mahlkönig-Waage geht nicht, sie läuft über WLAN und Cloud). Dann als Einstellung unter Mehr → Geräte, eigener `[BRIEF]`.
 
 - **Feldweiser Sync-Abgleich** (N3): erst nach T1. Heute gewinnt bei gleichzeitiger Änderung derselben Bohne die neuere ganz. Dazu altes Audit P2-07: Massgebend ist die Uhr des Handys; geht eine Uhr falsch, gewinnt der falsche Stand (unbestätigt).
-- **Grosse Schrift kompakter** (U2): erst nach T8.
+- ~~**Grosse Schrift kompakter** (U2)~~: entfällt, die Schrift bleibt normal (Entscheid Yannic 2026-12-31).
 - **Start ohne Warten auf Firebase:** erst wenn T6 zeigt, dass der Start spürbar dauert.
 - **CLAUDE.md und Vorlagen ins Repo** (Abschnitt 1 auf Barista angepasst): eigener kleiner PR, wann du willst.
 - **Aufräumen auf GitHub:** Secret `SETUP_TOKEN` löschen, falls noch vorhanden (wird nicht mehr gebraucht).

@@ -2,6 +2,23 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-31 (UX/UI-Audit 2027-q1: Antworten und Pakete A und B gebaut)
+Antwort von Yannic auf die Fragen in `docs/audit-master.md`: «Alles andere gemäss deinen Empfehlungen umsetzen.»
+- **Keine Hilfen fürs Vorlesen und keine grosse Schrift:** Ihr nutzt weder TalkBack noch eine externe Tastatur, Sprachsteuerung oder Vorlesen, und die Schriftgrösse am Handy bleibt normal. Alle Funde, die nur dabei auftreten, sind damit entkräftet und werden in künftigen Audits nicht mehr geprüft. Die Bildschirmtastatur gilt weiter.
+- **Bewerten vor Frische (UM-27Q1-025):** Auf dem Bezug kommt «Bewertung offen» vor «Sehr frisch» oder «Alte Röstung». Die Frische steht ohnehin in der Bohnenzeile. ✕ blendet die Frische weiterhin für die ganze Packung aus (so gebaut seit 2026-12-25), die anderen Hinweise bis zum nächsten Bezug oder zur nächsten Bohne.
+- **«Verworfen» auch beim Bearbeiten (UM-27Q1-027):** Wer «Bezug bearbeiten» mit Änderungen über «Abbrechen» oder die Zurücktaste verlässt, sieht 5 Sekunden «Verworfen» mit «Rückgängig». Ohne Änderung kommt keine Meldung.
+- **Beispiele entfernen (UM-27Q1-068):** Nach der ersten eigenen Bohne bietet die Meldung «Bohne angelegt» 8 Sekunden lang «Beispiele entfernen» an. Unter Mehr bleibt es wie bisher.
+- **Meldungen in der Kopfzeile (UM-27Q1-002):** Meldungen stehen oben auf der Höhe der Kopfzeile und decken nur den Titel, nicht mehr Bohne, Filter oder Zahlen. Sie sind kurz: «Bezug gespeichert» ohne Zusatzsatz, «18 g gespeichert» ohne Bohnenname.
+- **Neue Bohne aus dem Tab Bohnen** lädt weiter ins Bezug-Formular (Entscheid 2026-12-16). Die Zurücktaste führt danach zurück in die Bohnen. Ebenso nach «Bezug erfassen» und «Übernehmen» auf der Bohnen-Seite.
+- **Zurücktaste bei der Prüffrage** schliesst nur die Frage, der Bezug bleibt.
+- **Stand merken:** Verlauf, Auswertung und Bohnenliste merken sich Filter, Bereich, Sortierung und die Scroll-Stelle beim Tab-Wechsel, solange die App offen ist. Auch Wissen und die Bohnenliste nach einer Bohnen-Seite. Die Auswertung öffnet ohne Wahl den ersten Bereich mit Inhalt.
+- **«Ich · Beide»** steht nur da, wenn Bezüge der anderen Person vorkommen.
+- **Bildschirmtastatur:** Ist sie offen, verschwindet die Tab-Leiste, und die Speichern-Leiste sitzt direkt darüber.
+- **Plus/Minus-Felder in der Zweier-Reihe:** Der Name steht über der ganzen Zelle, «Temperatur» wird auch auf 384 px breiten Handys nie gekürzt.
+- **Diagramme:** Sauer ist ein Dreieck, ausgewogen ein Kreis, bitter ein Quadrat; Yannic ein Kreis, Paloma eine Raute, in der Legende gleich. Schrift in Diagrammen mindestens 12 px auf dem Bildschirm. Achse in «Wann kippt der Geschmack?» ab einer Spanne von 1.2 in Schritten von 0.4.
+- **Bedienelemente:** Umschalter 48 px hoch, die gewählte Option mit Rand in der Hauptfarbe. Schalter «aus» kräftiger (mindestens 3 : 1). ✕ beim Hinweis 48 × 48 px.
+- **Später (P3, nicht gebaut):** stehen in `docs/backlog.md`, Abschnitt H.
+
 ## 2026-12-31 (Funktions-Audit 2027-q1: Paket 8 gebaut)
 - **Standardrezept ohne «± 4 s»:** Der Wert wurde nie benutzt. Die App meldet die Zeit nicht, gemessen wird am Ertrag.
 - **Englisch:** überall «rating» (nicht «score»), «Step {n}» für den Mahlgrad, britisch «dialled», typografische Anführungszeichen. Versionszeile «Barista» wie auf Deutsch. Glossar mit «Basket size».

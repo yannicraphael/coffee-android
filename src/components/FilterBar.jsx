@@ -1,4 +1,4 @@
-// Filterzeile für Verlauf und Bohnen-Seite: links «Ich · Beide» (nur wenn ihr zu zweit seid),
+// Filterzeile für Verlauf und Bohnen-Seite: links «Ich · Beide» (nur wenn Bezüge der anderen Person vorkommen),
 // rechts optional die Bohnen-Auswahl als Knopf. Die Bohnen stehen in einem Sheet, damit lange Namen ganz lesbar bleiben.
 import { useState } from 'react';
 import { Bag } from './Drawings.jsx';
@@ -6,11 +6,14 @@ import Icon from './Icon.jsx';
 import Segmented from './Segmented.jsx';
 import Sheet from './Sheet.jsx';
 import { useI18n } from '../i18n/i18n.jsx';
+import { drinkerOf, makerOf } from '../data/who.js';
 
-export default function FilterBar({ people, me, person, onPerson, beanOptions = null, bean = 'all', onBean }) {
+export default function FilterBar({ people, me, person, onPerson, beanOptions = null, bean = 'all', onBean, shots = null }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const showPeople = people && people.length > 1 && me;
+  // «Ich · Beide» nur, wenn die andere Person vorkommt; sonst zeigen beide dasselbe (UM-27Q1-067).
+  const others = !shots || shots.some((s) => makerOf(s) !== me || drinkerOf(s) !== me);
+  const showPeople = people && people.length > 1 && me && others;
   const showBeans = beanOptions && beanOptions.length > 1 && onBean;
   if (!showPeople && !showBeans) return null;
   const current = beanOptions?.find((o) => o.id === bean);

@@ -14,6 +14,7 @@ import TasteBlock, { cleanTaste, isMilkDrink } from '../components/TasteBlock.js
 import BeanPicker from '../components/BeanPicker.jsx';
 import BatchSheet from '../components/BatchSheet.jsx';
 import CheckPanel from '../components/CheckPanel.jsx';
+import { isDirty, useDiscard } from '../components/useDiscard.js';
 import RateSheet from '../components/RateSheet.jsx';
 import CoachLine from '../components/CoachLine.jsx';
 import PrepSummary from '../components/PrepSummary.jsx';
@@ -106,7 +107,7 @@ const keepOf = (f) => ({
   ...(f.maker !== f.drinker ? { maker: f.maker, drinker: f.drinker, drink: f.drink, milkType: f.milkType, milkMl: f.milkMl } : {}),
 });
 
-export default function ShotScreen({ data, actions, me, prefs, updatePrefs, editShot, onDone, goTo, sync, intent, clearIntent }) {
+export default function ShotScreen({ data, actions, me, prefs, updatePrefs, editShot, draft = null, onDone, onReopen, leaveRef, goTo, sync, intent, clearIntent, active = true }) {
   const toast = useToast();
   const { t, locale } = useI18n();
   const leverText = useLeverText();
@@ -124,12 +125,18 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
   // Eine Beispielbohne nur vorwählen, wenn es keine eigene gibt (Audit FM-27Q1-032).
   const firstBean = activeBeans.find((b) => !b.demo) || activeBeans[0];
   const startBean = editShot?.beanId || (activeBeans.some((b) => b.id === data.lastBeanId) ? data.lastBeanId : firstBean?.id) || null;
-  const [form, setForm] = useState(() => (editShot?.quick ? completeQuick(learn, editShot, prefs) : editShot
+  const firstForm = () => (editShot?.quick ? completeQuick(learn, editShot, prefs) : editShot
     ? { dosing: 'single', grindTime: 8, milkType: 'whole', milkMl: 140, balance: null, channel: false, ...editShot, maker: makerOf(editShot), drinker: drinkerOf(editShot), rating: editShot.rating ?? null, template: null, plan: null }
-    : templateFor(learn, startBean, prefs, me)));
+    : templateFor(learn, startBean, prefs, me));
+  // Beim Bearbeiten: Stand beim Öffnen, um zu erkennen, ob «Abbrechen» etwas verwirft. Nach «Rückgängig» kommt das Getippte (draft) zurück.
+  const baseForm = useRef(null);
+  if (!baseForm.current) baseForm.current = firstForm();
+  const [form, setForm] = useState(() => draft || baseForm.current);
   const [noteOpen, setNoteOpen] = useState(Boolean(editShot?.note));
   const [rateOpen, setRateOpen] = useState(Boolean(editShot && isRated(editShot)));
   const [issues, setIssues] = useState(null); // offene Plausibilitätsfragen
+  // Formular versteckt (anderer Tab): Die Frage geht zu, sonst bliebe ihre Ebene für die Zurücktaste offen.
+  useEffect(() => { if (!active) setIssues(null); }, [active]);
   const [yieldTouched, setYieldTouched] = useState(Boolean(editShot && !editShot.quick)); // beim Bearbeiten ist der Ertrag schon gewogen
   const [saved, setSaved] = useState(false); // Knopf nach dem Speichern kurz grün
   const savedTimer = useRef(null);
@@ -349,7 +356,7 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     const rerated = !editShot || (editShot.balance ?? null) !== (form.balance ?? null) || Boolean(editShot.channel) !== Boolean(form.channel);
     const next = rerated ? planAfterRating({ shots: data.shots, shot: full, tip, data, me, current: prefs?.next }) : undefined;
     updatePrefs({ dosing: form.dosing, ...(next !== undefined ? { next } : {}) });
-    toast(t(editShot ? 'toast.shotUpdated' : isRated(form) ? 'toast.shotSaved' : 'toast.shotSavedOpen'), {
+    toast(t(editShot ? 'toast.shotUpdated' : 'toast.shotSaved'), {
       detail: next ? t('toast.planSaved') : undefined,
     });
     setIssues(null);
@@ -410,6 +417,17 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
     setNoteOpen((v) => !v);
     if (!noteOpen) setTimeout(() => document.getElementById(`${px}note`)?.focus({ preventScroll: true }), 60);
   };
+
+  // «Abbrechen» und Zurücktaste beim Bearbeiten: Wurde etwas geändert, kommt «Verworfen» mit «Rückgängig» wie in den Fenstern (UM-27Q1-027).
+  const discard = useDiscard();
+  const leave = () => {
+    if (editShot && onReopen && isDirty(form, baseForm.current)) {
+      const kept = form;
+      discard(() => onReopen(editShot, kept));
+    }
+    onDone?.();
+  };
+  if (leaveRef) leaveRef.current = leave;
 
   const grinders = data.devices.filter((d) => d.kind === 'grinder' && !d.retired);
   const offTarget = yieldStatus(form.yield, win) !== 'ok';
@@ -507,15 +525,16 @@ export default function ShotScreen({ data, actions, me, prefs, updatePrefs, edit
 
       <div className={`save-bar ${issues ? 'checking' : ''}`}>
         {issues ? (
-          <CheckPanel idPrefix={px} issues={issues} rating={form.rating} onFix={fix} onOk={doSave} />
+          <CheckPanel idPrefix={px} issues={issues} rating={form.rating} onFix={fix} onOk={doSave} onClose={() => setIssues(null)} />
         ) : (
           <>
-            {editShot && <button type="button" className="btn" onClick={onDone}>{t('common.cancel')}</button>}
+            {editShot && <button type="button" className="btn" onClick={leave}>{t('common.cancel')}</button>}
             {!editShot && bean && (
               <button type="button" className="btn outline quick-btn" aria-label={t('quick.aria', { g: form.dose })} onClick={() => quick({ bean, dose: form.dose, drink: form.drink, maker: form.maker, drinker: form.drinker })}>{t('quick.button', { g: form.dose })}</button>
             )}
-            <button type="button" className={`btn primary big ${saved ? 'saved' : ''}`} onClick={() => !saved && save()}>
-              {saved ? <><Icon name="check" size={20} />{t('shot.saved')}</> : editShot ? t('shot.saveEdit') : t('shot.saveNew')}
+            {/* Zeitpunkt in der Zukunft: Knopf gesperrt und sagt warum, wie in den anderen Formularen (UM-27Q1-019). */}
+            <button type="button" className={`btn primary big ${saved ? 'saved' : ''}`} disabled={whenFuture} onClick={() => !saved && save()}>
+              {saved ? <><Icon name="check" size={20} />{t('shot.saved')}</> : whenFuture ? t('shot.whenFutureBtn') : editShot ? t('shot.saveEdit') : t('shot.saveNew')}
             </button>
           </>
         )}

@@ -4,7 +4,7 @@ import { Cup } from '../components/Drawings.jsx';
 import GoRow from '../components/GoRow.jsx';
 import Icon from '../components/Icon.jsx';
 import SubPage from '../components/SubPage.jsx';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/i18n.jsx';
 import { knowledgeDe } from '../knowledge/de.js';
 import { knowledgeEn } from '../knowledge/en.js';
@@ -85,9 +85,20 @@ export default function KnowledgeScreen({ initialId = null, fromLink = false, on
   // Beim Zurückgehen kommt die Liste von links (Kapitel: siehe SubPage).
   const listRef = useRef(null);
   const wasOpen = useRef(false);
+  // Zurück aus einem Kapitel: wieder an derselben Stelle der Liste (UM-27Q1-064).
+  const listScroll = useRef(0);
   useLayoutEffect(() => {
-    if (!openId && wasOpen.current) { window.scrollTo(0, 0); enterPage(listRef.current, -28); }
+    if (!openId && wasOpen.current) { window.scrollTo(0, listScroll.current); enterPage(listRef.current, -28); }
+    else if (openId && !wasOpen.current) listScroll.current = lastListScroll.current;
     wasOpen.current = Boolean(openId);
+  }, [openId]);
+  // Scroll-Stelle der Liste, solange sie zu sehen ist (beim Öffnen eines Kapitels springt die Seite nach oben).
+  const lastListScroll = useRef(0);
+  useEffect(() => {
+    if (openId) return undefined;
+    const onScroll = () => { lastListScroll.current = window.scrollY; };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, [openId]);
 
   const texts = useMemo(() => K.chapters.map((c) => [c, chapterText(c)]), [K]);

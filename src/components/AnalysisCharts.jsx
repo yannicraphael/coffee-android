@@ -10,13 +10,29 @@ const balClass = (b) => (b == null ? 'bal-none' : b <= -2 ? 'bal-m2' : b === -1 
 const signed = (n) => (Number(n) > 0 ? `+${Number(n)}` : `${Number(n)}`);
 const RATING_TICKS = [1, 3, 5];
 
+// Farbe nie allein (UM-27Q1-017, 018): Sauer ist ein Dreieck, ausgewogen ein Kreis, bitter ein Quadrat;
+// bei zwei Personen ist die erste ein Kreis, die zweite eine Raute. Die Legende zeigt dieselben Formen.
+const tasteShape = (b) => (b == null || b === 0 ? 'circle' : b < 0 ? 'triangle' : 'square');
+export function Mark({ shape, cx, cy, r, className }) {
+  if (shape === 'triangle') {
+    const k = r * 1.25;
+    return <polygon className={className} points={`${cx},${cy - k} ${cx + k * 0.95},${cy + k * 0.7} ${cx - k * 0.95},${cy + k * 0.7}`} />;
+  }
+  if (shape === 'square') { const k = r * 0.88; return <rect className={className} x={cx - k} y={cy - k} width={2 * k} height={2 * k} rx={1.5} />; }
+  if (shape === 'diamond') { const k = r * 1.2; return <polygon className={className} points={`${cx},${cy - k} ${cx + k},${cy} ${cx},${cy + k} ${cx - k},${cy}`} />; }
+  return <circle className={className} cx={cx} cy={cy} r={r} />;
+}
+function LegendMark({ shape, className }) {
+  return <svg className="legend-mark" viewBox="0 0 16 16" aria-hidden="true"><Mark shape={shape} cx={8} cy={8.5} r={5.5} className={className} /></svg>;
+}
+
 function TasteLegend() {
   const { t } = useI18n();
   return (
     <ul className="legend">
-      <li><span className="legend-dot bal-m2" aria-hidden="true" />{t('balance.m2')}</li>
-      <li><span className="legend-dot bal-z" aria-hidden="true" />{t('balance.z')}</li>
-      <li><span className="legend-dot bal-p2" aria-hidden="true" />{t('balance.p2')}</li>
+      <li><LegendMark shape="triangle" className="legend-shape bal-m2" />{t('balance.m2')}</li>
+      <li><LegendMark shape="circle" className="legend-shape bal-z" />{t('balance.z')}</li>
+      <li><LegendMark shape="square" className="legend-shape bal-p2" />{t('balance.p2')}</li>
     </ul>
   );
 }
@@ -55,7 +71,7 @@ export function PackPath({ path }) {
         <polyline className="path-line" points={path.map((p, i) => `${x(i)},${y(p.rating)}`).join(' ')} />
         {path.map((p, i) => (
           <g key={p.id}>
-            <circle cx={x(i)} cy={y(p.rating)} r={7} className={`bal-dot-svg ${balClass(p.balance)} ${p.channel ? 'is-channel' : ''}`} />
+            <Mark shape={tasteShape(p.balance)} cx={x(i)} cy={y(p.rating)} r={7} className={`bal-dot-svg ${balClass(p.balance)} ${p.channel ? 'is-channel' : ''}`} />
             {steps[i] && (
               <text x={x(i)} y={H - B + 18 + (i % 2) * 15} className={`tick step-label ${path.length > 9 ? 'tight' : ''}`} textAnchor="middle">{steps[i]}</text>
             )}
@@ -139,7 +155,8 @@ export function TasteRatio({ data }) {
             </g>
           );
         })}
-        {ticks(x0, x1, x1 - x0 > 1.6 ? 0.4 : 0.2).map((v) => <text key={v.toFixed(1)} x={sx(v)} y={H - 6} className="tick" textAnchor={sx(v) > W - 24 ? 'end' : 'middle'}>{fmt(v)}</text>)}
+        {/* Ab einer Spanne von 1.2 in Schritten von 0.4, sonst laufen rechts die letzten zwei Zahlen ineinander (UM-27Q1-026). */}
+        {ticks(x0, x1, x1 - x0 >= 1.2 ? 0.4 : 0.2).map((v) => <text key={v.toFixed(1)} x={sx(v)} y={H - 6} className="tick" textAnchor={sx(v) > W - 24 ? 'end' : 'middle'}>{fmt(v)}</text>)}
       </svg>
       {text && <figcaption>{text}</figcaption>}
     </figure>
@@ -277,16 +294,20 @@ export function PairCompare({ rows, people }) {
               <text x={0} y={yy - 20} className="pair-name" dominantBaseline="middle">{r.name.length > 40 ? `${r.name.slice(0, 39)}…` : r.name}</text>
               <line x1={sx(1)} x2={sx(RATING_MAX)} y1={yy} y2={yy} className="grid" />
               <line x1={xa} x2={xb} y1={yy} y2={yy} className="pair-gap" />
-              <circle cx={xa} cy={yy} r={8} className="pair-dot who-a" />
-              <circle cx={xb} cy={yy} r={8} className="pair-dot who-b" />
+              <Mark shape="circle" cx={xa} cy={yy} r={8} className="pair-dot who-a" />
+              <Mark shape="diamond" cx={xb} cy={yy} r={8} className="pair-dot who-b" />
             </g>
           );
         })}
-        {RATING_TICKS.map((n) => <text key={n} x={sx(n)} y={H - 4} className="tick" textAnchor="middle">{ratingWord(t, n)}</text>)}
+        {/* Äussere Wörter bündig an den Rand, sonst schneidet die Karte «Schlecht» an. */}
+        {RATING_TICKS.map((n) => {
+          const edge = n === 1 ? 'start' : n === RATING_MAX ? 'end' : 'middle';
+          return <text key={n} x={edge === 'start' ? 0 : edge === 'end' ? W : sx(n)} y={H - 4} className="tick" textAnchor={edge}>{ratingWord(t, n)}</text>;
+        })}
       </svg>
       <ul className="legend">
-        <li><span className="legend-dot who-a" aria-hidden="true" />{people[0].name}</li>
-        <li><span className="legend-dot who-b" aria-hidden="true" />{people[1].name}</li>
+        <li><LegendMark shape="circle" className="legend-shape pair-dot who-a" />{people[0].name}</li>
+        <li><LegendMark shape="diamond" className="legend-shape pair-dot who-b" />{people[1].name}</li>
       </ul>
     </figure>
   );

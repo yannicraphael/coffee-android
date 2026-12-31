@@ -37,13 +37,16 @@ function QuickGroup({ label, children }) {
   );
 }
 
-export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, updatePrefs, sync, intent, clearIntent }) {
+export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, updatePrefs, sync, intent, clearIntent, keep = null }) {
   const toast = useToast();
   const { t, locale } = useI18n();
   // Auftrag beim Öffnen (App.jsx, goTo/goBack): Filter von der Bohnen-Seite oder der gemerkte Stand beim Zurückgehen.
-  const [filter, setFilter] = useState(intent?.bean || 'all');
-  const [person, setPerson] = useState(intent?.person || 'all');
-  const [stages, setStages] = useState(intent?.stages || 1);
+  // Ohne Auftrag (Tab angetippt): Stand vom letzten Besuch, solange die App offen ist (keep in App.jsx, UM-27Q1-063).
+  const last = intent ? null : keep?.history;
+  const [filter, setFilter] = useState(intent?.bean || last?.filter || 'all');
+  const [person, setPerson] = useState(intent?.person || last?.person || 'all');
+  const [stages, setStages] = useState(intent?.stages || last?.stages || 1);
+  useEffect(() => { if (keep) keep.history = { filter, person, stages }; }, [keep, filter, person, stages]);
   const [openId, setOpenId] = useState(intent?.openShot || null);
   const [rateId, setRateId] = useState(null);
   useLayoutEffect(() => { if (intent?.scroll) window.scrollTo(0, intent.scroll); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -103,7 +106,7 @@ export default function HistoryScreen({ data, actions, onEdit, goTo, me, prefs, 
   return (
     <div className="stack">
       <div className="history-top">
-        <FilterBar people={data.people} me={me} person={person} onPerson={pickPerson} bean={beanFilter} onBean={pickBean} beanOptions={beanOptions} />
+        <FilterBar people={data.people} me={me} shots={data.shots} person={person} onPerson={pickPerson} bean={beanFilter} onBean={pickBean} beanOptions={beanOptions} />
       </div>
 
       {toRate.length > 0 && (

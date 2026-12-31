@@ -347,3 +347,53 @@ test('Bohnen-Seite → Alle Bezüge → Zurück', async ({ page }) => {
   await page.locator('.topbar').getByRole('button', { name: 'Zurück' }).tap();
   await expect(page.getByRole('button', { name: /^Alle Bezüge/ })).toBeVisible();
 });
+
+// UX-Audit 2027-q1, Paket A: Zurücktaste, Stand merken, «Verworfen» beim Bearbeiten.
+test('Zurücktaste schliesst nur die Prüffrage, der Bezug bleibt', async ({ page }) => {
+  await page.getByRole('button', { name: 'Bezug speichern' }).tap();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  expect(await back(page)).toBe(true);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Bezug speichern' })).toBeVisible();
+});
+
+test('Bohnen-Seite → Bezug erfassen → Zurücktaste führt auf die Bohnen-Seite', async ({ page }) => {
+  await tab(page, 'Bohnen').tap();
+  await page.locator('.bean-card').first().tap();
+  await page.getByRole('button', { name: 'Bezug erfassen' }).first().tap();
+  await expect(page.locator('.topbar')).toContainText('Bezug erfassen');
+  expect(await back(page)).toBe(true);
+  await expect(page.getByRole('button', { name: /^Alle Bezüge/ })).toBeVisible();
+});
+
+test('Verlauf merkt sich «Ich» beim Tab-Wechsel', async ({ page }) => {
+  await tab(page, 'Verlauf').tap();
+  await page.getByRole('radio', { name: 'Ich' }).tap();
+  await tab(page, 'Bezug').tap();
+  await tab(page, 'Verlauf').tap();
+  await expect(page.getByRole('radio', { name: 'Ich' })).toBeChecked();
+});
+
+test('Bezug bearbeiten, ändern und abbrechen: «Verworfen» mit «Rückgängig»', async ({ page }) => {
+  await tab(page, 'Verlauf').tap();
+  await page.locator('.shot-row').first().tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bearbeiten' }).tap();
+  const grind = page.getByRole('textbox', { name: /^Mahlgrad/ });
+  const before = Number(await grind.inputValue());
+  await page.getByRole('button', { name: /^Mahlgrad.*erhöhen/ }).tap();
+  await expect(grind).toHaveValue(String(before + 1));
+  await page.getByRole('button', { name: 'Abbrechen' }).tap();
+  await expect(page.locator('.topbar')).toContainText('Verlauf');
+  await page.locator('.toast').getByRole('button', { name: 'Rückgängig' }).tap();
+  await expect(page.locator('.topbar')).toContainText('Bezug bearbeiten');
+  await expect(page.getByRole('textbox', { name: /^Mahlgrad/ })).toHaveValue(String(before + 1));
+});
+
+test('Ohne Änderung abbrechen meldet nichts', async ({ page }) => {
+  await tab(page, 'Verlauf').tap();
+  await page.locator('.shot-row').first().tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bearbeiten' }).tap();
+  await page.getByRole('button', { name: 'Abbrechen' }).tap();
+  await expect(page.locator('.topbar')).toContainText('Verlauf');
+  await expect(page.getByText('Verworfen')).toHaveCount(0);
+});
