@@ -3,7 +3,17 @@
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1), Pass 5. Branch: `audit/ux-2027-q1`. App-Code: `main` = `50c536e` (seit dem Claude-Bericht unverändert).
 Quellen: `docs/audit-claude.md` (Claude, UC-001 bis UC-083, geprüft auf `50c536e`) und `docs/audit-gemini.md` (Gemini, UG-001 bis UG-026, Export ohne Commit-Angabe, 131 Dateien, nur `src`; kann älter sein).
 
-**Stand: Pass 5A und 5B erledigt (2026-12-31), alle 87 Funde geprüft.** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5C.
+**Stand: Pass 5A, 5B und 5C erledigt (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B».
+
+## Kurz gesagt
+
+- Claude und Gemini haben zusammen 87 verschiedene Punkte gefunden. Jeder ist am heutigen Code nachgeprüft.
+- **Status:** 78 bestätigt (`[VERIFIZIERT]`), 2 widerlegt (`[ENTKRÄFTET]`), 4 brauchen einen Test am Handy (`[OFFEN – Gerätetest]`), 3 brauchen deinen Entscheid (`[OFFEN – Entscheid]`).
+- **Prio:** P0 1 · P1 13 · P2 27 · P3 44 · ohne Prio 2 (die widerlegten).
+- Das Wichtigste: Bei sehr grosser Schrift verschwindet «Mehr» aus der Tab-Leiste (der einzige P0), und viele Wörter werden gekürzt oder getrennt. Das beruht auf einer Nachbildung im Browser und muss am Handy bestätigt werden (Gerätetest 5).
+- Im Alltag stören am meisten: Die Zurücktaste schliesst an zwei Stellen die App, Meldungen decken oben Bohne und Filter zu, und Verlauf und Auswertung vergessen beim Tab-Wechsel ihren Stand.
+- Die 36 bestätigten Punkte mit P0 bis P2 sind in 4 PR-Pakete aufgeteilt. Empfehlung: zuerst Paket 1 (Alltag). Die 42 bestätigten P3 sind «Feinschliff später».
+- Für dich: 1 Vorfrage (TalkBack oder Tastatur?), 3 offene Entscheide und 5 Challenge-Fragen, siehe «Challenge-Fragen und offene Entscheide».
 
 So liest du die Tabelle:
 - **ID:** Master-ID `UM-27Q1-…`, geordnet nach Prio (P0 zuerst), damit Pass 5B in Blöcken à 15 prüfen kann.
@@ -116,7 +126,7 @@ Ergebnis: **87 Master-Funde** aus 83 Claude- und 26 Gemini-Funden. 22 Paare sind
 | UM-27Q1-028 | UC-014 | P2 | C [Belegt] · T8 | Bezug-Fenster · `ShotDetailSheet.jsx` | Bei 200 % dritte Wertespalte abgeschnitten. | Gleich breite Spalten, bei grosser Schrift zwei. | Klein | [VERIFIZIERT] |
 | UM-27Q1-029 | UC-015 | P3 (war P2) | C [Belegt] · T8 | Bezug, Ertrag · `ShotScreen.jsx` | «Ziel 36–45 g» bei 200 % abgeschnitten. | Zeile darf umbrechen. | Klein | [VERIFIZIERT] |
 | UM-27Q1-030 | UC-018 / UG-025 | P2 | C [Belegt] · T8 / G [Wahrscheinlich] | Kopfzeile, Unterseiten · `App.jsx`, `SubPage.jsx`, `styles.css` | Seitentitel mit «…»: «Sicherung und Export» ab 130 %, bei 200 % auch «Bezug erfass…» (bekannt: P1-07). | Titel zweizeilig erlaubt, Kopfzeile wächst mit. | Klein | [VERIFIZIERT] |
-| UM-27Q1-031 | UC-019 | P2 | C [Belegt] · T8 | Rangliste · `BeansScreen.jsx` | Bei 200 % Hinweis Wort für Wort, Karten zu breit. | Hinweis über ganze Breite, Rang über der Packung. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-031 | UC-019 | P3 (war P2) | C [Belegt] · T8 | Rangliste · `BeansScreen.jsx` | Bei 200 % Hinweis Wort für Wort, Karten zu breit. | Hinweis über ganze Breite, Rang über der Packung. | Mittel | [VERIFIZIERT] |
 | UM-27Q1-032 | UC-020 | P2 | C [Belegt] · T8 | Getränk-Fenster · `PrepSummary.jsx` | Getränkenamen ragen aus den Kacheln. | Bei grosser Schrift zwei Kacheln pro Reihe. | Klein | [VERIFIZIERT] |
 | UM-27Q1-033 | UC-021 | P2 | C [Belegt] · T8 | Datumsfeld · `DateField.jsx` | Bei 200 % nur «TT.MM» sichtbar. | «Heute» und Kalender unter das Feld. | Klein | [VERIFIZIERT] |
 | UM-27Q1-034 | UC-022 | P2 | C [Belegt] | Diagramme · `AnalysisCharts.jsx` | Schrift 9 bis 11 px. | Mindestens 12 px auf dem Bildschirm. | Mittel | [VERIFIZIERT] |
@@ -125,7 +135,7 @@ Ergebnis: **87 Master-Funde** aus 83 Claude- und 26 Gemini-Funden. 22 Paare sind
 | UM-27Q1-037 | UC-026 | P2 | C [Belegt] | Schalter · `styles.css` | Schalter «aus» 2.05 : 1. | Mindestens 3 : 1. | Klein | [VERIFIZIERT] |
 | UM-27Q1-038 | UC-027 | P2 | C [Belegt] | Umschalter · `styles.css` | Gewählte Option kaum erkennbar (1.27 : 1). | Rand in der Hauptfarbe wie bei Chips. | Klein | [VERIFIZIERT] |
 | UM-27Q1-039 | UC-028 | P3 (war P2) | C [Belegt] | Monatsbalken · `styles.css` | Balken von Paloma blass (1.94 : 1). (Gemini nennt die Monatsbalken in UM-27Q1-017 mit, dort wegen Farbe allein.) | Kräftiger oder Muster statt Blässe. | Klein | [VERIFIZIERT] |
-| UM-27Q1-040 | UC-029 | P2 | C [Belegt] | «Was trinken wir?» · `AnalysisCharts.jsx` | Personen nur über Farbe. (Gemini nennt das in UM-27Q1-017 mit.) | Zahl pro Person am Balken. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-040 | UC-029 | P3 (war P2) | C [Belegt] | «Was trinken wir?» · `AnalysisCharts.jsx` | Personen nur über Farbe. (Gemini nennt das in UM-27Q1-017 mit.) | Zahl pro Person am Balken. | Mittel | [VERIFIZIERT] |
 | UM-27Q1-041 | UC-032 | P3 (war P2) | C [Belegt] | «Note pro Getränk» · `AnalysisCharts.jsx` | Ohne Legende, andere Farben als die Notenschilder. | Farben der Notenschilder, Anteile als Zahl. | Mittel | [VERIFIZIERT] |
 | UM-27Q1-042 | UC-033 / UG-006 | P2 | C [Belegt] / G [Belegt] | Umschalter · `styles.css` (`.segmented button`) | 44 px hoch (bekannt: P1-13). | 48 px. | Klein | [VERIFIZIERT] |
 | UM-27Q1-043 | UC-034 / UG-007 | P2 | C [Belegt] / G [Belegt] | Hinweiskarte ✕ · `styles.css` (`.coach-x`) | 44 × 48 px (bekannt: P1-14). | 48 × 48 px. | Klein | [VERIFIZIERT] |
@@ -349,10 +359,11 @@ Bei Funden, die nur mit TalkBack oder Tastatur spürbar sind, ist die Prio P2: I
 
 Massstab für Tippflächen: Projektregel 48 × 48 px (`ui-standards`, Zeile 9). Was oft gebraucht wird oder neben einem anderen Knopf liegt, bleibt P2; seltene Erklär-Links eine Stufe tiefer.
 
-**UM-27Q1-031 · [VERIFIZIERT] · P2 (bleibt)**
+**UM-27Q1-031 · [VERIFIZIERT] · P3 (war P2, angeglichen in 5C)**
 - Code: `src/styles.css:1164` `.rank-head { display: flex; … justify-content: space-between; … }`, der Filter darf nicht schrumpfen (`:1165` `flex: none`). In der Karte stehen Rang, Packung, Text und Pfeil in einer Reihe (`src/screens/BeansScreen.jsx:141` bis `:156`).
 - Messung (`v5b3.json`, «Bohnen → Beste»): Bei 200 % bleiben für «Nach den besten 3 Noten» nur 98 px (360) bzw. 122 px (384), der Satz wird 203 bzw. 122 px hoch, also Wort für Wort. Die Schilder «24 Tage · Sweet Spot» enden bei 404 px (360) bzw. 433 px (384), ausserhalb des Bildschirms. Bei 100 % und 130 % passt alles.
-- Prio bleibt P2: nur bei 200 %; Rang und Name bleiben lesbar.
+- Prio in 5B: P2 (bleibt), nur bei 200 %; Rang und Name bleiben lesbar.
+- **Angeglichen in 5C: P3.** Nach der Regel «nur bei 200 % → genau eine Stufe tiefer» (wie UM-27Q1-029 in Block 2 und Block 5) gehört der Fund eine Stufe unter seine Stufe aus 5A (P2).
 
 **UM-27Q1-032 · [VERIFIZIERT] · P2 (bleibt)**
 - Code: `src/styles.css:1026` `.drink-grid { … grid-template-columns: repeat(3, 1fr); … }`, Kachel mit 4 px Innenabstand seitlich und 14 px Schrift (`:1027` bis `:1029`).
@@ -402,10 +413,11 @@ Massstab für Tippflächen: Projektregel 48 × 48 px (`ui-standards`, Zeile 9). 
 - Mit den Beispieldaten nicht sichtbar (Balken erst ab zwei Monaten, `src/components/MonthBars.jsx:2`), darum nur gerechnet.
 - Prio P3: Für den gewählten Monat stehen die Werte pro Person als Zahl darüber (`src/components/MonthBars.jsx:39` bis `:45`); ein Tipp auf einen Monat zeigt sie.
 
-**UM-27Q1-040 · [VERIFIZIERT] · P2 (bleibt)**
+**UM-27Q1-040 · [VERIFIZIERT] · P3 (war P2, angeglichen in 5C)**
 - Code: `src/components/AnalysisCharts.jsx:251` Balkenteile nur mit Farbklasse, Legende `src/screens/AnalysisScreen.jsx:193`; die Zahl pro Person gibt es nur unsichtbar zum Vorlesen (`AnalysisCharts.jsx:253`).
 - Skript: Die beiden Farben untereinander hell 2.35 : 1, dunkel 1.22 : 1 (gegen die Karte je über 3 : 1). Man unterscheidet sie nur am Farbton.
-- Prio P2 wie UM-27Q1-017: Legende vorhanden, Farben für Farbsehschwäche ausgesucht (`src/styles.css:75`), aber «Farbe nie allein» ist verletzt.
+- Prio in 5B: P2 «wie» UM-27Q1-017: Legende vorhanden, Farben für Farbsehschwäche ausgesucht (`src/styles.css:75`), aber «Farbe nie allein» ist verletzt.
+- **Angeglichen in 5C: P3.** UM-27Q1-017 ist mit genau dieser Begründung eine Stufe tiefer gegangen (von P1 auf P2). Hier wurde stattdessen dieselbe Stufe übernommen. Eine Stufe unter P2 aus 5A ist P3.
 
 **UM-27Q1-041 · [VERIFIZIERT] · P3 (war P2)**
 - Code: Verteilung in den Geschmacksfarben (`src/styles.css:1283` bis `:1287`, «Schlecht» = `--taste-sour`), Notenschilder anders (`:1096` «Schlecht» = `--bad`). In `DrinkBars` gibt es keine Legende (`src/components/AnalysisCharts.jsx:296` bis `:311`); die Fusszeile erklärt nur die Prozentzahl (`src/screens/AnalysisScreen.jsx:171`, Text «Anteil «Sehr gut» oder «Top»», `src/i18n/de.js:616`).
@@ -674,7 +686,7 @@ Blöcke à höchstens 15 Funde, P0 zuerst. Nach jedem Block wird committet.
 | 5 | UM-27Q1-061 bis UM-27Q1-075 | P2, P3 | erledigt (2026-12-31) |
 | 6 | UM-27Q1-076 bis UM-27Q1-087 | P3 | erledigt (2026-12-31) |
 
-Pass 5B ist abgeschlossen: alle 87 Funde haben einen Status. Nächster Schritt: Pass 5C.
+Pass 5B ist abgeschlossen: alle 87 Funde haben einen Status. Pass 5C hat danach zwei Prio angeglichen (siehe «Angleichung der Prio»); die Zählung nach Status bleibt gleich.
 
 Zählung (Ende 5B): `[VERIFIZIERT]` 78 · `[ENTKRÄFTET]` 2 · `[OFFEN – Gerätetest]` 4 · `[OFFEN – Entscheid]` 3 · zu prüfen 0 (zusammen 87).
 
@@ -694,32 +706,128 @@ Block 5: kein Fund entkräftet. Korrigierte Teilaussagen (der Fund bleibt): UM-2
 
 Block 6: **UM-27Q1-081 entkräftet** (Quellen UC-046 / UG-014, bekannt: P1-16). Behauptung: `vh` rechne ohne Tastatur, `dvh` mit der sichtbaren Höhe. Gegenbeweis: `dvh` unterscheidet sich von `vh` nur durch Browser-Leisten; die App läuft im WebView ohne solche Leiste (`capacitor.config.json`), `index.html:5` setzt kein `interactive-widget`, gemessen sind `vh` und `dvh` gleich (800 px, `b6.txt`). Der Wechsel auf `dvh` ändert nichts; die Tastatur prüft der Gerätetest zu UM-27Q1-003. Korrigierte Teilaussage: UM-27Q1-076 («YZ» passt bei 200 % noch in den Kreis, nur «PG» stösst an).
 
+## Angleichung der Prio (Pass 5C)
+
+**Auftrag:** In Block 1, 2, 5 und 6 ging ein Fund bei Abschwächung **genau eine Stufe** unter seine Stufe aus 5A. Block 3 und 4 sollten darauf geprüft werden, ob dort Funde pauschal auf P3 gesetzt wurden.
+
+**Ergebnis der Prüfung:** Alle 30 Funde in Block 3 und 4 (UM-27Q1-031 bis UM-27Q1-060) hatten in 5A die Stufe P2 (nachgeprüft im Stand `38f57bb`). Jeder Fund, der dort auf P3 steht, ist also genau eine Stufe tiefer gegangen. Ein pauschales P3 über zwei Stufen gibt es nicht. Uneinheitlich waren zwei Funde in die andere Richtung: Sie erfüllen die Regel für «eine Stufe tiefer», sind aber auf P2 geblieben.
+
+| ID | vorher | jetzt | Begründung |
+|---|---|---|---|
+| UM-27Q1-031 | P2 (bleibt) | P3 (war P2) | Tritt nur bei 200 % auf, Rang und Name bleiben lesbar. «Nur bei 200 %» heisst sonst überall eine Stufe tiefer (zum Beispiel UM-27Q1-029). |
+| UM-27Q1-040 | P2 (bleibt) | P3 (war P2) | Gleiche Begründung wie UM-27Q1-017 (Legende vorhanden, Farben für Farbsehschwäche ausgesucht). UM-27Q1-017 ging damit eine Stufe tiefer, UM-27Q1-040 hatte nur dieselbe Stufe übernommen. |
+
+Geprüft und **so gelassen:** UM-27Q1-032 (ragt schon bei 130 % hinaus, nicht nur bei 200 %), UM-27Q1-033 (ab 130 %), UM-27Q1-034 (bei normaler Schrift; der Vorlesetext hilft nur mit TalkBack), UM-27Q1-037, UM-27Q1-038, UM-27Q1-042, UM-27Q1-043 (gelten bei normaler Bedienung, kein zweiter Weg).
+
+Hinweis ausserhalb von Block 3 und 4 (nicht geändert): UM-27Q1-028 in Block 2 tritt auch nur bei 200 % auf und ist auf P2 geblieben. Nach derselben Regel wäre es P3. Es bleibt vorerst P2, weil dort Werte abgeschnitten werden (nicht nur eine Nebeninfo wie bei UM-27Q1-029).
+
 ## Offene Gerätetests
 
-*(folgt in Pass 5C)*
+Für das 15-Minuten-Geräte-Gate (Guide 3). Gut zusammen mit T8 bei Paloma (Samsung) machbar, siehe `docs/backlog.md` Abschnitt C. Gilt ein Test als «Fund bestätigt», bleibt die Prio wie angegeben.
+
+1. **Tastatur verdeckt Felder (UM-27Q1-003, P1)**
+   - Schritt: Tab «Bezug» öffnen. Notiz aufklappen und ins Notizfeld tippen. Danach in «Ertrag» tippen. Danach «Bezug speichern» ohne Ertrag, dann «Korrigieren».
+   - Erwartet: Das Feld und die Schreibmarke sind jedes Mal ganz über der Speichern-Leiste zu sehen.
+   - Liegt etwas darunter: Fund bestätigt. Dann kommt der Vorschlag von Claude und Gemini zum Zug: Tab-Leiste ausblenden, solange die Tastatur offen ist.
+2. **TalkBack: Plus und Minus (UM-27Q1-022, P2)**
+   - Schritt: TalkBack einschalten. Auf dem Bezug «Mahlgrad erhöhen» antippen, dann doppeltippen.
+   - Erwartet: Der Mahlgrad steigt um 1.
+   - Bleibt er stehen: Fund bestätigt.
+3. **TalkBack: Pfeil im Verlauf (UM-27Q1-054, P3)**
+   - Schritt: TalkBack an. Im Verlauf eine Zeile einmal antippen und zuhören.
+   - Erwartet: Man hört, welche Zahl die Dosis und welche der Ertrag ist (zum Beispiel «18 Pfeil nach rechts 42 Gramm»).
+   - Hört man nur «18 42 Gramm»: Fund bestätigt.
+4. **TalkBack: Hinweis für den nächsten Bezug (UM-27Q1-058, P3)**
+   - Schritt: TalkBack an. Auf dem Bezug «Bewertung» öffnen und den Regler auf «Sauer» stellen.
+   - Erwartet: TalkBack sagt den Hinweis («Feiner mahlen» oder ähnlich) von sich aus an.
+   - Bleibt es still: Fund bestätigt.
+5. **Grosse Schrift am Handy (T8, übergreifend)**
+   - Warum: Alle Funde zur Schrift bei 130, 150 und 200 % beruhen auf einer Nachbildung im Browser (alle px-Schriftgrössen mal Faktor). Das betrifft UM-27Q1-001, 002, 004 bis 016, 028 bis 033, 047, 072 und 074 bis 076, darunter den einzigen P0.
+   - Schritt: Am Handy Einstellungen → Anzeige → Schriftgrösse ganz nach rechts (grösste Stufe). App neu öffnen und anschauen:
+     - Tab-Leiste: Sind alle fünf Tabs da, auch «Mehr»?
+     - Bezug: Steht «Temperatur» ganz da? Sind Zahlen wie «18.0» ganz zu sehen? Ist «Top» in der Bewertung innerhalb der Karte? Passt der Text in die Knöpfe der Speichern-Leiste?
+     - Nach dem Speichern: Läuft die Meldung in «Rückgängig» hinein?
+     - Verlauf: Ist der Bohnenfilter ganz lesbar? Brechen Wörter mitten im Wort um (zum Beispiel «Espress» und «o»)?
+     - Mehr → Sicherung und Export: Ist der Titel ganz lesbar?
+   - Danach dasselbe einmal mit einer mittleren Stufe (etwa 130 %).
+   - Erwartet laut Nachbildung: Bei der grössten Stufe ist «Mehr» weg, und mehrere Wörter sind gekürzt oder getrennt. Sieht es am Handy besser aus, werden die betroffenen Funde tiefer gestuft oder gestrichen.
 
 ## Challenge-Fragen und offene Entscheide
 
-*(folgt in Pass 5C)*
+Zusammengefasst aus den Challenge-Punkten von Claude (`docs/audit-claude.md`, Pflicht-Output 2) und Gemini (`docs/audit-gemini.md`, Pflicht-Output 2), ohne Dopplung. Woher jede Frage kommt, steht in Klammern.
+
+### Vorab eine Frage an Yannic
+
+**F0 · Nutzt jemand von euch TalkBack oder eine Tastatur am Handy?** Viele Funde sind eine Stufe tiefer, weil sie nur mit TalkBack, Tastatur oder Sprachsteuerung spürbar sind (zum Beispiel UM-27Q1-020, 021, 023, 048, 050 bis 052, 055 bis 062 und 073). Nutzt jemand eine dieser Hilfen, gehen diese Punkte wieder eine Stufe hoch.
+
+### Offene Entscheide (Status `[OFFEN – Entscheid]`)
+
+**E1 · Bewerten vor Frische? (UM-27Q1-025; Claude Frage 1)** Auf dem Bezug steht höchstens ein Hinweis. Heute kommt «Sehr frisch» oder «Alte Röstung» vor «Bewertung offen». Bei einer sehr frischen oder alten Packung sieht man darum tagelang kein «Bewerten». Soll «Bewertung offen» vor die Frische rücken? Die Frische bleibt in der Bohnenzeile sichtbar.
+- Dazu ein Widerspruch: Laut Entscheid vom 2026-12-16 blendet ✕ einen Hinweis «bis zum nächsten Bezug oder zur nächsten Bohne» aus (`docs/entscheidungen.md:289`). Seit O3 (2026-12-25, `docs/backlog.md:14`) blendet ✕ die Frische aber **für die ganze Packung** aus (`src/screens/ShotScreen.jsx:325`). Das mildert E1: Wer die Frische einmal wegtippt, sieht danach «Bewerten». In `docs/entscheidungen.md` fehlt diese Änderung. Soll sie dort nachgetragen werden?
+
+**E2 · «Verworfen» auch beim Bearbeiten? (UM-27Q1-027; Claude Frage 2, Gemini UG-026)** Wer «Bezug bearbeiten» mit «Abbrechen» oder der Zurücktaste verlässt, verliert seine Änderungen heute ohne Meldung (so entschieden, `docs/entscheidungen.md:43`). Bei Fenstern kommt 5 Sekunden «Verworfen» mit «Rückgängig». Soll das auch hier kommen, wenn etwas geändert wurde?
+
+**E3 · Beispieldaten nach dem echten Start (UM-27Q1-068; Claude Frage 5)** Nach der ersten eigenen Bohne bleiben die Beispiele in Verlauf, Rangliste und Kosten. Soll die Meldung «Bohne angelegt» einmal «Beispiele entfernen» anbieten, oder bleibt das bewusst nur unter Mehr?
+
+### Challenge-Fragen (höchstens 5)
+
+**C1 · Grosse Schrift: vor oder nach T8 bauen? (UM-27Q1-001 und alle Schrift-Funde; Claude Frage 4)** Alle Schrift-Funde beruhen auf der Nachbildung, auch der einzige P0 («Mehr» ab 150 % weg). Sollen sie vor dem Gerätetest 5 gebaut werden oder erst danach? Und ist eine Tab-Leiste, die bei Platzmangel nur noch Symbole zeigt, für dich in Ordnung?
+
+**C2 · Wo sollen Meldungen stehen? (UM-27Q1-002; Gemini Frage 2)** Oben decken sie 5 Sekunden lang Bohne und Filter zu. Entschieden ist «oben» (`docs/entscheidungen.md:144`). Bleibt es oben, nur kürzer und mit «Rückgängig» unter dem Text? Oder soll die Meldung als schmales Band direkt über der Speichern-Leiste erscheinen?
+
+**C3 · Plus/Minus-Felder und Bewertung bei grosser Schrift (UM-27Q1-004, 005, 006; Gemini Fragen 1 und 3)** «Temperatur» passt nicht zwischen Plus und Minus, und die fünf Noten werden eng. Was ist dir lieber: Name über der Zahl (darf zweizeilig sein) und Noten in zwei Reihen (3 und 2)? Oder bei grosser Schrift alles untereinander, also längere Seite?
+
+**C4 · Neue Bohne und die Zurücktaste (UM-27Q1-071; Claude Frage 3)** Eine Bohne, die man im Tab Bohnen anlegt, springt sofort ins Bezug-Formular. Danach schliesst die Zurücktaste die App. Der Rückweg wird ohnehin gebaut (Paket 1). Offen ist nur: Soll eine Bohne, die man auf Vorrat anlegt, überhaupt zum Bezug springen?
+
+**C5 · «Farbe nie allein» in den Diagrammen (UM-27Q1-017, 018, 040; Gemini Frage 4)** Personen und sauer, ausgewogen, bitter unterscheiden sich heute nur über die Farbe. Reichen Formen (Dreieck, Kreis, Quadrat) und Kürzel (YZ, PG) an den Punkten, oder wirkt dir das zu unruhig?
+
+Nicht als eigene Frage übernommen: Gemini Frage 5 (Tab-Leiste bei offener Tastatur ausblenden). Sie hängt am Gerätetest 1 und ist dort als Folge eingetragen.
 
 ## PR-Pakete
 
-*(folgt in Pass 5C)*
+Alle verifizierten Funde mit P0 bis P2 (36), in vier kleine Pakete aufgeteilt. Funde mit `[OFFEN]` gehören in kein Paket, bis der Test oder der Entscheid da ist. Kommt ein Gerätetest positiv zurück, wandert der Fund ins passende Paket (UM-27Q1-003 ins Paket 1, UM-27Q1-022 ins Paket 4).
+
+| Paket | Master-IDs | Worum es geht | Aufwand |
+|---|---|---|---|
+| **1 · Alltag: Zurücktaste, Meldungen, Stand merken** | UM-27Q1-002, 019, 024, 063, 066, 069, 071 (7) | Zurück führt nie mehr aus der App, Meldungen sind kurz und decken weniger zu, und Verlauf, Auswertung und Bohnen merken sich ihren Stand beim Tab-Wechsel. | Mittel |
+| **2 · Grosse Schrift: Leisten, Felder, Knöpfe** | UM-27Q1-001, 004, 005, 006, 011, 012, 013, 033 (8) | Tab-Leiste, Bewertung, Plus/Minus-Felder, Umschalter, Speichern-Leiste, Knöpfe im Bezug-Fenster und Datumsfeld bleiben bei grosser Schrift ganz bedienbar. | Gross |
+| **3 · Grosse Schrift: Texte nie kürzen oder im Wort trennen** | UM-27Q1-007, 008, 009, 010, 014, 015, 016, 028, 030, 032 (10) | Titel, Werte, Filter und Seitentitel umbrechen nur zwischen Wörtern und werden nie mit «…» gekürzt. | Mittel |
+| **4 · Gut sehen, gut tippen, gut vorlesen** | UM-27Q1-017, 018, 020, 021, 023, 026, 034, 037, 038, 042, 043 (11) | Diagramme mit Zweitsignal und lesbarer Schrift, klarere Schalter und Umschalter, 48 px Tippflächen und Fenster, die den Fokus richtig führen. | Mittel |
+
+**Empfehlung:** Zuerst **Paket 1**. Es wirkt jeden Tag bei normaler Schrift, braucht keinen Gerätetest und enthält zwei P1 (UM-27Q1-002 und 024: Zurück in der Prüffrage löscht den Bezug). Bei UM-27Q1-002 vorher C2 klären oder nur «kürzer und Rückgängig unter den Text» bauen. Danach Gerätetest 5 (grosse Schrift) machen und dann **Paket 2** mit dem einzigen P0 (UM-27Q1-001), ausser du entscheidest bei C1, es schon vorher zu bauen. **Paket 3** passt direkt hinter Paket 2. **Paket 4** zuletzt; F0 entscheidet, wie dringend die Fokus-Punkte darin sind.
+
+### Feinschliff später (verifiziert, P3)
+
+UM-27Q1-029, 031, 035, 036, 039, 040, 041, 044, 045, 046, 047, 048, 049, 050, 051, 052, 055, 056, 057, 059, 060, 061, 062, 064, 065, 067, 070, 072, 073, 074, 075, 076, 077, 078, 079, 080, 082, 083, 084, 085, 086, 087.
+
+Grob sortiert: Grosse Schrift (029, 031, 047, 072, 074, 075, 076), Kontrast und Farbe (035, 036, 039, 040, 041, 062, 084), Tippflächen (044, 045, 046), Vorlesen, Tastatur und Bewegung (048 bis 052, 055 bis 057, 059 bis 061, 073, 082, 083, 085, 086), Alltag (064, 065, 067, 070, 087), Aufräumen im Code (077 bis 080).
 
 ---
 
 ## Zuordnungs-Prüfung (Skript-Ausgabe)
 
-Skript `mapcheck5a.py` (Projektdateien `audits-ux-2027q1/pass5/`), Aufruf `python3 -I mapcheck5a.py <Repo>`. Liest die Spalte «Quellen» und prüft, ob jede UC- und UG-ID aus beiden Rohfund-Anhängen genau einer Master-ID zugeordnet ist.
+Stand Pass 5C. Skript `idcheck5c.py` (Projektdateien `audits-ux-2027q1/pass5/`, Vorlage `idcheck5b.py`), Aufruf `python3 -I idcheck5c.py <Repo>`, Ausgabe auch in `idcheck5c.txt`. Es liest Prio-Angaben wie «P3 (war P2)» oder «– (war P2)» und Zellen mit «\|». Es prüft: Jede UC- und UG-ID aus beiden Rohfund-Anhängen ist genau einer Master-ID zugeordnet. Jeder offene Gerätetest steht unter «Offene Gerätetests», jeder offene Entscheid unter «Challenge-Fragen». Jeder verifizierte Fund mit P0 bis P2 steht in genau einem PR-Paket, jeder verifizierte P3 unter «Feinschliff später». Die Ausgabe von `mapcheck5a.py` aus Pass 5A ist damit ersetzt (sie las nur Prio ohne «(war …)»).
 
 ```
-Master-Zeilen: 87 (eindeutig 87), UM-27Q1-001 bis UM-27Q1-087, lückenlos: True
-Quell-IDs erwartet (aus beiden Rohfund-Anhängen): 109 (UC 83, UG 26)
-Nicht zugeordnet: keine
-Mehrfach zugeordnet: keine
-Unbekannte IDs in «Quellen»: keine
-Nach Prio geordnet (P0 zuerst): True
-Anzahl pro Prio: P0: 3, P1: 24, P2: 46, P3: 14
-Zusammengeführt (Claude und Gemini): 22 · nur Claude: 61 · nur Gemini: 4
-Ergebnis: jede ID genau einmal zugeordnet
+Master-Zeilen: 87 (eindeutig 87), lückenlos 001 bis 087: True
+Quell-IDs aus den Anhängen: 109 (UC 83, UG 26)
+Nicht zugeordnet: keine · mehrfach: keine · unbekannt: keine
+Status: [VERIFIZIERT] 78 · [ENTKRÄFTET] 2 · [OFFEN – Gerätetest] 4 · [OFFEN – Entscheid] 3 · andere 0
+Prio (aktuell): P0 1 · P1 13 · P2 27 · P3 44 · – 2
+Prio × Status:
+  P0: [VERIFIZIERT] 1 · [ENTKRÄFTET] 0 · [OFFEN – Gerätetest] 0 · [OFFEN – Entscheid] 0
+  P1: [VERIFIZIERT] 11 · [ENTKRÄFTET] 0 · [OFFEN – Gerätetest] 1 · [OFFEN – Entscheid] 1
+  P2: [VERIFIZIERT] 24 · [ENTKRÄFTET] 0 · [OFFEN – Gerätetest] 1 · [OFFEN – Entscheid] 2
+  P3: [VERIFIZIERT] 42 · [ENTKRÄFTET] 0 · [OFFEN – Gerätetest] 2 · [OFFEN – Entscheid] 0
+  –: [VERIFIZIERT] 0 · [ENTKRÄFTET] 2 · [OFFEN – Gerätetest] 0 · [OFFEN – Entscheid] 0
+Zeilen mit «(war …)»: 48 (tiefer 48, höher 0)
+Gerätetests im Abschnitt: fehlen keine
+Offene Entscheide unter Challenge-Fragen: fehlen keine
+  Paket «1 · Alltag: Zurücktaste, Meldungen, Stand merken»: 7 IDs
+  Paket «2 · Grosse Schrift: Leisten, Felder, Knöpfe»: 8 IDs
+  Paket «3 · Grosse Schrift: Texte nie kürzen oder im Wort trennen»: 10 IDs
+  Paket «4 · Gut sehen, gut tippen, gut vorlesen»: 11 IDs
+Verifiziert P0–P2: 36 · in Paketen 36 · fehlen keine · doppelt keine · gehören nicht hinein keine
+Verifiziert P3: 42 · unter «Feinschliff später» 42 · fehlen keine · gehören nicht hinein keine
+Ergebnis: alles stimmt
 ```
