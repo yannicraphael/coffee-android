@@ -3,7 +3,7 @@
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1), Pass 5. Branch: `audit/ux-2027-q1`. App-Code: `main` = `50c536e` (seit dem Claude-Bericht unverändert).
 Quellen: `docs/audit-claude.md` (Claude, UC-001 bis UC-083, geprüft auf `50c536e`) und `docs/audit-gemini.md` (Gemini, UG-001 bis UG-026, Export ohne Commit-Angabe, 131 Dateien, nur `src`; kann älter sein).
 
-**Stand: Pass 5A erledigt, Pass 5B Block 1 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 2 (UM-27Q1-016 bis UM-27Q1-030).
+**Stand: Pass 5A erledigt, Pass 5B Block 1 und 2 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 3 (UM-27Q1-031 bis UM-27Q1-045).
 
 So liest du die Tabelle:
 - **ID:** Master-ID `UM-27Q1-…`, geordnet nach Prio (P0 zuerst), damit Pass 5B in Blöcken à 15 prüfen kann.
@@ -101,21 +101,21 @@ Ergebnis: **87 Master-Funde** aus 83 Claude- und 26 Gemini-Funden. 22 Paare sind
 | UM-27Q1-013 | UC-011 | P1 | C [Belegt] · T8 | Bezug-Fenster · `styles.css` | «Bewerten», «Bearbeiten» ab 130 % zu breit. | Löschen als Zeile ins Fenster, unten nur zwei Knöpfe. | Mittel | [VERIFIZIERT] |
 | UM-27Q1-014 | UC-012 | P2 (war P1) | C [Belegt] · T8 | Bohnen-Seite · `BeanDetailScreen.jsx` | «Nur 18 g» bei 200 % halb ausserhalb. | Feste Aufteilung, bei grosser Schrift untereinander. | Klein | [VERIFIZIERT] |
 | UM-27Q1-015 | UC-013 | P2 (war P1) | C [Belegt] · T8 | Bohnen-Seite · `styles.css` | «Sehr gut» läuft in die Nachbarzelle. | Wert zweizeilig, bei grosser Schrift 2 × 2 Zellen. | Klein | [VERIFIZIERT] |
-| UM-27Q1-016 | UC-017 / UG-024 | P1 | C [Belegt] · T8 / G [Belegt] | Verlauf, Auswertung · `FilterBar.jsx`, `styles.css` | Der Bohnenfilter neben «Ich · Beide» schneidet den Namen ab («Alle Bohn…», «Fruchtige…») (bekannt: P1-03). | Bohnenfilter in eigene Zeile, ganzer Name. | C Mittel · G Klein | zu prüfen |
-| UM-27Q1-017 | UC-030 / UG-005 | P1 | C [Belegt] / G [Belegt] | Auswertung «Ihr zwei im Vergleich» · `AnalysisCharts.jsx` | Yannic und Paloma nur über die Farbe unterschieden (bekannt: P1-10). Gemini zählt im selben Fund auch «Was trinken wir?» (siehe UM-27Q1-040) und die Monatsbalken dazu (verwandt: UM-27Q1-039). | Kürzel im Punkt oder Name am Punkt. | Mittel | zu prüfen |
-| UM-27Q1-018 | UC-031 / UG-004 | P1 | C [Belegt] / G [Belegt] | Auswertung «So hast du die Packung eingestellt» · `AnalysisCharts.jsx` | Sauer, ausgewogen und bitter nur über die Punktfarbe unterschieden (bekannt: P1-09). | Dreieck, Kreis und Quadrat in Punkten und Legende. | C Mittel · G Klein | zu prüfen |
-| UM-27Q1-019 | UC-047 / UG-020 | P1 | C [Belegt] / G [Belegt] | Bezug bearbeiten · `ShotScreen.jsx` | Zeitpunkt in der Zukunft: «Änderung speichern» sieht aktiv aus, tut beim Tippen aber still nichts. | Knopf gesperrt und zeigt den Grund, oder beim Tippen zum Fehler springen. | Klein | zu prüfen |
-| UM-27Q1-020 | UC-050 | P1 | C [Belegt] / [Wahrscheinlich] · T8 | Prüffrage · `CheckPanel.jsx` | Fokus fällt ins Leere, die Frage wird nicht sicher vorgelesen. | Fokus auf «Korrigieren», danach zurück. | Klein | zu prüfen |
-| UM-27Q1-021 | UC-051 / UG-016 | P1 | C [Belegt] · T8 / G [Belegt] | Alle Fenster · `Sheet.jsx` | Mit TalkBack oder Tab kommt man aus dem offenen Fenster in die Seite dahinter. Gemini nennt im selben Fund auch die fehlende Rückkehr des Fokus (siehe UM-27Q1-050). | Seite dahinter sperren, solange ein Fenster offen ist. | Mittel | zu prüfen |
-| UM-27Q1-022 | UC-054 | P1 | C [Wahrscheinlich] · T8 | Plus/Minus · `Stepper.jsx` | Doppeltipp mit TalkBack zählt vermutlich nicht. | Auch auf «Klick» zählen, Scrollen verstellt weiter nichts. | Mittel | zu prüfen |
-| UM-27Q1-023 | UC-056 | P1 | C [Belegt] | Meldungen · `toastQueue.js` | «Rückgängig» verschwindet nach 5 s, auch mit Fokus darauf. | Frist hält an, solange «Rückgängig» den Fokus hat. | Klein | zu prüfen |
-| UM-27Q1-024 | UC-071 | P1 | C [Belegt] | Prüffrage · `App.jsx` | Zurücktaste schliesst die App, der Bezug ist weg. | Zurück schliesst nur die Frage. | Klein | zu prüfen |
-| UM-27Q1-025 | UC-076 | P1 | C [Belegt] · Frage 1 | Bezug, Hinweis · `coach.js` | Frische-Hinweis verdrängt «Bewerten» oft tagelang. | «Bewertung offen» vor die Frische (nur nach Entscheid). | Klein | zu prüfen |
-| UM-27Q1-026 | UG-003 | P1 | G [Belegt] | Auswertung · `AnalysisCharts.jsx` | In «Wann kippt der Geschmack?» überlappen sich rechts die letzten beiden Achsenwerte (`1:3.0` und `1:3.2`). | Schrittweite der X-Achse so wählen oder den vorletzten Tick ausblenden, dass keine Zahlen ineinanderlaufen. | Klein | zu prüfen |
-| UM-27Q1-027 | UG-026 | P1 | G [Belegt] | Bezug bearbeiten · `App.jsx`, `ShotScreen.jsx` | «Abbrechen» oder die Zurücktaste verwerfen Änderungen beim Bearbeiten eines Bezugs still *(bekannt: P3-15)*. Bei Claude nur Challenge-Frage 2, ohne eigene ID. | Wie bei allen anderen Formularen «Verworfen · Rückgängig» (5 s) anzeigen, wenn etwas geändert wurde. | Mittel | zu prüfen |
-| UM-27Q1-028 | UC-014 | P2 | C [Belegt] · T8 | Bezug-Fenster · `ShotDetailSheet.jsx` | Bei 200 % dritte Wertespalte abgeschnitten. | Gleich breite Spalten, bei grosser Schrift zwei. | Klein | zu prüfen |
-| UM-27Q1-029 | UC-015 | P2 | C [Belegt] · T8 | Bezug, Ertrag · `ShotScreen.jsx` | «Ziel 36–45 g» bei 200 % abgeschnitten. | Zeile darf umbrechen. | Klein | zu prüfen |
-| UM-27Q1-030 | UC-018 / UG-025 | P2 | C [Belegt] · T8 / G [Wahrscheinlich] | Kopfzeile, Unterseiten · `App.jsx`, `SubPage.jsx`, `styles.css` | Seitentitel mit «…»: «Sicherung und Export» ab 130 %, bei 200 % auch «Bezug erfass…» (bekannt: P1-07). | Titel zweizeilig erlaubt, Kopfzeile wächst mit. | Klein | zu prüfen |
+| UM-27Q1-016 | UC-017 / UG-024 | P1 | C [Belegt] · T8 / G [Belegt] | Verlauf, Auswertung · `FilterBar.jsx`, `styles.css` | Der Bohnenfilter neben «Ich · Beide» schneidet den Namen ab («Alle Bohn…», «Fruchtige…») (bekannt: P1-03). | Bohnenfilter in eigene Zeile, ganzer Name. | C Mittel · G Klein | [VERIFIZIERT] |
+| UM-27Q1-017 | UC-030 / UG-005 | P2 (war P1) | C [Belegt] / G [Belegt] | Auswertung «Ihr zwei im Vergleich» · `AnalysisCharts.jsx` | Yannic und Paloma nur über die Farbe unterschieden (bekannt: P1-10). Gemini zählt im selben Fund auch «Was trinken wir?» (siehe UM-27Q1-040) und die Monatsbalken dazu (verwandt: UM-27Q1-039). | Kürzel im Punkt oder Name am Punkt. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-018 | UC-031 / UG-004 | P2 (war P1) | C [Belegt] / G [Belegt] | Auswertung «So hast du die Packung eingestellt» · `AnalysisCharts.jsx` | Sauer, ausgewogen und bitter nur über die Punktfarbe unterschieden (bekannt: P1-09). | Dreieck, Kreis und Quadrat in Punkten und Legende. | C Mittel · G Klein | [VERIFIZIERT] |
+| UM-27Q1-019 | UC-047 / UG-020 | P2 (war P1) | C [Belegt] / G [Belegt] | Bezug bearbeiten · `ShotScreen.jsx` | Zeitpunkt in der Zukunft: «Änderung speichern» sieht aktiv aus, tut beim Tippen aber still nichts. | Knopf gesperrt und zeigt den Grund, oder beim Tippen zum Fehler springen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-020 | UC-050 | P2 (war P1) | C [Belegt] / [Wahrscheinlich] · T8 | Prüffrage · `CheckPanel.jsx` | Fokus fällt ins Leere, die Frage wird nicht sicher vorgelesen. | Fokus auf «Korrigieren», danach zurück. | Klein | [VERIFIZIERT] |
+| UM-27Q1-021 | UC-051 / UG-016 | P2 (war P1) | C [Belegt] · T8 / G [Belegt] | Alle Fenster · `Sheet.jsx` | Mit TalkBack oder Tab kommt man aus dem offenen Fenster in die Seite dahinter. Gemini nennt im selben Fund auch die fehlende Rückkehr des Fokus (siehe UM-27Q1-050). | Seite dahinter sperren, solange ein Fenster offen ist. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-022 | UC-054 | P2 (war P1) | C [Wahrscheinlich] · T8 | Plus/Minus · `Stepper.jsx` | Doppeltipp mit TalkBack zählt vermutlich nicht. | Auch auf «Klick» zählen, Scrollen verstellt weiter nichts. | Mittel | [OFFEN – Gerätetest] |
+| UM-27Q1-023 | UC-056 | P2 (war P1) | C [Belegt] | Meldungen · `toastQueue.js` | «Rückgängig» verschwindet nach 5 s, auch mit Fokus darauf. | Frist hält an, solange «Rückgängig» den Fokus hat. | Klein | [VERIFIZIERT] |
+| UM-27Q1-024 | UC-071 | P1 | C [Belegt] | Prüffrage · `App.jsx` | Zurücktaste schliesst die App, der Bezug ist weg. | Zurück schliesst nur die Frage. | Klein | [VERIFIZIERT] |
+| UM-27Q1-025 | UC-076 | P1 | C [Belegt] · Frage 1 | Bezug, Hinweis · `coach.js` | Frische-Hinweis verdrängt «Bewerten» oft tagelang. | «Bewertung offen» vor die Frische (nur nach Entscheid). | Klein | [OFFEN – Entscheid] |
+| UM-27Q1-026 | UG-003 | P2 (war P1) | G [Belegt] | Auswertung · `AnalysisCharts.jsx` | In «Wann kippt der Geschmack?» überlappen sich rechts die letzten beiden Achsenwerte (`1:3.0` und `1:3.2`). | Schrittweite der X-Achse so wählen oder den vorletzten Tick ausblenden, dass keine Zahlen ineinanderlaufen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-027 | UG-026 | P2 (war P1) | G [Belegt] | Bezug bearbeiten · `App.jsx`, `ShotScreen.jsx` | «Abbrechen» oder die Zurücktaste verwerfen Änderungen beim Bearbeiten eines Bezugs still *(bekannt: P3-15)*. Bei Claude nur Challenge-Frage 2, ohne eigene ID. | Wie bei allen anderen Formularen «Verworfen · Rückgängig» (5 s) anzeigen, wenn etwas geändert wurde. | Mittel | [OFFEN – Entscheid] |
+| UM-27Q1-028 | UC-014 | P2 | C [Belegt] · T8 | Bezug-Fenster · `ShotDetailSheet.jsx` | Bei 200 % dritte Wertespalte abgeschnitten. | Gleich breite Spalten, bei grosser Schrift zwei. | Klein | [VERIFIZIERT] |
+| UM-27Q1-029 | UC-015 | P3 (war P2) | C [Belegt] · T8 | Bezug, Ertrag · `ShotScreen.jsx` | «Ziel 36–45 g» bei 200 % abgeschnitten. | Zeile darf umbrechen. | Klein | [VERIFIZIERT] |
+| UM-27Q1-030 | UC-018 / UG-025 | P2 | C [Belegt] · T8 / G [Wahrscheinlich] | Kopfzeile, Unterseiten · `App.jsx`, `SubPage.jsx`, `styles.css` | Seitentitel mit «…»: «Sicherung und Export» ab 130 %, bei 200 % auch «Bezug erfass…» (bekannt: P1-07). | Titel zweizeilig erlaubt, Kopfzeile wächst mit. | Klein | [VERIFIZIERT] |
 | UM-27Q1-031 | UC-019 | P2 | C [Belegt] · T8 | Rangliste · `BeansScreen.jsx` | Bei 200 % Hinweis Wort für Wort, Karten zu breit. | Hinweis über ganze Breite, Rang über der Packung. | Mittel | zu prüfen |
 | UM-27Q1-032 | UC-020 | P2 | C [Belegt] · T8 | Getränk-Fenster · `PrepSummary.jsx` | Getränkenamen ragen aus den Kacheln. | Bei grosser Schrift zwei Kacheln pro Reihe. | Klein | zu prüfen |
 | UM-27Q1-033 | UC-021 | P2 | C [Belegt] · T8 | Datumsfeld · `DateField.jsx` | Bei 200 % nur «TT.MM» sichtbar. | «Heute» und Kalender unter das Feld. | Klein | zu prüfen |
@@ -266,6 +266,83 @@ Skripte und Ausgaben (Projektdateien `audits-ux-2027q1/pass5/`): `v5b1.cjs` (Mes
 - Messung: «Sehr gut» braucht bei 130 % 92 px, die Zelle hat 77 px (360) bzw. 102 in 83 px (384). Bei 200 % 139 bzw. 155 px. Das Wort läuft in die Zelle «Bezüge».
 - Prio P2: Es wird nur etwas angezeigt, nichts ist blockiert. Die Note steht auch in der Liste.
 
+### Block 2 (UM-27Q1-016 bis UM-27Q1-030)
+
+Bei Funden, die nur mit TalkBack oder Tastatur spürbar sind, ist die Prio P2: Im Alltag von Yannic und Paloma ist keine solche Hilfe bekannt. Nutzt jemand TalkBack, gilt wieder P1.
+
+**UM-27Q1-016 · [VERIFIZIERT] · P1 (bleibt)**
+- Code: `src/styles.css:663` `.filter-bean-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }`, die Filterzeile bricht nicht um (`:850` im Verlauf, `:924` in der Auswertung, je `flex-wrap: nowrap`; Gemini hat das richtig gelesen).
+- Messung: In der Auswertung schon bei 100 % «Fruchtiger…» (191 px Text in 127 px bei 360, in 151 px bei 384). Im Verlauf «Alle Bohn…» ab 130 % bei 360 px, ab 150 % bei 384 px.
+- Prio bleibt P1: bei normaler Schrift sichtbar, und gerade bei gleichnamigen Bohnen fällt der Zusatz (Rösterei) weg (`docs/entscheidungen.md:19`).
+
+**UM-27Q1-017 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/components/AnalysisCharts.jsx:280` und `:281` (zwei gleiche Kreise, nur `who-a`/`who-b`), Legende nur mit Farbpunkten `:288` und `:289`. Die Farben sind laut Kommentar für Farbsehschwäche ausgesucht (`src/styles.css:75`).
+- Vorgelesen werden die Namen (`:269`), sichtbar nur die Farbe.
+- Prio P2 statt P1 (Gemini): Es gibt eine Legende, und die Farben sind für Farbsehschwäche ausgesucht. Es bleibt ein Verstoss gegen «Farbe nie allein», aber ohne Folgen für die Bedienung.
+
+**UM-27Q1-018 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/components/AnalysisCharts.jsx:58` (alle Punkte gleiche Kreise, nur die Farbklasse wechselt), Legende `:13` bis `:21` nur mit Farbpunkten. Vorgelesen werden nur Note und Änderung, nicht sauer oder bitter (`:50`).
+- Prio P2 aus demselben Grund wie UM-27Q1-017.
+
+**UM-27Q1-019 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/screens/ShotScreen.jsx:374` `if (whenFuture) return;`, der Knopf bleibt aktiv (`:517`), der Fehlertext steht nur in der aufklappbaren Zeile «Zeitpunkt» (`:435`).
+- Prio P2: Es geht nichts verloren, und es kommt selten vor (eine Uhrzeit später als jetzt beim Bearbeiten).
+
+**UM-27Q1-020 · [VERIFIZIERT] · P2 (war P1)**
+- Code: Die Prüffrage ersetzt den Knopf «Bezug speichern» (`src/screens/ShotScreen.jsx:509` bis `:510`); `CheckPanel` setzt keinen Fokus (`src/components/CheckPanel.jsx:14` bis `:17` schaltet nur die Knöpfe nach 0.5 s frei, `:31` ohne Fokus).
+- Messung (`probes5b.txt`, `focus5b.js`): Nach dem Tipp auf «Bezug speichern» liegt der Fokus auf `BODY`, die Frage steht in keinem Ansage-Bereich (`aria-live`).
+- Prio P2: nur mit TalkBack spürbar. Ob TalkBack die Frage trotzdem vorliest, zeigt T8 («einmal mit TalkBack durch Bezug», `docs/backlog.md:47`).
+
+**UM-27Q1-021 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/components/Sheet.jsx:82` setzt den Fokus beim Öffnen ins Fenster, sonst nichts. `:106` hat nur `aria-modal="true"`. Das Wort `inert` kommt in `src/` nicht vor. Damit führt die Tab-Taste nach dem letzten Knopf aus dem Fenster in die Seite dahinter.
+- Prio P2: nur mit Tastatur oder TalkBack spürbar.
+
+**UM-27Q1-022 · [OFFEN – Gerätetest] · P2 (war P1)**
+- Code: Plus und Minus zählen nur über Zeiger-Ereignisse und Enter/Leertaste (`src/components/Stepper.jsx:52` bis `:56`, `:72`, `:88`), es gibt kein `onClick`.
+- Messung (`probes5b.txt`, `click5b.js`): Ein reines `click()` lässt den Mahlgrad bei 13, Enter zählt auf 14.
+- Nicht am Code entscheidbar: ob der Doppeltipp von TalkBack im Android-WebView als reiner Klick ankommt.
+- Gerätetest: TalkBack ein, auf dem Bezug «Mahlgrad erhöhen» antippen und doppeltippen. Erwartet: Der Mahlgrad steigt um 1. Bleibt er stehen, gilt der Fund.
+- Prio P2: nur mit TalkBack; die Zahl lässt sich auch eintippen.
+
+**UM-27Q1-023 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/components/toastQueue.js:15` startet einen festen Zeitgeber, nichts hält ihn bei Fokus an. Beim Löschen läuft zusätzlich ein eigener Zeitgeber für das endgültige Löschen (`src/data/pendingDelete.js:49`, 5 s). Beide müssten anhalten, sonst nützt ein stehender Knopf nichts.
+- Prio P2: nur mit TalkBack oder Tastatur spürbar. Die 5 s selbst sind entschieden (C1).
+
+**UM-27Q1-024 · [VERIFIZIERT] · P1 (bleibt)**
+- Code: Die Prüffrage meldet sich nicht als Ebene an (`pushLayer` nur in `Sheet.jsx`, `SubPage.jsx`, `BeanDetailScreen.jsx`). Auf dem Tab «Bezug» gibt die Zurücktaste darum `false` zurück (`src/App.jsx:182` bis `:189`), und dann folgt `App.exitApp()` (`src/platform/native.js:17`). Ein angefangener Bezug wird nicht zwischengespeichert (bekannt: P3-17).
+- Das widerspricht der Regel «Jede neue Ebene meldet sich bei `pushLayer()` an» (`docs/entscheidungen.md:108`).
+- Prio bleibt P1: eine natürliche Geste, und der eingestellte Bezug ist weg.
+
+**UM-27Q1-025 · [OFFEN – Entscheid] · P1 (bleibt, nach Entscheid)**
+- Code: `src/data/coach.js:12` `COACH_ORDER = ['plan', 'drift', 'start', 'fresh', 'rate', 'backup']`. Ein ✕ blendet die Frische für die ganze Packung aus (`src/screens/ShotScreen.jsx:325`, Claude hat das richtig gelesen).
+- Die Reihenfolge ist entschieden: «Plan, Startvorschlag, Frische-Warnung, offene Bewertung, Backup» (`docs/entscheidungen.md:289`). Der Code tut also, was entschieden ist; ob das so bleiben soll, ist eine Frage an Yannic (Challenge-Frage 1 von Claude).
+
+**UM-27Q1-026 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/components/AnalysisCharts.jsx:142`: Bei Schritten von 0.2 steht der letzte Wert immer am rechten Rand und wird darum rechtsbündig (`textAnchor="end"`) nach links geschoben.
+- Skript (`probes5b.txt`, `ticks5b.js`, Achse in derselben Grösse wie in der App, 12 px): Bei einer Spanne von 0.8 und 1.0 kein Überlappen. Bei 1.2 überlappen «1:3.0» und «1:3.2» um 1.9 Einheiten, bei 1.4 um 7.3, bei 1.6 um 11.4. Das passt zu Geminis Bild.
+- Prio P2: Nur in der Auswertung einer einzelnen Bohne mit breit gestreuten Verhältnissen. Die Aussage darunter (`figcaption`) bleibt lesbar.
+
+**UM-27Q1-027 · [OFFEN – Entscheid] · P2 (war P1)**
+- Code: Zurück und «Abbrechen» beenden das Bearbeiten ohne Meldung (`src/App.jsx:188`, `src/screens/ShotScreen.jsx:513`). `useDiscard` (die Meldung «Verworfen») gibt es nur in `RateSheet.jsx`, `BatchSheet.jsx`, `BeansScreen.jsx` und `MoreScreen.jsx`.
+- Das ist so entschieden: «Zurücktaste beim Bearbeiten wirkt wie Abbrechen» (`docs/entscheidungen.md:43`). «Verworfen» gilt laut `docs/entscheidungen.md:13` nur für die dort genannten Fenster. Ob «Verworfen» auch hier kommen soll, ist Claudes Challenge-Frage 2.
+- Prio P2: Der gespeicherte Bezug bleibt unverändert; verloren gehen nur die neuen Änderungen.
+
+**UM-27Q1-028 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/styles.css:1124` `.card.value-grid { … grid-template-columns: repeat(3, 1fr); … overflow: hidden; }`.
+- Messung: Bei 200 % ist der Inhalt 399 px breit, die Karte 326 px (360) bzw. 350 px (384). «Ertrag 43 g» und «Verhältnis 1:2.4» enden bei 416 px und sind abgeschnitten. Bei 130 % passt alles.
+- Prio bleibt P2: nur bei 200 %, Werte sind abgeschnitten.
+
+**UM-27Q1-029 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/styles.css:993` `.yield-foot { display: flex; … }` ohne Umbruch.
+- Messung: Bei 200 % ist die Zeile 367 px breit statt 326 px (360) bzw. 350 px (384); «Ziel 36–45 g» endet bei 384 px. Bei 100 % und 130 % passt es.
+- Prio P3: nur bei 200 %, und das Ziel ist eine Nebeninfo; Ertrag und Verhältnis bleiben ganz.
+
+**UM-27Q1-030 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/styles.css:767` `.topbar .screen-title { … overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }`.
+- Messung: «Sicherung und Export» ab 130 % gekürzt (294 px Text in 238 bzw. 262 px). Bei 200 % auch «Bezug erfassen», «Bezug bearbeiten», «Standardrezept». Bei 100 % passt alles.
+- Gemini hatte das nur vermutet ([Wahrscheinlich]); die Messung bestätigt es. Geminis Beispiel «Konto und Abgleich» ist nicht nachgemessen.
+- Prio bleibt P2: Man weiss trotzdem, wo man ist; verstösst aber gegen «nie abkürzen».
+
 ---
 
 ## Prüfstand 5B
@@ -275,21 +352,23 @@ Blöcke à höchstens 15 Funde, P0 zuerst. Nach jedem Block wird committet.
 | Block | Master-IDs | Prio | Stand |
 |---|---|---|---|
 | 1 | UM-27Q1-001 bis UM-27Q1-015 | P0, P1 | erledigt (2026-12-31) |
-| 2 | UM-27Q1-016 bis UM-27Q1-030 | P1, P2 | offen |
+| 2 | UM-27Q1-016 bis UM-27Q1-030 | P1, P2 | erledigt (2026-12-31) |
 | 3 | UM-27Q1-031 bis UM-27Q1-045 | P2 | offen |
 | 4 | UM-27Q1-046 bis UM-27Q1-060 | P2 | offen |
 | 5 | UM-27Q1-061 bis UM-27Q1-075 | P2, P3 | offen |
 | 6 | UM-27Q1-076 bis UM-27Q1-087 | P3 | offen |
 
-Nächste ID für 5B: **UM-27Q1-016**.
+Nächste ID für 5B: **UM-27Q1-031**.
 
-Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 14 · `[ENTKRÄFTET]` 0 · `[OFFEN – Gerätetest]` 1 · `[OFFEN – Entscheid]` 0 · zu prüfen 72.
+Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 26 · `[ENTKRÄFTET]` 0 · `[OFFEN – Gerätetest]` 2 · `[OFFEN – Entscheid]` 2 · zu prüfen 57.
 
 ---
 
 ## Explizit entkräftet
 
 Block 1: kein Fund entkräftet. Korrigierte Teilaussagen (der Fund bleibt): UM-27Q1-001 (bei 150 % nur angeschnitten), UM-27Q1-004 (bei 130 % noch nichts abgeschnitten), UM-27Q1-006 (schon bei 100 % auf 384 und 393 px, nicht erst ab 130 %), UM-27Q1-012 (beim Bearbeiten schon ab 130 %).
+
+Block 2: kein Fund entkräftet. Korrigierte Teilaussagen: keine. UM-27Q1-025 und UM-27Q1-027 tun, was entschieden ist (`docs/entscheidungen.md:289` und `:43`); sie sind darum nicht entkräftet, sondern offene Entscheide.
 
 ## Offene Gerätetests
 
