@@ -1,10 +1,230 @@
 # UX/UI-, Layout- und Barrierefreiheits-Audit (Claude) · 2027-q1
 
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1). Branch: `audit/ux-2027-q1` ab `origin/main` (Commit `50c536e`, nach PR 57).
-Stand: **Pass 3 erledigt** (2026-12-31). Nächster Schritt: Pass 4 (Pflicht-Outputs 1 bis 3).
-Fund-IDs `UC-001` ff. Zuletzt vergebene ID: **UC-083**.
+Stand: **Pass 4 erledigt** (2026-12-31). Nächster Schritt: Bericht von Gemini, danach Pass 5 in einer neuen Session.
+Fund-IDs `UC-001` ff. Zuletzt vergebene ID: **UC-083** (Pass 4 vergibt keine neuen IDs).
+
+Aufbau: zuerst die drei Pflicht-Outputs aus Pass 4, darunter unverändert die Rohfunde aus Pass 0 bis 3 (`## Anhang: Rohfunde Pass 1–3`), ganz am Schluss die ID-Prüfung per Skript. Die Einzelheiten jedes Funds (Zitat, Messung, Bild) stehen im Anhang; Output 1 verweist nur auf die IDs.
+
+**Wichtig:** Alle Funde zur grossen Schrift (UC-001 bis UC-021, UC-023, UC-040, UC-041) beruhen auf einer Nachbildung im Browser (Schriftgrössen × 1.3 bzw. × 2). Sie brauchen den Gerätetest T8 am Handy, bevor gebaut wird.
 
 ---
+
+## Pflicht-Output 1: Kompaktes UI/UX-Audit
+
+### Stärken
+- **Klares Bild im Kopf:** Bezug, Verlauf, Bohnen, Auswertung, Mehr. Die Reihenfolge auf dem Bezug folgt der Maschine, Mahlgrad bis Ertrag stehen bei 360 × 800 ohne Scrollen da (auch bei 130 %).
+- **Ruhig:** pro Ansicht höchstens ein gefüllter Hauptknopf (gemessen in 25 Zuständen), auf dem Bezug höchstens ein Hinweis, kaum Anleitungstexte («Tippe …» gibt es nicht).
+- **Einheitliche Bausteine:** Fenster, Zeilen mit ›, flache Karten nur zur Anzeige, gleiche Hinweiskarte überall. Textkontraste hell und dunkel alle über 4.5 : 1 (ausser Beispieltext, UC-024).
+- **Gute Kleinigkeiten:** Werte vom letzten Mal, «Stimmt so» bei ungewogenem Ertrag, «Rückgängig» statt Rückfragen, «Verworfen» mit «Rückgängig» bei Fenstern, gesperrte Knöpfe sagen, was fehlt, Zurücktaste schliesst immer nur die oberste Ebene.
+- **Barrierefreiheit gut angelegt:** jeder Knopf hat einen Namen, Diagramme haben Textalternativen, Zustände («ausgewählt», «aufgeklappt») werden gemeldet, Bewegung reduzieren wird fast überall beachtet, kein Seitenüberlauf in 218 Zuständen.
+
+### Mängel und Reibung
+Schwere aus den Rohfunden: 1 Blocker, 21 Major, 61 Minor (83 Funde).
+
+**Layout und Geometrie (grosse Schrift)**
+- Blocker: UC-001 (Tab «Mehr» ab 150 % ausserhalb).
+- Major: UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011, UC-012, UC-016, UC-017.
+- Minor: UC-014, UC-015, UC-018, UC-019, UC-020, UC-021, UC-022, UC-023, UC-039, UC-040, UC-041.
+
+**Karten-Symmetrie und Hierarchie**
+- Major: UC-013, UC-076.
+- Minor: UC-077, UC-079.
+
+**Kontrast und Barrierefreiheit (WCAG 2.2)**
+- Major: UC-050, UC-051, UC-054, UC-056.
+- Minor: UC-024, UC-025, UC-026, UC-027, UC-028, UC-029, UC-030, UC-031, UC-032, UC-033, UC-034, UC-035, UC-036, UC-037, UC-048, UC-052, UC-053, UC-055, UC-057, UC-058, UC-059, UC-060, UC-061, UC-062, UC-063, UC-064, UC-065, UC-066, UC-067, UC-068, UC-069.
+
+**Tastatur und Zustände**
+- Major: UC-038.
+- Minor: UC-047, UC-049, UC-070.
+
+**Ersterlebnis und Abläufe**
+- Major: UC-071.
+- Minor: UC-072, UC-073, UC-074, UC-075, UC-078, UC-080, UC-083.
+
+**Text im Layout und Code-Hygiene**
+- Minor: UC-042, UC-043, UC-044, UC-045, UC-046, UC-081, UC-082.
+
+**Pro Bildschirm**
+| Bildschirm | Funde |
+|---|---|
+| Alle (Leisten, Bausteine, Farben) | UC-001, UC-005, UC-009, UC-018, UC-024 bis UC-027, UC-033, UC-042 bis UC-046, UC-051, UC-052, UC-056, UC-061, UC-062, UC-067, UC-069 |
+| Bezug (mit Bewerten und Bearbeiten) | UC-002, UC-003, UC-004, UC-006, UC-010, UC-015, UC-016, UC-020, UC-034, UC-036, UC-038, UC-039, UC-047, UC-050, UC-054, UC-055, UC-059, UC-063, UC-070, UC-071, UC-076, UC-081, UC-083 |
+| Verlauf und Bezug-Fenster | UC-007, UC-008, UC-011, UC-014, UC-017, UC-040, UC-057, UC-058, UC-060, UC-072, UC-073 |
+| Bohnen, Bohnen-Seite, Bohnen-Formular | UC-012, UC-013, UC-019, UC-021, UC-035, UC-037, UC-048, UC-074, UC-078, UC-080, UC-082 |
+| Auswertung | UC-017, UC-022, UC-023, UC-028 bis UC-032, UC-077, UC-078, UC-079 |
+| Mehr und Unterseiten | UC-003, UC-041, UC-049, UC-053, UC-082 |
+| Wissen | UC-064, UC-075 |
+| Start und Einstieg | UC-065, UC-066 |
+
+### Explizit entkräftet / Bewusst so lassen
+Keine der 83 UC-IDs ist entkräftet; alle stehen im Backlog (Output 3). Geprüft und in Ordnung (Belege im Anhang, Abschnitte 1C, 2C, 3C):
+- **Seitenüberlauf:** 0 px in allen 218 Zuständen, auch bei 320, 600, 840 px und quer (`.screen` mit `overflow-x: clip`).
+- **Safe Areas, `user-scalable`, Fenster-Höhe:** Leisten rechnen mit den Rändern, Zoom ist erlaubt, Fenster mit `100dvh` und nur einem Scrollbereich.
+- **`outline: none`:** überall mit sichtbarem Ersatz, ausser im Zahlenfeld (dort nachgerechnet zu schwach: UC-068 ersetzt die Aussage aus 1C).
+- **`div` mit `onClick`:** nur Fenster-Hintergrund und Stepper-Mitte, beide richtig.
+- **Plus/Minus und kleine Zahlenfelder:** Symbol 12.76 : 1, Tippfläche 48 px über `::after`, Tipp in die Mitte setzt den Fokus (Entscheid 2026-12-30).
+- **Breite Bildschirme und Querformat:** die App ist nur Hochformat (`AndroidManifest.xml`), Spalte 560 px; kein Fund.
+- **Temperatur mit Buchstaben-Tastatur:** bewusst, weil die Zahlentastatur kein Minus hat.
+- **Vorlese-Namen, Überschriften, Diagramme, Zustände, Meldungen:** vollständig (0 Knöpfe ohne Namen in 26 Zuständen).
+- **WCAG 3.3.7, 3.3.8, 2.5.7:** Werte vorbelegt, Anmelden mit Passwort-Manager, Ziehen hat eine Tipp-Alternative.
+- **Zurück-Geste mit Vorschau:** kommt mit dem nächsten Capacitor-Update (Entscheid 2026-12-25, «später»). Escape auf Unterseiten: am Handy gibt es die Zurücktaste.
+- **Privacy-Masking:** keine solche Funktion (Entscheid 2026-12-30).
+- **Zwei Knöpfe «Nur 18 g» und «Bezug speichern», «Bezug erfassen» oben auf der Bohnen-Seite:** bewusst (Entscheide 2026-12-25 «Nicht vereinfachen», B1, A1).
+- **Reibung beim Löschen:** angemessen («Rückgängig» 5 s, Entscheid C1; grosse Löschungen mit Fenster und Zahl).
+- **Beispieldaten ohne Rückfrage laden:** gehen nie ans andere Handy (FM-27Q1-032), Entfernen in derselben Zeile.
+- **Trennzeichen «·» und ›:** erlaubt (Entscheid 2026-12-23); nur der Umbruch vor «·» ist ein Fund (UC-040).
+- **Zeilenlänge:** höchstens 72 Zeichen (Wissen bei 840 px).
+- **Fenster oder Seite:** durchgehend gleich (Entscheid «kein eigener Bildschirm für einen Bezug»).
+- **Alte Funde aus `docs/backlog.md` G:** P1-12 (Trennlinien zwischen Steppern) ist Schmuck, kein Kontrast nötig. P3-16, P3-19, P3-20 sind gebaut (Pakete 6 und 7). P3-17 gehört zum technischen Audit.
+
+### Blinde Flecken und Abdeckung
+- Kein echtes Android-Handy: Darstellung, Tastatur, Status- und Navigationsleiste nur im Browser nachgebildet bzw. im Code gelesen.
+- **Grosse Schrift nur nachgebildet** (siehe Hinweis oben). Die App setzt `textZoom` nicht; dass das WebView die Handy-Schrift übernimmt, ist `[Wahrscheinlich]`. Samsung-Stufen über 200 % nicht geprüft.
+- Kein TalkBack, keine Voice Access, keine Gboard- oder Samsung-Tastatur: UC-050, UC-051, UC-054, UC-055, UC-057, UC-058, UC-063, UC-066 nur über den Accessibility-Baum von Chromium.
+- Wie weit Android ein Feld über die Tastatur scrollt, ist offen (UC-038).
+- Mit den Beispieldaten nicht sichtbar, nur aus Code und Rechnung: Monatsbalken (UC-023, UC-028), Namensvorschläge (UC-037), viele Bohnen (UC-074), Wochen echter Nutzung (alte Röstung in UC-076).
+- Kaltstart nur ohne Konto; Englisch und grosse Schrift ab Pass 2 nicht neu gerendert.
+- Fehlende Dateien:
+  1. `CLAUDE.md` im Repo (nur als Upload vorhanden),
+  2. `docs/ui-standards.md` im Repo (nur als Upload, für Compose geschrieben),
+  3. `audit-config.json` (keine maschinenlesbaren Regeln),
+  4. Bildvergleichs-Tests (keine Screenshot-Tests im Repo; `e2e/app.spec.js` klickt nur),
+  5. Beispieldaten über mehrere Monate (für Monatsbalken und alte Röstung).
+- Gelesene Dateien: Pass 1 34 (+ 6 per Suche), Pass 2 58 (+ 8 per Suche), Pass 3 27; Liste je Pass im Anhang (1D, 2D, 3D).
+
+---
+
+## Pflicht-Output 2: Challenge-Punkte
+
+1. **Bewerten vor Frische? (UC-076)** Auf dem Bezug steht höchstens ein Hinweis. Heute kommt «Sehr frisch» bzw. «Alte Röstung» vor «Bewertung offen» (Entscheid 2026-12-16, «Bezug-Kopf entschlackt»). Bei einer frischen oder alten Packung sieht man darum tagelang kein «Bewerten» auf dem Bezug. Soll «Bewertung offen» vor den Frische-Hinweis rücken? Die Frische bliebe in der Bohnenzeile sichtbar.
+2. **«Verworfen» auch beim Bearbeiten? (bekannt: P3-15)** Wer «Bezug bearbeiten» mit der Zurücktaste oder «Abbrechen» verlässt, verliert seine Änderungen heute still (Entscheid Paket 3). Bei Fenstern kommt 5 Sekunden «Verworfen» mit «Rückgängig» (Paket 7). Soll das auch beim Verlassen von «Bezug bearbeiten» gelten?
+3. **Neue Bohne im Tab Bohnen und die Zurücktaste (UC-083)** Eine im Tab Bohnen angelegte Bohne lädt sofort ins Bezug-Formular (entschieden, 2026-12-16 «Formular bleibt beim Tab-Wechsel»). Danach schliesst die Zurücktaste die App, statt zurück in die Bohnenliste zu führen. Soll Zurück in die Bohnenliste führen, oder soll eine Bohne, die man auf Vorrat anlegt, gar nicht mehr zum Bezug springen?
+4. **Grosse Schrift: vor oder nach T8 bauen? (UC-001 bis UC-023)** Alle Funde zur grossen Schrift beruhen auf der Nachbildung im Browser; der einzige P0 (UC-001, «Mehr» ab 150 % unerreichbar) gehört dazu. Sollen diese Punkte vor dem Gerätetest T8 bei Paloma gebaut werden oder erst danach (wie «Grosse Schrift kompakter», U2, geparkt)? Und ist eine Tab-Leiste, die bei Platzmangel nur noch Symbole zeigt, für dich in Ordnung?
+5. **Beispieldaten nach dem echten Start (UC-080)** Nach der ersten eigenen Bohne bleiben die Beispiele in Verlauf, Rangliste und Kosten, und die neue Bohne startet mit einem Mahlgrad aus den Beispielen. Soll die Meldung «Bohne angelegt» dann einmal «Beispiele entfernen» anbieten, oder bleibt das bewusst nur unter Mehr → Daten?
+
+---
+
+## Pflicht-Output 3: UX/UI-Backlog («Heute vs. Neu»)
+
+Nur Verbesserungen am Bestehenden, keine neuen Funktionen. Prio: **P0** sofort, **P1** wichtig, **P2** Verbesserung, **P3** Feinschliff. «T8» = braucht den Gerätetest am Handy (Abschnitt C in `docs/backlog.md`).
+
+Anzahl: **P0: 1 · P1: 21 · P2: 47 · P3: 14** (83 Funde).
+
+### P0 · Sofort
+
+| ID | Prio | Nachweis | Wo | Heute | Neu | Aufwand |
+|---|---|---|---|---|---|---|
+| UC-001 | P0 | [Belegt] · T8 | Tab-Leiste · `styles.css` | Ab 150 % Schrift ist die Leiste breiter als der Bildschirm, «Mehr» ist weg. | Tabs gleich breit; passt ein Name nicht, nur das Symbol zeigen. | Mittel |
+
+### P1 · Wichtig
+
+| ID | Prio | Nachweis | Wo | Heute | Neu | Aufwand |
+|---|---|---|---|---|---|---|
+| UC-002 | P1 | [Belegt] · T8 | Bewerten · `RatingPicker.jsx` | Bei 200 % ist «Top» ausserhalb der Karte. | Fünf gleich breite Noten, sonst zwei Reihen. | Mittel |
+| UC-003 | P1 | [Belegt] · T8 | Bezug, Standardrezept · `Stepper.jsx` | Zahlen abgeschnitten («18.» statt «18.0»). | Zahl immer ganz; bei grosser Schrift Felder untereinander. | Gross |
+| UC-004 | P1 | [Belegt] · T8 | Bezug, Standardrezept · `styles.css` | Feldnamen gekürzt («Temperatu»). | Name über der Zahl, darf zweizeilig sein. | Mittel |
+| UC-005 | P1 | [Belegt] · T8 | Zeilen-Karten · `styles.css` | Titel bricht mitten im Wort («Bewertun\|g»). | Nur zwischen Wörtern umbrechen, Wert rechts weicht nach unten. | Klein |
+| UC-006 | P1 | [Belegt] · T8 | Hinweiskarte · `CoachLine.jsx` | Bei 200 % «Bezu\|g wart\|et». | Knopf unter den Text, Umbruch nur zwischen Wörtern. | Mittel |
+| UC-007 | P1 | [Belegt] · T8 | Verlauf · `ShotRow.jsx` | Bei 200 % «Espress\|o». | Schild und Uhrzeit in eigene Zeile. | Mittel |
+| UC-008 | P1 | [Belegt] · T8 | Vergleich · `CompareSheet.jsx` | «Ausgewo\|gen» ab 130 %. | Mittelspalte wächst mit, Umbruch nur zwischen Wörtern. | Klein |
+| UC-009 | P1 | [Belegt] · T8 | Umschalter · `Segmented.jsx` | Wörter laufen ineinander («GeschmackVerbrauch»). | Zweizeilig erlaubt, sonst Liste mit Häkchen. | Mittel |
+| UC-010 | P1 | [Belegt] · T8 | Speichern-Leiste · `styles.css` | Bei 200 % ragt Text aus den Knöpfen. | Bei grosser Schrift zwei Zeilen, Hauptknopf ganz breit. | Mittel |
+| UC-011 | P1 | [Belegt] · T8 | Bezug-Fenster · `styles.css` | «Bewerten», «Bearbeiten» ab 130 % zu breit. | Löschen als Zeile ins Fenster, unten nur zwei Knöpfe. | Mittel |
+| UC-012 | P1 | [Belegt] · T8 | Bohnen-Seite · `BeanDetailScreen.jsx` | «Nur 18 g» bei 200 % halb ausserhalb. | Feste Aufteilung, bei grosser Schrift untereinander. | Klein |
+| UC-013 | P1 | [Belegt] · T8 | Bohnen-Seite · `styles.css` | «Sehr gut» läuft in die Nachbarzelle. | Wert zweizeilig, bei grosser Schrift 2 × 2 Zellen. | Klein |
+| UC-016 | P1 | [Belegt] · T8 | Meldungen · `Toast.jsx` | Meldung deckt Bohne und Titel, bei 200 % Text unter «Rückgängig». | Kürzer, «Rückgängig» unter den Text. | Mittel |
+| UC-017 | P1 | [Belegt] · T8 | Verlauf, Auswertung · `FilterBar.jsx` | «Alle Bohn…», «Fruchtige…» abgeschnitten. | Bohnenfilter in eigene Zeile, ganzer Name. | Mittel |
+| UC-038 | P1 | [Wahrscheinlich] · Gerätetest | Bezug mit Tastatur · `styles.css` | Mit Tastatur bleiben 126 px Leisten stehen, Notiz und Ertrag können darunter liegen. | Tab-Leiste ausblenden, solange die Tastatur offen ist. | Mittel |
+| UC-050 | P1 | [Belegt] / [Wahrscheinlich] · T8 | Prüffrage · `CheckPanel.jsx` | Fokus fällt ins Leere, die Frage wird nicht sicher vorgelesen. | Fokus auf «Korrigieren», danach zurück. | Klein |
+| UC-051 | P1 | [Belegt] · T8 | Alle Fenster · `Sheet.jsx` | Mit TalkBack oder Tab kommt man aus dem Fenster in die Seite dahinter. | Seite dahinter sperren, solange ein Fenster offen ist. | Mittel |
+| UC-054 | P1 | [Wahrscheinlich] · T8 | Plus/Minus · `Stepper.jsx` | Doppeltipp mit TalkBack zählt vermutlich nicht. | Auch auf «Klick» zählen, Scrollen verstellt weiter nichts. | Mittel |
+| UC-056 | P1 | [Belegt] | Meldungen · `toastQueue.js` | «Rückgängig» verschwindet nach 5 s, auch mit Fokus darauf. | Frist hält an, solange «Rückgängig» den Fokus hat. | Klein |
+| UC-071 | P1 | [Belegt] | Prüffrage · `App.jsx` | Zurücktaste schliesst die App, der Bezug ist weg. | Zurück schliesst nur die Frage. | Klein |
+| UC-076 | P1 | [Belegt] · Frage 1 | Bezug, Hinweis · `coach.js` | Frische-Hinweis verdrängt «Bewerten» oft tagelang. | «Bewertung offen» vor die Frische (nur nach Entscheid). | Klein |
+
+### P2 · Verbesserungen
+
+| ID | Prio | Nachweis | Wo | Heute | Neu | Aufwand |
+|---|---|---|---|---|---|---|
+| UC-014 | P2 | [Belegt] · T8 | Bezug-Fenster · `ShotDetailSheet.jsx` | Bei 200 % dritte Wertespalte abgeschnitten. | Gleich breite Spalten, bei grosser Schrift zwei. | Klein |
+| UC-015 | P2 | [Belegt] · T8 | Bezug, Ertrag · `ShotScreen.jsx` | «Ziel 36–45 g» bei 200 % abgeschnitten. | Zeile darf umbrechen. | Klein |
+| UC-018 | P2 | [Belegt] · T8 | Kopfzeile · `App.jsx` | Seitentitel mit «…» ab 130 %. | Titel zweizeilig erlaubt. | Klein |
+| UC-019 | P2 | [Belegt] · T8 | Rangliste · `BeansScreen.jsx` | Bei 200 % Hinweis Wort für Wort, Karten zu breit. | Hinweis über ganze Breite, Rang über der Packung. | Mittel |
+| UC-020 | P2 | [Belegt] · T8 | Getränk-Fenster · `PrepSummary.jsx` | Getränkenamen ragen aus den Kacheln. | Bei grosser Schrift zwei Kacheln pro Reihe. | Klein |
+| UC-021 | P2 | [Belegt] · T8 | Datumsfeld · `DateField.jsx` | Bei 200 % nur «TT.MM» sichtbar. | «Heute» und Kalender unter das Feld. | Klein |
+| UC-022 | P2 | [Belegt] | Diagramme · `AnalysisCharts.jsx` | Schrift 9 bis 11 px. | Mindestens 12 px auf dem Bildschirm. | Mittel |
+| UC-024 | P2 | [Belegt] | Formular-Felder · `styles.css` | Beispieltext hell 4.27 : 1. | Volle Deckkraft (5.92 : 1). | Klein |
+| UC-025 | P2 | [Belegt] | Formular-Felder · `styles.css` | Feldrand kaum sichtbar (1.33 : 1). | Feldrand mindestens 3 : 1. | Klein |
+| UC-026 | P2 | [Belegt] | Schalter · `styles.css` | Schalter «aus» 2.05 : 1. | Mindestens 3 : 1. | Klein |
+| UC-027 | P2 | [Belegt] | Umschalter · `styles.css` | Gewählte Option kaum erkennbar (1.27 : 1). | Rand in der Hauptfarbe wie bei Chips. | Klein |
+| UC-028 | P2 | [Belegt] | Monatsbalken · `styles.css` | Balken von Paloma blass (1.94 : 1). | Kräftiger oder Muster statt Blässe. | Klein |
+| UC-029 | P2 | [Belegt] | «Was trinken wir?» · `AnalysisCharts.jsx` | Personen nur über Farbe. | Zahl pro Person am Balken. | Mittel |
+| UC-030 | P2 | [Belegt] | «Ihr zwei im Vergleich» · `AnalysisCharts.jsx` | Personen nur über Farbe. | Kürzel im Punkt oder Name daneben. | Mittel |
+| UC-031 | P2 | [Belegt] | «So hast du eingestellt» · `AnalysisCharts.jsx` | Sauer, ausgewogen, bitter nur über Farbe. | Dreieck, Kreis, Quadrat. | Mittel |
+| UC-032 | P2 | [Belegt] | «Note pro Getränk» · `AnalysisCharts.jsx` | Ohne Legende, andere Farben als die Notenschilder. | Farben der Notenschilder, Anteile als Zahl. | Mittel |
+| UC-033 | P2 | [Belegt] | Umschalter · `styles.css` | 44 px hoch. | 48 px. | Klein |
+| UC-034 | P2 | [Belegt] | Hinweiskarte ✕ · `styles.css` | 44 × 48 px. | 48 × 48 px. | Klein |
+| UC-035 | P2 | [Belegt] | «Warum? →» · `InfoLink.jsx` | 44 px hoch. | 48 px. | Klein |
+| UC-036 | P2 | [Belegt] | «Warum?» beim Hinweis · `TipList.jsx` | 40 px hoch. | 48 px. | Klein |
+| UC-037 | P2 | [Belegt] | Namensvorschläge · `NameSuggest.jsx` | 44 px hoch. | 48 px. | Klein |
+| UC-039 | P2 | [Belegt] | Prüffrage · `styles.css` | Frage deckt Bewertung und Notiz. | Abstand unten an die Höhe der Frage koppeln. | Klein |
+| UC-047 | P2 | [Belegt] | Bezug bearbeiten · `ShotScreen.jsx` | Zeitpunkt in der Zukunft: Speichern tut still nichts. | Knopf zeigt den Grund und ist gesperrt. | Klein |
+| UC-048 | P2 | [Belegt] | Datumsfeld · `DateField.jsx` | Fehler wird nicht vorgelesen. | Fehler mit dem Feld verknüpfen. | Klein |
+| UC-049 | P2 | [Belegt] | Anmelden · `LoginScreen.jsx` | Beim Warten nur ein grauer Knopf. | «Anmelden …» während des Wartens. | Klein |
+| UC-052 | P2 | [Belegt] | Alle Fenster · `Sheet.jsx` | Nach dem Schliessen ist der Fokus weg. | Fokus zurück auf den Auslöser. | Klein |
+| UC-053 | P2 | [Belegt] | Unterseiten, Bohnen-Seite · `SubPage.jsx` | Neue Seite wird nicht angesagt. | Fokus auf den Titel, beim Zurück auf die Zeile. | Klein |
+| UC-055 | P2 | [Wahrscheinlich] · T8 | Plus/Minus · `Stepper.jsx` | Neuer Wert wird nicht angesagt. | Wert ansagen («Mahlgrad 14»). | Klein |
+| UC-057 | P2 | [Belegt] · T8 | Verlauf · `ShotRow.jsx` | Vorgelesen «Flat WhitePG». | Vorgelesen «Flat White, von Paloma». | Klein |
+| UC-058 | P2 | [Wahrscheinlich] · T8 | Verlauf · `ShotRow.jsx` | «18 → 42 g»: Pfeil wird schlecht vorgelesen. | Vorgelesen «18 g, Ertrag 42 g». | Klein |
+| UC-059 | P2 | [Belegt] | «Nur 18 g» · `de.js` | Vorlese-Name ohne den sichtbaren Text. | «Nur 18 g, nur Verbrauch». | Klein |
+| UC-060 | P2 | [Belegt] | Vergleich · `CompareSheet.jsx` | Tabelle ohne Spaltenköpfe. | Köpfe für beide Bezüge, sichtbar gleich. | Klein |
+| UC-061 | P2 | [Belegt] | Englisch · `i18n.jsx` | Seite bleibt als Deutsch markiert. | Sprache beim Wechsel mitsetzen. | Klein |
+| UC-063 | P2 | [Wahrscheinlich] · T8 | Hinweis nächster Bezug · `TipList.jsx` | Neuer Rat wird nicht angesagt. | Bereich immer da, nur Inhalt wechselt. | Klein |
+| UC-064 | P2 | [Belegt] | Wissen-Suche · `KnowledgeScreen.jsx` | Treffer werden nicht angesagt. | Trefferzahl ansagen. | Klein |
+| UC-066 | P2 | [Wahrscheinlich] · T8 | Einstieg · `OnboardingSheet.jsx` | Neue Karte wird nicht vorgelesen. | Fokus auf den Titel der Karte. | Klein |
+| UC-067 | P2 | [Belegt] | Seiten mit Leisten · `styles.css` | Fokus rutscht unter die Leisten. | Abstand für Leisten beim Scrollen. | Klein |
+| UC-068 | P2 | [Belegt] | Zahlenfelder · `styles.css` | Fokus kaum sichtbar (1.24 : 1). | Rand in der Hauptfarbe. | Klein |
+| UC-073 | P2 | [Belegt] | Verlauf · `App.jsx` | Tab-Wechsel: Scroll-Stelle, «Ich» und Etappen weg. | Stand merken, solange die App offen ist. | Mittel |
+| UC-075 | P2 | [Belegt] | Wissen · `KnowledgeScreen.jsx` | Nach einem Kapitel wieder ganz oben. | Scroll-Stelle merken. | Klein |
+| UC-077 | P2 | [Belegt] | Auswertung · `AnalysisScreen.jsx` | Öffnet leer auf «Einstellen», ohne Knopf. | Ersten Bereich mit Inhalt zeigen; «Bewerten», wenn ein Bezug wartet. | Klein |
+| UC-078 | P2 | [Belegt] | Auswertung, Bohnen · `App.jsx` | Tab-Wechsel: Bereich, Person, Sortierung weg. | Stand merken, solange die App offen ist. | Mittel |
+| UC-079 | P2 | [Belegt] | Filter «Ich · Beide» · `FilterBar.jsx` | Steht da, auch wenn alles von einer Person ist. | Nur zeigen, wenn die andere Person vorkommt. | Klein |
+| UC-080 | P2 | [Belegt] · Frage 5 | Beispieldaten · `MoreScreen.jsx` | Bleiben nach dem echten Start und zählen mit. | Nach der ersten Bohne «Beispiele entfernen» anbieten. | Mittel |
+| UC-081 | P2 | [Belegt] | Meldung nach Speichern · `de.js` | Fast jedes Mal derselbe lange Satz. | Nur «Bezug gespeichert», Satz höchstens am Anfang. | Klein |
+| UC-082 | P2 | [Belegt] | Doppelte Namen, Vorschläge · `NameMerge.jsx` | Lange Namen mit «…», Ende und Anzahl fehlen. | Zweizeilig oder Liste mit Anzahl rechts. | Mittel |
+| UC-083 | P2 | [Belegt] · Frage 3 | Sprung zum Bezug · `App.jsx` | Zurücktaste schliesst nach dem Sprung die App. | Zurück führt dorthin, wo man herkam. | Klein |
+
+### P3 · Feinschliff
+
+| ID | Prio | Nachweis | Wo | Heute | Neu | Aufwand |
+|---|---|---|---|---|---|---|
+| UC-023 | P3 | [Belegt] / [Wahrscheinlich] · T8 | Monatsbalken · `styles.css` | Jahr 11 px, feste Höhe. | 12 px, Höhe wächst mit. | Klein |
+| UC-040 | P3 | [Belegt] · T8 | Verlauf · `format.js` | Zeile beginnt mit «·». | «·» an den vorderen Teil binden. | Klein |
+| UC-041 | P3 | [Belegt] · T8 | Mehr, Profil · `styles.css` | Kürzel bei 200 % grösser als der Kreis. | Kreis wächst mit der Schrift. | Klein |
+| UC-042 | P3 | [Belegt] | Verlauf, Bohnen · `styles.css` | Uhrzeiten nicht bündig. | Gleich breite Ziffern. | Klein |
+| UC-043 | P3 | [Belegt] | `styles.css` | 70 feste Schriftgrössen, 15 px nicht in der Skala. | Nur Grössen aus der Skala. | Mittel |
+| UC-044 | P3 | [Belegt] | `styles.css` | Regeln und Dunkel-Farben doppelt. | Jede Regel einmal, Aussehen gleich. | Mittel |
+| UC-045 | P3 | [Belegt] | `styles.css`, `Drawings.jsx` | Feste Farben ausserhalb der Farbliste. | In die Farbliste aufnehmen. | Klein |
+| UC-046 | P3 | [Belegt] | Start, Notiz · `styles.css` | Höhe rechnet ohne Tastatur. | Mit sichtbarer Höhe rechnen. | Klein |
+| UC-062 | P3 | [Belegt] | Umschalter, Chips · `Segmented.jsx` | Mit Tastatur jede Option ein Halt, Pfeile tun nichts. | Pfeiltasten wechseln, ein Halt pro Gruppe. | Mittel |
+| UC-065 | P3 | [Belegt] | Start · `App.jsx` | Beim Laden nichts zum Vorlesen. | «Barista lädt» unsichtbar ansagen. | Klein |
+| UC-069 | P3 | [Belegt] | Meldung, dunkel · `styles.css` | Fokus-Ring 1.81 : 1. | Ring in der Textfarbe der Meldung. | Klein |
+| UC-070 | P3 | [Belegt] | Bezug · `ShotScreen.jsx` | Scrollt weich trotz «Bewegung reduzieren». | Einstellung auch hier beachten. | Klein |
+| UC-072 | P3 | [Belegt] | Zwei Fenster · `Sheet.jsx` | Escape schliesst beide. | Nur das oberste schliessen. | Klein |
+| UC-074 | P3 | [Belegt] | Bohnenliste · `BeansScreen.jsx` | Nach der Bohnen-Seite wieder ganz oben. | Scroll-Stelle merken. | Klein |
+
+### Offene Gerätetests (für T8 bei Paloma)
+- **Grosse Schrift** (UC-001 bis UC-021, UC-023, UC-040, UC-041): Schrift auf 150 % und auf das Maximum, «Mehr» antippbar? Bezug, Bewerten, Verlauf, Bohnen-Seite ansehen.
+- **TalkBack** (UC-050, UC-051, UC-054, UC-055, UC-057, UC-058, UC-063, UC-066): einmal durch «Bezug» mit Plus/Minus (Doppeltipp zählt?), Prüffrage (wird sie vorgelesen?), ein Fenster (kommt man hinaus?).
+- **Tastatur** (UC-038): Notiz und Ertrag antippen, liegt das Feld frei über den Leisten?
+
+---
+
+## Anhang: Rohfunde Pass 1–3
+
+Unveränderter Wortlaut aus Pass 0 bis 3 (Commits `b3b03aa`, `83d803c`, `396e041`, `5f3a30c`), inklusive der laufenden Liste «Blinde Flecken». Nur der Platzhalter «Pass 4: *(folgt)*» und der alte Kopf sind weg.
 
 ## Pass 0: Aufräumen und Vorbereitung
 
@@ -724,9 +944,6 @@ Schwere wie in Pass 1: **Blocker**, **Major**, **Minor**. Die Prio vergibt Pass 
 ### 3D. Geprüfte Dateien
 Ganz gelesen (19): `src/App.jsx`, `src/screens/ShotScreen.jsx`, `HistoryScreen.jsx`, `BeansScreen.jsx`, `BeanDetailScreen.jsx`, `AnalysisScreen.jsx`, `MoreScreen.jsx`, `src/components/WhoAmI.jsx`, `OnboardingSheet.jsx`, `EmptyState.jsx`, `LoginScreen.jsx`, `FilterBar.jsx`, `ShotDetailSheet.jsx`, `NameSuggest.jsx`, `NameMerge.jsx`, `CoachLine.jsx`, `Chips.jsx`, `src/data/coach.js`, `docs/vorlagen/audit-playbook.md`. Teilweise oder per `grep` (8): `src/styles.css` (Abschneiden, Umbruch), `src/i18n/de.js` (Einstieg, Leerzustände, Hinweise, Meldungen), `src/i18n/i18n.jsx` (Sprache beim Start), `src/data/useBarista.js` (Beispieldaten), `src/data/model.js` (`demoData`), `src/data/coffee.js` (`freshness`, `FRESH_LIMITS`), `src/storage/localStorageAdapter.js`, `e2e/app.spec.js`. Dazu die Grundlagen `docs/entscheidungen.md`, `docs/backlog.md` (G), CLAUDE.md und UI-Standards (Uploads).
 
-## Pass 4: Konsolidierte Pflicht-Outputs
-*(folgt)*
-
 ## Blinde Flecken (laufend)
 - `CLAUDE.md`, `docs/ui-standards.md`, `audit-config.json` fehlen im Repo (siehe oben).
 - Kein echtes Android-Gerät: Darstellung im Headless-Browser (Chromium), Tastatur und Systemleisten nur nachgebildet.
@@ -741,3 +958,23 @@ Ganz gelesen (19): `src/App.jsx`, `src/screens/ShotScreen.jsx`, `HistoryScreen.j
 - Pass 3: Kaltstart nur ohne Konto durchgespielt (Anmelden braucht Netz und ein echtes Konto). Erste 60 Sekunden im Browser gemessen, nicht am Handy; Systemdialoge der Installation und die Statusleiste fehlen.
 - Pass 3: Alltags-Flows nur mit Beispieldaten und einem frischen Kaltstart; mehrere Wochen echter Nutzung (alte Röstung bei UC-076, viele Bohnen) nur aus dem Code.
 - Pass 3: Englisch und grosse Schrift nicht neu gerendert (Pass 1 und Funktions-Audit).
+
+## ID-Prüfung (Skript-Ausgabe)
+
+Skript `idcheck.py` (Projektdateien `audits-ux-2027q1/pass4/`), Aufruf `python3 idcheck.py docs/audit-claude.md`. Vergleicht alle IDs im Anhang «Rohfunde» mit den Zeilen im Backlog und unter «Explizit entkräftet».
+
+```
+Datei: docs/audit-claude.md
+Rohfunde im Anhang: 83 (eindeutig 83), Spanne UC-001 bis UC-083
+Lücken in der Spanne: keine
+Doppelt im Anhang: keine
+Zeilen im Backlog: 83 (eindeutig 83)
+Doppelt im Backlog: keine
+Als entkräftet geführt: 0
+Weder im Backlog noch entkräftet: keine
+Im Backlog oder entkräftet, aber nicht im Anhang: keine
+Sowohl im Backlog als auch entkräftet: keine
+In Output 1 nicht erwähnt: keine
+Anzahl pro Prio: P0: 1, P1: 21, P2: 47, P3: 14
+Ergebnis: vollständig
+```
