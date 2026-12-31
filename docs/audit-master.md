@@ -3,12 +3,12 @@
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1), Pass 5. Branch: `audit/ux-2027-q1`. App-Code: `main` = `50c536e` (seit dem Claude-Bericht unverändert).
 Quellen: `docs/audit-claude.md` (Claude, UC-001 bis UC-083, geprüft auf `50c536e`) und `docs/audit-gemini.md` (Gemini, UG-001 bis UG-026, Export ohne Commit-Angabe, 131 Dateien, nur `src`; kann älter sein).
 
-**Stand: Pass 5A erledigt (2026-12-31).** Alles zusammengeführt, noch **keine Urteile**. Jede Zeile hat den Status «zu prüfen». Nächster Schritt: Pass 5B, Block 1 (UM-27Q1-001 bis UM-27Q1-015).
+**Stand: Pass 5A erledigt, Pass 5B Block 1 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 2 (UM-27Q1-016 bis UM-27Q1-030).
 
 So liest du die Tabelle:
 - **ID:** Master-ID `UM-27Q1-…`, geordnet nach Prio (P0 zuerst), damit Pass 5B in Blöcken à 15 prüfen kann.
 - **Quellen:** die ursprünglichen IDs. `UC-…` = Claude, `UG-…` = Gemini.
-- **Prio:** vorläufig. Bei zwei Quellen mit unterschiedlicher Prio gilt vorläufig die höhere (z. B. P0 von Gemini bei UG-015 und UG-023).
+- **Prio:** ab Pass 5B an die reale Wirkung angepasst; «(war P0)» zeigt die frühere Stufe. Noch nicht geprüfte Zeilen: vorläufig. Bei zwei Quellen mit unterschiedlicher Prio gilt vorläufig die höhere (z. B. P0 von Gemini bei UG-015 und UG-023).
 - **Nachweis:** wie die Quelle es selbst einstuft. `C` = Claude, `G` = Gemini. «T8» = braucht den Gerätetest am Handy.
 - **Aufwand:** bei abweichender Schätzung stehen beide da.
 - **Status:** wird in Pass 5B gesetzt: `[VERIFIZIERT]`, `[ENTKRÄFTET]`, `[OFFEN – Gerätetest]` oder `[OFFEN – Entscheid]`.
@@ -86,21 +86,21 @@ Ergebnis: **87 Master-Funde** aus 83 Claude- und 26 Gemini-Funden. 22 Paare sind
 
 | ID | Quellen | Prio | Nachweis | Wo | Heute | Neu | Aufwand | Status |
 |---|---|---|---|---|---|---|---|---|
-| UM-27Q1-001 | UC-001 | P0 | C [Belegt] · T8 | Tab-Leiste · `styles.css` | Ab 150 % Schrift ist die Leiste breiter als der Bildschirm, «Mehr» ist weg. | Tabs gleich breit; passt ein Name nicht, nur das Symbol zeigen. | Mittel | zu prüfen |
-| UM-27Q1-002 | UC-016 / UG-023 | P0 | C [Belegt] · T8 / G [Belegt] | Meldungen, alle Bildschirme · `Toast.jsx`, `styles.css` | Meldungen oben decken bis zu 5 s Bohne, Titel, Filter und «wartet auf Bewertung»; bei 200 % läuft der Text unter «Rückgängig» (bekannt: P1-08). | Meldung an eine Stelle, die nichts Antippbares deckt; kürzer, «Rückgängig» unter den Text. | Mittel | zu prüfen |
-| UM-27Q1-003 | UC-038 / UG-015 | P0 | C [Wahrscheinlich] · Gerätetest / G [Belegt] | Bezug mit Tastatur · `styles.css`, `ShotScreen.jsx` | Mit offener Tastatur bleiben Tab-Leiste und Speichern-Leiste stehen (zusammen 126 px); Ertrag, Zeit und Notiz können darunter liegen (bekannt: P1-19, P1-20). | Tab-Leiste ausblenden, solange die Tastatur offen ist; das gewählte Feld frei über der Speichern-Leiste zeigen. | Mittel | zu prüfen |
-| UM-27Q1-004 | UC-002 / UG-012 | P1 | C [Belegt] · T8 / G [Wahrscheinlich] | Bewerten · `RatingPicker.jsx`, `styles.css` | Fünf Noten in einer Reihe: bei grosser Schrift eng, bei 200 % ist «Top» ausserhalb der Karte (bekannt: P1-06). Gemini nennt im selben Fund die alten `.rate`-Regeln der 1–10-Skala (bekannt: P1-17, siehe UM-27Q1-079). | Fünf gleich breite Noten, sonst zwei Reihen. | C Mittel · G Klein | zu prüfen |
-| UM-27Q1-005 | UC-003 | P1 | C [Belegt] · T8 | Bezug, Standardrezept · `Stepper.jsx` | Zahlen abgeschnitten («18.» statt «18.0»). | Zahl immer ganz; bei grosser Schrift Felder untereinander. | Gross | zu prüfen |
-| UM-27Q1-006 | UC-004 / UG-001 | P1 | C [Belegt] · T8 / G [Belegt] | Bezug, Standardrezept · `styles.css` (`.stepper-label`), `ShotScreen.jsx` | Feldnamen in den Plus/Minus-Feldern werden gekürzt («Temperatu», «Temper…»). Claude: ab 130 % bei 360 px, bei 320 px schon bei 100 %. Gemini: schon bei normaler Schrift (bekannt: P1-02). | Name über der Zahl, darf zweizeilig sein, nie gekürzt; sonst Felder untereinander. | C Mittel · G Klein | zu prüfen |
-| UM-27Q1-007 | UC-005 | P1 | C [Belegt] · T8 | Zeilen-Karten · `styles.css` | Titel bricht mitten im Wort («Bewertun\|g»). | Nur zwischen Wörtern umbrechen, Wert rechts weicht nach unten. | Klein | zu prüfen |
-| UM-27Q1-008 | UC-006 | P1 | C [Belegt] · T8 | Hinweiskarte · `CoachLine.jsx` | Bei 200 % «Bezu\|g wart\|et». | Knopf unter den Text, Umbruch nur zwischen Wörtern. | Mittel | zu prüfen |
-| UM-27Q1-009 | UC-007 | P1 | C [Belegt] · T8 | Verlauf · `ShotRow.jsx` | Bei 200 % «Espress\|o». | Schild und Uhrzeit in eigene Zeile. | Mittel | zu prüfen |
-| UM-27Q1-010 | UC-008 | P1 | C [Belegt] · T8 | Vergleich · `CompareSheet.jsx` | «Ausgewo\|gen» ab 130 %. | Mittelspalte wächst mit, Umbruch nur zwischen Wörtern. | Klein | zu prüfen |
-| UM-27Q1-011 | UC-009 / UG-011 | P1 | C [Belegt] · T8 / G [Wahrscheinlich] | Umschalter · `Segmented.jsx`, `styles.css` | Beschriftungen in Umschaltern laufen bei grosser Schrift ineinander («GeschmackVerbrauch»), weil kein Umbruch erlaubt ist (bekannt: P1-04). | Zweizeilig erlaubt, sonst Liste mit Häkchen. | C Mittel · G Klein | zu prüfen |
-| UM-27Q1-012 | UC-010 | P1 | C [Belegt] · T8 | Speichern-Leiste · `styles.css` | Bei 200 % ragt Text aus den Knöpfen. | Bei grosser Schrift zwei Zeilen, Hauptknopf ganz breit. | Mittel | zu prüfen |
-| UM-27Q1-013 | UC-011 | P1 | C [Belegt] · T8 | Bezug-Fenster · `styles.css` | «Bewerten», «Bearbeiten» ab 130 % zu breit. | Löschen als Zeile ins Fenster, unten nur zwei Knöpfe. | Mittel | zu prüfen |
-| UM-27Q1-014 | UC-012 | P1 | C [Belegt] · T8 | Bohnen-Seite · `BeanDetailScreen.jsx` | «Nur 18 g» bei 200 % halb ausserhalb. | Feste Aufteilung, bei grosser Schrift untereinander. | Klein | zu prüfen |
-| UM-27Q1-015 | UC-013 | P1 | C [Belegt] · T8 | Bohnen-Seite · `styles.css` | «Sehr gut» läuft in die Nachbarzelle. | Wert zweizeilig, bei grosser Schrift 2 × 2 Zellen. | Klein | zu prüfen |
+| UM-27Q1-001 | UC-001 | P0 | C [Belegt] · T8 | Tab-Leiste · `styles.css` | Ab 150 % Schrift ist die Leiste breiter als der Bildschirm, «Mehr» ist weg. | Tabs gleich breit; passt ein Name nicht, nur das Symbol zeigen. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-002 | UC-016 / UG-023 | P1 (war P0) | C [Belegt] · T8 / G [Belegt] | Meldungen, alle Bildschirme · `Toast.jsx`, `styles.css` | Meldungen oben decken bis zu 5 s Bohne, Titel, Filter und «wartet auf Bewertung»; bei 200 % läuft der Text unter «Rückgängig» (bekannt: P1-08). | Meldung an eine Stelle, die nichts Antippbares deckt; kürzer, «Rückgängig» unter den Text. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-003 | UC-038 / UG-015 | P1 (war P0) | C [Wahrscheinlich] · Gerätetest / G [Belegt] | Bezug mit Tastatur · `styles.css`, `ShotScreen.jsx` | Mit offener Tastatur bleiben Tab-Leiste und Speichern-Leiste stehen (zusammen 126 px); Ertrag, Zeit und Notiz können darunter liegen (bekannt: P1-19, P1-20). | Tab-Leiste ausblenden, solange die Tastatur offen ist; das gewählte Feld frei über der Speichern-Leiste zeigen. | Mittel | [OFFEN – Gerätetest] |
+| UM-27Q1-004 | UC-002 / UG-012 | P1 | C [Belegt] · T8 / G [Wahrscheinlich] | Bewerten · `RatingPicker.jsx`, `styles.css` | Fünf Noten in einer Reihe: bei grosser Schrift eng, bei 200 % ist «Top» ausserhalb der Karte (bekannt: P1-06). Gemini nennt im selben Fund die alten `.rate`-Regeln der 1–10-Skala (bekannt: P1-17, siehe UM-27Q1-079). | Fünf gleich breite Noten, sonst zwei Reihen. | C Mittel · G Klein | [VERIFIZIERT] |
+| UM-27Q1-005 | UC-003 | P1 | C [Belegt] · T8 | Bezug, Standardrezept · `Stepper.jsx` | Zahlen abgeschnitten («18.» statt «18.0»). | Zahl immer ganz; bei grosser Schrift Felder untereinander. | Gross | [VERIFIZIERT] |
+| UM-27Q1-006 | UC-004 / UG-001 | P1 | C [Belegt] · T8 / G [Belegt] | Bezug, Standardrezept · `styles.css` (`.stepper-label`), `ShotScreen.jsx` | Feldnamen in den Plus/Minus-Feldern werden gekürzt («Temperatu», «Temper…»). Claude: ab 130 % bei 360 px, bei 320 px schon bei 100 %. Gemini: schon bei normaler Schrift (bekannt: P1-02). | Name über der Zahl, darf zweizeilig sein, nie gekürzt; sonst Felder untereinander. | C Mittel · G Klein | [VERIFIZIERT] |
+| UM-27Q1-007 | UC-005 | P1 | C [Belegt] · T8 | Zeilen-Karten · `styles.css` | Titel bricht mitten im Wort («Bewertun\|g»). | Nur zwischen Wörtern umbrechen, Wert rechts weicht nach unten. | Klein | [VERIFIZIERT] |
+| UM-27Q1-008 | UC-006 | P2 (war P1) | C [Belegt] · T8 | Hinweiskarte · `CoachLine.jsx` | Bei 200 % «Bezu\|g wart\|et». | Knopf unter den Text, Umbruch nur zwischen Wörtern. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-009 | UC-007 | P2 (war P1) | C [Belegt] · T8 | Verlauf · `ShotRow.jsx` | Bei 200 % «Espress\|o». | Schild und Uhrzeit in eigene Zeile. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-010 | UC-008 | P1 | C [Belegt] · T8 | Vergleich · `CompareSheet.jsx` | «Ausgewo\|gen» ab 130 %. | Mittelspalte wächst mit, Umbruch nur zwischen Wörtern. | Klein | [VERIFIZIERT] |
+| UM-27Q1-011 | UC-009 / UG-011 | P1 | C [Belegt] · T8 / G [Wahrscheinlich] | Umschalter · `Segmented.jsx`, `styles.css` | Beschriftungen in Umschaltern laufen bei grosser Schrift ineinander («GeschmackVerbrauch»), weil kein Umbruch erlaubt ist (bekannt: P1-04). | Zweizeilig erlaubt, sonst Liste mit Häkchen. | C Mittel · G Klein | [VERIFIZIERT] |
+| UM-27Q1-012 | UC-010 | P1 | C [Belegt] · T8 | Speichern-Leiste · `styles.css` | Bei 200 % ragt Text aus den Knöpfen. | Bei grosser Schrift zwei Zeilen, Hauptknopf ganz breit. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-013 | UC-011 | P1 | C [Belegt] · T8 | Bezug-Fenster · `styles.css` | «Bewerten», «Bearbeiten» ab 130 % zu breit. | Löschen als Zeile ins Fenster, unten nur zwei Knöpfe. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-014 | UC-012 | P2 (war P1) | C [Belegt] · T8 | Bohnen-Seite · `BeanDetailScreen.jsx` | «Nur 18 g» bei 200 % halb ausserhalb. | Feste Aufteilung, bei grosser Schrift untereinander. | Klein | [VERIFIZIERT] |
+| UM-27Q1-015 | UC-013 | P2 (war P1) | C [Belegt] · T8 | Bohnen-Seite · `styles.css` | «Sehr gut» läuft in die Nachbarzelle. | Wert zweizeilig, bei grosser Schrift 2 × 2 Zellen. | Klein | [VERIFIZIERT] |
 | UM-27Q1-016 | UC-017 / UG-024 | P1 | C [Belegt] · T8 / G [Belegt] | Verlauf, Auswertung · `FilterBar.jsx`, `styles.css` | Der Bohnenfilter neben «Ich · Beide» schneidet den Namen ab («Alle Bohn…», «Fruchtige…») (bekannt: P1-03). | Bohnenfilter in eigene Zeile, ganzer Name. | C Mittel · G Klein | zu prüfen |
 | UM-27Q1-017 | UC-030 / UG-005 | P1 | C [Belegt] / G [Belegt] | Auswertung «Ihr zwei im Vergleich» · `AnalysisCharts.jsx` | Yannic und Paloma nur über die Farbe unterschieden (bekannt: P1-10). Gemini zählt im selben Fund auch «Was trinken wir?» (siehe UM-27Q1-040) und die Monatsbalken dazu (verwandt: UM-27Q1-039). | Kürzel im Punkt oder Name am Punkt. | Mittel | zu prüfen |
 | UM-27Q1-018 | UC-031 / UG-004 | P1 | C [Belegt] / G [Belegt] | Auswertung «So hast du die Packung eingestellt» · `AnalysisCharts.jsx` | Sauer, ausgewogen und bitter nur über die Punktfarbe unterschieden (bekannt: P1-09). | Dreieck, Kreis und Quadrat in Punkten und Legende. | C Mittel · G Klein | zu prüfen |
@@ -174,6 +174,98 @@ Ergebnis: **87 Master-Funde** aus 83 Claude- und 26 Gemini-Funden. 22 Paare sind
 | UM-27Q1-086 | UC-072 | P3 | C [Belegt] | Zwei Fenster · `Sheet.jsx` | Escape schliesst beide. | Nur das oberste schliessen. | Klein | zu prüfen |
 | UM-27Q1-087 | UC-074 | P3 | C [Belegt] | Bohnenliste · `BeansScreen.jsx` | Nach der Bohnen-Seite wieder ganz oben. | Scroll-Stelle merken. | Klein | zu prüfen |
 
+## Prüfung 5B: Belege pro Fund
+
+**Messaufbau (eigene Nachmessung, unabhängig von Pass 1):** App frisch gebaut aus `50c536e` (`npx vite build`, `vite preview`), Chromium über Playwright, `locale: 'de-CH'`, Beispieldaten. Breiten 360 und 384 px, zusätzlich 320 bis 412 px für die Feldnamen. Grosse Schrift wie in Pass 1 nachgebildet: alle px-Schriftgrössen × 1.3, 1.5 oder 2 (so vergrössert das Android-WebView nur die Schrift). Das ist eine Nachbildung; am Handy bestätigt sie Test T8. Gemessen pro Baustein: Textbreite gegen Kastenbreite (`scrollWidth` > `clientWidth`), rechter Rand gegen Bildschirmrand, Wörter, die über zwei Zeilen laufen.
+Skripte und Ausgaben (Projektdateien `audits-ux-2027q1/pass5/`): `v5b1.cjs` (Messung), `an5b1.py` (Auswertung), `v5b1.json` und `v5b1-auswertung.txt` (360/384 × 100/130/150/200 %), `v5b1-w.json` und `v5b1-w-auswertung.txt` (320 bis 412 px bei 100 %), `v5b1-sd.json` (Bezug-Fenster mit «Bewerten»), `probes5b.txt` (Achsen, Klick, Fokus), Bilder unter `shots/<Breite>-<Schrift>-<Zustand>.png`, Ausschnitte `um002-toast.png` und `um006-temperatur.png`.
+
+**Wie die Prio angepasst wurde:** P0 nur, wenn eine Funktion ganz unerreichbar wird. Bleibt der Text lesbar oder gibt es einen zweiten Weg, eine Stufe tiefer. Was nur ab 200 % auftritt und nichts blockiert, ist P2. Die Tabelle oben bleibt in der alten Reihenfolge, damit die IDs stabil sind.
+
+### Block 1 (UM-27Q1-001 bis UM-27Q1-015)
+
+**UM-27Q1-001 · [VERIFIZIERT] · P0 (bleibt)**
+- Code: `src/styles.css:242` `grid-template-columns: repeat(5, 1fr);`, die helle Pille rechnet fest mit Fünfteln (`src/styles.css:250`).
+- Messung: Die Leiste ist bei 100 % und 130 % genau so breit wie der Bildschirm. Bei 150 % ist sie 387 px breit, «Mehr» liegt bei 331 bis 387 px, also auf 360 px nur noch knapp 30 px sichtbar. Bei 200 % 495 px breit, «Mehr» liegt bei 424 bis 495 px, ganz ausserhalb, «Auswertung» halb. Gleich bei 360 und 384 px.
+- Korrektur zu Claude: Bei 150 % ist «Mehr» angeschnitten, erst bei 200 % ganz weg.
+- Prio bleibt P0: Ohne «Mehr» kein Weg zu Sicherung, Geräten und Einstellungen. Gilt nur für grosse Schrift; ob Paloma oder Yannic so gross eingestellt haben, zeigt T8.
+
+**UM-27Q1-002 · [VERIFIZIERT] · P1 (war P0)**
+- Code: `src/styles.css:494` (Meldung fest oben), `src/styles.css:518` `.toast-body { flex: 1; min-width: 0; …}`, `src/components/Toast.jsx:25` bis `:35` (Text und «Rückgängig» in einer Reihe).
+- Messung 360 px, «Nur 18 g»: Bei 100 % reicht die Meldung von 8 bis 123 px, die Bohnenzeile liegt bei 69 bis 152 px, die Kopfzeile bei 0 bis 56 px. Beide sind 5 s lang grösstenteils zugedeckt. Bei 200 % ist die Meldung 289 px hoch und deckt die ganze Bohnenzeile. Im Bild `um002-toast.png` läuft «gespeichert» in «Rückgängig» hinein.
+- Ort ist ein Entscheid: «Meldungen erscheinen oben und verdecken keine Zahlen mehr» (`docs/entscheidungen.md:144`). Darum nur bauen: kürzer, «Rückgängig» unter den Text, sobald er zweizeilig wird. Einen neuen Ort nur nach Rückfrage.
+- Prio P1 statt P0: Die Meldung ist nach 5 s weg, und es geht nichts verloren. Bei 200 % ist sie unlesbar.
+
+**UM-27Q1-003 · [OFFEN – Gerätetest] · P1 (war P0)**
+- Code belegt die Ursache: Tab-Leiste und Speichern-Leiste sind fest unten (`src/styles.css:238`, `:388` bis `:390`, zusammen 62 + 64 = 126 px, `:52` bis `:53`). Die App wird über der Tastatur kürzer (`MainActivity.java:26` und `:31`, Rand `ime`). Nichts blendet die Leisten bei offener Tastatur aus: Weder `visualViewport` noch `scroll-padding` kommen im Code vor (Suche in `src/` und `android/app/src/main`).
+- Nicht am Code entscheidbar: Ob ein Feld wirklich unter den Leisten landet, hängt davon ab, wie weit das WebView beim Tippen scrollt. Nach «Korrigieren» scrollt die App das Ertragsfeld selbst in die Mitte (`src/screens/ShotScreen.jsx:387`).
+- Gerätetest: Bezug öffnen, Notiz aufklappen und ins Notizfeld tippen; dann in «Ertrag» tippen; dann «Bezug speichern» ohne Wägen → «Korrigieren». Erwartet: Das Feld und die Schreibmarke sind jedes Mal ganz über der Speichern-Leiste zu sehen. Liegt etwas darunter, gilt der Fund.
+- Prio P1: Man kann von Hand scrollen, aber es passiert im Kernablauf.
+
+**UM-27Q1-004 · [VERIFIZIERT] · P1 (bleibt)**
+- Code: `src/styles.css:333` `.rating { display: grid; grid-template-columns: repeat(5, 1fr); …}`.
+- Messung: Bei 100 % und 130 % keine Note ausserhalb der Karte. Bei 200 % endet «Top» bei 408 px auf einem 360- oder 384-px-Bildschirm, der Regler darunter auch (Bewerten-Fenster und Bewertung im Bezug).
+- Korrektur zu Gemini: Bei 130 % ist nichts abgeschnitten, erst bei 200 %. Die alten `.rate`-Regeln prüft UM-27Q1-079.
+- Prio bleibt P1: Bei 200 % lässt sich die beste Note nicht wählen, und Bewerten ist der Kern der App.
+
+**UM-27Q1-005 · [VERIFIZIERT] · P1 (bleibt)**
+- Code: `src/styles.css:982` `.set-pair .step-btn { width: 44px; height: 44px; …}`, die schmaleren Tasten gelten nur unter 380 px (`:986` bis `:988`).
+- Messung: Dosis «18.0» braucht bei 384 px und 130 % 60 px, das Feld hat 51 px. Bei 360 px und 200 % sind es 80 statt 56 px, bei 384 px und 200 % 92 statt 46 px. Im Standardrezept bei 384 px und 200 % auch «25», «36», «45» (54 statt rund 46 px). Bei 360 px und 130 % passt es.
+- Prio bleibt P1: Eine halbe Zahl liest sich wie ein anderer Wert.
+
+**UM-27Q1-006 · [VERIFIZIERT] · P1 (bleibt)** · Widerspruch geklärt: **Gemini hat recht**
+- Code: `src/styles.css:970` `.stepper-label { … white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`; unter 380 px `:990` (12 px, `text-overflow: clip`).
+- Messung bei 100 % Schrift (`v5b1-w-auswertung.txt`): «Temperatur» braucht 73 px. Bei 384 px Breite hat das Feld 62 px, bei 393 px 67 px: Es steht «Temper…» (Bild `um006-temperatur.png`). Bei 412 px passt es (76 px). Von 340 bis 380 px passt es knapp, weil dort kleinere Tasten und 12 px Schrift gelten. Bei 320 px wird es hart abgeschnitten («Temperatu»).
+- Bei 130 % auch bei 360 px abgeschnitten (88 statt 80 px). Im Standardrezept «Ertrag von» und «Ertrag bis» ab 130 % bei 384 px.
+- Korrektur zu Claude: Nicht erst ab 130 %. Bei 384 und 393 px Breite schon bei normaler Schrift; das sind verbreitete Samsung- und Pixel-Breiten. Das passt zu Geminis Bildern vom Handy.
+- Prio bleibt P1: täglich sichtbar, verstösst gegen «nie abkürzen» (`docs/entscheidungen.md:76`). Der Wert selbst bleibt lesbar.
+
+**UM-27Q1-007 · [VERIFIZIERT] · P1 (bleibt)**
+- Code: `src/styles.css:951` `.line-title { … overflow-wrap: anywhere; }`.
+- Messung: «Bewertung» bricht im Wort bei 360 px ab 130 % (Bezug, Bezug bearbeiten), bei 384 px ab 150 %; «Zeitpunkt» ab 150 %, «Standardrezept» und «Espresso» (Bewerten-Fenster) bei 200 %.
+- Prio bleibt P1: schon ab 130 %, und es verstösst gegen «nie trennen» (`docs/entscheidungen.md:76`).
+
+**UM-27Q1-008 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/styles.css:1008` `.coach-value { … overflow-wrap: anywhere; }`.
+- Messung: Bei 200 % bricht «Ein Bezug wartet» im Wort («Bezug» und «wartet» bei 360 px, «wartet» bei 384 px), auf der Bohnen-Seite auch «Stufe 15 · +2 · 22 s». Bei 130 % sauber.
+- Prio P2: nur bei 200 %, der Knopf «Bewerten» bleibt bedienbar.
+
+**UM-27Q1-009 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/styles.css:1111` `.shot-bean { … overflow-wrap: anywhere; }`, feste rechte Spalte `:1112`.
+- Messung bei 200 % (360 und 384 px): «Espresso» im Titel, «Fruchtiger», «(Beispiel)» und «Haus-Blend» im Bohnennamen brechen im Wort. Bei 130 % sauber.
+- Prio P2: nur bei 200 %, lesbar, Zeile bleibt antippbar.
+
+**UM-27Q1-010 · [VERIFIZIERT] · P1 (bleibt)**
+- Code: `src/styles.css:1142` `.cmp-row { display: grid; grid-template-columns: 1fr 104px 1fr; … overflow-wrap: anywhere; }`.
+- Messung: «Ausgewogen» bricht bei 130 % auf beiden Seiten im Wort (360 und 384 px). Bei 150 % auch «Espresso» und «Temperatur», bei 200 % «Verhältnis» und «Mahlgrad».
+- Prio bleibt P1: schon ab 130 %, gegen «nie trennen».
+
+**UM-27Q1-011 · [VERIFIZIERT] · P1 (bleibt)**
+- Code: `src/styles.css:846` `.segmented button { … white-space: nowrap; …}`.
+- Messung ab 130 %: «Geschmack» 126 px Text in 107 px (360) bzw. 115 px (384), «Verbrauch» 112 in 107 px, «Für Paloma» 117 und «Von Paloma» 123 in 107 px, «Wie Handy» 115 in 97 px. Bei 200 % zusätzlich «Einstellen», «Für mich», «Einzeldosis», «Dunkel».
+- Gemini hatte das nur vermutet ([Wahrscheinlich]); die Messung bestätigt es.
+- Prio bleibt P1: Die Wörter laufen ineinander, schon ab 130 %.
+
+**UM-27Q1-012 · [VERIFIZIERT] · P1 (bleibt)**
+- Code: `src/styles.css:772` `.save-bar .btn { padding-inline: 14px; white-space: nowrap; min-width: 0; }`.
+- Messung: Bei 200 % ist «Bezug speichern» 207 px Text in 170 px (360) bzw. 219 in 194 px (384); in der Prüffrage «Korrigieren» und «Stimmt so» je etwas breiter als ihr Knopf.
+- Korrektur zu Claude («bei 130 % passt alles»): Beim Bearbeiten ragt «Änderung speichern» schon bei 130 % hinaus (189 in 175 px bei 360, 201 in 199 px bei 384).
+- Prio bleibt P1: Der Hauptknopf im Kernablauf.
+
+**UM-27Q1-013 · [VERIFIZIERT] · P1 (bleibt)**
+- Code: `src/styles.css:723` `.sheet-foot .btn { min-width: 0; padding-inline: 10px; white-space: nowrap; }`.
+- Messung (Bezug ohne Bewertung, unten drei Knöpfe): Bei 360 px und 130 % ist «Bewerten» 91 px Text in 88 px, «Bearbeiten» 99 in 88 px. Bei 200 % 104 und 115 px in je 68 px. Bei 384 px ragt «Bearbeiten» ab 130 % hinaus.
+- Prio bleibt P1: schon ab 130 %, «Bewerten» ist ein Kernweg.
+
+**UM-27Q1-014 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/styles.css:1191` `.bean-actions .btn { min-height: 52px; white-space: nowrap; }`.
+- Messung: Rechter Rand von «Nur 18 g» bei 360 px: 344 px (100 %), 359 px (130 %, kein Rand mehr), 394 px (150 %), 467 px (200 %). Bei 384 px ab 150 % ausserhalb.
+- Prio P2: Ab 150 % ist der halbe Knopf weg, aber «Nur 18 g» gibt es auch auf dem Bezug in der Speichern-Leiste.
+
+**UM-27Q1-015 · [VERIFIZIERT] · P2 (war P1)**
+- Code: `src/styles.css:1188` `.value-four dd { … font-size: 19px; … white-space: nowrap; }`.
+- Messung: «Sehr gut» braucht bei 130 % 92 px, die Zelle hat 77 px (360) bzw. 102 in 83 px (384). Bei 200 % 139 bzw. 155 px. Das Wort läuft in die Zelle «Bezüge».
+- Prio P2: Es wird nur etwas angezeigt, nichts ist blockiert. Die Note steht auch in der Liste.
+
 ---
 
 ## Prüfstand 5B
@@ -182,22 +274,22 @@ Blöcke à höchstens 15 Funde, P0 zuerst. Nach jedem Block wird committet.
 
 | Block | Master-IDs | Prio | Stand |
 |---|---|---|---|
-| 1 | UM-27Q1-001 bis UM-27Q1-015 | P0, P1 | offen |
+| 1 | UM-27Q1-001 bis UM-27Q1-015 | P0, P1 | erledigt (2026-12-31) |
 | 2 | UM-27Q1-016 bis UM-27Q1-030 | P1, P2 | offen |
 | 3 | UM-27Q1-031 bis UM-27Q1-045 | P2 | offen |
 | 4 | UM-27Q1-046 bis UM-27Q1-060 | P2 | offen |
 | 5 | UM-27Q1-061 bis UM-27Q1-075 | P2, P3 | offen |
 | 6 | UM-27Q1-076 bis UM-27Q1-087 | P3 | offen |
 
-Nächste ID für 5B: **UM-27Q1-001**.
+Nächste ID für 5B: **UM-27Q1-016**.
 
-Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 0 · `[ENTKRÄFTET]` 0 · `[OFFEN – Gerätetest]` 0 · `[OFFEN – Entscheid]` 0 · zu prüfen 87.
+Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 14 · `[ENTKRÄFTET]` 0 · `[OFFEN – Gerätetest]` 1 · `[OFFEN – Entscheid]` 0 · zu prüfen 72.
 
 ---
 
 ## Explizit entkräftet
 
-*(folgt in Pass 5B)*
+Block 1: kein Fund entkräftet. Korrigierte Teilaussagen (der Fund bleibt): UM-27Q1-001 (bei 150 % nur angeschnitten), UM-27Q1-004 (bei 130 % noch nichts abgeschnitten), UM-27Q1-006 (schon bei 100 % auf 384 und 393 px, nicht erst ab 130 %), UM-27Q1-012 (beim Bearbeiten schon ab 130 %).
 
 ## Offene Gerätetests
 
