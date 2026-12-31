@@ -1,8 +1,8 @@
 # UX/UI-, Layout- und Barrierefreiheits-Audit (Claude) · 2027-q1
 
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1). Branch: `audit/ux-2027-q1` ab `origin/main` (Commit `50c536e`, nach PR 57).
-Stand: **Pass 2 erledigt** (2026-12-31). Nächster Schritt: Pass 3 (Hierarchie, Ersterlebnis, Typografie, Alltags-Ergonomie).
-Fund-IDs `UC-001` ff. Zuletzt vergebene ID: **UC-075**.
+Stand: **Pass 3 erledigt** (2026-12-31). Nächster Schritt: Pass 4 (Pflicht-Outputs 1 bis 3).
+Fund-IDs `UC-001` ff. Zuletzt vergebene ID: **UC-083**.
 
 ---
 
@@ -627,7 +627,102 @@ Schwere wie in Pass 1: **Blocker**, **Major**, **Minor**. Die Prio vergibt Pass 
 Ganz gelesen (51): `src/App.jsx`, `src/components/Sheet.jsx`, `Toast.jsx`, `toastQueue.js`, `sheetDrag.js`, `Segmented.jsx`, `Chips.jsx`, `SwitchRow.jsx`, `FoldRow.jsx`, `GoRow.jsx`, `Reveal.jsx`, `motion.js`, `Stepper.jsx`, `press.js`, `CheckPanel.jsx`, `CoachLine.jsx`, `TipList.jsx`, `BalanceSlider.jsx`, `RatingPicker.jsx`, `TasteBlock.jsx`, `RateSheet.jsx`, `SubPage.jsx`, `DateField.jsx`, `LoginScreen.jsx`, `WhoAmI.jsx`, `OnboardingSheet.jsx`, `EmptyState.jsx`, `LoadErrorScreen.jsx`, `useDiscard.js`, `ShotRow.jsx`, `FilterBar.jsx`, `BeanPicker.jsx`, `ShotDetailSheet.jsx`, `QuickShotSheet.jsx`, `CompareSheet.jsx`, `BatchExtras.jsx`, `NameSuggest.jsx`, `BatchSheet.jsx`, `BeanIcon.jsx`, `src/screens/ShotScreen.jsx`, `HistoryScreen.jsx`, `src/i18n/i18n.jsx`, `src/platform/backStack.js`, `native.js`, `theme.js`, `android/…/MainActivity.java`, `ThemePlugin.java`, `AndroidManifest.xml`, `res/values/styles.xml`, `capacitor.config.json`, `index.html`. Teilweise (7): `src/styles.css` (Suche nach Fokus, Bewegung, Zuständen), `Icon.jsx`, `BeansScreen.jsx` (Formular und Liste), `MoreScreen.jsx` (Geräte, Sicherung), `KnowledgeScreen.jsx` (Liste, Kapitel, Suche), `PrepSummary.jsx`, `MonthBars.jsx`. Per `grep` zusätzlich: `src/i18n/de.js`, `BeanDetailScreen.jsx`, `AnalysisCharts.jsx`, `ShareBar.jsx`, `RatingBadge.jsx`, `FreshnessBadge.jsx`, `BeanLine.jsx`, `data/pendingDelete.js`.
 
 ## Pass 3: Hierarchie, Ersterlebnis, Typografie, Alltags-Ergonomie
-*(folgt)*
+
+Stand 2026-12-31, Commit `396e041` (App-Code unverändert seit `50c536e`). Funde `UC-076` bis `UC-083`. Was Pass 1 oder 2 schon hat, steht hier nicht nochmals (Verweis auf die UC-ID). Wording-Wahrheit und Übersetzungen prüft das Funktions-Audit, sie fehlen hier bewusst.
+
+### 3A. Messaufbau
+- **Rendering:** gebaute App (`npx vite build`, `vite preview`) in Chromium (Playwright, `isMobile`, Touch, `locale: 'de-CH'`, Bewegung reduziert, Netz nach aussen gesperrt), 360 × 800, hell. Für Hierarchie pro Bildschirm zusätzlich die Bilder aus Pass 1 (360/384, hell/dunkel).
+- **Kaltstart (0 Einträge):** frischer Browser ohne gespeicherte Daten. Ablauf wie ein neuer Nutzer: Anmelden → «Ohne Konto weiter» → «Wer bist du?» → Einstieg (alle vier Karten) → leere Tabs → «Bohne anlegen» (Name, «Heute») → erster Bezug mit Prüffrage → alle Tabs mit einem Bezug. Je Schritt Bild, sichtbarer Text, Hauptknöpfe und Fokus (`cold-log.json`). Gesamtdauer im Browser 50 s, davon rund 17 s Wartezeit des Skripts.
+- **Alltags-Flows:** Auswertung, Bohnen und Mehr nach Tab-Wechsel (gewählte Optionen vorher und nachher), Hinweiszeile vor und nach ✕, Weg zum Bewerten eines Bezugs von heute, Zurücktaste (`window.__baristaBack()`) nach Sprüngen zum Bezug.
+- **Lange Namen:** Bohne mit 51 Zeichen und Rösterei mit 41 Zeichen in Bezug, Auswahl, Verlauf, Bohnenliste, Bohnen-Seite, Auswertung; zwei Schreibweisen einer Rösterei in «Doppelte Namen» und in den Vorschlägen. Gemessen: Text breiter als sein Kasten.
+- **Zeilenlänge:** Zeichen pro Zeile im Wissen-Kapitel «Extraktion verstehen» bei 360, 600 und 840 px (pro Buchstabe über `Range.getBoundingClientRect`).
+- **Suche im Code:** «Tippe»-Anleitungen, Trennzeichen, `text-overflow: ellipsis`, Reihenfolge der Hinweise (`data/coach.js`), Leerzustände.
+- **Ablage** (Projektdateien, nicht im Repo): `audits-ux-2027q1/pass3/` mit `cold/` (Kaltstart, `NN-<Schritt>.png`, `-full` = ganze Seite, `cold-log.json`), `flows/` (`A-…` Tab-Wechsel, `C-…` Hinweiszeile, `D-…` lange Namen, `N-…` Namen in Chips, `flows.json`), `linelen/`, Skripte unter `pass3/skripte/`.
+
+### 3B. Funde
+
+Schwere wie in Pass 1: **Blocker**, **Major**, **Minor**. Die Prio vergibt Pass 4. Bildpfade relativ zu `audits-ux-2027q1/pass3/`.
+
+#### Hierarchie und Ersterlebnis
+
+**UC-076 · Frische-Hinweis verdrängt «Bewerten» vom Bezug, oft tagelang** · Major · [Belegt] · neu
+- Wo: Bezug, Hinweiszeile · `src/data/coach.js` `pickCoach`, `src/screens/ShotScreen.jsx` (`freshLevel`)
+- Zitat: `export const COACH_ORDER = ['plan', 'drift', 'start', 'fresh', 'rate', 'backup'];`
+- Heute: Der Bezug zeigt höchstens einen Hinweis, «Sehr frisch» und «Alte Röstung» stehen dabei vor «Bewertung offen». Gemessen nach dem ersten Bezug mit einer Packung von heute: Die Zeile sagt «Sehr frisch: Bezüge laufen oft unruhig und eher sauer.», erst nach ✕ erscheint «Ein Bezug wartet · Bewerten» (`flows.json`, `coachAfterFirstShot`, `coachAfterFreshX`). «Sehr frisch» gilt bei mittlerer Röstung bis Tag 4, bei heller bis Tag 7; «Alte Röstung» ab Tag 43, bei dunkler schon ab Tag 29 bis zum Ende der Packung (`FRESH_LIMITS`). In dieser Zeit ist der Weg zum Bewerten eines frischen Bezugs Verlauf → Zeile → «Bewerten» (drei Tipps, das Band oben meldet Bezüge von heute nicht, Entscheid Paket 3). Die gleiche Frische steht schon in der Bohnenzeile darüber («0 Tage · zu frisch»). Für eine App, die aus Bewertungen lernt, steht damit die wichtigste Handlung hinter einer Wiederholung. Ein ✕ blendet die Frische für die ganze Packung aus, das muss man aber wissen.
+- Bild: `flows/C-coach-after-first-shot.png`, `flows/C-coach-after-x.png`, `cold/15-shot-second.png`
+- Berührt den Entscheid zur Reihenfolge der Hinweise (Brief vom 2026-12-16, «Bezug-Kopf entschlackt»): als Frage für Pass 4.
+- Neu: «Bewertung offen» vor die Frische stellen. Die Frische bleibt in der Bohnenzeile sichtbar, kein zusätzlicher Text.
+
+**UC-077 · Auswertung öffnet immer «Einstellen», am Anfang leer und ohne nächsten Schritt** · Minor · [Belegt] · neu
+- Wo: Auswertung · `src/screens/AnalysisScreen.jsx`
+- Zitat: `const [section, setSection] = useState(intent?.section || 'tune');`
+- Heute: Mit einem unbewerteten Bezug zeigt die Auswertung zuerst «Noch zu wenig Noten · Ab 3 bewerteten Bezügen einer Bohne erscheinen hier die Diagramme.», obwohl «Verbrauch» schon Tassen und Gramm hat. Diese Leerseite hat als einzige keinen Knopf (`<EmptyState title={t('ana.few')} text={t('ana.tuneEmpty')} />`); Bezug, Verlauf, Bohnen und die ganz leere Auswertung haben je einen. Wer in den ersten Tagen nachschaut, sieht jedes Mal die leere Seite zuerst (siehe auch UC-078: der Bereich wird nicht gemerkt).
+- Bild: `cold/18-analysis-1.png`
+- Neu: Solange «Einstellen» leer ist, mit dem ersten Bereich öffnen, der etwas zeigt. In der Leerseite «Bewerten», wenn ein Bezug wartet (öffnet das Bewerten-Fenster), sonst kein Knopf. Kein neuer Text.
+
+**UC-078 · Auswertung und Bohnenliste vergessen Bereich, Person und Sortierung beim Tab-Wechsel** · Minor · [Belegt] · neu (verwandt: UC-073, gleiche Ursache beim Verlauf)
+- Wo: Auswertung (Einstellen · Geschmack · Verbrauch, Ich · Beide, Bohne), Bohnen (Zuletzt · Beste, Ich · Beide) · `src/App.jsx`, `src/screens/AnalysisScreen.jsx`, `src/screens/BeansScreen.jsx`
+- Zitat: `{tab === 'analysis' && <AnalysisScreen {...screenProps} intent={intent} clearIntent={clearIntent} />}`
+- Heute: Gemessen: «Verbrauch» und «Ich» gewählt, Tab «Bezug», zurück zur Auswertung: «Einstellen» und «Beide». In den Bohnen: «Beste» gewählt, Tab «Verlauf», zurück: «Zuletzt» (`flows.json`, `analysisState`, `beansState`). Wer zwischen Bezug und Verbrauch hin und her schaut, wählt jedes Mal neu. Die Bohnenliste merkt sich den Stand nur für den Abstecher ins Wissen (`stash`, `const [order, setOrder] = useState(kept?.order ?? 'recent');`).
+- Bild: `flows/A-analysis-after-tab.png`
+- Neu: wie UC-073: Bereich, Filter und Sortierung im Bildschirm-Zustand von `App.jsx` halten (nicht speichern), solange die App offen ist.
+
+**UC-079 · «Ich · Beide» steht da, auch wenn alle Bezüge von einer Person sind** · Minor · [Belegt] · neu
+- Wo: Verlauf, Auswertung, Bohnen-Seite, Rangliste · `src/components/FilterBar.jsx`
+- Zitat: `const showPeople = people && people.length > 1 && me;`
+- Heute: Die App kennt immer zwei Personen, darum steht der Umschalter immer da. Im Kaltstart und ohne Konto (alle Bezüge «für mich») zeigen «Ich» und «Beide» dasselbe; trotzdem ist der Umschalter das Erste auf Verlauf und Bohnen-Seite und die zweite Bedienreihe der Auswertung (dort stehen dann zwei gleich aussehende Umschalter untereinander, Inhalt erst ab 205 px).
+- Bild: `cold/16-history-1.png`, `cold/18-analysis-1.png`, `flows/D-beanpage-long.png`
+- Neu: Umschalter nur zeigen, wenn in der Liste mindestens ein Bezug steckt, den die andere Person gemacht oder getrunken hat.
+
+**UC-080 · Beispieldaten bleiben nach dem echten Start stehen und zählen überall mit** · Minor · [Belegt] · neu
+- Wo: Kaltstart mit «Beispieldaten ansehen», danach erste eigene Bohne · `src/screens/MoreScreen.jsx`, `src/screens/BeansScreen.jsx` `save`
+- Zitat: `<GoRow icon="cup" go={null} title={t(hasDemo ? 'more.removeDemo' : 'more.loadDemo')}`
+- Heute: Der Leerzustand bietet «Beispieldaten ansehen» an. Legt man danach die erste eigene Bohne an, bleiben 2 Beispielbohnen und 11 Beispiel-Bezüge in Verlauf, Rangliste, Tassen und Kosten. Auch die Vorlage für die neue Bohne kommt von dort: Die eigene Bohne startete gemessen mit Mahlgrad 13, dem Wert des letzten Beispiel-Bezugs auf derselben Mühle (`flows/D-shot-long.png`). Entfernen geht nur über die zweitletzte Zeile unter Mehr → Daten; die App weist nie darauf hin. Der Einstieg ist also nicht sauber abschliessbar.
+- Bild: `flows/D-shot-long.png`, `flows/D-history-long.png`
+- Neu: Beim Speichern der ersten eigenen Bohne trägt die Meldung «Bohne angelegt» einen Knopf «Beispiele entfernen» (5 s, wie «Rückgängig»). Kein zusätzlicher Hinweistext.
+
+#### Typografie und Text im Layout
+
+**UC-081 · Meldung nach dem Speichern erklärt bei fast jedem Bezug dasselbe** · Minor · [Belegt] · neu
+- Wo: Bezug → «Bezug speichern» ohne Bewertung · `src/screens/ShotScreen.jsx` `doSave`, `src/i18n/de.js`
+- Zitat: `'toast.shotSavedOpen': 'Bezug gespeichert. Bewerten kannst du ihn nach dem Probieren.',`
+- Heute: Die App will, dass man zuerst speichert und nach dem Probieren bewertet (Einstieg, Karte 2). Darum ist «ohne Bewertung» der Normalfall, und fast jedes Speichern zeigt den langen Satz mit Anleitung, jeden Tag. Das widerspricht dem Wunsch «wenig Hinweistexte» (Entscheid 2026-12-27). Die Zeile im Verlauf zeigt «wartet» ohnehin, der Bezug meldet «Bewertung offen» (ausser bei UC-076).
+- Neu: nur «Bezug gespeichert» wie mit Bewertung; den Satz höchstens bei den ersten Bezügen (wie die Erklärung im Bewerten-Fenster, unter 5 bewerteten Bezügen, Entscheid A3).
+
+**UC-082 · «Doppelte Namen» und Vorschläge: lange Schreibweisen mit «…», Ende und Anzahl fehlen** · Minor · [Belegt] · neu (Pass 1 UC-037: nur die Höhe)
+- Wo: Mehr → Doppelte Namen, Neue Bohne und Bohne bearbeiten (Vorschläge unter Rösterei und Herkunft) · `src/components/NameMerge.jsx`, `src/components/NameSuggest.jsx` · `src/styles.css` `.chip`, `.name-suggest .chip`
+- Zitat: `.name-suggest .chip { flex: none; min-height: 44px; font-size: var(--fs-meta); max-width: 70vw; }`
+- Heute: Chips schreiben einzeilig und schneiden mit «…» ab (`.chip` mit `text-overflow: ellipsis`). Gemessen bei 360 px: «Kaffeerösterei Schwarzenbach am Zürichsee (1)» und «Kaffeeroesterei Schwarzenbach am Zuerichsee (1)» stehen als «Kaffeeroesterei Schwarzenbach a…» und «Kaffeerösterei Schwarzenbach am …» da; das Ende (Zürichsee/Zuerichsee) und die Anzahl in Klammern fehlen (Text 392 bzw. 374 px, Chip 292 px). Liegt der Unterschied am Ende eines langen Namens, sehen beide gleich aus. Genau dort soll man die richtige Schreibweise wählen. Der Knopf «Alle als …» darunter zeigt den ganzen Namen. Bei den Vorschlägen ist der Chip 250 px breit, ein Name mit 43 Zeichen braucht 348 px.
+- Bild: `flows/N-merge-long.png`, `flows/N-suggest-long.png`
+- Neu: In diesen beiden Fällen dürfen Chips zwischen den Wörtern zweizeilig werden; bei «Doppelte Namen» besser eine Liste mit Auswahl (Zeilen wie die Bohnenauswahl), Anzahl als eigene Spalte rechts.
+
+#### Alltags-Flows und Navigation
+
+**UC-083 · Zurücktaste nach einem Sprung zum Bezug schliesst die App** · Minor · [Belegt] · neu
+- Wo: Bohnen-Seite → «Bezug erfassen» oder «Übernehmen»; Tab Bohnen → «Neue Bohne» speichern · `src/screens/BeanDetailScreen.jsx`, `src/screens/BeansScreen.jsx` `save`, `src/App.jsx` `goTo`
+- Zitat: `const startShot = () => goTo('shot', { useBean: bean.id });`
+- Heute: Diese Sprünge geben kein `from` mit, `goTo` leert dann den Rückweg (`if (id !== 'knowledge') setTrail((tr) => (from ? [...tr, from] : []));`). Gemessen in allen drei Fällen: Zurücktaste auf dem Bezug liefert `false`, die App schliesst. Der Sprung Verlauf → Bohne kommt dagegen zurück (gemessen). Wer nach «Übernehmen» noch einmal nachsehen will, welcher Bezug der beste war, verliert die App und mit ihr die eben geladenen Werte (P3-17, technisches Audit). Wer im Tab Bohnen eine Bohne auf Vorrat anlegt, landet ungefragt im Bezug mit dieser Bohne (Entscheid «neu angelegte Bohne lädt ins Formular») und kommt mit Zurück nicht mehr in die Liste.
+- Messung: `flows/back.json` (Skript `skripte/back.cjs`)
+- Neu: Diese Sprünge geben den Rückweg mit (`from`), die Zurücktaste führt dorthin, wie schon nach Verlauf ↔ Bohnen. Danach gilt wieder: Zurück auf dem Bezug schliesst die App.
+
+### 3C. Geprüft ohne neuen Fund, explizit entkräftet
+- **Ein Hauptknopf pro Ansicht:** In allen 25 Kaltstart-Zuständen höchstens ein gefüllter Hauptknopf (`cold-log.json`, `primaries`). «Nur 18 g» neben «Bezug speichern» und auf der Bohnen-Seite ist ein Rahmen-Knopf und bewusst doppelt (Entscheid 2026-12-25, «Nicht vereinfachen»). Auf der Bohnen-Seite stehen «Bezug erfassen», «Nur 18 g» und «Übernehmen» nah beieinander; alle drei sind entschieden (B1, A1, «Als Start verwenden»), darum kein Fund.
+- **Above the fold:** Bezug zeigt bei 360 × 800 Bohne, Getränk, Hinweis, alle Einstellungen und Ertrag ohne Scrollen; Bewertung und Notiz (beide freiwillig) liegen darunter. Verlauf zeigt Filter, Band und den heutigen Tag, Bohnen die Liste, Mehr Profil und Geräte. Reihenfolge wie an der Maschine (Entscheid Paket 2).
+- **Daumenreichweite:** «Bezug speichern», «Neue Bohne», Tabs und der Fuss jedes Fensters liegen unten. Oben liegen nur seltene oder ersetzbare Knöpfe: Wissen (Buch), «Zurück» und «Bearbeiten» der Bohnen-Seite (Zurücktaste oder Geste), Filter. «Bezug erfassen» steht auf der Bohnen-Seite im Kopf statt unten: Entscheid B1, kein Fund.
+- **Reibung bei Löschen:** Bezug löschen mit 5 s «Rückgängig» (C1). Bohne mit Bezügen erst nach dem Archivieren löschbar, mit «Rückgängig». «Alle Daten löschen» mit Fenster, Zahl der Einträge und rotem Knopf, mit Abgleich gar nicht da. «Daten ersetzen» erst nach einer Zusammenfassung. Sicherung zurückholen in zwei Schritten. Zusammenführen von Namen mit «Rückgängig». Angemessen, kein Fund. Der Löschen-Knopf im Bezug-Fenster steht neben «Bewerten» (UC-011 schlägt schon vor, ihn als Zeile ins Fenster zu nehmen).
+- **Beispieldaten laden aus Versehen:** ein Tipp ohne Rückfrage, aber Beispiel-Einträge gehen nie ans andere Handy (`sync/merge.js`, FM-27Q1-032) und «Beispieldaten entfernen» steht in derselben Zeile. Kein Fund (nur UC-080).
+- **Kaltstart:** Sprache folgt dem Handy (`i18n.jsx`, `defaultLang`), umschaltbar auf «Wer bist du?». Einstieg mit «Überspringen», «Zurück», Ziehen und Zurücktaste abbrechbar, unter Mehr → «Einstieg nochmal ansehen» nachholbar. Alle Leerzustände haben Zeichnung, Satz und Knopf (Bezug: «Bohne anlegen» und «Beispieldaten ansehen»; Verlauf: «Ersten Bezug erfassen»; Bohnen: «Neue Bohne»; Auswertung: «Bezug erfassen»), Ausnahme UC-077. «Neue Bohne» setzt den Fokus ins Feld «Name» (gemessen), der gesperrte Knopf sagt, was fehlt («Name fehlt», «Röstdatum fehlt»), «Heute» füllt das Röstdatum. Nach dem Speichern führt die App direkt zum Bezug mit der neuen Bohne. Vom Start bis zum ersten gespeicherten Bezug: 8 Tipps und ein Name (Einstieg mit «Überspringen»). Standardwerte: Standardrezept 18 g → 36–45 g, 25 s, die beiden Sage-Geräte des Haushalts, Mahlgrad 15 als Annahme für den allerersten Bezug.
+- **Einstieg-Texte, Leerzustand-Texte:** Inhalt und Richtigkeit gehören zum Funktions-Audit (z. B. «Die Werte vom letzten Mal stehen schon da» beim allerersten Start).
+- **«Tippe …»-Anleitungen:** keine in `i18n/de.js` (Suche nach «tipp», «antipp», «wisch», «drück», «klick»: nur «Tippfehler» und «eintippen» in Fehlermeldungen). Einzige wiederkehrende Anleitung: UC-081.
+- **Trennzeichen:** Weder die UI-Standards (Upload) noch `docs/entscheidungen.md` verbieten «·» oder «›». «·» ist das Trennzeichen der App, › markiert antippbare Zeilen (Entscheid 2026-12-23). Umbruch vor «·» steht schon in UC-040.
+- **Abgeschnittene Titel mit «…»:** neben UC-082 nur die bekannten Stellen (Stepper UC-004, Bohnenfilter UC-017, Seitentitel UC-018). Lange Bohnennamen (51 Zeichen) und Röstereien (41 Zeichen) brechen bei 100 % in Bezug, Bohnenauswahl, Verlauf, Bohnenliste und Bohnen-Seite sauber zwischen den Wörtern um (`flows.json`, `longClip`; Bilder `flows/D-*.png`).
+- **Zeilenlänge:** Wissen-Kapitel bei 360 px höchstens 49 Zeichen, bei 600 und 840 px höchstens 72 (Spalte fest 560 px, `linelen.json`). Unter 80, kein Fund. Rechts-nach-links-Sprachen: keine.
+- **Alltags-Flows:** Bezug erfassen 1 bis 3 Tipps (Werte vom letzten Mal, «Stimmt so» bei ungewogenem Ertrag). Korrigieren: Verlauf → Zeile → «Bearbeiten», nach dem Speichern zurück an dieselbe Stelle im Verlauf (`here()` mit Scroll-Stelle). Ältere offene Bezüge über das Band oben mit einem Tipp. Bezüge von heute nur in der Zeile («wartet»): Entscheid Paket 3; Folge davon in UC-076. Angefangenes Bearbeiten bleibt beim Tab-Wechsel offen, neue Bohne lädt ins Formular: beides Entscheid (2026-12-16, «Formular bleibt beim Tab-Wechsel»); die Folge für die Zurücktaste steht in UC-083. Unterseiten von Mehr schliessen beim Tab-Wechsel: erwartet, kein Fund.
+- **Fenster oder Seite:** ein Bezug, Filter, Bewerten und Formulare sind Fenster; Bohne, Unterseiten von Mehr und Wissen-Kapitel sind Seiten mit Zurück. Durchgehend so (Entscheid «kein eigener Bildschirm für einen Bezug»). Wissen ist ein Abstecher ohne leuchtenden Tab (Entscheid Paket 5).
+- **Alte Funde (Backlog G):** Kein Pass-3-Fund entspricht einem alten Punkt. P3-12 (Erklärtexte in der Auswertung) und P3-14 (Einstieg-Text) sind Text-Fragen des Funktions-Audits. P3-20 (Zurück-Knopf nach Sprung) ist gebaut (Paket 7); UC-083 betrifft andere Sprünge.
+
+### 3D. Geprüfte Dateien
+Ganz gelesen (19): `src/App.jsx`, `src/screens/ShotScreen.jsx`, `HistoryScreen.jsx`, `BeansScreen.jsx`, `BeanDetailScreen.jsx`, `AnalysisScreen.jsx`, `MoreScreen.jsx`, `src/components/WhoAmI.jsx`, `OnboardingSheet.jsx`, `EmptyState.jsx`, `LoginScreen.jsx`, `FilterBar.jsx`, `ShotDetailSheet.jsx`, `NameSuggest.jsx`, `NameMerge.jsx`, `CoachLine.jsx`, `Chips.jsx`, `src/data/coach.js`, `docs/vorlagen/audit-playbook.md`. Teilweise oder per `grep` (8): `src/styles.css` (Abschneiden, Umbruch), `src/i18n/de.js` (Einstieg, Leerzustände, Hinweise, Meldungen), `src/i18n/i18n.jsx` (Sprache beim Start), `src/data/useBarista.js` (Beispieldaten), `src/data/model.js` (`demoData`), `src/data/coffee.js` (`freshness`, `FRESH_LIMITS`), `src/storage/localStorageAdapter.js`, `e2e/app.spec.js`. Dazu die Grundlagen `docs/entscheidungen.md`, `docs/backlog.md` (G), CLAUDE.md und UI-Standards (Uploads).
 
 ## Pass 4: Konsolidierte Pflicht-Outputs
 *(folgt)*
@@ -643,3 +738,6 @@ Ganz gelesen (51): `src/App.jsx`, `src/components/Sheet.jsx`, `Toast.jsx`, `toas
 - Pass 2: Bluetooth-Tastatur und Escape nur im Browser nachgebildet; Samsung-Tastatur und Gboard (Tastatur-Typen, Taste «Weiter»/«Fertig») nicht am Gerät gesehen.
 - Pass 2: Status- und Navigationsleiste (Symbolfarbe hell/dunkel, Android 15 Edge-to-Edge) nur im Code geprüft.
 - Pass 2: Scroll-Stelle der Bohnenliste (UC-074) mit nur zwei Beispielbohnen nicht spürbar, nur aus dem Code.
+- Pass 3: Kaltstart nur ohne Konto durchgespielt (Anmelden braucht Netz und ein echtes Konto). Erste 60 Sekunden im Browser gemessen, nicht am Handy; Systemdialoge der Installation und die Statusleiste fehlen.
+- Pass 3: Alltags-Flows nur mit Beispieldaten und einem frischen Kaltstart; mehrere Wochen echter Nutzung (alte Röstung bei UC-076, viele Bohnen) nur aus dem Code.
+- Pass 3: Englisch und grosse Schrift nicht neu gerendert (Pass 1 und Funktions-Audit).
