@@ -291,3 +291,28 @@ test('«Ausmustern» bei einem zweiten Gerät', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Ausmustern' }).tap();
   await expect(page.getByRole('button', { name: /^Ausgemustert/ })).toBeVisible();
 });
+
+// Paket 5, FM-27Q1-062: Datum und Uhrzeit eines Bezugs lassen sich beim Bearbeiten ändern.
+test('Bezug bearbeiten: Uhrzeit ändern', async ({ page }) => {
+  await tab(page, 'Verlauf').tap();
+  await page.locator('.shot-row').first().tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bearbeiten' }).tap();
+  await page.getByRole('button', { name: /^Zeitpunkt/ }).tap();
+  // Gestern, damit 06:30 nie in der Zukunft liegt (Testrechner läuft in UTC, App in Zürich: im Browser rechnen).
+  const yesterday = await page.evaluate(() => { const d = new Date(Date.now() - 86400000); return `${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}${d.getFullYear()}`; });
+  await page.locator('#edit-day').fill(yesterday);
+  await page.locator('#edit-clock').fill('06:30');
+  await expect(page.getByText('Dieser Zeitpunkt liegt in der Zukunft.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Änderung speichern' }).tap();
+  await expect(page.getByText('Änderung gespeichert')).toBeVisible();
+  await expect(page.locator('.shot-row', { hasText: '06:30' })).toHaveCount(1);
+});
+
+// Paket 5, FM-27Q1-067: Ristretto ohne eigenen Bezug wird nicht mit 41 g vorbelegt.
+test('Ristretto: Ertrag passt zum Getränk', async ({ page }) => {
+  await page.locator('.prep-summary').tap();
+  const prep = page.getByRole('dialog', { name: 'Getränk und Zubereitung' });
+  await prep.getByRole('radio', { name: 'Ristretto' }).tap();
+  await prep.getByRole('button', { name: 'Schliessen' }).tap().catch(() => page.keyboard.press('Escape'));
+  await expect(page.locator('#yield')).toHaveValue('24.0');
+});

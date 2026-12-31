@@ -13,7 +13,7 @@ import SwitchRow from '../components/SwitchRow.jsx';
 import Stepper from '../components/Stepper.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n, LANGUAGES, makeT } from '../i18n/i18n.jsx';
-import { CURRENCIES } from '../data/model.js';
+import { CURRENCIES, NOTE_MAX, TEXT_MAX } from '../data/model.js';
 import SyncSection from '../components/SyncSection.jsx';
 import { parseBackupJson } from '../data/exportImport.js';
 import { readFileAsText } from '../platform/files.js';
@@ -54,12 +54,12 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
   const count = (d) => ({ beans: t('snap.beans', { n: d.beans.length }), shots: t('snap.shots', { n: d.shots.length }) });
 
   // Direkt ins Teilen-Menü (Dateien, Drive, Mail). Nur eine wirklich gespeicherte Datei zählt als Sicherung.
-  const exportFile = (type) => exportBackup(type, { data, t, locale, updatePrefs, toast });
+  const exportFile = (type) => exportBackup(type, { data, prefs, t, locale, updatePrefs, toast });
 
   const checkImport = (text) => {
     const res = parseBackupJson(text);
     if (res.error) toast(t(res.error), { tone: 'warn', duration: 5000 });
-    else setPendingImport(res.data);
+    else setPendingImport(res);
   };
 
   const onFile = async (e) => {
@@ -76,7 +76,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
   const devicesOf = (kind) => data.devices.filter((d) => d.kind === kind && (!d.retired || d.id === data.active[kind]));
   const saveDevice = () => {
     if (!device.name.trim()) return;
-    const id = actions.saveDevice({ ...device, name: device.name.trim() });
+    const id = actions.saveDevice({ ...device, name: device.name.trim(), note: (device.note || '').trim() || undefined });
     if (!device.id) actions.setActiveDevice(device.kind, id);
     toast(t(device.id ? 'toast.deviceSaved' : 'toast.deviceAdded'));
     setDevice(null);
@@ -259,7 +259,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         {device && (
           <form className="form card form-card" onSubmit={(e) => { e.preventDefault(); saveDevice(); }}>
             <label htmlFor="dev-name">{t('beans.name')}</label>
-            <input id="dev-name" value={device.name} autoComplete="off" onChange={(e) => setDevice({ ...device, name: e.target.value })} />
+            <input id="dev-name" maxLength={TEXT_MAX} value={device.name} autoComplete="off" onChange={(e) => setDevice({ ...device, name: e.target.value })} />
             {device.kind === 'grinder' && (
               <>
                 <div className="field-label">{t('more.scale')}</div>
@@ -284,7 +284,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
               </>
             )}
             <label htmlFor="dev-note">{t('beans.note')}</label>
-            <textarea id="dev-note" rows={2} value={device.note || ''} placeholder={t('more.devNotePh')}
+            <textarea id="dev-note" rows={2} maxLength={NOTE_MAX} value={device.note || ''} placeholder={t('more.devNotePh')}
               onChange={(e) => setDevice({ ...device, note: e.target.value })} />
             {device.id && device.id !== data.active[device.kind] && (
               <button type="button" className="btn" onClick={() => { actions.saveDevice({ ...device, retired: !device.retired }); toast(t(device.retired ? 'toast.deviceReactivated' : 'toast.deviceRetired')); setDevice(null); }}>
@@ -326,7 +326,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
       <Sheet open={importOpen} title={t('more.importTitle')} onClose={() => { setImportOpen(false); setPendingImport(null); }}
         footer={pendingImport ? (
           <>
-            <button type="button" className="btn danger" onClick={() => { actions.replaceAll(pendingImport); setPendingImport(null); setImportOpen(false); setImportText(''); toast(t('toast.imported')); }}>
+            <button type="button" className="btn danger" onClick={() => { actions.replaceAll(pendingImport.data); if (pendingImport.prefs) updatePrefs(pendingImport.prefs); setPendingImport(null); setImportOpen(false); setImportText(''); toast(t('toast.imported')); }}>
               {t('more.replace')}
             </button>
           </>
@@ -335,7 +335,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         )}>
         {pendingImport ? (
           <>
-            <p>{t('more.importSummary', { ...count(pendingImport), curBeans: count(data).beans, curShots: count(data).shots })}</p>
+            <p>{t('more.importSummary', { ...count(pendingImport.data), curBeans: count(data).beans, curShots: count(data).shots })}</p>
             {syncActive && <p className="muted small">{t('more.importSyncHint')}</p>}
           </>
         ) : (

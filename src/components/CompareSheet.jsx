@@ -40,7 +40,7 @@ export default function CompareSheet({ shot, data, onClose }) {
     { key: 'prep', label: t('detail.prep'), get: prep, show: Boolean(shot.wdt || shot.leveler || other?.wdt || other?.leveler) },
     { key: 'milk', label: t('detail.milk'), get: milk, show: Boolean(shot.milkType || other?.milkType) },
     { key: 'balance', label: t('balance.title'), get: (s) => tasteText(t, s) || '–' },
-    { key: 'note', label: t('detail.note'), get: (s) => s.note || '–', show: Boolean(shot.note || other?.note), long: true },
+    { key: 'note', label: t('detail.note'), get: (s) => s.note || '–', show: Boolean(shot.note?.trim() || other?.note?.trim()), long: true },
   ].filter((r) => r.show !== false);
 
   const same = (r) => String(r.get(other)) === String(r.get(shot));

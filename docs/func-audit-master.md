@@ -541,3 +541,20 @@ Pflicht-Regressionstests: Playwright für Zurücktaste im Bearbeiten (landet im 
 FM-27Q1-016 (P1), 017, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046 (nach Frage 3), 047, 048, 049, 051, 052, 053, 055 (nach der Frage dazu).
 Kurz: «Wer bist du?» bekommt einen eigenen Schlüssel, Einzahl-Texte, «Abgleich» und «Handy» statt «Sync», «Cloud», «Gerät», «Bezug» statt «Shot», eine Bezeichnung für die Zeit, nichts abgekürzt, «Ertrag» im Wissen, keine Stoppuhr im Wissen, ehrliche Texte zu Rezept, Anmeldung, Abgleich und Sicherung. Die genauen Vorschläge stehen in der gemeinsamen Wording-Tabelle.
 Pflicht-Regressionstests: Sprachtest findet doppelte Schlüssel in `de.js` und `en.js`; Test für Einzahl bei `stock.line`, `refill.left`, `knowledge.glossaryHits`, `more.deleteAllText`, `more.importSummary`; Suche nach «Shot», «Sync», «Cloud», «Gerät», «Temp» in deutschen Texten ergibt 0 Treffer.
+
+## Pakete 5 bis 8: die übrigen offenen Punkte
+Geschnitten am 2026-12-31, nach Nutzen im Alltag. Nicht gebaut werden FM-27Q1-006 (Rückgängig bleibt sofort) und 070 («Geht so» bleibt grau), weil Yannic es so will. Die Gerätetests 063 und 064 macht Yannic am Handy.
+
+### Paket 5: Bezug datieren, Sicherung, Eingaben
+**Stand 2026-12-31: gebaut** (Branch `claude/project-thread-mv71om`), Tests in `src/data/__tests__/paket5.test.js` und `e2e/app.spec.js`.
+FM-27Q1-062, 057, 034, 074, 061, 067, 068.
+Kurz: Beim Bearbeiten lassen sich Datum, Uhrzeit und Röstung ändern (nicht in der Zukunft). Sprache, Hell/Dunkel, Vibration und Person kommen in die Sicherungsdatei. Die Sicherung im Handy behält Rezept, Währung, aktive Geräte, Personen und Löschmarker. Notizen und kurze Felder werden getrimmt und begrenzt (500 und 80 Zeichen). Ein offenes Formular übernimmt eine neue Mühle oder Person. Ristretto und Lungo bekommen die Mitte ihres eigenen Fensters vorbelegt. `yieldWindow` stürzt ohne Rezept nicht ab.
+
+### Paket 6: Bohnen und Auswertung
+FM-27Q1-035 (nach Entscheid: «Ich» = nur selbst getrunkene), 019 (nach Entscheid: «Packung leer?» nur bei knapp oder leer), 036, 069, 071, 072, 065, 059, 024, 030, 073.
+
+### Paket 7: Fenster und Zurück
+FM-27Q1-023 (nach Entscheid: «Verworfen» mit «Rückgängig»), 022.
+
+### Paket 8: Texte und Englisch
+FM-27Q1-066 (nach Entscheid: «± 4 s» fällt weg, keine Meldung), 050, 076, 077, 078, 054, 080, 081, 082, 083, 084, 075.
