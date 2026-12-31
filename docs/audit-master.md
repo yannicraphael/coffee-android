@@ -3,7 +3,7 @@
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1), Pass 5. Branch: `audit/ux-2027-q1`. App-Code: `main` = `50c536e` (seit dem Claude-Bericht unverändert).
 Quellen: `docs/audit-claude.md` (Claude, UC-001 bis UC-083, geprüft auf `50c536e`) und `docs/audit-gemini.md` (Gemini, UG-001 bis UG-026, Export ohne Commit-Angabe, 131 Dateien, nur `src`; kann älter sein).
 
-**Stand: Pass 5A erledigt, Pass 5B Block 1 und 2 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 3 (UM-27Q1-031 bis UM-27Q1-045).
+**Stand: Pass 5A erledigt, Pass 5B Block 1 bis 3 geprüft (2026-12-31).** Belege pro Fund stehen unter «Prüfung 5B». Nächster Schritt: Pass 5B, Block 4 (UM-27Q1-046 bis UM-27Q1-060).
 
 So liest du die Tabelle:
 - **ID:** Master-ID `UM-27Q1-…`, geordnet nach Prio (P0 zuerst), damit Pass 5B in Blöcken à 15 prüfen kann.
@@ -116,21 +116,21 @@ Ergebnis: **87 Master-Funde** aus 83 Claude- und 26 Gemini-Funden. 22 Paare sind
 | UM-27Q1-028 | UC-014 | P2 | C [Belegt] · T8 | Bezug-Fenster · `ShotDetailSheet.jsx` | Bei 200 % dritte Wertespalte abgeschnitten. | Gleich breite Spalten, bei grosser Schrift zwei. | Klein | [VERIFIZIERT] |
 | UM-27Q1-029 | UC-015 | P3 (war P2) | C [Belegt] · T8 | Bezug, Ertrag · `ShotScreen.jsx` | «Ziel 36–45 g» bei 200 % abgeschnitten. | Zeile darf umbrechen. | Klein | [VERIFIZIERT] |
 | UM-27Q1-030 | UC-018 / UG-025 | P2 | C [Belegt] · T8 / G [Wahrscheinlich] | Kopfzeile, Unterseiten · `App.jsx`, `SubPage.jsx`, `styles.css` | Seitentitel mit «…»: «Sicherung und Export» ab 130 %, bei 200 % auch «Bezug erfass…» (bekannt: P1-07). | Titel zweizeilig erlaubt, Kopfzeile wächst mit. | Klein | [VERIFIZIERT] |
-| UM-27Q1-031 | UC-019 | P2 | C [Belegt] · T8 | Rangliste · `BeansScreen.jsx` | Bei 200 % Hinweis Wort für Wort, Karten zu breit. | Hinweis über ganze Breite, Rang über der Packung. | Mittel | zu prüfen |
-| UM-27Q1-032 | UC-020 | P2 | C [Belegt] · T8 | Getränk-Fenster · `PrepSummary.jsx` | Getränkenamen ragen aus den Kacheln. | Bei grosser Schrift zwei Kacheln pro Reihe. | Klein | zu prüfen |
-| UM-27Q1-033 | UC-021 | P2 | C [Belegt] · T8 | Datumsfeld · `DateField.jsx` | Bei 200 % nur «TT.MM» sichtbar. | «Heute» und Kalender unter das Feld. | Klein | zu prüfen |
-| UM-27Q1-034 | UC-022 | P2 | C [Belegt] | Diagramme · `AnalysisCharts.jsx` | Schrift 9 bis 11 px. | Mindestens 12 px auf dem Bildschirm. | Mittel | zu prüfen |
-| UM-27Q1-035 | UC-024 / UG-009 | P2 | C [Belegt] / G [Wahrscheinlich] | Formular-Felder · `styles.css` (`::placeholder`) | Beispieltext hell mit Deckkraft 0.85: Claude rechnet 4.27 : 1, Gemini schätzt unter 4.5 : 1 (bekannt: P1-11). | Volle Deckkraft (laut Claude 5.92 : 1). | Klein | zu prüfen |
-| UM-27Q1-036 | UC-025 / UG-010 | P2 | C [Belegt] / G [Wahrscheinlich] | Formular-Felder · `styles.css` (`--line`) | Feldrand kaum sichtbar (Claude: 1.33 : 1). Gemini zählt die Trennlinien zwischen den Plus/Minus-Feldern dazu (bekannt: P1-12); Claude hält diese Linien für Schmuck ohne Kontrastpflicht. | Feldrand mindestens 3 : 1. | Klein | zu prüfen |
-| UM-27Q1-037 | UC-026 | P2 | C [Belegt] | Schalter · `styles.css` | Schalter «aus» 2.05 : 1. | Mindestens 3 : 1. | Klein | zu prüfen |
-| UM-27Q1-038 | UC-027 | P2 | C [Belegt] | Umschalter · `styles.css` | Gewählte Option kaum erkennbar (1.27 : 1). | Rand in der Hauptfarbe wie bei Chips. | Klein | zu prüfen |
-| UM-27Q1-039 | UC-028 | P2 | C [Belegt] | Monatsbalken · `styles.css` | Balken von Paloma blass (1.94 : 1). (Gemini nennt die Monatsbalken in UM-27Q1-017 mit, dort wegen Farbe allein.) | Kräftiger oder Muster statt Blässe. | Klein | zu prüfen |
-| UM-27Q1-040 | UC-029 | P2 | C [Belegt] | «Was trinken wir?» · `AnalysisCharts.jsx` | Personen nur über Farbe. (Gemini nennt das in UM-27Q1-017 mit.) | Zahl pro Person am Balken. | Mittel | zu prüfen |
-| UM-27Q1-041 | UC-032 | P2 | C [Belegt] | «Note pro Getränk» · `AnalysisCharts.jsx` | Ohne Legende, andere Farben als die Notenschilder. | Farben der Notenschilder, Anteile als Zahl. | Mittel | zu prüfen |
-| UM-27Q1-042 | UC-033 / UG-006 | P2 | C [Belegt] / G [Belegt] | Umschalter · `styles.css` (`.segmented button`) | 44 px hoch (bekannt: P1-13). | 48 px. | Klein | zu prüfen |
-| UM-27Q1-043 | UC-034 / UG-007 | P2 | C [Belegt] / G [Belegt] | Hinweiskarte ✕ · `styles.css` (`.coach-x`) | 44 × 48 px (bekannt: P1-14). | 48 × 48 px. | Klein | zu prüfen |
-| UM-27Q1-044 | UC-035 / UG-008 | P2 | C [Belegt] / G [Belegt] | «Warum? →» im Bohnen-Formular · `InfoLink.jsx`, `styles.css` (`.info-link`) | 44 px hoch. Gemini nennt im selben Fund auch die Namensvorschläge (siehe UM-27Q1-046). | 48 px. | Klein | zu prüfen |
-| UM-27Q1-045 | UC-036 | P2 | C [Belegt] | «Warum?» beim Hinweis · `TipList.jsx` | 40 px hoch. | 48 px. | Klein | zu prüfen |
+| UM-27Q1-031 | UC-019 | P2 | C [Belegt] · T8 | Rangliste · `BeansScreen.jsx` | Bei 200 % Hinweis Wort für Wort, Karten zu breit. | Hinweis über ganze Breite, Rang über der Packung. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-032 | UC-020 | P2 | C [Belegt] · T8 | Getränk-Fenster · `PrepSummary.jsx` | Getränkenamen ragen aus den Kacheln. | Bei grosser Schrift zwei Kacheln pro Reihe. | Klein | [VERIFIZIERT] |
+| UM-27Q1-033 | UC-021 | P2 | C [Belegt] · T8 | Datumsfeld · `DateField.jsx` | Bei 200 % nur «TT.MM» sichtbar. | «Heute» und Kalender unter das Feld. | Klein | [VERIFIZIERT] |
+| UM-27Q1-034 | UC-022 | P2 | C [Belegt] | Diagramme · `AnalysisCharts.jsx` | Schrift 9 bis 11 px. | Mindestens 12 px auf dem Bildschirm. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-035 | UC-024 / UG-009 | P3 (war P2) | C [Belegt] / G [Wahrscheinlich] | Formular-Felder · `styles.css` (`::placeholder`) | Beispieltext hell mit Deckkraft 0.85: Claude rechnet 4.27 : 1, Gemini schätzt unter 4.5 : 1 (bekannt: P1-11). | Volle Deckkraft (laut Claude 5.92 : 1). | Klein | [VERIFIZIERT] |
+| UM-27Q1-036 | UC-025 / UG-010 | P3 (war P2) | C [Belegt] / G [Wahrscheinlich] | Formular-Felder · `styles.css` (`--line`) | Feldrand kaum sichtbar (Claude: 1.33 : 1). Gemini zählt die Trennlinien zwischen den Plus/Minus-Feldern dazu (bekannt: P1-12); Claude hält diese Linien für Schmuck ohne Kontrastpflicht. | Feldrand mindestens 3 : 1. | Klein | [VERIFIZIERT] |
+| UM-27Q1-037 | UC-026 | P2 | C [Belegt] | Schalter · `styles.css` | Schalter «aus» 2.05 : 1. | Mindestens 3 : 1. | Klein | [VERIFIZIERT] |
+| UM-27Q1-038 | UC-027 | P2 | C [Belegt] | Umschalter · `styles.css` | Gewählte Option kaum erkennbar (1.27 : 1). | Rand in der Hauptfarbe wie bei Chips. | Klein | [VERIFIZIERT] |
+| UM-27Q1-039 | UC-028 | P3 (war P2) | C [Belegt] | Monatsbalken · `styles.css` | Balken von Paloma blass (1.94 : 1). (Gemini nennt die Monatsbalken in UM-27Q1-017 mit, dort wegen Farbe allein.) | Kräftiger oder Muster statt Blässe. | Klein | [VERIFIZIERT] |
+| UM-27Q1-040 | UC-029 | P2 | C [Belegt] | «Was trinken wir?» · `AnalysisCharts.jsx` | Personen nur über Farbe. (Gemini nennt das in UM-27Q1-017 mit.) | Zahl pro Person am Balken. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-041 | UC-032 | P3 (war P2) | C [Belegt] | «Note pro Getränk» · `AnalysisCharts.jsx` | Ohne Legende, andere Farben als die Notenschilder. | Farben der Notenschilder, Anteile als Zahl. | Mittel | [VERIFIZIERT] |
+| UM-27Q1-042 | UC-033 / UG-006 | P2 | C [Belegt] / G [Belegt] | Umschalter · `styles.css` (`.segmented button`) | 44 px hoch (bekannt: P1-13). | 48 px. | Klein | [VERIFIZIERT] |
+| UM-27Q1-043 | UC-034 / UG-007 | P2 | C [Belegt] / G [Belegt] | Hinweiskarte ✕ · `styles.css` (`.coach-x`) | 44 × 48 px (bekannt: P1-14). | 48 × 48 px. | Klein | [VERIFIZIERT] |
+| UM-27Q1-044 | UC-035 / UG-008 | P3 (war P2) | C [Belegt] / G [Belegt] | «Warum? →» im Bohnen-Formular · `InfoLink.jsx`, `styles.css` (`.info-link`) | 44 px hoch. Gemini nennt im selben Fund auch die Namensvorschläge (siehe UM-27Q1-046). | 48 px. | Klein | [VERIFIZIERT] |
+| UM-27Q1-045 | UC-036 | P3 (war P2) | C [Belegt] | «Warum?» beim Hinweis · `TipList.jsx` | 40 px hoch. | 48 px. | Klein | [VERIFIZIERT] |
 | UM-27Q1-046 | UC-037 | P2 | C [Belegt] | Namensvorschläge · `NameSuggest.jsx` | 44 px hoch. (Gemini nennt das in UM-27Q1-044 mit.) | 48 px. | Klein | zu prüfen |
 | UM-27Q1-047 | UC-039 | P2 | C [Belegt] | Prüffrage · `styles.css` | Frage deckt Bewertung und Notiz. | Abstand unten an die Höhe der Frage koppeln. | Klein | zu prüfen |
 | UM-27Q1-048 | UC-048 / UG-019 | P2 | C [Belegt] / G [Belegt] | Datumsfeld, Zeitpunkt · `DateField.jsx`, `ShotScreen.jsx` | Der Fehlertext beim Datum (laut Gemini auch beim Zeitpunkt in «Bezug bearbeiten») ist nicht mit dem Feld verknüpft und wird nicht vorgelesen. | Fehler mit dem Feld verknüpfen wie bei Preis und Gramm, damit er vorgelesen wird. | Klein | zu prüfen |
@@ -343,6 +343,95 @@ Bei Funden, die nur mit TalkBack oder Tastatur spürbar sind, ist die Prio P2: I
 - Gemini hatte das nur vermutet ([Wahrscheinlich]); die Messung bestätigt es. Geminis Beispiel «Konto und Abgleich» ist nicht nachgemessen.
 - Prio bleibt P2: Man weiss trotzdem, wo man ist; verstösst aber gegen «nie abkürzen».
 
+### Block 3 (UM-27Q1-031 bis UM-27Q1-045)
+
+**Zusätzliche Messung für diesen Block** (Projektdateien `audits-ux-2027q1/pass5/`): `v5b3.cjs` (wie `v5b1.cjs`, andere Bausteine, dazu Höhe, gerenderte Diagramm-Schrift und Stil des Beispieltexts) mit Ausgabe `v5b3.json` (360/384 × 100/130/200 %); `date5b.cjs` mit `date5b.txt` (Platz im Röstdatum-Feld); `coachx5b.cjs` mit `coachx5b.txt` (Lage des ✕); `contrast5b.py` mit `contrast5b.txt` (alle Kontraste dieses Blocks aus den Farben in `src/styles.css`, Mischung und Deckkraft wie im Browser, Aufruf `python3 -I contrast5b.py <Pfad zu styles.css>`).
+
+Massstab für Tippflächen: Projektregel 48 × 48 px (`ui-standards`, Zeile 9). Was oft gebraucht wird oder neben einem anderen Knopf liegt, bleibt P2; seltene Erklär-Links eine Stufe tiefer.
+
+**UM-27Q1-031 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/styles.css:1164` `.rank-head { display: flex; … justify-content: space-between; … }`, der Filter darf nicht schrumpfen (`:1165` `flex: none`). In der Karte stehen Rang, Packung, Text und Pfeil in einer Reihe (`src/screens/BeansScreen.jsx:141` bis `:156`).
+- Messung (`v5b3.json`, «Bohnen → Beste»): Bei 200 % bleiben für «Nach den besten 3 Noten» nur 98 px (360) bzw. 122 px (384), der Satz wird 203 bzw. 122 px hoch, also Wort für Wort. Die Schilder «24 Tage · Sweet Spot» enden bei 404 px (360) bzw. 433 px (384), ausserhalb des Bildschirms. Bei 100 % und 130 % passt alles.
+- Prio bleibt P2: nur bei 200 %; Rang und Name bleiben lesbar.
+
+**UM-27Q1-032 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/styles.css:1026` `.drink-grid { … grid-template-columns: repeat(3, 1fr); … }`, Kachel mit 4 px Innenabstand seitlich und 14 px Schrift (`:1027` bis `:1029`).
+- Messung (`v5b3.json`, Getränk-Fenster): Bei 360/130 % ist «Cappuccino» 9 px breiter als die Kachel (Inhalt 111 px in 102 px). Bei 384/130 % passt es. Bei 200 % sind alle fünf Namen breiter als ihre Kachel, z. B. «Americano» 148 px in 102 bzw. 110 px.
+- Korrektur zu Claude: Bei 360/130 % ragt «Cappuccino» schon hinaus, es berührt nicht nur den Rand.
+- Prio bleibt P2: Die Kacheln bleiben über das Tassenbild erkennbar.
+
+**UM-27Q1-033 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/styles.css:541` `.date-row input[type="text"] { flex: 1; min-width: 0; … }`, daneben «Heute» und Kalender in derselben Reihe (`src/components/DateField.jsx:81` bis `:96`).
+- Skript (`date5b.txt`): Platz für den Text im Feld bei 360 px 103, 90, 81 und 62 px (100, 130, 150, 200 %). Ein Datum wie «31.12.2026» braucht 73, 95, 109 und 140 px. Bei 384 px: Platz 127, 114, 105, 86 px.
+- Korrektur zu Claude: nicht erst bei 200 %. Das ganze Datum passt bei 360 px schon ab 130 % nicht mehr, bei 384 px ab 150 %. Bei 200 % sieht man nur noch rund vier Zeichen.
+- Prio bleibt P2: Tippen, «Heute» und Kalender gehen; nur kontrollieren lässt sich das getippte Datum nicht.
+
+**UM-27Q1-034 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: Die Diagramme rechnen mit 340 Einheiten Breite (`src/components/AnalysisCharts.jsx:8` `const W = 340;`, `src/components/GrindChart.jsx:27`) und werden auf die Kartenbreite verkleinert. Die Schrift steht in diesen Einheiten (`src/styles.css:437` Achse, `:913` `.chart .step-label { … font-size: 10.5px; }`, `:1268` `.tight` 9.5 px).
+- Messung (`v5b3.json`, Feld `svg`, Schriftgrösse × Massstab): Bei 360 px Achsen 10.4 px, Bohnennamen in «Ihr zwei» 11.2 px, Änderungen im Einstellweg («27 s») 9.1 px, Bohnen-Seite 10.4 px. Bei 384 px 11.2, 12.2 und 9.8 px. `.tight` kam in den Beispieldaten nicht vor (wäre rund 8.2 px).
+- Regel: «nichts unter 12 px» (`docs/entscheidungen.md:107`).
+- Prio bleibt P2: bei normaler Schrift und in allen Diagrammen; die Werte stehen zusätzlich im Vorlesetext.
+
+**UM-27Q1-035 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/styles.css:578` `::placeholder { color: var(--muted); opacity: 0.85; }`; in Formular-Karten ist das Feld `--bg` (`:1199`). Im Browser bestätigt: Feld `rgb(244, 236, 227)`, Beispieltext mit Deckkraft 0.85, 16 px (`v5b3.json`, Feld `ph`).
+- Skript (`contrast5b.txt`): hell in Formular-Karten **4.25 : 1** (nötig 4.5), auf `--surface` 4.65 : 1; dunkel 6.08 und 5.41 : 1. Mit voller Deckkraft 5.92 : 1. Claudes 4.27 ist ein Rundungsunterschied.
+- Gemini hatte nur geschätzt ([Wahrscheinlich]); die Rechnung bestätigt es, aber nur hell und nur in Formular-Karten (Neue Bohne, Bohne bearbeiten, Neue Röstung, Geräte).
+- Prio P3: knapp unter der Grenze, und die Beschriftung über dem Feld sagt, was hineingehört. Der Beispieltext ist nur ein Zusatz.
+
+**UM-27Q1-036 · [VERIFIZIERT] · P3 (war P2)**
+- Code: Feldrand `src/styles.css:379` `border: 1px solid var(--line);`, in Formular-Karten Feldfläche `--bg` auf Karte `--surface` (`:1199`).
+- Skript (`contrast5b.txt`): Rand gegen Feld hell 1.33 : 1, gegen Karte 1.50 : 1, Feldfläche gegen Karte 1.13 : 1; dunkel 1.82, 1.58 und 1.16 : 1. Nötig wären 3 : 1. Geminis Schätzung «unter 3 : 1» stimmt.
+- WCAG 1.4.11 sauber angewandt: Die Regel gilt nur für das, was man braucht, um ein Bedienelement zu erkennen. Ein Textfeld erkennt man hier nur an Rand und Fläche, beide unter 3 : 1. Der Beispieltext hilft, fehlt aber zum Beispiel bei «Name» im Geräte-Formular (`src/screens/MoreScreen.jsx:274`) und verschwindet, sobald etwas drinsteht. Für den **Feldrand** gilt 1.4.11 also.
+- **Trennlinien zwischen den Plus/Minus-Feldern** (`src/styles.css:978`, `:980`, 1.50 : 1 hell, 1.58 : 1 dunkel): Diese Linie braucht man nicht, um ein Bedienelement zu erkennen. Plus und Minus erkennt man am Zeichen (12.76 : 1 auf dem Kreis, `:963` bis `:964`), das Zahlenfeld an Name und Zahl (`:970`, `:971`). Die Linie trennt nur Gruppen, ist also Schmuck ohne Kontrastpflicht. Dieser Teil von Gemini ist entkräftet (siehe «Explizit entkräftet»); Claude hatte hier recht.
+- Prio P3: Über jedem Feld steht eine Beschriftung, man findet das Feld also trotzdem; schwer wird es nur für Menschen, die schlecht sehen.
+
+**UM-27Q1-037 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/styles.css:1081` Schiene «aus» `background: color-mix(in srgb, var(--muted) 45%, var(--surface));`, weisser Knopf (`:1082`).
+- Skript: «aus» hell 2.04 : 1 gegen die Karte, Knopf gegen Schiene 2.12 : 1; dunkel 2.51 und 6.43 : 1. «An» 7.54 bzw. 7.67 : 1.
+- Prio bleibt P2: Ob etwas aus ist, sieht man nur am Schalter. Kein P1, weil die ganze Zeile antippbar ist und ihren Zustand vorliest (`src/components/SwitchRow.jsx:4`, `role="switch"`).
+
+**UM-27Q1-038 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/styles.css:848` `.seg-thumb { … background: var(--seg); … }`. Sonst zeigt nur die Textfarbe die Auswahl (`:847` `--fg` statt `--muted`), das Gewicht bleibt 700 (`:846`).
+- Skript: gewählte Fläche gegen Schiene hell 1.27 : 1, dunkel 1.80 : 1; Textfarbe gewählt gegen nicht gewählt 2.42 bzw. 2.00 : 1. Beide Signale unter 3 : 1.
+- Entscheid `docs/entscheidungen.md:141`: «Gewählt heisst überall: zarte Fläche und Rand in der Hauptfarbe.» Der Umschalter hat heute keinen solchen Rand. Claudes Vorschlag passt zum Entscheid und lässt die gleitende Fläche, wie sie ist.
+- Prio bleibt P2: betrifft alle Umschalter; die Auswahl sieht man am Inhalt darunter, aber kaum am Umschalter selbst.
+
+**UM-27Q1-039 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/styles.css:894` `.bar-part { … opacity: 0.6; }`, der gewählte Monat ist voll (`:896`).
+- Skript: Paloma (`--who-b`) blass gegen die Karte hell 1.93 : 1, Yannic 3.17 : 1; dunkel 3.15 und 3.66 : 1. Zu tief ist nur Paloma im Hellen.
+- Mit den Beispieldaten nicht sichtbar (Balken erst ab zwei Monaten, `src/components/MonthBars.jsx:2`), darum nur gerechnet.
+- Prio P3: Für den gewählten Monat stehen die Werte pro Person als Zahl darüber (`src/components/MonthBars.jsx:39` bis `:45`); ein Tipp auf einen Monat zeigt sie.
+
+**UM-27Q1-040 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/components/AnalysisCharts.jsx:251` Balkenteile nur mit Farbklasse, Legende `src/screens/AnalysisScreen.jsx:193`; die Zahl pro Person gibt es nur unsichtbar zum Vorlesen (`AnalysisCharts.jsx:253`).
+- Skript: Die beiden Farben untereinander hell 2.35 : 1, dunkel 1.22 : 1 (gegen die Karte je über 3 : 1). Man unterscheidet sie nur am Farbton.
+- Prio P2 wie UM-27Q1-017: Legende vorhanden, Farben für Farbsehschwäche ausgesucht (`src/styles.css:75`), aber «Farbe nie allein» ist verletzt.
+
+**UM-27Q1-041 · [VERIFIZIERT] · P3 (war P2)**
+- Code: Verteilung in den Geschmacksfarben (`src/styles.css:1283` bis `:1287`, «Schlecht» = `--taste-sour`), Notenschilder anders (`:1096` «Schlecht» = `--bad`). In `DrinkBars` gibt es keine Legende (`src/components/AnalysisCharts.jsx:296` bis `:311`); die Fusszeile erklärt nur die Prozentzahl (`src/screens/AnalysisScreen.jsx:171`, Text «Anteil «Sehr gut» oder «Top»», `src/i18n/de.js:616`).
+- Skript: gegen die Karte hell «Geht so» 2.41, «Gut» 1.50, «Sehr gut» 2.51 : 1; dunkel nur «Gut» 1.58 : 1 zu tief.
+- Prio P3: Die Hauptaussage (Prozent rechts) ist lesbar. Der Balken darunter ist ein Zusatz, ohne Legende aber kaum zu deuten.
+
+**UM-27Q1-042 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/styles.css:846` `.segmented button { … min-height: 44px; … }`.
+- Messung (`v5b3.json`, Verlauf): «Ich» und «Beide» je 66 × 44 px. WCAG 2.5.8 (24 px) erfüllt, Projektregel 48 px nicht.
+- Prio bleibt P2: der häufigste Umschalter (Ich · Beide, Auswertung, Zuletzt · Beste).
+
+**UM-27Q1-043 · [VERIFIZIERT] · P2 (bleibt)**
+- Code: `src/styles.css:1014` `.coach-x { flex: none; width: 44px; height: 48px; … }`.
+- Messung (`coachx5b.txt`, Bezug, 360 px): ✕ 44 × 48 px (298 bis 342 px), der Hinweis-Knopf daneben endet bei 294 px, nur 4 px Abstand. Wer das ✕ knapp verfehlt, trifft den Hinweis-Knopf.
+- Prio bleibt P2: Das ✕ blendet zum Beispiel die Frische-Warnung für die ganze Packung aus (siehe UM-27Q1-025).
+
+**UM-27Q1-044 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/styles.css:712` `.info-link { … min-height: 44px; … }`; `InfoLink` kommt nur im Bohnen-Formular vor (`src/screens/BeansScreen.jsx`).
+- Messung (`v5b3.json`): 81 × 44 px. Die Namensvorschläge aus Geminis Fund sind UM-27Q1-046.
+- Prio P3: seltener Erklär-Link in den Details, 44 statt 48 px.
+
+**UM-27Q1-045 · [VERIFIZIERT] · P3 (war P2)**
+- Code: `src/styles.css:1022` `.advice .why summary { min-height: 40px; … }`, die Grundregel sogar nur `min-height: 28px` (`:739`); gebraucht nur in `src/components/TipList.jsx:16`.
+- Messung (`v5b3.json`, Bezug mit Regler): 57 × 40 px.
+- Prio P3: klappt nur eine Erklärung auf, kein Arbeitsschritt.
+
 ---
 
 ## Prüfstand 5B
@@ -353,14 +442,14 @@ Blöcke à höchstens 15 Funde, P0 zuerst. Nach jedem Block wird committet.
 |---|---|---|---|
 | 1 | UM-27Q1-001 bis UM-27Q1-015 | P0, P1 | erledigt (2026-12-31) |
 | 2 | UM-27Q1-016 bis UM-27Q1-030 | P1, P2 | erledigt (2026-12-31) |
-| 3 | UM-27Q1-031 bis UM-27Q1-045 | P2 | offen |
+| 3 | UM-27Q1-031 bis UM-27Q1-045 | P2 | erledigt (2026-12-31) |
 | 4 | UM-27Q1-046 bis UM-27Q1-060 | P2 | offen |
 | 5 | UM-27Q1-061 bis UM-27Q1-075 | P2, P3 | offen |
 | 6 | UM-27Q1-076 bis UM-27Q1-087 | P3 | offen |
 
-Nächste ID für 5B: **UM-27Q1-031**.
+Nächste ID für 5B: **UM-27Q1-046**.
 
-Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 26 · `[ENTKRÄFTET]` 0 · `[OFFEN – Gerätetest]` 2 · `[OFFEN – Entscheid]` 2 · zu prüfen 57.
+Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 41 · `[ENTKRÄFTET]` 0 · `[OFFEN – Gerätetest]` 2 · `[OFFEN – Entscheid]` 2 · zu prüfen 42.
 
 ---
 
@@ -369,6 +458,8 @@ Zählung (wird in 5B nachgeführt): `[VERIFIZIERT]` 26 · `[ENTKRÄFTET]` 0 · `
 Block 1: kein Fund entkräftet. Korrigierte Teilaussagen (der Fund bleibt): UM-27Q1-001 (bei 150 % nur angeschnitten), UM-27Q1-004 (bei 130 % noch nichts abgeschnitten), UM-27Q1-006 (schon bei 100 % auf 384 und 393 px, nicht erst ab 130 %), UM-27Q1-012 (beim Bearbeiten schon ab 130 %).
 
 Block 2: kein Fund entkräftet. Korrigierte Teilaussagen: keine. UM-27Q1-025 und UM-27Q1-027 tun, was entschieden ist (`docs/entscheidungen.md:289` und `:43`); sie sind darum nicht entkräftet, sondern offene Entscheide.
+
+Block 3: kein ganzer Fund entkräftet. Entkräftete Teilaussage (der Fund bleibt): **UM-27Q1-036, Teil von Gemini (UG-010): Trennlinien zwischen den Plus/Minus-Feldern brauchen 3 : 1.** Gegenbeweis: Die Linien (`src/styles.css:978`, `:980`) braucht man nicht, um ein Bedienelement zu erkennen; Plus und Minus erkennt man am Zeichen (12.76 : 1, `src/styles.css:963` bis `:964`), das Zahlenfeld an Name und Zahl (`:970`, `:971`). WCAG 1.4.11 verlangt hier keinen Kontrast. Korrigierte Teilaussagen: UM-27Q1-032 (bei 360/130 % ragt «Cappuccino» schon hinaus), UM-27Q1-033 (Datum passt schon ab 130 % bei 360 px nicht mehr, nicht erst bei 200 %), UM-27Q1-035 (nur hell und nur in Formular-Karten, 4.25 statt 4.27 : 1).
 
 ## Offene Gerätetests
 
