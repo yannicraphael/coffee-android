@@ -1,8 +1,8 @@
 # UX/UI-, Layout- und Barrierefreiheits-Audit (Claude) · 2027-q1
 
 Playbook: `docs/vorlagen/audit-playbook.md` (v4.1). Branch: `audit/ux-2027-q1` ab `origin/main` (Commit `50c536e`, nach PR 57).
-Stand: **Pass 1 erledigt** (2026-12-31). Nächster Schritt: Pass 2 (Barrierefreiheit, Tastatur, Mikro-States, System-Chrome).
-Fund-IDs `UC-001` ff. Zuletzt vergebene ID: **UC-046**.
+Stand: **Pass 2 erledigt** (2026-12-31). Nächster Schritt: Pass 3 (Hierarchie, Ersterlebnis, Typografie, Alltags-Ergonomie).
+Fund-IDs `UC-001` ff. Zuletzt vergebene ID: **UC-075**.
 
 ---
 
@@ -396,7 +396,235 @@ Schwere: **Blocker** (Kernfluss oder Bedienung blockiert), **Major** (spürbar, 
 `src/styles.css`, `src/App.jsx`, `src/main.jsx`, `src/screens/ShotScreen.jsx`, `src/screens/HistoryScreen.jsx`, `src/screens/BeansScreen.jsx`, `src/components/Stepper.jsx`, `CoachLine.jsx`, `PrepSummary.jsx`, `BeanPicker.jsx`, `BeanLine.jsx`, `WhoAmI.jsx`, `OnboardingSheet.jsx`, `ShotRow.jsx`, `FilterBar.jsx`, `Segmented.jsx`, `Chips.jsx`, `Sheet.jsx`, `Toast.jsx`, `SubPage.jsx`, `RatingPicker.jsx`, `InfoLink.jsx`, `TipList.jsx`, `ShotDetailSheet.jsx` (teilweise), `AnalysisCharts.jsx` (teilweise), `src/storage/localStorageAdapter.js`, `android/app/src/main/java/ch/yannic/barista/MainActivity.java`, `ThemePlugin.java` (teilweise), `index.html`, `vite.config.js`, `capacitor.config.json`, `package.json`, `playwright.config.js`, `e2e/app.spec.js` (teilweise). Per `grep` zusätzlich: `MoreScreen.jsx`, `GrindChart.jsx`, `Drawings.jsx`, `platform/theme.js`, `AndroidManifest.xml`, `i18n/de.js`.
 
 ## Pass 2: Barrierefreiheit, Tastatur, Mikro-States, System-Chrome
-*(folgt)*
+
+Stand 2026-12-31, Commit `83d803c` (App-Code unverändert seit `50c536e`). Funde `UC-047` bis `UC-075`. Was Pass 1 schon hat, steht hier nicht nochmals (Verweis auf die UC-ID).
+
+### 2A. Messaufbau
+- **Rendering:** gebaute App (`npx vite build`, `vite preview`) in Chromium (Playwright, `isMobile`, Touch, `locale: 'de-CH'`, Netz nach aussen gesperrt), Zustand mit Beispieldaten aus Pass 1. Grösse 360 × 800, Tastatur zusätzlich 384 × 832.
+- **Vorlesen:** Statt TalkBack der echte Accessibility-Baum von Chromium (`Accessibility.getFullAXTree` über CDP). Das Android-WebView baut denselben Baum, TalkBack liest daraus. Geprüft in 26 Zuständen (alle Tabs, Unterseiten von «Mehr», Wissen, alle Fenster aus Pass 1): Knöpfe, Auswahlfelder und Eingabefelder ohne Namen, Überschriften, Knöpfe hinter einem offenen Fenster.
+- **Bluetooth-Tastatur:** Tab-Taste 35 bis 45 Mal auf Bezug, Verlauf, Standardrezept, im Fenster «Neue Bohne» und im Bezug-Fenster. Je Schritt: sichtbarer Fokus-Rahmen, Element unter einer festen Leiste (Mitte des Elements per `elementFromPoint`), Fokus ausserhalb des Fensters.
+- **Fokus beim Öffnen und Schliessen:** Fenster mit Enter öffnen, mit ✕ und Escape schliessen; Unterseite «Geräte», Bohnen-Seite, Tab-Wechsel. Gemessen: `document.activeElement`.
+- **Zurücktaste:** `window.__baristaBack()` (wie im Klicktest `e2e/app.spec.js`), Rückgabe `false` heisst: die App schliesst (`App.exitApp()` in `platform/native.js`).
+- **Plus/Minus ohne Finger:** `element.click()` ohne Zeigerereignisse, dann Enter, dann Tipp.
+- **Bildschirmtastatur:** Feld fokussieren, Fensterhöhe um 308 px (360) bzw. 340 px (384) kürzen, Feld wie Android knapp in Sicht scrollen. Neu gegenüber Pass 1: Notiz im Bewerten-Fenster, Röstdatum und Gramm in «Neue Röstung», Gerät (Name, Notiz), Standardrezept, Sicherung einlesen (Text), Suche im Wissen, Datum beim Bezug bearbeiten, Anmelden.
+- **Kontrast der Fokus-Anzeigen:** `contrast2.py` (gleiche WCAG-2.2-Formel wie Pass 1, Werte aus `src/styles.css`).
+- **Ablage** (Projektdateien, nicht im Repo): `audits-ux-2027q1/pass2/` mit `a11y-report.json` (alle Messwerte), `tab-*.json` (Tab-Reihenfolge), `contrast-fokus.txt`, Bilder `tab-*-verdeckt*.png`, `kb/<Breite>-<Feld>.png`, `login-fehler.png`, Skripte unter `pass2/skripte/`.
+
+### 2B. Funde
+
+Schwere wie in Pass 1: **Blocker**, **Major**, **Minor**. Die Prio vergibt Pass 4. Bildpfade relativ zu `audits-ux-2027q1/pass2/`.
+
+#### Tastatur und Formulare
+
+**UC-047 · Bezug bearbeiten: Zeitpunkt in der Zukunft, «Änderung speichern» tut still nichts** · Minor · [Belegt] · neu
+- Wo: Verlauf → Bezug → Bearbeiten → Zeitpunkt · `src/screens/ShotScreen.jsx` `save`
+- Zitat: `if (whenFuture) return;`
+- Heute: Der Knopf bleibt rot und antippbar, der Tipp hat keine Wirkung, es kommt keine Meldung und keine Vibration. Der Grund («Dieser Zeitpunkt liegt in der Zukunft.») steht nur in der Zeile «Zeitpunkt»; ist sie wieder zugeklappt, sieht man ihn nicht. Der Fehlertext ist weder mit Datum noch Uhrzeit verknüpft noch eine Live-Ansage.
+- Neu: Der Knopf zeigt den Grund selbst, wie bei «Name fehlt» («Zeitpunkt in der Zukunft», gesperrt), und die Zeile «Zeitpunkt» bleibt dann offen.
+
+**UC-048 · Datumsfeld: Fehler ist weder mit dem Feld verknüpft noch angesagt** · Minor · [Belegt] · neu
+- Wo: Neue Bohne, Bohne bearbeiten, Neue Röstung, Bezug bearbeiten · `src/components/DateField.jsx`
+- Zitat: `{invalid && <div className="field-error">{t(future ? 'date.future' : 'date.invalid')}</div>}`
+- Heute: Das Feld bekommt `aria-invalid`, der Text «Datum unvollständig oder ungültig» oder «Das Röstdatum liegt in der Zukunft» hat aber keine ID und keine Ansage. TalkBack sagt «ungültig», aber nicht warum. Die Preis- und Grammfelder machen es richtig (`BatchExtras.jsx`, `aria-describedby`).
+- Neu: gleich wie `BatchExtras`: Fehlertext mit ID, am Feld über `aria-describedby`.
+
+**UC-049 · Anmelden: während der Anmeldung nur ein grauer Knopf** · Minor · [Belegt] · neu
+- Wo: Anmelde-Bildschirm · `src/components/LoginScreen.jsx`
+- Zitat: `<button type="submit" className="btn primary big" disabled={busy || !email || !password}>{t('sync.login')}</button>`
+- Heute: Solange das Konto geprüft wird, ist der Knopf gesperrt und grau, der Text bleibt «Anmelden». Es gibt kein Zeichen, dass etwas läuft, und für TalkBack keine Ansage. Bei langsamem Netz wirkt die App eingefroren.
+- Neu: Knopftext während des Wartens «Anmelden …» (Live-Ansage über den Knopf), danach wieder «Anmelden» oder der Fehler. Kein zusätzlicher Hinweistext.
+
+#### Vorlesen (TalkBack) und Semantik
+
+**UC-050 · Prüffrage: Fokus fällt ins Leere, die Frage wird nicht sicher vorgelesen** · Major · [Belegt] (Fokus) / [Wahrscheinlich] (Ansage) · neu
+- Wo: Bezug → «Bezug speichern» mit ungewogenem Ertrag (und Bewerten-Fenster bei Widerspruch Note/Regler) · `src/components/CheckPanel.jsx`, `src/screens/ShotScreen.jsx`
+- Zitat: `<div className="check-panel" role="alertdialog" aria-labelledby={`${idPrefix}check-title`} aria-describedby={`${idPrefix}check-text`}>`
+- Heute: Die Frage ersetzt die Speichern-Leiste, der Knopf «Bezug speichern» verschwindet. Gemessen: Der Fokus liegt danach auf `body`. Ein `alertdialog`, das den Fokus nicht bekommt, liest TalkBack nicht zuverlässig vor; wer blind speichert, weiss nicht, dass noch eine Frage offen ist und nichts gespeichert wurde.
+- Neu: Beim Erscheinen den Fokus auf «Korrigieren» setzen (die Knöpfe sind die ersten 0.5 s ohnehin gesperrt, `ARM_MS`), nach «Stimmt so» oder «Korrigieren» zurück auf «Bezug speichern» bzw. das Ertragsfeld.
+
+**UC-051 · Fenster: Fokus bleibt nicht im Fenster, die Seite dahinter ist erreichbar** · Major · [Belegt] · neu
+- Wo: alle Fenster (`Sheet.jsx`): Bohne wählen, Getränk, Bezug, Bewerten, Neue Bohne, Filter, Einstieg, Geräte, … · `src/components/Sheet.jsx`
+- Zitat: `<div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>`
+- Heute: Bei offenem Fenster stehen im Accessibility-Baum noch 12 bis 24 Knöpfe der Seite dahinter (z. B. alle fünf Tabs, «Wissen öffnen», die Verlauf-Zeilen). Mit der Tab-Taste verlässt der Fokus das Fenster nach dem letzten Knopf und wandert durch die abgedunkelte Seite (im Fenster «Neue Bohne» 15 der 35 Schritte). `aria-modal` allein sperrt den Hintergrund in Chromium nicht. Mit TalkBack kann man so aus dem Fenster in die Seite wischen, ohne es zu merken.
+- Messung: `a11y-report.json` (`behindSheet`), `tab-beanNew.json`, Bild `tab-beanNew-verdeckt.png`
+- Neu: Solange ein Fenster offen ist, bekommt der Rest (`#root`) das Attribut `inert`; Tab bleibt im Fenster.
+
+**UC-052 · Fenster schliessen: Fokus kehrt nicht zum Auslöser zurück** · Minor · [Belegt] · neu
+- Wo: alle Fenster · `src/components/Sheet.jsx`
+- Zitat: `if (!ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true });`
+- Heute: Beim Öffnen holt sich das Fenster den Fokus, merkt sich aber nicht, woher er kam. Nach ✕ und nach Escape liegt der Fokus auf `body` (gemessen im Verlauf). TalkBack beginnt dann oben auf der Seite; wer den dritten Bezug im Verlauf angesehen hat, muss sich wieder hinunterwischen.
+- Neu: Beim Öffnen das fokussierte Element merken und beim Schliessen dorthin zurück (wenn es noch da ist).
+
+**UC-053 · Unterseiten und Bohnen-Seite: nach dem Öffnen liegt der Fokus im Leeren** · Minor · [Belegt] · neu
+- Wo: Mehr → Geräte, Standardrezept, Sicherung, Konto; Bohnen → Bohne; Wissen → Kapitel · `src/components/SubPage.jsx`, `src/screens/BeanDetailScreen.jsx`
+- Zitat: `useLayoutEffect(() => { window.scrollTo(0, 0); enterPage(ref.current, 40); }, []);`
+- Heute: Die angetippte Zeile verschwindet, die neue Seite setzt keinen Fokus. Gemessen nach «Geräte», nach Zurück und nach dem Öffnen einer Bohne: `body`. TalkBack sagt den neuen Titel nicht an. Ein Tab-Wechsel lässt den Fokus richtig auf dem Tab.
+- Neu: Fokus auf den neuen Titel in der Kopfzeile (`h1` mit `tabIndex={-1}`); beim Zurück auf die Zeile, von der man kam.
+
+**UC-054 · Plus/Minus reagieren nicht auf ein reines «click»** · Major · [Wahrscheinlich] (TalkBack) · neu
+- Wo: alle Zahlenfelder mit Plus/Minus (Bezug, Standardrezept, Geräte, Milch) · `src/components/Stepper.jsx`, `src/components/press.js`
+- Zitat: `onPointerUp: () => p.up(),`
+- Heute: Die Tasten zählen nur über Zeigerereignisse (Fingertipp, O1) und über Enter/Leertaste. Einen `onClick` gibt es nicht. Gemessen: `click()` ohne Zeiger lässt den Mahlgrad bei 13, Enter zählt auf 14, ein Tipp auf 15. Hilfstechniken wie TalkBack (Doppeltipp) oder Voice Access lösen eine Aktion je nach Chromium-Version nur als `click` aus; dann zählt Plus/Minus nicht. Eintippen der Zahl geht weiterhin.
+- Neu: zusätzlich `onClick`, das nur zählt, wenn kein Zeiger-Druck vorausging (`e.detail === 0` oder eigener Merker), damit O1 (Scrollen verstellt nichts) bleibt. Gerätetest mit TalkBack (T8).
+
+**UC-055 · Plus/Minus: der neue Wert wird nicht angesagt** · Minor · [Wahrscheinlich] · neu
+- Wo: alle Zahlenfelder · `src/components/Stepper.jsx`
+- Zitat: `<div className={`stepper ${big ? 'big' : ''}`} role="group" aria-labelledby={`${id}-label`}>`
+- Heute: Der Fokus bleibt auf «Mahlgrad erhöhen», der Wert ändert sich im Textfeld daneben. Ohne Live-Ansage hört man nur den Knopfnamen; ob 13 oder 14 eingestellt ist, muss man nachlesen.
+- Neu: kleine, unsichtbare Live-Ansage pro Zahlenfeld («Mahlgrad 14») oder das Feld als `spinbutton` mit `aria-valuenow`.
+
+**UC-056 · «Rückgängig» verschwindet nach 5 s, auch wenn der Fokus darauf liegt** · Major · [Belegt] · neu
+- Wo: Löschen, «Nur 18 g», «Verworfen» · `src/components/toastQueue.js`, `src/components/Toast.jsx`
+- Zitat: `timer = timers.setTimeout(() => close(item.key), item.duration);`
+- Heute: Die Meldung steht 5 s (`UNDO_MS = 5000`) oben. Gemessen: Auch mit dem Fokus auf «Rückgängig» ist sie nach 5.6 s weg, der Fokus fällt auf `body`. Mit TalkBack braucht man für den Weg nach oben zur Meldung oft länger. WCAG 2.2.1 verlangt, dass sich eine solche Frist anhalten oder verlängern lässt.
+- Neu: Die Frist hält an, solange «Rückgängig» den Fokus hat (und läuft danach weiter). Die 5 s für alle anderen bleiben (Entscheid C1).
+
+**UC-057 · Kürzel der anderen Person klebt am Getränk («Flat WhitePG»)** · Minor · [Belegt] · neu
+- Wo: Verlauf, «Nur Verbrauch»-Zeilen · `src/components/ShotRow.jsx`, `src/screens/HistoryScreen.jsx`
+- Zitat: `<span className="line-title">{t(`drink.${shot.drink}`)}{who && <span className="who-tag" title={who.name}>{who.initials}</span>}</span>`
+- Heute: Der Vorlese-Name der Zeile beginnt mit «Flat WhitePG Haus-Blend …» (gemessen im Accessibility-Baum). Getränk und Kürzel sind ein Wort; der Name «Paloma» steht nur im `title`, den TalkBack hier nicht liest.
+- Neu: Kürzel für Vorlesen ausblenden und stattdessen «, von Paloma» unsichtbar anhängen.
+
+**UC-058 · Werte im Verlauf mit Pfeil «18 → 42 g»** · Minor · [Wahrscheinlich] · neu
+- Wo: Verlauf, «Beste Bezüge», Bewerten-Fenster, Vergleich · `src/components/ShotRow.jsx`
+- Zitat: `` <span className="line-sub">{joinParts([t('history.grindN', { n: shot.grind }), `${shot.dose} → ${shot.yield} g`, `${shot.time} s`])}</span> ``
+- Heute: TalkBack liest das Zeichen «→» je nach Sprachausgabe als «Pfeil nach rechts» oder gar nicht («18 42 g»). Jede Verlauf-Zeile hat es.
+- Neu: für Vorlesen «18 g, Ertrag 42 g» (unsichtbarer Text), die Anzeige bleibt.
+
+**UC-059 · «Nur 18 g»: Vorlese-Name enthält den sichtbaren Text nicht** · Minor · [Belegt] · neu
+- Wo: Bezug (Speichern-Leiste), Bohnen-Seite · `src/screens/ShotScreen.jsx`, `src/screens/BeanDetailScreen.jsx`, `src/i18n/de.js`
+- Zitat: `'quick.aria': 'Nur Verbrauch erfassen: {g} g',`
+- Heute: Sichtbar steht «Nur 18 g», der Name ist «Nur Verbrauch erfassen: 18 g». WCAG 2.5.3 verlangt, dass der sichtbare Text im Namen vorkommt; mit Voice Access («Tippe auf Nur 18 g») findet das Handy den Knopf nicht sicher.
+- Neu: Name «Nur 18 g, nur Verbrauch» (sichtbarer Text zuerst).
+
+**UC-060 · Vergleich: Tabelle ohne Spaltenköpfe** · Minor · [Belegt] · neu
+- Wo: Bezug-Fenster → Vergleichen · `src/components/CompareSheet.jsx`
+- Zitat: `<span role="rowheader" className="cmp-label">{r.label}</span>`
+- Heute: Jede Zeile liest sich «42 g, Ertrag, 41 g». Welcher Wert zu welchem Bezug gehört, sagt keine Spalte; die Köpfe («30.12., 07:15» und «Dieser Bezug») stehen ausserhalb der Tabelle.
+- Neu: eine Kopfzeile mit `role="columnheader"` (Datum links, «Dieser Bezug» rechts), sichtbar bleibt alles gleich.
+
+**UC-061 · Englisch: Die Seite bleibt als Deutsch markiert** · Minor · [Belegt] · neu
+- Wo: alle Bildschirme · `index.html`, `src/i18n/i18n.jsx`
+- Zitat: `<html lang="de">`
+- Heute: Nach «English» unter Mehr bleibt `lang="de"` (gemessen). TalkBack liest die englischen Texte mit deutscher Aussprache. Im Code setzt niemand `document.documentElement.lang`.
+- Neu: `lang` beim Sprachwechsel mitsetzen (`de-CH` bzw. `en-GB`, wie `LANGUAGES`).
+
+**UC-062 · Umschalter, Chips und Noten: keine Pfeiltasten, jede Option ein eigener Tab-Halt** · Minor · [Belegt] · neu
+- Wo: alle Umschalter, Chips (einfach), Noten, Geschmacksregler · `src/components/Segmented.jsx`, `Chips.jsx`, `RatingPicker.jsx`, `BalanceSlider.jsx`
+- Zitat: `<button key={o.id} type="button" role="radio" aria-checked={value === o.id} className={value === o.id ? 'on' : ''} onClick={() => onChange(o.id)}>`
+- Heute: Die Gruppen melden sich als Auswahlgruppe (`radiogroup`), verhalten sich mit einer Tastatur aber wie einzelne Knöpfe: Pfeiltasten tun nichts, Tab geht durch jede Option (auf dem Bezug bis zu 10 Halte für Note und Regler). Mit TalkBack fällt das nicht auf, mit einer Bluetooth-Tastatur schon.
+- Neu: Pfeiltasten wechseln die Auswahl, nur die gewählte Option ist ein Tab-Halt (`tabIndex` 0 / −1).
+
+**UC-063 · Hinweis für den nächsten Bezug erscheint ohne Ansage** · Minor · [Wahrscheinlich] · neu
+- Wo: Bezug (nach dem Regler), Bewerten-Fenster · `src/components/TipList.jsx`
+- Zitat: `if (!tips.length) return null;`
+- Heute: Der Bereich hat `aria-live="polite"`, entsteht aber erst zusammen mit dem Hinweis. Eine Live-Region, die mit Inhalt neu ins Dokument kommt, wird meist nicht angesagt. Wer den Regler auf «Sauer» setzt, erfährt den Rat «Feiner mahlen» nur, wenn er weiterwischt. Spätere Änderungen werden angesagt.
+- Neu: Der leere Bereich bleibt immer im Dokument, nur der Inhalt wechselt.
+
+**UC-064 · Wissen-Suche: Trefferzahl und «Nichts gefunden» ohne Ansage** · Minor · [Belegt] · neu
+- Wo: Wissen, Suchfeld · `src/screens/KnowledgeScreen.jsx`
+- Zitat: `{found.size === 0 && <p className="muted">{t('knowledge.none')}</p>}`
+- Heute: Beim Tippen ändert sich die Liste darunter, angesagt wird nichts (keine Live-Region in `KnowledgeScreen.jsx`). Mit TalkBack weiss man nicht, ob die Suche etwas gefunden hat.
+- Neu: «Nichts gefunden» bzw. die Zahl der Kapitel als Live-Ansage (`role="status"`), sichtbar wie heute.
+
+**UC-065 · Start-Bildschirm ohne Text** · Minor · [Belegt] · neu
+- Wo: Start und Warten auf das Konto · `src/App.jsx` (`splash`), `src/components/BeanIcon.jsx`
+- Zitat: `<BeanIcon size={64} className="brand-icon" />`
+- Heute: Beim Laden und solange das Konto geprüft wird, steht nur die Bohne da, und die ist für Vorlesen ausgeblendet (`aria-hidden="true"`). TalkBack findet nichts.
+- Neu: unsichtbarer Text «Barista lädt» mit `role="status"`; sichtbar bleibt nur die Bohne.
+
+**UC-066 · Einstieg: neue Karte wird nicht angesagt** · Minor · [Wahrscheinlich] · neu
+- Wo: Einstieg (erster Start, Mehr → Einstieg) · `src/components/OnboardingSheet.jsx`
+- Zitat: `<button type="button" className="btn primary big" onClick={last ? finish : () => setI(i + 1)}>{last ? t('intro.start') : t('intro.next')}</button>`
+- Heute: «Weiter» wechselt Bild, Titel und Text, der Fokus bleibt auf «Weiter». Ohne Live-Region oder Fokuswechsel hört man nur wieder «Weiter»; den neuen Text liest TalkBack nicht von sich aus.
+- Neu: nach «Weiter» den Fokus auf den Titel der Karte (`h3`, `tabIndex={-1}`).
+
+#### Sichtbarer Fokus mit Tastatur
+
+**UC-067 · Fokus mit Tastatur rutscht unter Speichern- und Tab-Leiste** · Minor · [Belegt] · neu
+- Wo: Bezug, Verlauf (und alle Seiten mit fester Leiste) · `src/styles.css` (kein `scroll-padding`)
+- Zitat: `bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));` (in `.save-bar`)
+- Heute: Mit der Tab-Taste bleibt die Seite stehen, solange das Element irgendwo im Fenster ist, auch hinter einer Leiste. Gemessen bei 360 × 800: «Bewertung» ist nur 17 von 60 px sichtbar (Rest unter der Speichern-Leiste), «Notiz» liegt bis auf 6 px unter der Tab-Leiste, im Verlauf eine Bezug-Zeile unter der Tab-Leiste. WCAG 2.4.11 ist knapp erfüllt (nicht ganz verdeckt), erkennbar ist der Fokus nicht. Eine Suche nach `scroll-padding` in `styles.css` findet nichts. Mit offener Bildschirmtastatur gilt dasselbe für das Notizfeld (UC-038).
+- Bild: `tab-shot-verdeckt-25.png`, `tab-history-verdeckt.png`
+- Neu: `html { scroll-padding-bottom: … }` mit der Höhe von Tab- und Speichern-Leiste, oben mit der Kopfzeile.
+
+**UC-068 · Fokus im Zahlenfeld kaum sichtbar (1.24 : 1)** · Minor · [Belegt] · neu (Pass 1, 1C, hatte die Fläche als Ersatz gezählt; nachgerechnet reicht sie nicht)
+- Wo: alle Zahlenfelder mit Plus/Minus · `src/styles.css` `.stepper-input:focus`
+- Zitat: `.stepper-value .stepper-input:focus { outline: none; border: 0; background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }`
+- Heute: Der Fokus zeigt sich nur als zarte Fläche `--accent-soft` auf der Karte: hell 1.24 : 1, dunkel 1.21 : 1 (nötig 3 : 1 nach 1.4.11). Beim ersten Fokus ist die Zahl markiert, nach der ersten Ziffer ist nur noch die Fläche da. Mit einer Tastatur sieht man nicht, welches der fünf Felder den Fokus hat.
+- Messung: `contrast-fokus.txt`
+- Neu: Rand in `--primary` (2 px) wie bei den anderen Feldern (7.54 : 1 hell, 7.67 : 1 dunkel), Fläche darf bleiben.
+
+**UC-069 · Fokus-Ring auf der Meldung dunkel nur 1.81 : 1** · Minor · [Belegt] · neu
+- Wo: «Rückgängig» in der Meldung, dunkel · `src/styles.css` `:focus-visible`, `.toast`
+- Zitat: `:focus-visible { outline: 3px solid var(--crema); outline-offset: 2px; }`
+- Heute: Der Ring in `--crema` liegt um «Rückgängig» auf der Meldungsfläche (`--fg`). Dunkel ist die Meldung hell: 1.81 : 1 (hell 3.62 : 1). Überall sonst hat der Ring 3.5 bis 8.9 : 1.
+- Neu: in der Meldung ein Ring in `--bg` (Textfarbe der Meldung).
+
+#### Mikro-States und Bewegung
+
+**UC-070 · «Bewegungen reduzieren»: Nach «Bezug speichern» scrollt die Seite trotzdem weich** · Minor · [Belegt] · neu
+- Wo: Bezug (nach dem Speichern, nach «Korrigieren», Bewertung öffnen) · `src/screens/ShotScreen.jsx`
+- Zitat: `else window.scrollTo({ top: 0, behavior: 'smooth' });`
+- Heute: Drei Stellen rufen `behavior: 'smooth'` ohne Prüfung auf (`doSave`, `fix`, Bewertung). Die CSS-Regel für reduzierte Bewegung (`styles.css`, `@media (prefers-reduced-motion: reduce)`) erfasst Scrollen aus dem Code nicht. Alle anderen Bewegungen prüfen die Einstellung (`motion.js`, `Sheet.jsx`).
+- Neu: `behavior` über dieselbe Prüfung wie `motion.js` (`reduced() ? 'auto' : 'smooth'`).
+
+#### Zurück, Escape und Scroll-Stelle
+
+**UC-071 · Zurücktaste bei offener Prüffrage schliesst die App** · Major · [Belegt] · neu
+- Wo: Bezug → «Bezug speichern» → Prüffrage offen · `src/App.jsx` (`backRef.current`), `src/platform/native.js`
+- Zitat: `if (!onBack()) App.exitApp();`
+- Heute: Die Prüffrage ist keine eigene Ebene (`pushLayer`). Auf dem Tab «Bezug» liefert die Zurücktaste darum `false` (gemessen), und die App schliesst. Der eingestellte, noch nicht gespeicherte Bezug ist nach einem Beenden durch Android weg (bekannt: P3-17). Wer mit «Zurück» nur die Frage wegmachen will, verliert den Bezug.
+- Neu: Die Prüffrage meldet sich bei `pushLayer` an; Zurück schliesst sie wie «Korrigieren», ohne Sprung ins Feld.
+
+**UC-072 · Escape schliesst zwei Fenster auf einmal** · Minor · [Belegt] · neu
+- Wo: Bezug-Fenster → Vergleichen (zwei Fenster übereinander) · `src/components/Sheet.jsx`
+- Zitat: `const onKey = (e) => e.key === 'Escape' && dismissRef.current();`
+- Heute: Jedes offene Fenster hört selbst auf Escape. Gemessen: zwei Fenster offen, einmal Escape, beide zu. Die Zurücktaste macht es richtig (nur das oberste, gemessen).
+- Neu: Escape über denselben Stapel wie die Zurücktaste (`closeTopLayer`).
+
+**UC-073 · Verlauf vergisst beim Tab-Wechsel Scroll-Stelle, Filter «Ich» und geladene Etappen** · Minor · [Belegt] · neu
+- Wo: Verlauf → anderer Tab → Verlauf · `src/App.jsx`, `src/screens/HistoryScreen.jsx`
+- Zitat: `{tab === 'history' && <HistoryScreen {...screenProps} intent={intent} clearIntent={clearIntent} onEdit={startEdit} />}`
+- Heute: Der Verlauf wird beim Wechsel ganz abgebaut. Gemessen: 598 px gescrollt und «Ich» gewählt, nach Bezug und zurück: oben, «Beide». Auch mit «Ältere laden» nachgeladene Tage sind wieder weg. Nur der Sprung von der Bohnen-Seite merkt sich den Stand (`here()`).
+- Neu: Filter, Etappen und Scroll-Stelle des Verlaufs beim Tab-Wechsel merken (nur im Bildschirm-Zustand, nicht speichern), wie es `here()` schon für den Sprung tut.
+
+**UC-074 · Bohnenliste: nach der Bohnen-Seite wieder ganz oben** · Minor · [Belegt] (Code) · neu
+- Wo: Bohnen → Bohne → Zurück · `src/screens/BeansScreen.jsx`
+- Zitat: `onEdit={() => openEdit(pageBean)} onBack={() => { if (jumped && goBack) goBack(); else { setPageId(null); window.scrollTo(0, 0); } }} />`
+- Heute: Zurück aus einer Bohne setzt die Liste fest auf den Anfang. Mit zwei Beispielbohnen fällt es nicht auf, mit 10 Bohnen und Archiv sucht man die Stelle wieder.
+- Neu: Scroll-Stelle beim Öffnen der Bohne merken und beim Zurück wiederherstellen.
+
+**UC-075 · Wissen: nach einem Kapitel wieder ganz oben** · Minor · [Belegt] · neu
+- Wo: Wissen → Kapitel → Zurück · `src/screens/KnowledgeScreen.jsx`
+- Zitat: `if (!openId && wasOpen.current) { window.scrollTo(0, 0); enterPage(listRef.current, -28); }`
+- Heute: Gemessen: Liste 600 px gescrollt, Kapitel geöffnet, Zurück: Scroll-Stelle 0. Wer «Pflege und Hilfe» unten liest, scrollt nach jedem Kapitel wieder hinunter.
+- Neu: wie UC-074.
+
+### 2C. Geprüft ohne neuen Fund, explizit entkräftet
+- **Namen für Vorlesen:** In allen 26 Zuständen hat jeder Knopf, jede Auswahl und jedes Feld einen Namen im Accessibility-Baum (0 Treffer). Symbol-Knöpfe (✕, Zurück, Wissen, Stift, Plus/Minus, Abgleich) haben `aria-label`, Symbole selbst sind ausgeblendet (`Icon.jsx`, `aria-hidden`).
+- **Überschriften:** Jede Seite hat genau eine Hauptüberschrift (Seitentitel), Fenster haben ihren Titel als Überschrift, Tage im Verlauf und Bereiche in Mehr und Wissen sind Überschriften.
+- **Diagramme:** alle als Bild mit Textalternative (`role="img"`, `aria-label` mit Werten: Einstellweg, «Ihr zwei», Note pro Getränk, Mahlgrad), Legenden-Punkte ausgeblendet, Monatsbalken als Knöpfe mit Monat und Zahl und Live-Ansage beim Wählen (`MonthBars.jsx`).
+- **Zustände für Vorlesen:** Umschalter, Chips, Noten, Bohnen- und Filterauswahl melden «ausgewählt» (`aria-checked`), Schalter als `switch`, Aufklappzeilen mit `aria-expanded`, aktiver Tab mit `aria-current="page"`, Knöpfe, die ein Fenster öffnen, mit `aria-haspopup`.
+- **Meldungen:** feste Live-Region (`aria-live="polite"`, `role="status"`) für alle Meldungen; Fehler beim Anmelden als `role="alert"`, Abgleich-Status als `role="status"`, Absturz-Bildschirm als `role="alert"`.
+- **Tastatur in Fenstern:** Bei allen neu gemessenen Feldern (Notiz beim Bewerten, Röstdatum und Gramm in «Neue Röstung», Gerät Name und Notiz, Sicherung einlesen, Suche, Datum beim Bezug bearbeiten) liegt das Feld frei, und der Hauptknopf im Fenster-Fuss bleibt über der Tastatur (Fuss oben bei 419 px von 492 px). Standardrezept: Feld frei über der Tab-Leiste. Anmelden: «Anmelden» bei 492 px sichtbar (432 bis 484 px). Bilder: `kb/`.
+- **Tastatur-Typen:** E-Mail `type="email"`, Passwort mit `autocomplete="current-password"`, Shop-Link `url`, Datum `numeric`, Preis `decimal`, Gramm `numeric`, Zahlenfelder `decimal` mit «Fertig» (`enterKeyHint="done"`, Enter schliesst die Tastatur), Suche mit «Suchen». Temperatur nutzt die Buchstaben-Tastatur, weil die Zahlentastatur von Android kein Minus hat (`Stepper.jsx`, `min < 0`): bewusst so, kein Fund.
+- **Felder nicht erneut verlangt (3.3.7):** Bezug, neue Röstung (Preis und Grösse von der letzten Packung) und Bewerten sind vorbelegt; «Verworfen» mit «Rückgängig» bringt Getipptes zurück (Paket 7, `useDiscard.js`; erledigt: bekannt P3-16).
+- **Anmelden ohne Gedächtnistest (3.3.8):** E-Mail und Passwort mit `autocomplete`, Passwort-Manager und Einfügen gehen, kein Rätsel.
+- **Ziehen hat eine Tipp-Alternative (2.5.7):** Fenster schliessen auch mit ✕, Hintergrund und Zurücktaste; den Geschmacksregler kann man antippen statt ziehen. Sonst gibt es keine Wisch- oder Ziehgesten (Entscheid «kein Wischen zum Löschen»).
+- **Gesperrte Knöpfe sagen warum:** Bewerten «Regler oder Note fehlt», Bohne «Name fehlt» bzw. «Röstdatum fehlt», Gerät «Name fehlt», neue Röstung «Röstdatum fehlt». Plus/Minus an der Grenze sind gesperrt und vibrieren beim Erreichen (Grund ist sichtbar). Die Prüffrage sperrt 0.5 s ohne Grau (Absicht, `CheckPanel.jsx`). Ausnahme: UC-047.
+- **Drücken und Auswahl:** Knöpfe, Chips, Zeilen, Karten und Plus/Minus werden beim Drücken kleiner oder dunkler (`:active`). Gewählt-Zustand siehe Pass 1 (UC-027).
+- **Bewegung reduzieren:** CSS schaltet alle Übergänge ab, `motion.js` und das Schliessen der Fenster prüfen die Einstellung. Ausnahme: UC-070.
+- **Springen beim Laden:** Meldungen liegen fest oben und schieben nichts. Die Hinweiskarte erscheint oder geht nur nach einer eigenen Aktion (Bohne gewählt, ✕). «Ältere laden» hängt unten an, der Knopf bleibt unter dem Finger.
+- **Leer-, Lade- und Fehlerzustände:** Bezug ohne Bohne, leerer Verlauf, leere Bohnenliste und leerer Filter haben Zeichnung, Satz und Knopf; Ladefehler (`LoadErrorScreen.jsx`) und Absturz (`ErrorBoundary.jsx`) haben eigene Seiten. Ohne Netz meldet das Anmelden «Keine Verbindung» (Bild `login-fehler.png`). Lade-Bildschirm siehe UC-065.
+- **Zurücktaste:** schliesst immer nur die oberste Ebene (zwei Fenster: eins nach dem anderen, gemessen), dann Unterseite, Bohnen-Seite, Wissen, Sprung zurück, Bearbeiten, zuletzt die App. Ausnahme: UC-071. Die vorhersagende Zurück-Geste kommt erst mit dem nächsten Capacitor-Update (Entscheid 2026-12-25, «später»), kein Fund. Escape auf einer Unterseite schliesst sie nicht (nur Fenster hören auf Escape); am Handy gibt es dafür die Zurücktaste, darum kein eigener Fund.
+- **Status- und Navigationsleiste:** `ThemePlugin.java` setzt Hintergrund und helle bzw. dunkle Symbole nach der Wahl in der App (`setAppearanceLightStatusBars(!dark)`), `platform/native.js` stellt das StatusBar-Plugin gleich ein, `uiMode` steht in `configChanges` und `theme.js` reagiert auf den Wechsel des Handys. Im Code stimmig; am Gerät `[Nicht beurteilbar]` (T8, «Farbe der Statusleiste»).
+- **Privacy-Masking:** Die App hat keine Funktion zum Verbergen (Entscheid 2026-12-30), darum nichts zu prüfen.
+- **Bearbeiten und Zurücktaste (bekannt: P3-15):** Zurück wirkt beim Bearbeiten wie «Abbrechen» und verwirft still (Entscheid 2026-12-31, Paket 3). «Verworfen» mit «Rückgängig» (Paket 7) gilt nur für Fenster, nicht für «Bezug bearbeiten». Kein neuer Fund; ob «Verworfen» auch hier kommen soll, ist eine Frage für die Challenge-Punkte in Pass 4.
+- **Alte Funde:** P1-19 und P1-20 (Leisten über der Tastatur) stehen in UC-038. P3-17 (angefangener Bezug übersteht kein Beenden) ist Sache des technischen Audits; hier nur als Folge in UC-071.
+
+### 2D. Geprüfte Dateien
+Ganz gelesen (51): `src/App.jsx`, `src/components/Sheet.jsx`, `Toast.jsx`, `toastQueue.js`, `sheetDrag.js`, `Segmented.jsx`, `Chips.jsx`, `SwitchRow.jsx`, `FoldRow.jsx`, `GoRow.jsx`, `Reveal.jsx`, `motion.js`, `Stepper.jsx`, `press.js`, `CheckPanel.jsx`, `CoachLine.jsx`, `TipList.jsx`, `BalanceSlider.jsx`, `RatingPicker.jsx`, `TasteBlock.jsx`, `RateSheet.jsx`, `SubPage.jsx`, `DateField.jsx`, `LoginScreen.jsx`, `WhoAmI.jsx`, `OnboardingSheet.jsx`, `EmptyState.jsx`, `LoadErrorScreen.jsx`, `useDiscard.js`, `ShotRow.jsx`, `FilterBar.jsx`, `BeanPicker.jsx`, `ShotDetailSheet.jsx`, `QuickShotSheet.jsx`, `CompareSheet.jsx`, `BatchExtras.jsx`, `NameSuggest.jsx`, `BatchSheet.jsx`, `BeanIcon.jsx`, `src/screens/ShotScreen.jsx`, `HistoryScreen.jsx`, `src/i18n/i18n.jsx`, `src/platform/backStack.js`, `native.js`, `theme.js`, `android/…/MainActivity.java`, `ThemePlugin.java`, `AndroidManifest.xml`, `res/values/styles.xml`, `capacitor.config.json`, `index.html`. Teilweise (7): `src/styles.css` (Suche nach Fokus, Bewegung, Zuständen), `Icon.jsx`, `BeansScreen.jsx` (Formular und Liste), `MoreScreen.jsx` (Geräte, Sicherung), `KnowledgeScreen.jsx` (Liste, Kapitel, Suche), `PrepSummary.jsx`, `MonthBars.jsx`. Per `grep` zusätzlich: `src/i18n/de.js`, `BeanDetailScreen.jsx`, `AnalysisCharts.jsx`, `ShareBar.jsx`, `RatingBadge.jsx`, `FreshnessBadge.jsx`, `BeanLine.jsx`, `data/pendingDelete.js`.
 
 ## Pass 3: Hierarchie, Ersterlebnis, Typografie, Alltags-Ergonomie
 *(folgt)*
@@ -411,3 +639,7 @@ Schwere: **Blocker** (Kernfluss oder Bedienung blockiert), **Major** (spürbar, 
 - Tastatur nur als kleineres Fenster nachgebildet; wie weit Android das Feld in Sicht scrollt, ist offen (UC-038).
 - Monatsbalken (ab zwei Monaten) und Namensvorschläge im Bohnen-Formular erscheinen mit den Beispieldaten nicht; UC-023, UC-028 und UC-037 nur aus Code und Rechnung.
 - Lange eigene Bohnennamen, viele Bohnen und englische Texte in Pass 1 nicht gerendert (nur Beispieldaten, Deutsch).
+- Pass 2: Kein TalkBack und keine Voice Access. Vorlesen nur über den Accessibility-Baum von Chromium beurteilt; ob TalkBack Plus/Minus per Doppeltipp auslöst (UC-054), Fenster verlassen kann (UC-051) und die Prüffrage vorliest (UC-050), zeigt erst der Gerätetest (T8, «einmal mit TalkBack durch Bezug»).
+- Pass 2: Bluetooth-Tastatur und Escape nur im Browser nachgebildet; Samsung-Tastatur und Gboard (Tastatur-Typen, Taste «Weiter»/«Fertig») nicht am Gerät gesehen.
+- Pass 2: Status- und Navigationsleiste (Symbolfarbe hell/dunkel, Android 15 Edge-to-Edge) nur im Code geprüft.
+- Pass 2: Scroll-Stelle der Bohnenliste (UC-074) mit nur zwei Beispielbohnen nicht spürbar, nur aus dem Code.
