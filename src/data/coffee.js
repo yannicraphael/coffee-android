@@ -91,7 +91,8 @@ export function roastGroup(level) {
 // Frische-Stufe für Espresso. Die Tagesgrenzen sind Erfahrungswerte (Faustregeln), keine Messwerte:
 // hellere Röstungen gasen länger aus und brauchen mehr Ruhe, dunkle altern schneller.
 // Grenzen je Gruppe: [bis young, bis resting, bis sweet, bis aging]. Texte: fresh.<level>.label / .short / .text
-const FRESH_LIMITS = { light: [7, 12, 35, 50], medium: [4, 6, 21, 35], dark: [3, 4, 17, 28] };
+// Mittlere Röstung wie im Wissen: am besten etwa Tag 7 bis 28 (Entscheid FM-27Q1-046).
+const FRESH_LIMITS = { light: [7, 12, 35, 50], medium: [4, 6, 28, 42], dark: [3, 4, 17, 28] };
 export function freshness(days, group = 'medium') {
   if (days == null || Number.isNaN(days)) return null;
   if (days < 0) return 'future';

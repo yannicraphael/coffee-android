@@ -50,6 +50,8 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
   // Mit Sync würde «Alles löschen» nur dieses Handy leeren und alles käme zurück: Knopf ausblenden.
   const syncActive = Boolean(sync?.available && prefs?.syncOn);
   const hasDemo = data.beans.some((b) => b.demo);
+  // «1 Bohne und 1 Bezug» statt «1 Bohnen und 1 Bezüge» (FM-27Q1-039): Teile mit Einzahl aus snap.beans / snap.shots.
+  const count = (d) => ({ beans: t('snap.beans', { n: d.beans.length }), shots: t('snap.shots', { n: d.shots.length }) });
 
   // Direkt ins Teilen-Menü (Dateien, Drive, Mail). Nur eine wirklich gespeicherte Datei zählt als Sicherung.
   const exportFile = (type) => exportBackup(type, { data, t, locale, updatePrefs, toast });
@@ -96,7 +98,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         {/* Profil nur ohne Konto-Zuordnung: Mit Anmeldung ergibt sich die Person aus dem Konto (Brief Schritt 7). */}
         {!account && (
           <section className="card">
-            <h2 className="card-title">{t('who.title')}</h2>
+            <h2 className="card-title">{t('whoami.title')}</h2>
             <Segmented label={t('more.profile')} value={me} onChange={(id) => { setMe(id); toast(t('toast.profile', { name: data.people.find((p) => p.id === id)?.name })); }}
               options={data.people.map((p) => ({ id: p.id, label: p.name }))} />
           </section>
@@ -108,7 +110,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
       const retired = data.devices.filter((d) => d.kind === k && d.retired && d.id !== data.active[k]);
       // Jedes Gerät hat seinen Stift: So ist auch «Ausmustern» erreichbar, das es nur bei nicht aktiven Geräten gibt (FM-27Q1-033).
       const editBtn = (d) => (
-        <button type="button" className="icon-btn" aria-label={t('more.editDevice', { name: d.name })} onClick={() => setDevice(structuredClone(d))}>
+        <button type="button" className="icon-btn" aria-label={t('more.editDeviceName', { name: d.name })} onClick={() => setDevice(structuredClone(d))}>
           <Icon name="pen" size={20} />
         </button>
       );
@@ -244,7 +246,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
 
       <Sheet open={confirmReset} title={t('more.deleteAll')} onClose={() => setConfirmReset(false)}
         footer={<button type="button" className="btn danger big" onClick={() => { actions.resetAll(t); setConfirmReset(false); toast(t('toast.allDeleted')); }}><Icon name="trash" size={20} />{t('more.reallyDelete')}</button>}>
-        <p>{t('more.deleteAllText', { beans: data.beans.length, shots: data.shots.length })}</p>
+        <p>{t('more.deleteAllText', count(data))}</p>
       </Sheet>
 
       {/* Gerät anlegen/bearbeiten */}
@@ -333,7 +335,7 @@ export default function MoreScreen({ data, actions, persistent, me, setMe, accou
         )}>
         {pendingImport ? (
           <>
-            <p>{t('more.importSummary', { beans: pendingImport.beans.length, shots: pendingImport.shots.length, curBeans: data.beans.length, curShots: data.shots.length })}</p>
+            <p>{t('more.importSummary', { ...count(pendingImport), curBeans: count(data).beans, curShots: count(data).shots })}</p>
             {syncActive && <p className="muted small">{t('more.importSyncHint')}</p>}
           </>
         ) : (

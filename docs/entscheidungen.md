@@ -2,6 +2,14 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2026-12-31 (Funktions-Audit 2027-q1: Paket 4 gebaut)
+- **Frische:** Mittlere Röstung ist jetzt bis Tag 28 im Sweet Spot (vorher 21), danach bis Tag 42 «wird älter». So steht es auch im Wissen (Espresso 7 bis 28 Tage).
+- **Wörter:** «Bezug» statt «Shot», «Abgleich» statt «Sync», «Handy» statt «Gerät» (für das Telefon), «Ertrag» statt «Ausbeute» (nur der Prozentwert heisst «Extraktionsausbeute»), «Zeit» statt «Startzeit» oder «Brühzeit», «das Ziel» statt «dein Rezept» bei den Ertrags-Hinweisen. Keine Stoppuhr im Wissen.
+- **Nichts abgekürzt:** «Temperatur» ausgeschrieben; im Diagramm «Wann eine Packung am besten ist» steht «Tag» links, an der Achse nur Zahlen.
+- **Einzahl:** «1 Bezug», «1 Bohne», «1 passender Begriff».
+- **Kommazahlen im Wissen** mit Punkt wie in der App («1:2.5», «18.0 g»).
+- **Anmelden:** Fehler ohne technischen Code; ohne Netz «Prüfe das Internet und versuche es nochmals».
+
 ## 2026-12-31 (Funktions-Audit 2027-q1: Paket 3 gebaut)
 - **Sicherung einlesen mit Abgleich:** Gelöschtes bleibt gelöscht, der Text unter «Sicherung einlesen» sagt das jetzt.
 - **Rückgängig:** Wird vorzeitig endgültig gelöscht (App im Hintergrund), verschwindet die Meldung mit «Rückgängig». Eine Meldung ohne Knopf verdrängt «Rückgängig» nicht mehr, sie kommt danach.

@@ -35,7 +35,7 @@ export const knowledgeDe = {
         ['ul', [
           'Frische, gute Bohnen mit Röstdatum',
           'Mahlgrad (kleine Schritte)',
-          'Dosis und Ausbeute mit einer Waage auf 0,1 g',
+          'Dosis und Ertrag mit einer Waage auf 0.1 g',
           'Gleichmässiges Verteilen und Tampen',
           'Wasserqualität',
           'Temperatur',
@@ -56,7 +56,7 @@ export const knowledgeDe = {
           head: ['', 'Arabica', 'Robusta'],
           rows: [
             ['Geschmack', 'Süss, fruchtig, säurebetont, vielseitig', 'Kräftig, herb, erdig, nussig, oft gummiartig'],
-            ['Koffein', 'ca. 1,2 bis 1,5 %', 'ca. 2,2 bis 2,7 %'],
+            ['Koffein', 'ca. 1.2 bis 1.5 %', 'ca. 2.2 bis 2.7 %'],
             ['Anbau', 'Höhenlagen, empfindlich', 'Tiefer, robust'],
             ['Crema', 'Normal', 'Meist üppiger und dichter'],
           ],
@@ -105,7 +105,7 @@ export const knowledgeDe = {
         }],
         ['rule', 'Hell geröstete Bohnen sind dichter und lösen sich langsamer. Sie verlangen oft feiner gemahlen, höhere Temperatur und längere Kontaktzeit. Dunkle Bohnen sind poröser und lösen sich schneller. Sie vertragen gröber und kühler.'],
         ['h', 'Entgasung und Reife'],
-        ['p', 'Frisch gerösteter Kaffee enthält viel CO₂ und gast tagelang aus. Beim Espresso stört das: Frische Bohnen liefern unruhige Shots mit grossen Blasen und weniger Geschmack.'],
+        ['p', 'Frisch gerösteter Kaffee enthält viel CO₂ und gast tagelang aus. Beim Espresso stört das: Frische Bohnen liefern unruhige Bezüge mit grossen Blasen und weniger Geschmack.'],
         ['rule', 'Espresso schmeckt oft am besten etwa 7 bis 28 Tage nach dem Rösten. Filterkaffee etwa 5 bis 30 Tage. Sehr hell gerösteter Kaffee darf länger ruhen.'],
         ['fact', 'Nach dem Rösten beginnen Aromen zu verfliegen und Fette zu oxidieren. Das passiert nicht an einem Tag, sondern als langsamer Abstieg über Wochen.'],
         ['h', 'Lagerung'],
@@ -126,7 +126,7 @@ export const knowledgeDe = {
       minutes: 4,
       blocks: [
         ['p', 'Wasser ist der Hauptbestandteil und Lösungsmittel für das Aroma. Mineralien, vor allem Calcium und Magnesium, helfen beim Herauslösen. Karbonate (Säurepuffer) bestimmen, wie weich oder flach die Säure schmeckt.'],
-        ['fact', 'Die SCA (Specialty Coffee Association) empfiehlt grob: Gesamtmineralgehalt (TDS) um 150 mg/l, Gesamthärte etwa 50 bis 175 mg/l (rund 3 bis 10 °dH), Karbonathärte um 40 mg/l (rund 2 °dH), pH 6,5 bis 7,5 und kein Chlor.'],
+        ['fact', 'Die SCA (Specialty Coffee Association) empfiehlt grob: Gesamtmineralgehalt (TDS) um 150 mg/l, Gesamthärte etwa 50 bis 175 mg/l (rund 3 bis 10 °dH), Karbonathärte um 40 mg/l (rund 2 °dH), pH 6.5 bis 7.5 und kein Chlor.'],
         ['table', {
           head: ['Wasser', 'Wirkung'],
           rows: [
@@ -157,14 +157,14 @@ export const knowledgeDe = {
         ['rule', 'Der Unterschied ist kleiner als Bohne, Frische und Handwerk. Entscheidend ist, dass die Mühle sauber und gut eingestellt ist.'],
         ['h', 'Mahlgrad einstellen (Dial-in)'],
         ['ul', [
-          'Starte mit 18 g Mehl und 36 g Ausbeute (1:2)',
-          'Stoppe die Zeit ab Pumpenstart',
+          'Starte mit 18 g Mehl und 36 g Ertrag (1:2)',
+          'Die Zeit zählt ab Pumpenstart',
           'Zu schnell (unter etwa 20 s) und sauer: feiner mahlen',
           'Zu langsam (über etwa 35 s) und bitter: gröber mahlen',
           'Immer nur ein bis zwei Stufen ändern',
         ]],
-        ['device', 'Deine Smart Grinder Pro hat 60 Stufen mit Edelstahl-Kegelmahlwerk. Kleinere Zahl heisst feiner. Du nutzt etwa Stufe 1 bis 30. Den inneren Ring (obere Mahlscheibe) lässt du fest. Dosiert wird nach Zeit in 0,2-Sekunden-Schritten.'],
-        ['tip', 'Weil die Mühle nach Zeit dosiert, wiegt das Mehl je nach Mahlgrad und Bohne etwas anders. Wiege jedes Mal und passe die Zeit an, bis du auf 18,0 g kommst.'],
+        ['device', 'Deine Smart Grinder Pro hat 60 Stufen mit Edelstahl-Kegelmahlwerk. Kleinere Zahl heisst feiner. Du nutzt etwa Stufe 1 bis 30. Den inneren Ring (obere Mahlscheibe) lässt du fest. Dosiert wird nach Zeit in 0.2-Sekunden-Schritten.'],
+        ['tip', 'Weil die Mühle nach Zeit dosiert, wiegt das Mehl je nach Mahlgrad und Bohne etwas anders. Wiege jedes Mal und passe die Zeit an, bis du auf 18.0 g kommst.'],
         ['h', 'Retention, Statik und Reinigung'],
         ['ul', [
           'Retention: Ein Rest Mehl bleibt in der Mühle. Beim Bohnenwechsel erst einen kurzen Spülmahlgang verwerfen.',
@@ -177,7 +177,7 @@ export const knowledgeDe = {
     {
       id: 'extraction',
       title: 'Extraktion verstehen',
-      lead: 'Unter- und Überextraktion, Ausbeute, Verhältnis.',
+      lead: 'Unter- und Überextraktion, Ertrag, Verhältnis.',
       minutes: 5,
       blocks: [
         ['p', 'Beim Brühen löst Wasser Stoffe aus dem Kaffeemehl. Höchstens etwa 30 Prozent der gerösteten Bohne sind überhaupt löslich. Wie viel davon in deiner Tasse landet, ist die Extraktion.'],
@@ -185,23 +185,23 @@ export const knowledgeDe = {
         ['table', {
           head: ['Zustand', 'Geschmack', 'Meist'],
           rows: [
-            ['Unterextrahiert', 'Sauer, salzig, dünn, kurz', 'Zu grob, zu kalt, zu kurz, zu wenig Ausbeute'],
+            ['Unterextrahiert', 'Sauer, salzig, dünn, kurz', 'Zu grob, zu kalt, zu kurz, zu wenig Ertrag'],
             ['Gut extrahiert', 'Süss, ausgewogen, lange Nachhall', 'Passt'],
-            ['Überextrahiert', 'Bitter, trocken, aschig, hohl', 'Zu fein, zu heiss, zu lang, zu viel Ausbeute'],
+            ['Überextrahiert', 'Bitter, trocken, aschig, hohl', 'Zu fein, zu heiss, zu lang, zu viel Ertrag'],
           ],
         }],
         ['h', 'Verhältnis (Brew Ratio)'],
         ['p', 'Das Verhältnis Mehl zu Getränk in Gramm. 18 g Mehl und 36 g Espresso ist 1:2.'],
         ['ul', [
-          '1:1 bis 1:1,5 (Ristretto): dick, süss, intensiv, oft sauer',
-          '1:2 bis 1:2,5 (Normale): ausgewogen',
+          '1:1 bis 1:1.5 (Ristretto): dick, süss, intensiv, oft sauer',
+          '1:2 bis 1:2.5 (Normale): ausgewogen',
           '1:3 und mehr (Lungo): heller, mehr Bitterkeit, mehr Klarheit bei hellen Röstungen',
         ]],
-        ['device', 'Dein Rezept: 18 g Mehl, 36 bis 45 g Ausbeute (1:2 bis 1:2,5), etwa 25 Sekunden. Das ist eine bewährte Spanne.'],
+        ['device', 'Standardrezept der App, wenn du nichts änderst: 18 g Mehl, 36 bis 45 g Ertrag (1:2 bis 1:2.5), etwa 25 Sekunden. Das ist eine bewährte Spanne.'],
         ['h', 'Extraktionsausbeute und TDS'],
         ['p', 'Mit einem Refraktometer misst du, wie viel gelöst ist (TDS). Extraktionsausbeute (EY) in Prozent = TDS in Prozent × Getränk in g ÷ Mehl in g.'],
-        ['fact', 'Als guter Bereich gelten 18 bis 22 Prozent Ausbeute. Darunter schmeckt es oft sauer, darüber bitter. Beispiel: 9 % TDS × 36 g ÷ 18 g = 18 %.'],
-        ['tip', 'Ein Refraktometer ist nicht nötig. Deine Zunge, die Waage und die Stoppuhr reichen für guten Espresso. Es hilft nur, wenn du sehr genau vergleichen willst.'],
+        ['fact', 'Als guter Bereich gelten 18 bis 22 Prozent Extraktionsausbeute. Darunter schmeckt es oft sauer, darüber bitter. Beispiel: 9 % TDS × 36 g ÷ 18 g = 18 %.'],
+        ['tip', 'Ein Refraktometer ist nicht nötig. Deine Zunge und die Waage reichen für guten Espresso. Es hilft nur, wenn du sehr genau vergleichen willst.'],
         ['h', 'Zeit ist ein Ergebnis, kein Ziel'],
         ['rule', 'Die 25 bis 30 Sekunden sind eine Orientierung, kein Gesetz. Wenn es bei 22 s hervorragend schmeckt, ist es gut. Die Zeit hilft nur beim Finden des Mahlgrads.'],
       ],
@@ -209,17 +209,17 @@ export const knowledgeDe = {
     {
       id: 'espresso',
       title: 'Espresso: Rezept und Handwerk',
-      lead: 'Dosis, Ausbeute, Verteilen, Tampen, Kanalbildung.',
+      lead: 'Dosis, Ertrag, Verteilen, Tampen, Kanalbildung.',
       minutes: 7,
       blocks: [
         ['h', 'Ausgangsrezept'],
         ['ul', [
           'Dosis: 18 g im Doppelsieb (passt zu 54-mm-Sieb)',
-          'Ausbeute: 36 bis 45 g in der Tasse, gewogen',
+          'Ertrag: 36 bis 45 g in der Tasse, gewogen',
           'Zeit: 25 bis 30 s als Richtwert',
           'Wassertemperatur: 92 bis 96 °C',
         ]],
-        ['tip', 'Wiege immer das Mehl und die Tasse (Waage mit Zeitanzeige, 0,1 g). Das ist das mit Abstand beste Werkzeug unter 30 Euro.'],
+        ['tip', 'Wiege immer das Mehl und die Tasse (Waage mit Zeitanzeige, 0.1 g). Das ist das mit Abstand beste Werkzeug unter 30 Euro.'],
         ['h', 'Mehl vorbereiten'],
         ['ul', [
           'Verteilen: Mit einer Nadel (WDT, Weiss Distribution Technique) Klumpen auflösen und gleichmässig verteilen',
@@ -247,8 +247,8 @@ export const knowledgeDe = {
         ['p', 'Alle Getränke beginnen mit demselben Mehl im Sieb. Sie unterscheiden sich darin, wie viel in die Tasse läuft und was danach dazukommt. Die Mengen gelten für 18 g Dosis.'],
         ['h', 'Nur Kaffee'],
         ['drinks', [
-          ['ristretto', 'Ristretto', 'Kurz, etwa 18 bis 30 g (1:1 bis 1:1,7). Dick, süss, intensiv, oft etwas säuerlicher. Mahlen wie Espresso, nur früher stoppen.'],
-          ['espresso', 'Espresso', 'Etwa 36 bis 45 g (1:2 bis 1:2,5) in 25 bis 30 s. Die Grundlage für alles andere.'],
+          ['ristretto', 'Ristretto', 'Kurz, etwa 18 bis 30 g (1:1 bis 1:1.7). Dick, süss, intensiv, oft etwas säuerlicher. Mahlen wie Espresso, nur früher stoppen.'],
+          ['espresso', 'Espresso', 'Etwa 36 bis 45 g (1:2 bis 1:2.5) in 25 bis 30 s. Die Grundlage für alles andere.'],
           ['lungo', 'Lungo', 'Lang, etwa 54 bis 72 g (1:3 bis 1:4). Alles Wasser läuft durch den Puck. Heller und dünner, schnell bitter. Eher gröber mahlen.'],
           ['americano', 'Americano', 'Espresso plus etwa 100 bis 200 ml heisses Wasser. Das Wasser läuft nicht durch den Puck, darum bleibt er sauberer als ein Lungo.'],
         ]],
@@ -322,7 +322,7 @@ export const knowledgeDe = {
         ['fact', 'Milch schmeckt am süssesten, wenn sie etwa 55 bis 65 °C hat. Über etwa 70 °C verändern sich Proteine und Milchzucker, der Geschmack wird flach und gekocht, der Schaum instabil.'],
         ['ul', [
           'Kalte Milch, kalter Krug: mehr Zeit zum Schäumen',
-          'Vollmilch (3,5 % Fett) gelingt am leichtesten',
+          'Vollmilch (3.5 % Fett) gelingt am leichtesten',
           'Proteinmilch: viel Eiweiss, wenig Fett, schäumt leicht und stabil, der Schaum wird aber eher fest und trocken',
           'Zuerst Luft (kurz), dann den Wirbel (Whirlpool) formen',
           'Dampflanze sofort nach dem Gebrauch abwischen und kurz freiblasen',
@@ -348,7 +348,7 @@ export const knowledgeDe = {
         ['table', {
           head: ['Methode', 'Verhältnis', 'Mahlgrad', 'Zeit und Hinweis'],
           rows: [
-            ['Filter (V60, Chemex)', '1:15 bis 1:17', 'Mittel', '2,5 bis 4 min, 92 bis 96 °C, in Schüben aufgiessen'],
+            ['Filter (V60, Chemex)', '1:15 bis 1:17', 'Mittel', '2.5 bis 4 min, 92 bis 96 °C, in Schüben aufgiessen'],
             ['French Press', '1:15', 'Grob', '4 min ziehen, Oberfläche abschöpfen, vorsichtig pressen'],
             ['AeroPress', '1:12 bis 1:16', 'Mittel bis fein', '1 bis 2 min, viele Varianten, sehr verzeihend'],
             ['Mokkakanne', 'siehe Kanne', 'Mittelfein', 'Vorgeheiztes Wasser, sobald es zischt vom Herd nehmen und den Boden kühlen'],
@@ -369,7 +369,7 @@ export const knowledgeDe = {
         ['ul', [
           'Säure: lebendig, frisch wie Zitrus oder Beeren. Gute Säure ist erwünscht, sie ist nicht «sauer».',
           'Sauer: scharf, spitz, unreif, mit Beigeschmack nach Essig oder Salz. Das ist ein Zeichen für Unterextraktion.',
-          'Süsse: rund, Karamell, Honig, Zucker. Der Kern eines guten Shots.',
+          'Süsse: rund, Karamell, Honig, Zucker. Der Kern eines guten Espressos.',
           'Bitterkeit: ein bisschen ist normal und schön (Schokolade). Zu viel ist trocken, aschig.',
           'Körper: wie schwer der Kaffee im Mund liegt (wässrig bis sirupartig).',
           'Nachhall: wie lange und wie angenehm der Geschmack bleibt.',
@@ -387,7 +387,7 @@ export const knowledgeDe = {
         ['h', 'Schmecken üben'],
         ['p', 'Sauer und bitter sicher zu unterscheiden, lernt man am schnellsten im direkten Vergleich. Drei Übungen für zu Hause, je etwa zehn Minuten:'],
         ['ul', [
-          'Drei Shots nebeneinander: einer bewusst 3 Stufen gröber (läuft schnell, sauer), einer normal, einer 3 Stufen feiner (läuft langsam, bitter). So kennst du die beiden Enden des Reglers an deiner eigenen Bohne.',
+          'Drei Bezüge nebeneinander: einer bewusst 3 Stufen gröber (läuft schnell, sauer), einer normal, einer 3 Stufen feiner (läuft langsam, bitter). So kennst du die beiden Enden des Reglers an deiner eigenen Bohne.',
           'Eichen ohne Kaffee: Wasser mit ein paar Tropfen Zitrone (sauer) und ein Stück sehr dunkle Schokolade oder Tonic Water (bitter). Achte darauf, wo und wann du es spürst: Sauer kommt sofort und vorne auf der Zunge, bitter später und hinten.',
           'Sauer und bitter zugleich: Einmal ohne Verteilen und bewusst schief tampen. Meist schmeckst du dann beides, und oft siehst du am Puck nasse Stellen oder kleine Löcher.',
         ]],
@@ -408,7 +408,7 @@ export const knowledgeDe = {
             ['Läuft sehr schnell (< 20 s), sauer, dünn', 'Zu grob, zu wenig Mehl', 'Feiner mahlen, Dosis prüfen'],
             ['Läuft sehr langsam (> 35 s), bitter', 'Zu fein, zu viel Mehl', 'Gröber mahlen, Dosis prüfen'],
             ['Sauer trotz guter Zeit', 'Zu kalt, zu hell, Wasser zu weich', 'Temperatur +1, etwas länger, Wasser testen'],
-            ['Bitter trotz guter Zeit', 'Zu heiss, dunkle Röstung, Mühle verschmutzt', 'Temperatur −1, Ausbeute etwas kürzer, Mühle reinigen'],
+            ['Bitter trotz guter Zeit', 'Zu heiss, dunkle Röstung, Mühle verschmutzt', 'Temperatur −1, Zeit etwas kürzer, Mühle reinigen'],
             ['Spritzer, ungleichmässiger Strahl', 'Kanalbildung', 'WDT, gleichmässig tampen, Siebrand sauber'],
             ['Kaum Crema', 'Alte Bohnen, zu grob', 'Frischere Bohnen, feiner'],
             ['Schmeckt flach und leer', 'Alte Bohnen, schmutzige Mühle, Wasser', 'Reinigen, neue Bohnen, Wasser testen'],
@@ -419,7 +419,7 @@ export const knowledgeDe = {
         ['rule', 'Findest du nach drei Versuchen keinen guten Punkt: Frische Bohnen und gereinigte Mühle als erstes ausschliessen, dann erst weiter drehen.'],
         ['h', 'Der Ablauf in der App'],
         ['ul', [
-          'Mahlgrad und Dosis notieren, abwiegen, Zeit stoppen',
+          'Mahlgrad, Dosis und Zeit einstellen, Ertrag wägen',
           'Schmecken, Note und Regler sauer–bitter eintragen',
           'Den Hinweis lesen, genau eine Sache ändern',
           'Wiederholen, bis die Note stimmt, dann bleibt diese Einstellung gespeichert',
@@ -456,7 +456,7 @@ export const knowledgeDe = {
       blocks: [
         ['ul', [
           'Bohne anlegen mit Name, Rösterei und Röstdatum',
-          'Pro Bezug: Mahlgrad, Dosis, Ausbeute, Zeit, Temperatur, Getränk',
+          'Pro Bezug: Mahlgrad, Dosis, Ertrag, Zeit, Temperatur, Getränk',
           'Regler sauer bis bitter, «Sauer und bitter zugleich», Note von «Schlecht» bis «Top», optional Notiz',
           'Verlauf: Filter «Ich · Beide» und Bohne, oben deine noch offenen Bewertungen',
           'Bohnen-Seite (Bohne antippen): Start für den nächsten Bezug, beste Bezüge und Mahlgrad über Ruhezeit',
@@ -464,7 +464,7 @@ export const knowledgeDe = {
         ]],
         ['rule', 'Je mehr Bezüge du pro Bohne einträgst, desto aussagekräftiger werden die Muster. Ab etwa 5 bis 8 Bezügen sieht man oft, wo der Mahlgrad mit dem Alter wandert.'],
         ['tip', 'Trage lieber einen Bezug zu viel ein als zu wenig. Auch schlechte Bezüge zeigen, wo die Grenze ist.'],
-        ['device', 'Ihr teilt Bohnen, Mühle und Maschine. Mit dem Kürzel am Bezug siehst du, wer ihn gemacht hat.'],
+        ['device', 'Ihr teilt Bohnen, Geräte und Standardrezept. Mit dem Kürzel am Bezug siehst du, wer ihn gemacht hat.'],
       ],
     },
   ],
@@ -495,7 +495,7 @@ export const knowledgeDe = {
     ['PID', 'Regler, der die Temperatur genau hält.'],
     ['Puck', 'Der gepresste Kaffeekuchen im Sieb.'],
     ['Retention', 'Mehlrest, der in der Mühle bleibt.'],
-    ['Ristretto', 'Kurzer, konzentrierter Espresso, z. B. 1:1,5.'],
+    ['Ristretto', 'Kurzer, konzentrierter Espresso, z. B. 1:1.5.'],
     ['Robusta', 'Kaffeeart mit mehr Koffein, herb und kräftig.'],
     ['SCA', 'Specialty Coffee Association, setzt Standards für Qualität und Wasser.'],
     ['Single Wall', 'Einwandsieb mit vielen Löchern, ehrlich beim Dial-in.'],

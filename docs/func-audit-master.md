@@ -537,6 +537,7 @@ Kurz: Text oder Verhalten beim Einlesen mit Abgleich, «Rückgängig» verschwin
 Pflicht-Regressionstests: Playwright für Zurücktaste im Bearbeiten (landet im Verlauf), «Warum?» im Bohnen-Formular und zurück (Formular noch da), «Ausmustern» bei einem zweiten Gerät; Vitest für `mergeRemote` nach `replaceAll` je nach Antwort auf Frage 1 und für `createPendingDelete` nach `flush` (kein totes «Rückgängig»).
 
 ### Paket 4: Texte
+**Stand 2026-12-31: gebaut** (Branch `claude/project-thread-mv71om`), dazu FM-27Q1-079 (Punkt im Wissen) nach Yannics Entscheid. Tests in `src/data/__tests__/paket4.test.js`.
 FM-27Q1-016 (P1), 017, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046 (nach Frage 3), 047, 048, 049, 051, 052, 053, 055 (nach der Frage dazu).
 Kurz: «Wer bist du?» bekommt einen eigenen Schlüssel, Einzahl-Texte, «Abgleich» und «Handy» statt «Sync», «Cloud», «Gerät», «Bezug» statt «Shot», eine Bezeichnung für die Zeit, nichts abgekürzt, «Ertrag» im Wissen, keine Stoppuhr im Wissen, ehrliche Texte zu Rezept, Anmeldung, Abgleich und Sicherung. Die genauen Vorschläge stehen in der gemeinsamen Wording-Tabelle.
 Pflicht-Regressionstests: Sprachtest findet doppelte Schlüssel in `de.js` und `en.js`; Test für Einzahl bei `stock.line`, `refill.left`, `knowledge.glossaryHits`, `more.deleteAllText`, `more.importSummary`; Suche nach «Shot», «Sync», «Cloud», «Gerät», «Temp» in deutschen Texten ergibt 0 Treffer.

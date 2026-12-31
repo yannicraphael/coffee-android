@@ -174,8 +174,8 @@ describe('Sweet Spot und Vorrat', () => {
     expect(toIso(sweetSpotFrom('2026-10-01', 'medium'))).toBe('2026-10-08');
     expect(toIso(sweetSpotFrom('2026-10-01', 'light'))).toBe('2026-10-14');
   });
-  it('Sweet Spot endet am letzten Tag des Fensters (Tag 21 bei mittlerer Röstung)', () => {
-    expect(toIso(sweetSpotUntil('2026-10-01', 'medium'))).toBe('2026-10-22');
+  it('Sweet Spot endet am letzten Tag des Fensters (Tag 28 bei mittlerer Röstung)', () => {
+    expect(toIso(sweetSpotUntil('2026-10-01', 'medium'))).toBe('2026-10-29');
     expect(toIso(sweetSpotUntil('2026-10-01', 'dark'))).toBe('2026-10-18');
   });
   it('rechnet den Vorrat aus Packung minus Dosen', () => {
