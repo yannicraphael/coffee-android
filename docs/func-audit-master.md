@@ -8,10 +8,10 @@ Stand 2027-01-01, Branch `audit/func-2027-q1-2`, App auf Build 59 (`c18dbf7`). K
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---|---|---|---|---|
-| [VERIFIZIERT] | 0 | 4 | 16 | 22 | 42 |
+| [VERIFIZIERT] | 0 | 4 | 16 | 37 | 57 |
 | [OFFEN – Entscheid] | 0 | 1 | 1 | 1 | 3 |
-| ungeprüft | 0 | 0 | 7 | 15 | 22 |
-| Total | 0 | 5 | 24 | 38 | 67 |
+| ungeprüft | 0 | 0 | 0 | 7 | 7 |
+| Total | 0 | 5 | 17 | 45 | 67 |
 
 ## Master-Backlog
 
@@ -41,13 +41,6 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 | FM-27Q1-2-030 | FC-034 | P2 | [VERIFIZIERT] | Daten | Bohnen-Formular · BeansScreen.jsx | «Archivieren» oder «Reaktivieren» verwirft Getipptes ohne Meldung. | Mitspeichern oder «Verworfen» mit «Rückgängig». | Klein |
 | FM-27Q1-2-036 | FC-044 | P2 | [VERIFIZIERT] | Wording | Hinweis bei Milch · advice.yield*, data/coffee.js | «Ausgewogen» und «Geschmack passt» ohne erfassten Geschmack. | Nichts über den Geschmack sagen. | Klein |
 | FM-27Q1-2-039 | FC-048 | P2 | [VERIFIZIERT] | Wording | Bohnen-Seite · bean.chartNoDate, profile.none | Nennt fehlendes Röstdatum oder «kein guter Bezug», obwohl es an Mühle oder Getränk liegt. | Richtigen Grund nennen. | Klein |
-| FM-27Q1-2-046 | FC-055 | P2 | – | Wording | Bezug, Sicherungs-Hinweis · backup.synced.* | «Alles ist abgeglichen», sobald man angemeldet ist. | Stand nicht behaupten. | Klein |
-| FM-27Q1-2-047 | FC-056 | P2 | – | Wording | Mehr, Konto · sync.attentionHint | «zuletzt: Noch nicht abgeglichen» mit «Seit über 24 Stunden». | Eigener Satz ohne Zeitpunkt. | Klein |
-| FM-27Q1-2-048 | FC-059 | P2 | – | Wording | Englisch · i18n/en.js | Ertrag heisst mal «yield», mal «output». | Überall «yield». | Klein |
-| FM-27Q1-2-049 | FC-061 | P2 | – | Wording | Bezug · dosing.time, csv.grindTime | «Mahlzeit» liest sich als Essen. | «Mahldauer». | Klein |
-| FM-27Q1-2-050 | FC-062 | P2 | – | Wording | Bohnen, Geräte · beans.reactivate | «Wieder aktivieren» und «Reaktivieren». | Überall «Reaktivieren». | Klein |
-| FM-27Q1-2-051 | FC-063 | P2 | – | Wording | Wissen · knowledge/de.js, en.js | «Brühzeit» und «Doppelshot». | Wörter der App. | Klein |
-| FM-27Q1-2-052 | FC-065 | P2 | – | Wording | Wissen, Die Getränke · knowledge/* | Satz zum Lernen ist unverständlich und ungenau. | «Ristretto und Lungo lernen getrennt.» | Klein |
 | FM-27Q1-2-012 | FC-025 | P3 (vorher P1) | [VERIFIZIERT] | Zahlen | Packungsfelder · BatchExtras.jsx | Preis über 200 und Packung über 2000 g werden still gekappt. | Meldung unter dem Feld statt kappen. | Klein |
 | FM-27Q1-2-018 | FC-005 | P3 (vorher P2) | [VERIFIZIERT] | Verdrahtung | Wissen und zurück · App.jsx | Die Scroll-Stelle geht verloren. | An die gemerkte Stelle zurück. | Klein |
 | FM-27Q1-2-019 | FC-007 | P3 (vorher P2) | [VERIFIZIERT] | Zahlen | Bohnen, Bohnen-Seite, Auswertung | Tage seit Röstung bleiben nach Mitternacht bis zum nächsten Tipp alt. | Auch hier useToday verwenden. | Klein |
@@ -71,14 +64,21 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 | FM-27Q1-2-043 | FC-052 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Auswertung Einstellen · ana.tuneEmpty | Die genannte Bedingung reicht nicht. | Bedingung «dieselbe Packung» nennen. | Klein |
 | FM-27Q1-2-044 | FC-053 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Bohnenauswahl · stock.line, data/batchInfo.js | «reicht für ca. 0 Bezüge». | «leer» oder «bald leer». | Klein |
 | FM-27Q1-2-045 | FC-054 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Bohnen-Seite · pack.title | «Packung leer», obwohl noch bis zu 3 Bezüge drin sind. | Als Frage: «Packung leer?». | Klein |
-| FM-27Q1-2-053 | FC-004 | P3 | – | Verdrahtung | Bohnenliste · App.jsx, BeansScreen.jsx | Liste steht nach Tab-Wechsel an der Scroll-Stelle der Bohnen-Seite. | Eigene Stelle der Liste. | Klein |
-| FM-27Q1-2-054 | FC-006 | P3 | – | Verdrahtung | Neue Bohne, «Warum?» · BeansScreen.jsx | Danach führt die Zurücktaste in die Bohnenliste. | viaShot mit merken. | Klein |
-| FM-27Q1-2-055 | FC-026 | P3 | – | Zahlen | Stufenlose Mühle · data/analysis.js, memory.js, exportImport.js | Mahlgrad wird auf ganze Zahlen gerundet (heute ohne Wirkung). | Auf den Schritt der Mühle runden. | Mittel |
-| FM-27Q1-2-056 | FC-027 | P3 | – | Semantik | Diagramme, Bezug · AnalysisCharts.jsx u. a. | Minus wird «-1» oder «−1» geschrieben; vier Kopien der Formatierung. | Eine Funktion. | Klein |
-| FM-27Q1-2-057 | FC-030 | P3 | – | Listen | Doppelte Namen · data/names.js | «Kenia AA» und «Kenia AB» als Tippfehler angeboten. | Kurze Zusätze nicht angleichen. | Klein |
-| FM-27Q1-2-058 | FC-033 | P3 | – | Listen | Rangliste · data/extras.js | Bei Gleichstand können die Plätze je Handy anders sein. | Dritter Sortierschlüssel. | Klein |
-| FM-27Q1-2-059 | FC-039 | P3 | – | Zahlen | Bezug · ShotScreen.jsx | Neue Mühle mit kleiner Skala startet mit 15 ausserhalb (heute ohne Wirkung). | Startwert in die Grenzen legen. | Klein |
-| FM-27Q1-2-060 | FC-040 | P3 | – | Daten | Mehr, Geräte · MoreScreen.jsx | «Ausmustern» speichert auch einen leeren Namen. | Gleiche Prüfung wie beim Speichern. | Klein |
+| FM-27Q1-2-046 | FC-055 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Bezug, Sicherungs-Hinweis · backup.synced.* | «Alles ist abgeglichen», sobald man angemeldet ist. | Stand nicht behaupten. | Klein |
+| FM-27Q1-2-047 | FC-056 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Mehr, Konto · sync.attentionHint | «zuletzt: Noch nicht abgeglichen» mit «Seit über 24 Stunden». | Eigener Satz ohne Zeitpunkt. | Klein |
+| FM-27Q1-2-048 | FC-059 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Englisch · i18n/en.js | Ertrag heisst mal «yield», mal «output». | Überall «yield». | Klein |
+| FM-27Q1-2-049 | FC-061 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Bezug · dosing.time, csv.grindTime | «Mahlzeit» liest sich als Essen. | «Mahldauer». | Klein |
+| FM-27Q1-2-050 | FC-062 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Bohnen, Geräte · beans.reactivate | «Wieder aktivieren» und «Reaktivieren». | Überall «Reaktivieren». | Klein |
+| FM-27Q1-2-051 | FC-063 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Wissen · knowledge/de.js, en.js | «Brühzeit» und «Doppelshot». | Wörter der App. | Klein |
+| FM-27Q1-2-052 | FC-065 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Wissen, Die Getränke · knowledge/* | Satz zum Lernen ist unverständlich und ungenau. | «Ristretto und Lungo lernen getrennt.» | Klein |
+| FM-27Q1-2-053 | FC-004 | P3 | [VERIFIZIERT] | Verdrahtung | Bohnenliste · App.jsx, BeansScreen.jsx | Liste steht nach Tab-Wechsel an der Scroll-Stelle der Bohnen-Seite. | Eigene Stelle der Liste. | Klein |
+| FM-27Q1-2-054 | FC-006 | P3 | [VERIFIZIERT] | Verdrahtung | Neue Bohne, «Warum?» · BeansScreen.jsx | Danach führt die Zurücktaste in die Bohnenliste. | viaShot mit merken. | Klein |
+| FM-27Q1-2-055 | FC-026 | P3 | [VERIFIZIERT] | Zahlen | Stufenlose Mühle · data/analysis.js, memory.js, exportImport.js | Mahlgrad wird auf ganze Zahlen gerundet (heute ohne Wirkung). | Auf den Schritt der Mühle runden. | Mittel |
+| FM-27Q1-2-056 | FC-027 | P3 | [VERIFIZIERT] | Semantik | Diagramme, Bezug · AnalysisCharts.jsx u. a. | Minus wird «-1» oder «−1» geschrieben; vier Kopien der Formatierung. | Eine Funktion. | Klein |
+| FM-27Q1-2-057 | FC-030 | P3 | [VERIFIZIERT] | Listen | Doppelte Namen · data/names.js | «Kenia AA» und «Kenia AB» als Tippfehler angeboten. | Kurze Zusätze nicht angleichen. | Klein |
+| FM-27Q1-2-058 | FC-033 | P3 | [VERIFIZIERT] | Listen | Rangliste · data/extras.js | Bei Gleichstand können die Plätze je Handy anders sein. | Dritter Sortierschlüssel. | Klein |
+| FM-27Q1-2-059 | FC-039 | P3 | [VERIFIZIERT] | Zahlen | Bezug · ShotScreen.jsx | Neue Mühle mit kleiner Skala startet mit 15 ausserhalb (heute ohne Wirkung). | Startwert in die Grenzen legen. | Klein |
+| FM-27Q1-2-060 | FC-040 | P3 | [VERIFIZIERT] | Daten | Mehr, Geräte · MoreScreen.jsx | «Ausmustern» speichert auch einen leeren Namen. | Gleiche Prüfung wie beim Speichern. | Klein |
 | FM-27Q1-2-061 | FC-041 | P3 | – | Sync | Beispielbohne · sync/merge.js | Echter Bezug kommt beim anderen Handy ohne Bohne an (nur Anfangszeit). | Beispielbohne zur eigenen machen. | Klein |
 | FM-27Q1-2-062 | FC-057 | P3 | – | Wording | Sicherung einlesen · MoreScreen.jsx | Meldung in der alten Sprache. | Neue Sprache verwenden. | Klein |
 | FM-27Q1-2-063 | FC-058 | P3 | – | Wording | Absturz-Schirm · ErrorBoundary.jsx | Sprache des Handys statt der App. | Gewählte Sprache. | Klein |
@@ -134,6 +134,21 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 - **FM-27Q1-2-043** (FC-052) [VERIFIZIERT]: `src/data/analysis.js:46-52,63-67`: Einstellweg braucht 3 bewertete Espresso-Bezüge derselben Packung, Rezept 3 ab «Sehr gut». Text `de.js:524` sagt «einer Bohne». Nur in der Anfangszeit: P3.
 - **FM-27Q1-2-044** (FC-053) [VERIFIZIERT]: `src/data/batchInfo.js`: `stock.shots` 0 ist nicht `null`, also «reicht für ca. 0 Bezüge» (`de.js:370`). Nur in der Auswahl bei fast leerer Packung: P3.
 - **FM-27Q1-2-045** (FC-054) [VERIFIZIERT]: `src/i18n/de.js:418`, `en.js:418`, Zeile und Fenstertitel. Der Entscheid 2026-12-23 nennt sie «Packung leer?», spätere Einträge beides. Ein Fragezeichen: P3.
+- **FM-27Q1-2-046** (FC-055) [VERIFIZIERT]: `src/screens/ShotScreen.jsx` `synced` prüft nur Anmeldung; `de.js:163-164`. Der Hinweis kommt mit Abgleich erst nach 60 Tagen ohne Sicherung: P3.
+- **FM-27Q1-2-047** (FC-056) [VERIFIZIERT]: `src/components/SyncSection.jsx:24,30`: ohne `lastSync` wird `sync.never` in «(zuletzt: …)» eingesetzt (`de.js:246,260`). Nur wenn noch nie abgeglichen wurde: P3.
+- **FM-27Q1-2-048** (FC-059) [VERIFIZIERT]: `src/i18n/en.js:268-290` schreibt «output», das Feld heisst «Yield». Verständlich, nur uneinheitlich: P3.
+- **FM-27Q1-2-049** (FC-061) [VERIFIZIERT]: `de.js:170,200,204` «Mahlzeit». Gegenbeleg: Der Entscheid 2026-12-16 nennt das Feld selbst so; nur sichtbar bei Dosierung «Nach Zeit»: P3.
+- **FM-27Q1-2-050** (FC-062) [VERIFIZIERT]: `de.js:57` «Wieder aktivieren», `de.js:106` «Reaktivieren».
+- **FM-27Q1-2-051** (FC-063) [VERIFIZIERT]: `src/knowledge/de.js:291,418` «Brühzeit», `:484` «Doppelshot»; Entscheid 2026-12-31 Paket 4: «Zeit», «Bezug».
+- **FM-27Q1-2-052** (FC-065) [VERIFIZIERT]: `src/knowledge/de.js:264`: «haben denselben Bezug»; `analysis.js:30,65` zeigt Ristretto und Lungo nicht getrennt, sondern lässt sie weg. Ein Satz im Wissen: P3.
+- **FM-27Q1-2-053** (FC-004) [VERIFIZIERT]: Im Browser: nach Tab-Wechsel von einer Bohnen-Seite steht die Liste bei 165 statt 0 (`src/App.jsx` `goTo`).
+- **FM-27Q1-2-054** (FC-006) [VERIFIZIERT]: Im Browser: Neue Bohne aus dem Bezug, «Warum?», zurück, Speichern: Zurück-Knopf da, Zurücktaste führt zu «Bohnen» (`BeansScreen.jsx`, `viaShot` fehlt in `stash`).
+- **FM-27Q1-2-055** (FC-026) [VERIFIZIERT]: Nachgerechnet: drei Mal Mahlgrad 2,4 ergibt Rezept «2» (`src/data/analysis.js:69`). Eure Mühle hat ganze Stufen, heute ohne Wirkung.
+- **FM-27Q1-2-056** (FC-027) [VERIFIZIERT]: `src/components/AnalysisCharts.jsx` `signed` schreibt «-1», `BeanProfile.jsx:5` «−1».
+- **FM-27Q1-2-057** (FC-030) [VERIFIZIERT]: Nachgerechnet: `duplicateGroups` bietet «Kenia AA»/«Kenia AB» als gleich an (`src/data/names.js` `sameName`). Nur ein Vorschlag.
+- **FM-27Q1-2-058** (FC-033) [VERIFIZIERT]: Nachgerechnet: gleiche Noten, Speicherfolge A,B ergibt A,B; B,A ergibt B,A (`src/data/extras.js` `beanRanking`).
+- **FM-27Q1-2-059** (FC-039) [VERIFIZIERT]: `src/screens/ShotScreen.jsx:91` `FALLBACK_GRIND` 15 ohne Grenzen der Mühle. Nur bei neuer Mühle mit Skala unter 15.
+- **FM-27Q1-2-060** (FC-040) [VERIFIZIERT]: Im Browser: Name leeren («Speichern» gesperrt), «Ausmustern»: Gerät mit leerem Namen gespeichert (`src/screens/MoreScreen.jsx:302`). Nur nicht aktive Geräte.
 
 ## Explizit entkräftet
 
