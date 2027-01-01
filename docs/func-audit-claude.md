@@ -172,3 +172,133 @@ Neue IDs beginnen bei `FC-001`. Alte Funde heissen `FM-27Q1-…`; taucht einer w
 
 ### Geprüfte Dateien
 `src/App.jsx`, `src/platform/native.js`, `src/platform/backStack.js` (unverändert, Aufrufziel), `src/components/Toast.jsx`, `toastQueue.js`, `useDiscard.js`, `useToday.js`, `useQuickEntry.js`, `CheckPanel.jsx`, `DateField.jsx`, `dateText.js`, `BeanPicker.jsx`, `BatchSheet.jsx`, `BatchExtras.jsx`, `RateSheet.jsx`, `ShotDetailSheet.jsx`, `CompareSheet.jsx`, `FilterBar.jsx`, `ShareBar.jsx`, `exportFile.js`, `LoginScreen.jsx`, `WhoAmI.jsx`, `when.js`, `Sheet.jsx` (unverändert, Aufrufziel), `InfoLink.jsx` (unverändert, Aufrufziel), `FreshnessBadge.jsx` (unverändert, Aufrufziel); `src/screens/ShotScreen.jsx`, `HistoryScreen.jsx`, `BeansScreen.jsx`, `BeanDetailScreen.jsx`, `AnalysisScreen.jsx`, `KnowledgeScreen.jsx`, `MoreScreen.jsx`; `src/data/updates.js`, `useBarista.js`, `exportImport.js`, `model.js`, `shotTime.js`, `quick.js`, `days.js`, `beanStats.js`, `extras.js`, `coach.js`, `profile.js`, `insights.js`, `historyPages.js`, `analysis.js` und `trends.js` (nur Tage und `shotCost`); `src/styles.css` (nur `kb-open`, `.toast`); `e2e/app.spec.js`.
+
+---
+
+## Pass 1, Teil B (restliche App)
+
+**Vorgehen:** Alles, was Teil A nicht abgedeckt hat, auf dem Stand Build 59, nach den Punkten 1 bis 6. Code gelesen und verfolgt; Verdachtsfälle im gebauten Browser-Stand nachgestellt (`npm run build`, Playwright 360 × 740, de-CH, Zürich, mit Beispieldaten; Skript `/tmp/fa-e2e/e2e/partb.spec.js`), der Abgleich mit einem Node-Skript gegen `merge.js` und `syncState.js` (`/tmp/fa-sync.mjs`, beide nicht im Repo). Nicht am Handy und nicht gegen Firebase geprüft. Ohne Zweitprüfung. Tests: Vitest 354 grün.
+
+Keiner der Funde ist ein wieder aufgetauchter FM-27Q1-Punkt.
+
+### Funde
+
+#### FC-008 · Ein angefangenes Bearbeiten geht still verloren · [Belegt] · P2
+- **Wo:** Bezug bearbeiten, `src/App.jsx` (`goTo`, `startEdit`).
+- **Code-Spur:** Während des Bearbeitens lassen sich die Tabs wechseln, das Getippte bleibt. Zwei Wege beenden es ohne Meldung: (a) Bohnen → Bohne → «Bezug erfassen» oder «Übernehmen», oder eine neue Bohne speichern → `goTo('shot', opts)` setzt `editShot` auf null. (b) Verlauf → anderen Bezug → «Bearbeiten» → `startEdit` ersetzt `editShot`. Keiner der beiden ruft `leave()` auf.
+- **Zitat:** `if (id === 'shot' && opts) setEditShot(null);`
+- **Nachweis:** Klicktest: Mahlgrad 13 → 14 geändert, Weg (a): Titel «Bezug erfassen», keine Meldung. Weg (b): zurück zum ersten Bezug steht wieder 13, keine Meldung.
+- **Heute:** Die Änderungen sind weg, ohne «Verworfen».
+- **Soll:** Wie bei «Abbrechen» (UM-27Q1-027): «Verworfen» mit «Rückgängig», wenn etwas geändert war.
+- **Auswirkung:** Man glaubt, die Korrektur sei noch offen oder gespeichert; der Bezug bleibt falsch.
+
+#### FC-009 · «Änderung speichern» überschreibt eine inzwischen gegebene Bewertung · [Belegt] · P2
+- **Wo:** Bezug bearbeiten, `src/screens/ShotScreen.jsx` (`firstForm`, `doSave`).
+- **Code-Spur:** Das Formular kopiert den Bezug beim Öffnen und lädt nie nach. Wird derselbe Bezug danach bewertet (im Verlauf auf diesem Handy, oder von der anderen Person über den Abgleich), speichert `doSave` das alte `rating: null`, `balance: null` und die alte Notiz mit neuerem Zeitstempel darüber.
+- **Zitat:** `const [form, setForm] = useState(() => draft || baseForm.current);`
+- **Nachweis:** Klicktest: offenen Bezug «Bearbeiten» → Tab Verlauf → «Bewerten» (Sehr gut, gespeichert: Note 4) → Tab Bezug → Mahlgrad ändern → «Änderung speichern»: Note `null`, Regler `null`.
+- **Heute:** Die Bewertung ist ohne Hinweis gelöscht, auch auf dem anderen Handy.
+- **Soll:** Beim Speichern nur übernehmen, was im Formular geändert wurde, oder unveränderte Felder aus dem aktuellen Bezug nehmen.
+- **Auswirkung:** Verlust von Note und Notiz. Über den Abgleich: Paloma bewertet ihren Kaffee, während Yannic den Ertrag korrigiert.
+
+#### FC-010 · Nach Änderungen ohne Netz können die beiden Handys dauerhaft Verschiedenes zeigen · [Belegt] · P1
+- **Wo:** Abgleich, `src/sync/useSync.js` (`flush`, `watchAuth`), `src/sync/firebase.js` (`push`), `src/sync/merge.js`.
+- **Code-Spur:** Gesendet wird mit `setDoc` ohne Vergleich mit dem Server, auch `firestore.rules` prüft keinen Zeitstempel. Handy A ändert offline einen Eintrag, B ändert denselben später und sendet. Kommt A online, überschreibt sein älterer Stand den neueren auf dem Server (beim App-Start ruft `watchAuth` `flush()` auf, bevor die Server-Daten da sein müssen). B lehnt den älteren Stand ab und sendet nicht nochmals (`pushed` steht schon höher). A hat den neueren Stand nie gesehen oder verliert ihn aus der Anzeige.
+- **Zitat:** `return setDoc(doc(db, kind, id), data);`
+- **Nachweis:** Skript mit den echten Funktionen `pendingPushes`, `noteRemote`, `mergeRemote` und einem nachgebildeten Server ohne Prüfung: Ergebnis «Server: von A · A: von A · B: von B (neuer)», auch nach einem weiteren Sende-Lauf. Das Verhalten von Firestore selbst (Warteschlange) ist nicht nachgestellt.
+- **Heute:** Die Regel «die neuere Änderung gewinnt» gilt nur auf den Handys, nicht auf dem Server. Eine Bohne ist ein einziges Dokument: Eine neue Packung auf B kann so auf A und dem Server fehlen.
+- **Soll:** Der ältere Stand darf den neueren nicht überschreiben (Regel in `firestore.rules` oder Transaktion), und wer einen älteren Stand vom Server bekommt, sendet seinen neueren nochmals.
+- **Auswirkung:** Stille, bleibende Abweichung bei Bohnen, Vorrat oder Bezügen; bei Neuinstallation kommt der ältere Stand.
+
+#### FC-011 · «Nur 18 g» lässt «Für Paloma» stehen, der nächste Bezug läuft auf sie · [Belegt] · P2
+- **Wo:** Bezug erfassen, `src/screens/ShotScreen.jsx` (Knopf «Nur … g»), `src/components/useQuickEntry.js`.
+- **Code-Spur:** «Bezug speichern» setzt Person und Getränk zurück (`doSave`). Der Nur-Verbrauch-Knopf speichert mit `form.maker`/`form.drinker` und ändert das Formular nicht.
+- **Zitat:** `onClick={() => quick({ bean, dose: form.dose, drink: form.drink, maker: form.maker, drinker: form.drinker })}`
+- **Nachweis:** Klicktest: «Für Paloma» → «Nur 18 g» → Zeile zeigt weiter «für Paloma» → «Bezug speichern»: gespeichert mit `authorId p_yz`, `drinker p_pg`.
+- **Heute:** Der eigene nächste Kaffee zählt bei Paloma (Noten, Tassen, Kosten).
+- **Soll:** Entscheid 2026-12-27: «Nach dem Speichern gilt wieder ‹für mich›», auch nach «Nur 18 g».
+- **Auswirkung:** Falsch zugeordnete Bezüge; Paloma soll einen Kaffee bewerten, den sie nie hatte.
+
+#### FC-012 · Neue Röstung mit älterem Röstdatum wird nicht zur aktuellen Packung · [Belegt] · P2
+- **Wo:** Bohnen-Seite «+ Neue Röstung», «Packung leer?», Bezug; `src/data/coffee.js` (`batchesOf`, `batchKey`, `currentBatch`).
+- **Code-Spur:** Aktuell ist die Röstung mit dem jüngsten Röstdatum, bei «Datum unbekannt» zählt der Erfassungstag. Eine neu angefangene Packung mit früherem Datum (z. B. nach einer Packung ohne Datum) landet dahinter. Neue Bezüge, Vorrat, Preis und Frische nehmen weiter die alte; beim Erfassen lässt sich keine andere wählen.
+- **Zitat:** `const batchKey = (b) => b?.roastDate || (b?.createdAt ? toIso(new Date(b.createdAt)) : '');`
+- **Nachweis:** Klicktest: Bohne «Datum unbekannt», 250 g → «Neue Röstung» mit Datum vor 10 Tagen: Liste «Röstdatum unbekannt · aktuell», darunter die neue; Bezug zeigt «Röstdatum unbekannt».
+- **Heute:** Meldung «Neue Röstung hinzugefügt», aber nichts ändert sich.
+- **Soll:** Die zuletzt angefangene Packung gilt, oder beim Hinzufügen wird gesagt bzw. gefragt.
+- **Auswirkung:** Vorrat bleibt «leer», Tage seit Röstung und Kosten der neuen Bezüge stimmen nicht.
+
+#### FC-013 · Beim Bearbeiten eines älteren Bezugs wird mit neueren verglichen · [Belegt] · P2
+- **Wo:** Bezug bearbeiten, `src/screens/ShotScreen.jsx` (`previous`, `ChangeLine`, `checkShot`).
+- **Code-Spur:** `previous` ist der neueste andere Bezug der Bohne, ohne Rücksicht auf `form.createdAt`. Daraus entstehen die Zeile «Gegenüber dem letzten Bezug … Änderungen auf einmal» und die Rückfrage zum Mahlgradsprung (> 6 Stufen).
+- **Zitat:** `const previous = lastShotOf(sameGrinder(learn.shots.filter((s) => s.id !== editShot?.id), grinder?.id), form.beanId);`
+- **Nachweis:** Klicktest: älteren Bezug bearbeiten: «Mahlgrad 11 → 13 · Zeit 26 s → 29 s, 2 Änderungen auf einmal», 11 ist ein späterer Bezug. Die Rückfrage aus derselben Quelle am Code gelesen.
+- **Heute:** Der Vergleich läuft rückwärts in der Zeit und kann vor einem «Sprung» warnen, den es nicht gab.
+- **Soll:** Beim Bearbeiten den Bezug davor nehmen (wie `ShotDetailSheet` mit `s.createdAt < shot.createdAt`).
+- **Auswirkung:** Verwirrende Hinweise beim Korrigieren.
+
+#### FC-014 · Archivierte Bohne «nochmals anlegen» mit bekanntem Röstdatum führt auf eine andere Bohne · [Belegt] · P3
+- **Wo:** Neue Bohne, `src/screens/BeansScreen.jsx` (`addToDupe`).
+- **Code-Spur:** Gibt es die Röstung schon, wird nichts hinzugefügt, also auch nicht reaktiviert. `goTo('shot', { useBean })` findet die archivierte Bohne nicht und ignoriert den Auftrag.
+- **Zitat:** `if (!known) actions.addBatch(dupe.id, roastDate, undefined, { price, grams });`
+- **Nachweis:** Klicktest: Bohne archivieren, gleiche Bohne mit gleichem Datum anlegen, «Röstung zu «Peru» hinzufügen»: Meldung «Diese Röstung gibt es schon», Bezug mit «Fruchtiger Blend», «Peru» bleibt archiviert.
+- **Heute:** Das Formular steht auf einer fremden Bohne.
+- **Soll:** Bohne reaktivieren und laden.
+- **Auswirkung:** Der nächste Bezug kann auf der falschen Bohne landen.
+
+#### FC-015 · «Einstellweg und was gewirkt hat» zeigt bei Bohnen nur mit «Nur Verbrauch» eine andere Bohne · [Belegt] · P3
+- **Wo:** Bohnen-Seite → Auswertung, `src/screens/BeanDetailScreen.jsx`, `src/screens/AnalysisScreen.jsx` (`beanId`).
+- **Code-Spur:** Die Zeile erscheint ab einem Eintrag (auch Nur Verbrauch). Die Auswertung kennt nur Bohnen mit vollem Bezug und weicht auf die zuletzt benutzte aus.
+- **Zitat:** `const beanId = bean === 'all' || used.some((b) => b.id === bean) ? bean : used[0]?.id || 'all';`
+- **Nachweis:** Klicktest: neue Bohne «Nur18», nur «Nur 18 g», Zeile antippen: Filter «Fruchtiger Blend (Beispiel)» mit dessen Diagramm.
+- **Heute:** Fremde Auswertung; erkennbar nur am Filterknopf.
+- **Soll:** Zeile erst ab einem vollen Bezug, oder die gewählte Bohne mit leerem Zustand zeigen.
+- **Auswirkung:** Verwechslungsgefahr beim Einstellen.
+
+#### FC-016 · Einen alten Bezug korrigieren ändert die vorgewählte Bohne beim nächsten Start · [Belegt] · P3
+- **Wo:** `src/data/useBarista.js` (`saveShot`), Bezug.
+- **Code-Spur:** Jedes Speichern, auch beim Bearbeiten, setzt `lastBeanId`. Das offene Formular bleibt, nach einem Neustart wählt es die Bohne des korrigierten Bezugs.
+- **Zitat:** `lastBeanId: full.beanId,`
+- **Nachweis:** Klicktest: Bezug mit «Fruchtiger Blend» gespeichert, alten «Haus-Blend»-Bezug geändert, neu geladen: «Haus-Blend» vorgewählt.
+- **Heute:** Die Vorauswahl springt auf eine Bohne von früher.
+- **Soll:** Nur beim Erfassen (neuer Bezug) setzen.
+- **Auswirkung:** Ein Bezug landet leicht auf der falschen Bohne.
+
+#### FC-017 · Nach einem Mühlenwechsel belegt ein offener Hinweis den Mahlgrad der alten Mühle vor · [Belegt] · P3
+- **Wo:** Bezug, `src/screens/ShotScreen.jsx` (`templateFor`), `src/data/plan.js` (`buildPlan`).
+- **Code-Spur:** Der Plan speichert die Stufe ohne Mühle. `templateFor` nimmt ihn vor dem Mahlgrad der aktiven Mühle, auch der Wechsel-Effekt in `ShotScreen` läuft darüber.
+- **Zitat:** `grind: plan?.grind ?? grindFrom?.grind ?? FALLBACK_GRIND,`
+- **Nachweis:** Am Code verfolgt (`prefs.next` → `plan` → `grind`), nicht nachgestellt.
+- **Heute:** Die neue Mühle startet mit einer Stufe der alten, bis ein Bezug gespeichert ist.
+- **Soll:** Entscheid Nr. 15: Mahlgrad nur von der aktiven Mühle; Plan mit fremder Mühle ohne Mahlgrad anwenden.
+- **Auswirkung:** Falsche Startstufe beim angekündigten Mühlenwechsel.
+
+#### FC-018 · «Frühere Stände» entstehen nur beim Kaltstart, nicht täglich · [Belegt] · P3
+- **Wo:** Mehr → Sicherung, `src/data/useBarista.js` (Lade-Effekt).
+- **Code-Spur:** `addSnapshot` wird nur im einmaligen Lade-Effekt aufgerufen. Bleibt die App im Speicher (aus dem Hintergrund geholt), entsteht tagelang kein Stand.
+- **Zitat:** `if (loadedData && snapshotDue(list)) {`
+- **Nachweis:** Am Code: kein weiterer Aufruf von `makeSnapshot`.
+- **Heute:** Was seit dem letzten Kaltstart erfasst und dann gelöscht wurde, steht in keinem Stand.
+- **Soll:** Laut Steckbrief etwa täglich, also auch beim Zurückkommen in die App.
+- **Auswirkung:** «Zurückholen» hat Lücken; wie gross, hängt davon ab, wie oft Android die App beendet.
+
+### Bewertung nach Punkten des Playbooks (Teil B)
+
+1. **Tote, halbe & fehlerhafte Interaktionen:** Alle Knöpfe und Zeilen in Onboarding, Anmelden, «Wer bist du?», Ladefehler, Absturz-Schirm, Mehr und Unterseiten, Wissen, Namen zusammenführen, Bohnen-Formular und -Seite, Bezug samt Fenstern, Vergleich, Verlauf, Auswertung haben einen Handler mit Wirkung. Leere `catch` nur bei Vibration, Bildschirm-anlassen, Systemleisten, Speicher-Ersatz: vertretbar. Funde: FC-012, FC-014.
+2. **Übergänge, Parameter, Rückkehr, Berechtigungen:** Gelöschte oder fehlende Bohne/Bezug abgefangen. Keine Deep Links, Mitteilungen, Widgets. Einzige Berechtigung ist Internet; Datei-Fehler werden unter Mehr gemeldet. Funde: FC-008, FC-015.
+3. **State-Sync zwischen Screens:** Rezept, Währung, Geräte, Sprache, Person wirken sofort (aus `data`/`prefs` berechnet). Funde: FC-011, FC-017.
+4. **Mistake Recovery, Kaltstart, Nebenläufigkeit:** 0-Daten-Start, übersprungener Einstieg, Doppeltipps, Löschen mit Rückgängig, Sicherung einlesen, Ladefehler-Wege geprüft. Funde: FC-009, FC-013, FC-016.
+5. **Netzwerk, Auth, Sync:** Anmeldung, Abmelden, «Ohne Konto weiter», Neuanfang nach Einlesen/Löschen, Löschmarker, Zurückholen. Senden mit fester ID (keine Doppelten). Kauf/Abo, Pagination, Multi-Tab: N/A. Fund: FC-010.
+6. **Zeitgesteuertes & Hintergrund:** Datei-Sicherung wöchentlich, Löschen beim Wechsel in den Hintergrund, Bildschirm-anlassen. Keine wiederkehrenden Einträge. Fund: FC-018.
+
+**Stichprobe früher gebauter Punkte (wirken):** FM-27Q1 Doppeltipp «Nur 18 g» (`tapGate`), neu gerechnete Tage mit `updatedAt`, Beispielbohne nicht vorgewählt, gleiche Sortierung in Auswahl und Liste, Stift bei Geräten, Mühle/Person bei offenem Formular (ausser FC-017).
+
+### Für spätere Passes vorgemerkt (ohne ID)
+- Layout (Guide 1): Die 8-s-Meldung «Bohne angelegt · Beispiele entfernen» liegt über dem Stift der Bohnen-Seite; ein Tipp auf den Stift trifft «Beispiele entfernen» (im Klicktest beobachtet).
+- Pass 2A: `stockLow`/`currentBatch` nach FC-012 mitprüfen.
+- Pass 2B: Echter Bezug auf einer Beispielbohne geht mit Abgleich ohne Bohne ans andere Handy, bis die Beispiele entfernt werden. Bohnen-Formular ersetzt `batches` ganz (eine während des Bearbeitens abgeglichene Röstung fiele weg). «Ausmustern» speichert auch einen leeren Gerätenamen.
+- Nicht beurteilbar (Gerätetest): ob «Abgleich unterbrochen» nach der Rückkehr ins Netz ohne neue Änderung stehen bleibt (`flush` läuft nur bei Datenänderung).
+- Klein: Aus dem Wissen zurück ist eine offene Unterseite von «Mehr» zu; Plus/Minus bei noch offener Tastatur-Eingabe wird vom Getippten überschrieben.
+
+### Geprüfte Dateien (Teil B)
+`src/main.jsx`, `src/App.jsx`, `src/storage/*`, `src/sync/*`, `src/platform/*`, `src/data/*`, `src/i18n/i18n.jsx`, alle sechs `src/screens/*`, `src/components/*` (ohne reine Zeichnungen und Symbole), `firestore.rules`, `AndroidManifest.xml`, `MainActivity.java`, `ThemePlugin.java`, `capacitor.config.json`, `variables.gradle`, `file_paths.xml`. Texte (`i18n/de.js`, `knowledge/*`) nur, soweit für eine Interaktion nötig (Pass 3).
