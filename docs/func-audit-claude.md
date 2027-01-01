@@ -565,3 +565,206 @@ Geprüfte Dateien: `src/data/` (`coffee`, `analysis`, `trends`, `insights`, `bea
 Sicherung und Einlesen (alle Felder von Bohnen, Röstungen, Bezügen, Geräten, Rezept, Währung, Personen und Löschmarkern bleiben; ältere Noten, Getränkenamen, Röstgrade und Bohnen ohne Röstungen werden umgerechnet; neuere Version und kaputtes JSON werden abgelehnt), CSV (Anführungszeichen, Strichpunkt, Zeilenumbruch, Dezimalkomma), Zahleneingabe für Preis und Gramm (`1'000`, `1’000`, Komma und Punkt), Längengrenzen, Bewertung wieder abwählen, Löschen mit Rückgängig samt Bezügen, Löschen mit Bezügen erst im Archiv, Röstung entfernen nur ohne Bezüge, Namen zusammenführen mit Rückgängig, «Nur 18 g» mit Rückgängig, «Zum Bezug ergänzen», «Für wen?» beim Bearbeiten, Vorzeichen bei Regler und Temperatur, Leerzustände «kein Treffer» gegen «keine Daten», Etappen im Verlauf.
 
 Geprüfte Dateien: `src/data/` (`model`, `exportImport`, `updates`, `useBarista`, `pendingDelete`, `extras`, `beanStats`, `names`, `who`, `quick`, `historyPages`, `compare`, `insights`, `analysis`, `trends`, `coach`, `plan`, `memory`, `profile`, `coffee`, `format`, `shotTime`, `batchInfo`), `src/sync/` (`merge`, `syncState`, `useSync`, `firebase`), `src/storage/storage.js`, `src/platform/files.js`, alle Bildschirme ausser Wissen, `src/App.jsx`, `components/` mit Listen und Eingaben.
+
+---
+
+## Pass 3
+
+**Vorgehen:** Ganze App, Stand Build 59. Alle Texte in `src/i18n/de.js` und `en.js` und im Wissen (`src/knowledge/de.js`, `en.js`) gelesen und mit dem Code verglichen, dazu die CSV-Köpfe, `android/.../strings.xml` (nur der App-Name) und `index.html` (nur der Titel). Am Code verfolgt, nicht im Browser nachgestellt. Layout, Kontrast, grosse Schrift und Vorlesen nicht geprüft. Ohne Zweitprüfung. Textvorschläge kürzen oder formulieren um, es kommen keine neuen Erklärtexte dazu.
+
+### Funde
+
+#### FC-044 · Hinweis bei Milchgetränken behauptet «Ausgewogen» und «Geschmack passt», obwohl der Geschmack nie erfasst wurde · [Belegt] · P2
+- **Wo:** `advice.yieldHigh`, `advice.yieldLow`, `why.advice.yieldHigh`, `why.advice.yieldLow`; `src/data/coffee.js` (`dialInAdvice`, `yieldOnly`).
+- **Zitat:** `` 'advice.yieldHigh': 'Ausgewogen, aber mehr Ertrag als das Ziel: Zeit um 2 s kürzen.', ``
+- **Heute:** Bei Milch ohne «Espresso pur probiert» kommt der Hinweis nur aus dem Ertrag. Er steht auch bei der Note «Schlecht» da und sagt «Ausgewogen» bzw. «Geschmack passt».
+- **Soll:** Nichts über den Geschmack sagen.
+- **Text DE:** `advice.yieldHigh`: «Mehr Ertrag als das Ziel: Zeit um 2 s kürzen.»; `advice.yieldLow`: «Weniger Ertrag als das Ziel: Zeit um 2 s verlängern.»; `why.advice.yieldHigh`: «Es läuft mehr Wasser durch als geplant. Weil …» (Rest wie heute); `why.advice.yieldLow`: «Es kommt weniger heraus als geplant. Etwas …» (Rest wie heute)
+- **Text EN:** “More yield than the target: make the time 2 s shorter.”; “Less yield than the target: make the time 2 s longer.”; “More water runs through than planned. Since …”; “Less comes out than planned. A little …”
+
+#### FC-045 · «Bitter bei normalem Ertrag» auch bei zu viel Ertrag · [Belegt] · P3
+- **Wo:** `advice.bitterOkTime`; `src/data/coffee.js` (`dialInAdvice`).
+- **Zitat:** `` return canTemp(-1) ? tip('advice.bitterOkTemp', { temperature: -1 }) : tip('advice.bitterOkTime', { time: -2 }); ``
+- **Heute:** Ist der Ertrag zu hoch und die Temperatur schon am Tiefpunkt, erscheint «Bitter bei normalem Ertrag und tiefster Temperatur», während das Ertragsfeld rot ist.
+- **Soll:** Der Text nennt nur, was sicher stimmt.
+- **Text DE:** «Bitter bei tiefster Temperatur: Zeit um 2 s kürzen.»
+- **Text EN:** “Bitter at the lowest temperature: make the time 2 s shorter.”
+
+#### FC-046 · «Sicherung einlesen» verschweigt, dass sich auch Einstellungen und «Wer bist du?» ändern · [Belegt] · P2
+- **Wo:** `more.importSummary`; `src/screens/MoreScreen.jsx` (Knopf «Daten ersetzen»).
+- **Zitat:** `` 'more.importSummary': 'Die Sicherung enthält {beans} und {shots}. Sie ersetzt alle Daten auf diesem Handy ``
+- **Heute:** Sprache, Hell/Dunkel, Vibration und «Wer bist du?» kommen aus der Datei. Ohne Konto macht eine Sicherung vom anderen Handy dich zur anderen Person.
+- **Soll:** Der Satz vor «Daten ersetzen» nennt das (bei Dateien mit Einstellungen).
+- **Text DE:** «Die Sicherung enthält {beans} und {shots}. Sie ersetzt alle Daten auf diesem Handy ({curBeans}, {curShots}), auch Sprache, Aussehen, Vibration und «Wer bist du?».»
+- **Text EN:** “The backup contains {beans} and {shots}. It replaces all data on this phone ({curBeans}, {curShots}), including language, appearance, vibration and “Who are you?”.”
+
+#### FC-047 · «Alle Daten löschen»: Kopien bleiben auf dem Handy, der Text sagt «nicht rückgängig» · [Belegt] · P2
+- **Wo:** `more.deleteAllText`; `src/data/useBarista.js` (`resetAll`).
+- **Zitat:** `` 'more.deleteAllText': '{beans} und {shots} werden von diesem Handy gelöscht. Das lässt sich nicht rückgängig machen.', ``
+- **Heute:** `resetAll` leert nur den Datenstand. «Frühere Stände» und die Dateien in «Documents/Barista» bleiben; über «Zurückholen» kommt alles wieder.
+- **Soll:** Ehrlich sagen, dass Kopien bleiben.
+- **Text DE:** «{beans} und {shots} werden gelöscht. Kopien bleiben unter «Frühere Stände» und in «Documents/Barista».»
+- **Text EN:** “{beans} and {shots} will be deleted. Copies stay under “Earlier versions” and in “Documents/Barista”.”
+
+#### FC-048 · Mahlgrad-Kurve nennt als Grund das fehlende Röstdatum, obwohl es an Mühle oder Getränk liegt · [Belegt] · P2
+- **Wo:** Bohnen-Seite, `bean.chartNoDate`, `profile.none`; `src/screens/BeanDetailScreen.jsx` (`charted`).
+- **Zitat:** `` <p className="muted">{t(rated.length >= 2 ? 'bean.chartNoDate' : 'bean.needTwo')}</p> ``
+- **Heute:** Die Kurve zählt nur Espresso-Bezüge der aktiven Mühle mit Röstdatum. Fehlen sie, steht immer «Die Kurve braucht ein Röstdatum», etwa nach einem Mühlenwechsel oder bei Lungo. Ebenso sagt `profile.none` dann «Noch kein guter Bezug», obwohl «Beste Bezüge» darüber welche zeigt.
+- **Soll:** «Röstdatum»-Text nur, wenn wirklich Daten fehlen; sonst ein Text, der Mühle und Getränk nennt.
+- **Text DE:** `bean.needTwo`: «Ab 2 bewerteten Espresso-Bezügen mit dieser Mühle erscheint hier die Kurve.»; `profile.none`: «Noch kein guter Espresso (ab «Gut») mit dieser Mühle.»
+- **Text EN:** “The curve appears once there are 2 rated espresso shots with this grinder.”; “No good espresso (“Good” or better) with this grinder yet.”
+
+#### FC-049 · «Keine auffällige Tendenz», obwohl die Tendenz beim Mahlgrad nur ausgeblendet ist · [Belegt] · P3
+- **Wo:** Bohnen-Seite, `profile.noTendency`; `src/components/BeanProfile.jsx` (Aufruf mit `showGrind={false}`).
+- **Zitat:** `` const lines = tend ? ['grind', 'time', 'temperature'].filter((k) => tend[k] && (showGrind || k !== 'grind')) ``
+- **Heute:** Hat die Bohne nur beim Mahlgrad eine Tendenz, steht «Die guten Bezüge liegen nah am Standardrezept: keine auffällige Tendenz.»
+- **Soll:** Die Aussage gilt nur für das, was gezeigt wird.
+- **Text DE:** «Bei Zeit und Temperatur keine auffällige Tendenz.»
+- **Text EN:** “No noticeable tendency in time or temperature.”
+
+#### FC-050 · «zu frisch» und «zu alt» zählen auch «ruht noch» und «wird älter» · [Belegt] · P3
+- **Wo:** Auswertung → Verbrauch, `freshShare.before`, `freshShare.after`, `freshShare.early`; `src/data/trends.js` (`freshShare`).
+- **Zitat:** `` r[level === 'sweet' ? 'sweet' : level === 'aging' || level === 'old' ? 'late' : 'early'] += 1; ``
+- **Heute:** «zu frisch» enthält die Ruhephase («Oft schon gut trinkbar»), «zu alt» enthält «wird älter», das die App sonst nicht «alt» nennt.
+- **Soll:** Die Anteile neutral nach dem Sweet Spot benennen.
+- **Text DE:** `before`: «davor», `after`: «danach»; `freshShare.early`: «Viele Kaffees kommen aus Bohnen vor dem Sweet Spot. …» (Rest wie heute)
+- **Text EN:** “before”, “after”; “Many coffees use beans that have not reached the sweet spot. …”
+
+#### FC-051 · «Das Alter hat den Mahlgrad kaum verändert» auch dann, wenn nur gerundet oder gekappt wurde · [Belegt] · P3
+- **Wo:** Startvorschlag «Wie kommt das?», `start.age.flat`; `src/data/profile.js` (`ageShift`).
+- **Zitat:** `` const clamp = (d) => Math.min(curve.max + 7, Math.max(curve.min - 7, d)); ``
+- **Heute:** Liegen beide Alter weiter als 7 Tage ausserhalb der gemessenen Spanne oder ist die Änderung kleiner als eine halbe Stufe, behauptet der Text etwas über die Bohne, auch wenn die Kurve eine Steigung hat.
+- **Soll:** Nur die Folge nennen.
+- **Text DE:** «Damals Tag {d} nach der Röstung, jetzt Tag {n}. Die Stufe bleibt gleich.»
+- **Text EN:** “Back then day {d} after roasting, now day {n}. The step stays the same.”
+
+#### FC-052 · «Ab 3 bewerteten Bezügen einer Bohne» stimmt nicht, es braucht mehr · [Belegt] · P3
+- **Wo:** Auswertung → Einstellen, `ana.tuneEmpty`; `src/data/analysis.js` (`MIN`, `packPath`, `recipeOf`, `tasteByRatio`).
+- **Zitat:** `` 'ana.tuneEmpty': 'Ab 3 bewerteten Bezügen einer Bohne erscheinen hier die Diagramme.', ``
+- **Heute:** Der Einstellweg braucht 3 bewertete Bezüge derselben Packung, «Dein Rezept» 3 ab «Sehr gut», «Wann kippt der Geschmack» 5 mit Regler. Drei schwache Noten aus drei Packungen ergeben nichts.
+- **Soll:** Die Bedingung nennen, die als erste etwas zeigt.
+- **Text DE:** «Ab 3 bewerteten Bezügen derselben Packung erscheinen hier Diagramme.»
+- **Text EN:** “Charts appear here once a bag has 3 rated shots.”
+
+#### FC-053 · «reicht für ca. 0 Bezüge» in der Bohnenauswahl · [Belegt] · P3
+- **Wo:** Bezug → Bohne wählen, `stock.line`; `src/data/batchInfo.js`.
+- **Zitat:** `` if (stock) lines.push(stock.shots != null ? t('stock.line', { left: stock.left, n: stock.shots }) : t('stock.lineLeft' ``
+- **Heute:** Unter einer Dosis steht «Noch ca. 10 g, reicht für ca. 0 Bezüge», bei 0 g «Noch ca. 0 g, …», während Liste und Bohnen-Seite «bald leer» und «leer» sagen.
+- **Soll:** Bei 0 Bezügen die vorhandenen Wörter nehmen: 0 g «leer» (`stock.out`), sonst «bald leer» (`stock.empty`).
+- **Text DE:** «leer» bzw. «bald leer» (keine neuen Texte)
+- **Text EN:** “empty” / “almost empty”
+
+#### FC-054 · «Packung leer» auch, wenn noch bis zu 3 Bezüge drin sind · [Belegt] · P3
+- **Wo:** Bohnen-Seite und Fenster, `pack.title`; `src/screens/BeanDetailScreen.jsx`.
+- **Zitat:** `` {low && <GoRow icon="box" title={t('pack.title')} onClick={() => setPackOpen(true)} />} ``
+- **Heute:** Darüber steht «Reicht noch für ca. 3 Bezüge», die Zeile darunter «Packung leer».
+- **Soll:** Als Frage stellen, wie im Entscheid 2026-12-23 («Packung leer?»).
+- **Text DE:** «Packung leer?»
+- **Text EN:** “Bag empty?”
+
+#### FC-055 · «Alles ist abgeglichen» erscheint, sobald man angemeldet ist · [Belegt] · P3
+- **Wo:** Bezug, Sicherungs-Hinweis, `backup.synced.never`, `backup.synced.ago`; `src/screens/ShotScreen.jsx` (`synced`).
+- **Zitat:** `` const synced = Boolean(sync?.available && prefs?.syncOn && sync?.user); ``
+- **Heute:** Auch bei «Abgleich unterbrochen» oder «Abgleich gestört» steht «Alles ist abgeglichen». Selten, weil der Hinweis mit Abgleich nur nach 60 Tagen ohne Datei kommt.
+- **Soll:** Den Stand nicht behaupten.
+- **Text DE:** `backup.synced.never`: «Eine zusätzliche Sicherung schadet nicht.»; `backup.synced.ago`: «Letzte zusätzliche Sicherung vor {n} Tagen.»
+- **Text EN:** “An extra backup does no harm.”; “Last extra backup {n} days ago.”
+
+#### FC-056 · Warnung «zuletzt: Noch nicht abgeglichen» mit falscher Zeitangabe · [Belegt] · P3
+- **Wo:** Mehr → Konto, `sync.attentionHint`; `src/components/SyncSection.jsx`.
+- **Zitat:** `` {t('sync.attentionHint', { when: when || t('sync.never') })} ``
+- **Heute:** Wurde noch nie abgeglichen: «Seit über 24 Stunden nicht abgeglichen (zuletzt: Noch nicht abgeglichen)», auch gleich nach dem Anmelden.
+- **Soll:** Ohne Zeitpunkt nur den Zustand nennen.
+- **Text DE:** Ohne `lastSync`: «Noch nicht abgeglichen. Prüfe Internet und Anmeldung.»
+- **Text EN:** “Not synced yet. Check internet and sign-in.”
+
+#### FC-057 · «Sicherung eingelesen» kommt in der alten Sprache · [Belegt] · P3
+- **Wo:** Mehr → Sicherung einlesen, `toast.imported`; `src/screens/MoreScreen.jsx`.
+- **Zitat:** `` if (pendingImport.prefs) updatePrefs(pendingImport.prefs); setPendingImport(null); ``
+- **Heute:** Wechselt die Datei die Sprache, ist die Meldung noch in der vorherigen.
+- **Soll:** Meldung in der neuen Sprache (`makeT(lang)` wie beim Sprachwechsel).
+- **Text DE:** «Sicherung eingelesen» (Text bleibt)
+- **Text EN:** “Backup restored” (unchanged)
+
+#### FC-058 · Absturz-Schirm in der Sprache des Handys statt der App · [Belegt] · P3
+- **Wo:** `crash.*`; `src/components/ErrorBoundary.jsx`.
+- **Zitat:** `` const t = makeT(defaultLang()); ``
+- **Heute:** Wer die App auf Englisch nutzt und ein deutsches Handy hat, sieht den Notausgang auf Deutsch (und umgekehrt).
+- **Soll:** Die gewählte Sprache verwenden.
+- **Text DE:** Texte bleiben
+- **Text EN:** unchanged
+
+#### FC-059 · Englisch nennt den Ertrag mal «yield», mal «output» · [Belegt] · P3
+- **Wo:** `src/i18n/en.js`: `advice.sourHigh`, `sourLow`, `sourOk*`, `bitterLow`, `bitterOk*`, `why.advice.*`, `change.res.yield`.
+- **Zitat:** `` 'change.res.yield': 'Output {a} → {b} g', ``
+- **Heute:** Das Feld heisst «Yield», die Hinweise sprechen von «output».
+- **Soll:** Überall «yield».
+- **Text DE:** (Deutsch unverändert: «Ertrag»)
+- **Text EN:** “output” → “yield”, z. B. “Yield {a} → {b} g”, “Sour with a high yield in the same time: …”, “Bitter with a low yield: …”
+
+#### FC-060 · Englisch mischt amerikanische in die britische Schreibweise · [Belegt] · P3
+- **Wo:** `src/i18n/en.js` (`fresh.aging.short`, `aging.need`, `advice.sourLow`), `src/knowledge/en.js`.
+- **Zitat:** `` 'fresh.aging.label': 'Getting older', 'fresh.aging.short': 'aging', ``
+- **Heute:** «aging», «flavor», «odors», «recognize», «emphasizes», «stabilize», «center», «channeling» neben «dialled», «analysed», «millimetres».
+- **Soll:** Britisch laut Steckbrief.
+- **Text DE:** (Deutsch unverändert)
+- **Text EN:** ageing, Ageing, flavour(s), odours, recognise, emphasises, stabilise, centre, channelling
+
+#### FC-061 · «Mahlzeit» liest sich als Essen · [Belegt] · P3
+- **Wo:** Bezug und Bezug-Fenster, `dosing.time`, `detail.grindTime`, `csv.grindTime`.
+- **Zitat:** `` 'dosing.time': 'Mahlzeit', 'shot.notWeighed': 'Noch wägen', ``
+- **Heute:** Das Feld für die Dauer des Mahlens heisst «Mahlzeit».
+- **Soll:** Eindeutiges Wort.
+- **Text DE:** «Mahldauer», CSV «Mahldauer (s)»
+- **Text EN:** “Grind time” (unchanged)
+
+#### FC-062 · «Wieder aktivieren» und «Reaktivieren» für dieselbe Aktion · [Belegt] · P3
+- **Wo:** `beans.reactivate` (Bohne), `more.reactivate` (Gerät).
+- **Zitat:** `` 'beans.reactivate': 'Wieder aktivieren', 'beans.archiveBtn': 'Archivieren', ``
+- **Heute:** Zwei Wörter für dasselbe.
+- **Soll:** Ein Wort.
+- **Text DE:** Beide «Reaktivieren»
+- **Text EN:** “Reactivate” (unchanged)
+
+#### FC-063 · Wissen verwendet noch «Brühzeit» und «Doppelshot» · [Belegt] · P3
+- **Wo:** `src/knowledge/de.js`: Kapitel `pressure` und `troubleshooting` (Kasten «Deine Geräte»), Glossar «Flat White».
+- **Zitat:** `` ['Flat White', 'Doppelshot mit feinem Milchschaum, meist kleiner als ein Latte.'], ``
+- **Heute:** Entscheid Paket 4: «Zeit» statt «Brühzeit», «Bezug» statt «Shot». In der App heisst das Feld «Zeit».
+- **Soll:** Wörter der App.
+- **Text DE:** «… und Zeit einstellen», «… Brühtemperatur (−4 bis +4) und Zeit zur Verfügung»; Glossar: «Doppelter Espresso mit feinem Milchschaum, meist kleiner als ein Latte.»
+- **Text EN:** “… and time”, “… and time available …”; “Double espresso with fine milk foam, usually smaller than a latte.”
+
+#### FC-064 · Grammatikfehler «lange Nachhall» · [Belegt] · P3
+- **Wo:** Wissen → Extraktion verstehen, Tabelle; `src/knowledge/de.js`.
+- **Zitat:** `` ['Gut extrahiert', 'Süss, ausgewogen, lange Nachhall', 'Passt'], ``
+- **Heute:** Falsches Geschlecht.
+- **Soll:** Richtig beugen.
+- **Text DE:** «Süss, ausgewogen, langer Nachhall»
+- **Text EN:** “Sweet, balanced, long finish” (unchanged)
+
+#### FC-065 · Wissen sagt, Ristretto und Lungo würden getrennt ausgewertet; die Einstell-Diagramme lassen sie weg · [Belegt] · P3
+- **Wo:** Wissen → Die Getränke, Kasten «So lernt die App»; `src/data/analysis.js` (`espresso`).
+- **Zitat:** `` Espresso, Americano und Milchgetränke haben denselben Bezug und lernen voneinander. Ristretto und Lungo werden ``
+- **Heute:** «Haben denselben Bezug» ist unverständlich; «Dein Rezept», Einstellweg, Geschmack-Diagramm und «Wie konstant» zeigen nur die Espresso-Gruppe.
+- **Soll:** Nur sagen, was stimmt: Sie lernen getrennt.
+- **Text DE:** «… haben denselben Espresso und lernen voneinander. Ristretto und Lungo lernen getrennt.»
+- **Text EN:** “… share the same espresso and learn from each other. Ristretto and lungo learn separately.”
+
+#### FC-066 · Wissen rät, Sorte, Region und Aufbereitung in die Notizen zu schreiben · [Belegt] · P3
+- **Wo:** Wissen → Die Bohne, Praxis-Tipp; `src/knowledge/de.js`.
+- **Zitat:** `` Notiere es in den Notizen der Bohne, dann erkennst du deinen Geschmack wieder. ``
+- **Heute:** Dafür gibt es die Felder «Herkunft», «Sorte» und «Aufbereitung»; nur aus ihnen findet der Startvorschlag ähnliche Bohnen.
+- **Soll:** Auf die Felder verweisen.
+- **Text DE:** «… Trage es bei der Bohne unter «Details zur Bohne» ein, dann erkennst du deinen Geschmack wieder.»
+- **Text EN:** “… Add it to the bean under “Bean details”, and you will recognise your taste.”
+
+#### FC-067 · Texte, die nie angezeigt werden (der Test für unbenutzte Texte übersieht sie) · [Belegt] · P3
+- **Wo:** `src/i18n/de.js` und `en.js`.
+- **Zitat:** `` 'check.balanceTag': 'Der Regler steht auf «{side}», du hast aber «{tag}» gewählt.', ``
+- **Heute:** `check.balanceTag`, `csv.tags`, `profile.best`, `start.title.*`, `start.how`, `start.how.own`, `start.how.similar`, `start.sim.suggestion`; `aging.*` nur bei `showAging`, das niemand mehr setzt.
+- **Soll:** Entfernen (samt totem Zweig in `BeanProfile.jsx`) und den Test bei Vorsilben wie `start.`, `check.`, `csv.` strenger machen.
+- **Text DE:** löschen
+- **Text EN:** delete
+
+### Geprüft: kein Fund
+Schweizer Schreibweise (kein «ß»), Anrede durchgehend «du», Einzahl-Formen (ausser FC-053), gleiche Schlüssel DE und EN, Lösch- und Rückgängig-Meldungen, Fehlertexte beim Einlesen und Anmelden (kein technischer Code), Ladefehler-Schirm, CSV-Köpfe (ausser FC-061), Geld-, Datums- und Zahlenformate (Minuszeichen: bekannt FC-027), Wissen zu Frische-Grenzen, Standardrezept, Getränke-Mengen und Temperaturstufen gegen den Code.
