@@ -8,9 +8,9 @@ Stand 2027-01-01, Branch `audit/func-2027-q1-2`, App auf Build 59 (`c18dbf7`). K
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---|---|---|---|---|
-| [VERIFIZIERT] | 0 | 4 | 16 | 37 | 57 |
+| [VERIFIZIERT] | 0 | 4 | 16 | 43 | 63 |
 | [OFFEN – Entscheid] | 0 | 1 | 1 | 1 | 3 |
-| ungeprüft | 0 | 0 | 0 | 7 | 7 |
+| [ENTKRÄFTET] | 0 | 0 | 0 | 1 | 1 |
 | Total | 0 | 5 | 17 | 45 | 67 |
 
 ## Master-Backlog
@@ -48,7 +48,7 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 | FM-27Q1-2-022 | FC-015 | P3 (vorher P2) | [VERIFIZIERT] | Verdrahtung | Bohnen-Seite zur Auswertung · AnalysisScreen.jsx | Bohne nur mit «Nur Verbrauch» zeigt das Diagramm einer anderen Bohne. | Zeile erst ab vollem Bezug oder Leerzustand. | Klein |
 | FM-27Q1-2-023 | FC-016 | P3 (vorher P2) | [VERIFIZIERT] | Daten | Bezug · data/useBarista.js | Einen alten Bezug korrigieren ändert die vorgewählte Bohne. | Nur beim Erfassen setzen. | Klein |
 | FM-27Q1-2-024 | FC-017 | P3 (vorher P2) | [VERIFIZIERT] | Zahlen | Bezug · ShotScreen.jsx, data/plan.js | Nach Mühlenwechsel belegt ein offener Hinweis den alten Mahlgrad vor. | Plan einer fremden Mühle ohne Mahlgrad. | Klein |
-| FM-27Q1-2-025 | FC-018 | P3 (vorher P2) | [VERIFIZIERT] | Daten | Mehr, Sicherung · data/useBarista.js | «Frühere Stände» entstehen nur beim Kaltstart. | Auch beim Zurückkommen, etwa täglich. | Klein |
+| FM-27Q1-2-025 | FC-018 | P3 (vorher P2) | [ENTKRÄFTET] | Daten | Mehr, Sicherung · data/useBarista.js | «Frühere Stände» entstehen nur beim Kaltstart. | Auch beim Zurückkommen, etwa täglich. | Klein |
 | FM-27Q1-2-027 | FC-022 | P3 (vorher P2) | [VERIFIZIERT] | Listen | Auswertung «Wann nachbestellen?» · data/analysis.js | Bohne mit weniger als einer Dosis fehlt. | Als «leer» oder «bald leer» stehen lassen. | Klein |
 | FM-27Q1-2-029 | FC-031 | P3 (vorher P2) | [VERIFIZIERT] | Listen | Verlauf, Auswertung, Rangliste · FilterBar.jsx, App.jsx | Nach Wechsel von «Wer bist du?» filtert «Ich» unsichtbar auf die vorige Person. | «Ich» als «ich» merken. | Klein |
 | FM-27Q1-2-031 | FC-035 | P3 (vorher P2) | [VERIFIZIERT] | Daten | Neue Bohne · BeansScreen.jsx | «Röstung zu … hinzufügen» lässt die übrigen Angaben fallen. | Auf leere Felder der Bohne übernehmen. | Klein |
@@ -79,13 +79,13 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 | FM-27Q1-2-058 | FC-033 | P3 | [VERIFIZIERT] | Listen | Rangliste · data/extras.js | Bei Gleichstand können die Plätze je Handy anders sein. | Dritter Sortierschlüssel. | Klein |
 | FM-27Q1-2-059 | FC-039 | P3 | [VERIFIZIERT] | Zahlen | Bezug · ShotScreen.jsx | Neue Mühle mit kleiner Skala startet mit 15 ausserhalb (heute ohne Wirkung). | Startwert in die Grenzen legen. | Klein |
 | FM-27Q1-2-060 | FC-040 | P3 | [VERIFIZIERT] | Daten | Mehr, Geräte · MoreScreen.jsx | «Ausmustern» speichert auch einen leeren Namen. | Gleiche Prüfung wie beim Speichern. | Klein |
-| FM-27Q1-2-061 | FC-041 | P3 | – | Sync | Beispielbohne · sync/merge.js | Echter Bezug kommt beim anderen Handy ohne Bohne an (nur Anfangszeit). | Beispielbohne zur eigenen machen. | Klein |
-| FM-27Q1-2-062 | FC-057 | P3 | – | Wording | Sicherung einlesen · MoreScreen.jsx | Meldung in der alten Sprache. | Neue Sprache verwenden. | Klein |
-| FM-27Q1-2-063 | FC-058 | P3 | – | Wording | Absturz-Schirm · ErrorBoundary.jsx | Sprache des Handys statt der App. | Gewählte Sprache. | Klein |
-| FM-27Q1-2-064 | FC-060 | P3 | – | Wording | Englisch · i18n/en.js, knowledge/en.js | Amerikanische neben britischer Schreibweise. | Britisch. | Klein |
-| FM-27Q1-2-065 | FC-064 | P3 | – | Wording | Wissen · knowledge/de.js | «lange Nachhall». | «langer Nachhall». | Klein |
-| FM-27Q1-2-066 | FC-066 | P3 | – | Wording | Wissen, Die Bohne · knowledge/* | Rät zu Notizen statt zu den Feldern. | Auf «Details zur Bohne» verweisen. | Klein |
-| FM-27Q1-2-067 | FC-067 | P3 | – | Wording | i18n/de.js, en.js, BeanProfile.jsx | Texte, die nie angezeigt werden; der Test übersieht sie. | Löschen, Test strenger. | Klein |
+| FM-27Q1-2-061 | FC-041 | P3 | [VERIFIZIERT] | Sync | Beispielbohne · sync/merge.js | Echter Bezug kommt beim anderen Handy ohne Bohne an (nur Anfangszeit). | Beispielbohne zur eigenen machen. | Klein |
+| FM-27Q1-2-062 | FC-057 | P3 | [VERIFIZIERT] | Wording | Sicherung einlesen · MoreScreen.jsx | Meldung in der alten Sprache. | Neue Sprache verwenden. | Klein |
+| FM-27Q1-2-063 | FC-058 | P3 | [VERIFIZIERT] | Wording | Absturz-Schirm · ErrorBoundary.jsx | Sprache des Handys statt der App. | Gewählte Sprache. | Klein |
+| FM-27Q1-2-064 | FC-060 | P3 | [VERIFIZIERT] | Wording | Englisch · i18n/en.js, knowledge/en.js | Amerikanische neben britischer Schreibweise. | Britisch. | Klein |
+| FM-27Q1-2-065 | FC-064 | P3 | [VERIFIZIERT] | Wording | Wissen · knowledge/de.js | «lange Nachhall». | «langer Nachhall». | Klein |
+| FM-27Q1-2-066 | FC-066 | P3 | [VERIFIZIERT] | Wording | Wissen, Die Bohne · knowledge/* | Rät zu Notizen statt zu den Feldern. | Auf «Details zur Bohne» verweisen. | Klein |
+| FM-27Q1-2-067 | FC-067 | P3 | [VERIFIZIERT] | Wording | i18n/de.js, en.js, BeanProfile.jsx | Texte, die nie angezeigt werden; der Test übersieht sie. | Löschen, Test strenger. | Klein |
 
 ## Prüfnachweise (Pass 5B)
 
@@ -107,13 +107,13 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 - **FM-27Q1-2-016** (FC-046) [VERIFIZIERT]: `src/i18n/de.js:108`, `src/screens/MoreScreen.jsx:350`, `src/data/exportImport.js:14-23,39-41`: Sprache, Hell/Dunkel, Vibration und «Wer bist du?» kommen mit, der Text nennt nur «alle Daten». Beides ist so entschieden (2026-12-31), nur der Satz fehlt. Mit Konto bleibt die Person (Konto gewinnt), und Einlesen ist selten: P2.
 - **FM-27Q1-2-017** (FC-003) [OFFEN – Entscheid]: Im Browser: «Ich» (8 Zeilen), Sprung «Alle Bezüge» von der Bohnen-Seite, später Tab «Verlauf»: Filter auf der Bohne, «Ich» abgewählt (`src/screens/HistoryScreen.jsx:46-50`). Gegenbeleg: «Stand merken» ist entschieden (2026-12-31), der Filter ist sichtbar. Ob ein Sprung zum Stand gehört, ist offen (Frage 1).
 - **FM-27Q1-2-018** (FC-005) [VERIFIZIERT]: Im Browser: Verlauf auf 400 gescrollt, Wissen, Zurück: 0 (`src/App.jsx` `leaveKnowledge`). Nur Bequemlichkeit: P3.
-- **FM-27Q1-2-019** (FC-007) [VERIFIZIERT]: Im Browser mit gestellter Uhr: 23:57 «9», nach Mitternacht und Zurückkommen weiter «9», nach Tab-Wechsel «10» (`useToday` nur in Verlauf und Bezug). Heilt beim ersten Tipp: P3.
+- **FM-27Q1-2-019** (FC-007) [VERIFIZIERT]: Im Browser mit gestellter Uhr: 23:57 «9», nach Mitternacht und Zurückkommen weiter «9», nach Tab-Wechsel «10» (`useToday` nur in Verlauf und Bezug). Heilt beim ersten Tipp: P3. Der Entscheid 2026-12-31 (Paket 3) verlangt das Nachrechnen nur für den Verlauf.
 - **FM-27Q1-2-020** (FC-013) [VERIFIZIERT]: Im Browser: älteren Bezug bearbeiten zeigt «Mahlgrad 11 → 12», 11 ist ein späterer Bezug (`src/screens/ShotScreen.jsx:238`, kein Blick auf `createdAt`).
 - **FM-27Q1-2-021** (FC-014) [VERIFIZIERT]: Im Browser: «Peru» archiviert, gleich nochmals angelegt, «Röstung zu «Peru» hinzufügen»: «Diese Röstung gibt es schon», vorgewählt ist eine andere Bohne, «Peru» bleibt archiviert (`BeansScreen.jsx` `addToDupe`). Sehr seltener Weg: P3.
 - **FM-27Q1-2-022** (FC-015) [VERIFIZIERT]: Im Browser: Bohne nur mit «Nur 18 g», «Zur Auswertung»: Diagramm von «Fruchtiger Blend» (`AnalysisScreen.jsx:46`). Der Bohnenname steht im Filterknopf: P3.
 - **FM-27Q1-2-023** (FC-016) [VERIFIZIERT]: Im Browser: nach dem Bearbeiten eines alten Bezugs ist `lastBeanId` dessen Bohne (`src/data/useBarista.js:114`). Wirkt erst nach einem Neustart, die Bohne steht gross im Formular: P3.
 - **FM-27Q1-2-024** (FC-017) [VERIFIZIERT]: Am Code: `buildPlan` speichert keine Mühle (`src/data/plan.js:12`), `templateFor` nimmt `plan.grind` vor der aktiven Mühle (`ShotScreen.jsx:91`). Nur beim Mühlenwechsel mit offenem Hinweis: P3.
-- **FM-27Q1-2-025** (FC-018) [VERIFIZIERT]: `src/data/useBarista.js:45-49` ist der einzige Aufruf von `makeSnapshot`, er läuft nur beim Laden. Android beendet Apps im Hintergrund oft, und es gibt zusätzlich Abgleich und Wochendatei: P3.
+- **FM-27Q1-2-025** (FC-018) [ENTKRÄFTET]: So entschieden: `docs/entscheidungen.md` 2026-12-17, C «Sicherung im Handy»: «**Beim Start**, höchstens etwa einmal pro Tag (20 h)». Der Code tut genau das (`src/data/useBarista.js:45-49`). «Etwa täglich» im Steckbrief ist die Kurzform davon. Daneben bestehen Abgleich und Wochendatei.
 - **FM-27Q1-2-026** (FC-021) [VERIFIZIERT]: Nachgerechnet: letzter Bezug Lungo Stufe 20, jetzt Espresso Stufe 12: `checkShot` meldet «grindJump». `ShotScreen.jsx:238` und `ShotDetailSheet.jsx:30` filtern nicht nach Getränke-Gruppe (Entscheid 2026-12-27: nur dieselbe Gruppe).
 - **FM-27Q1-2-027** (FC-022) [VERIFIZIERT]: Nachgerechnet: 250 g, 13 × 18 g, Rest 16 g: `reorder` liefert nichts (`src/data/analysis.js:239`). Bohnenliste und Bohnen-Seite zeigen «bald leer»: P3.
 - **FM-27Q1-2-028** (FC-024) [VERIFIZIERT]: `src/screens/BeansScreen.jsx` zeigt `BatchExtras` nur bei `i === 0`; es gibt keine andere Stelle, um Preis oder Grösse zu ändern. Die aktuelle Packung bleibt korrigierbar, ältere nicht.
@@ -129,7 +129,7 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 - **FM-27Q1-2-038** (FC-047) [OFFEN – Entscheid]: Der Satz stimmt nicht: `resetAll` leert nur den Datenstand (`useBarista.js:207`), Stände und Dateien bleiben. **Aber:** Bei eingeschaltetem Abgleich ist der Knopf ausgeblendet (Entscheid 2026-12-16), ihr seht ihn im Alltag nicht: P3. Ob Kopien bleiben sollen, ist offen (Frage 4).
 - **FM-27Q1-2-039** (FC-048) [VERIFIZIERT]: `src/screens/BeanDetailScreen.jsx` `charted`: nur Espresso-Gruppe, aktive Mühle, mit Datum; Text `bean.chartNoDate`, sobald 2 Noten da sind. Trifft sicher beim geplanten Mühlenwechsel: P2.
 - **FM-27Q1-2-040** (FC-049) [VERIFIZIERT]: `src/components/BeanProfile.jsx:18,36` mit `showGrind={false}`: Mahlgrad-Tendenz wird ausgefiltert, dann «keine auffällige Tendenz». Zugeklappte Zeile: P3.
-- **FM-27Q1-2-041** (FC-050) [VERIFIZIERT]: `src/data/trends.js` `freshShare` legt `young` und `resting` zu «zu frisch», `aging` und `old` zu «zu alt» (`de.js:563-565`). Nur Beschriftung: P3.
+- **FM-27Q1-2-041** (FC-050) [VERIFIZIERT]: `src/data/trends.js` `freshShare` legt `young` und `resting` zu «zu frisch», `aging` und `old` zu «zu alt» (`de.js:563-565`). Nur Beschriftung: P3. Teils gedeckt: «Zu frisch» heisst seit dem Entscheid 2026-12-16 auch «noch warten»; offen bleibt «zu alt».
 - **FM-27Q1-2-042** (FC-051) [VERIFIZIERT]: Nachgerechnet: Kurve mit Steigung, beide Alter ausserhalb der Messung: 0 Stufen, Quelle «curve» (`src/data/profile.js:107-111`), Text sagt «hat das Alter kaum verändert». Nur hinter «Wie kommt das?»: P3.
 - **FM-27Q1-2-043** (FC-052) [VERIFIZIERT]: `src/data/analysis.js:46-52,63-67`: Einstellweg braucht 3 bewertete Espresso-Bezüge derselben Packung, Rezept 3 ab «Sehr gut». Text `de.js:524` sagt «einer Bohne». Nur in der Anfangszeit: P3.
 - **FM-27Q1-2-044** (FC-053) [VERIFIZIERT]: `src/data/batchInfo.js`: `stock.shots` 0 ist nicht `null`, also «reicht für ca. 0 Bezüge» (`de.js:370`). Nur in der Auswahl bei fast leerer Packung: P3.
@@ -149,10 +149,17 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 - **FM-27Q1-2-058** (FC-033) [VERIFIZIERT]: Nachgerechnet: gleiche Noten, Speicherfolge A,B ergibt A,B; B,A ergibt B,A (`src/data/extras.js` `beanRanking`).
 - **FM-27Q1-2-059** (FC-039) [VERIFIZIERT]: `src/screens/ShotScreen.jsx:91` `FALLBACK_GRIND` 15 ohne Grenzen der Mühle. Nur bei neuer Mühle mit Skala unter 15.
 - **FM-27Q1-2-060** (FC-040) [VERIFIZIERT]: Im Browser: Name leeren («Speichern» gesperrt), «Ausmustern»: Gerät mit leerem Namen gespeichert (`src/screens/MoreScreen.jsx:302`). Nur nicht aktive Geräte.
+- **FM-27Q1-2-061** (FC-041) [VERIFIZIERT]: Nachgerechnet: Beispielbohne mit echtem Bezug, gesendet wird nur der Bezug (`src/sync/merge.js` `pendingPushes`, `if (e.demo) continue;`). Nur in der Anfangszeit.
+- **FM-27Q1-2-062** (FC-057) [VERIFIZIERT]: `src/screens/MoreScreen.jsx:341`: Die Meldung nutzt die Übersetzung von vor dem Sprachwechsel.
+- **FM-27Q1-2-063** (FC-058) [VERIFIZIERT]: `src/components/ErrorBoundary.jsx:27`: `makeT(defaultLang())`.
+- **FM-27Q1-2-064** (FC-060) [VERIFIZIERT]: `src/i18n/en.js` und `src/knowledge/en.js`: «aging», «flavor», «odor», «center», «channeling» neben «dialled», «analysed».
+- **FM-27Q1-2-065** (FC-064) [VERIFIZIERT]: `src/knowledge/de.js:189`: «lange Nachhall».
+- **FM-27Q1-2-066** (FC-066) [VERIFIZIERT]: `src/knowledge/de.js:80`: «Notiere es in den Notizen der Bohne», obwohl es eigene Felder gibt.
+- **FM-27Q1-2-067** (FC-067) [VERIFIZIERT]: Per Skript: `check.balanceTag`, `csv.tags`, `profile.best`, `start.title.*`, `start.how`, `start.how.own`, `start.how.similar`, `start.sim.suggestion` stehen nirgends im Code. Der Test (`src/data/__tests__/paket8.test.js:62`) lässt jede Vorsilbe wie `start.` durch.
 
 ## Explizit entkräftet
 
-Bisher nichts.
+- **FM-27Q1-2-025** (FC-018): So entschieden: `docs/entscheidungen.md` 2026-12-17, C «Sicherung im Handy»: «**Beim Start**, höchstens etwa einmal pro Tag (20 h)». Der Code tut genau das (`src/data/useBarista.js:45-49`). «Etwa täglich» im Steckbrief ist die Kurzform davon. Daneben bestehen Abgleich und Wochendatei.
 
 ## Klartext-Formel-Spiegel
 
