@@ -4,6 +4,25 @@ Kleiner Folgeaudit nach `docs/vorlagen/functional-audit-playbook.md`, Guide 2. B
 
 **Ohne Zweitprüfung:** Es gibt keinen Gemini-Bericht. Jeder Fund wird im Master (Pass 5) nur noch einmal kritisch am Code geprüft, nicht von einem zweiten Modell.
 
+<!-- START STECKBRIEF FÜR GEMINI -->
+## Bestätigter Domänen-Steckbrief (Barista, 2027-q1-2)
+Bestätigt von Yannic am 2027-01-01. Massstab für alle Passes. Gemini prüft diesmal nicht mit.
+- **Haupt-Entitäten:** Bohne (mit Röstungen/Packungen), Bezug (auch «Nur Verbrauch»), Gerät (Mühle, Maschine, Sieb; aktiv oder ausgemustert), Standardrezept, Person (Yannic, Paloma), Sicherung im Handy und als Datei. `[Doku: entscheidungen.md]`
+- **Kennzahlen:** Note in fünf Wörtern (1–5), Regler sauer–bitter, Ratio, Fluss, Tage seit Röstung, Vorrat in g und Bezügen, Kosten pro Bezug = Preis der Packung × Dosis **(neu: eine Rechnung `shotCost`; Bohnenliste «ca. CHF … pro 18 g»)**, Tassen pro Tag, Anteil «Sehr gut/Top», Prozent-Anteile ergeben 100. `[Doku: entscheidungen.md 2026-12-31 Paket 2]`
+- **Ziel-/Limit-Mechaniken:** Ertragsfenster Ristretto 1,0–1,7 ×, Lungo 3,0–4,0 ×, sonst Standardrezept 36–45 g bei 18 g; Vergleich mit ungerundeten Rändern. **(neu: keine Zeit-Toleranz mehr, «± 4 s» gestrichen.)** Vorrat: «leer» = 0 g, «bald leer» = weniger als eine Dosis, «knapp» = höchstens 3 Bezüge. **(neu: Ristretto/Lungo ohne eigenen Bezug mit Mitte des eigenen Fensters vorbelegt.)** `[Doku: entscheidungen.md Paket 2, 5, 8]`
+- **Frische (neu):** mittlere Röstung bis Tag 28 im Sweet Spot, bis Tag 42 «wird älter» (wie Wissen, Espresso 7–28 Tage). `[Doku: entscheidungen.md Paket 4]`
+- **Haupt-Listen & Perioden:** Verlauf (Tageskarten, Etappen à 30 Tage), «Noch bewerten», Bohnenliste (Zuletzt · Beste, Archiv), Röstungen, Beste Bezüge (**neu: «Ich» = nur selbst getrunkene**), Rangliste, Monatsbalken (**neu: Jahr beim ersten Balken und bei jedem Januar**), Auswertung (Einstellen, Geschmack, Verbrauch). **(neu: Verlauf, Auswertung, Bohnenliste merken Filter, Bereich, Sortierung und Scroll-Stelle, solange die App offen ist.)** `[Doku: entscheidungen.md Paket 6, UX 2026-12-31]`
+- **Status-Übergänge:** Bezug: erfasst → bewertet → bearbeitet (**neu: auch Datum, Uhrzeit, Röstung; nie in der Zukunft**) → zum Löschen vorgemerkt (5 s Rückgängig) → gelöscht oder zurückgeholt. Bohne: aktiv → knapp/leer (**neu: «Packung leer?» nur dann**) → neue Packung oder archiviert → gelöscht. Fenster mit Getipptem: geschlossen → 5 s «Verworfen» mit «Rückgängig» → wieder offen mit allem Getippten. **(neu)** `[Doku: entscheidungen.md Paket 5, 6, 7, UX]`
+- **Rollen:** zwei gleichberechtigte Personen. Mit Konto bestimmt das Konto die Person, ohne Konto «Wer bist du?». «Für wen?»: Noten, Tassen, Kosten beim Trinker, Einstellungen beim Macher. `[Doku]`
+- **Sync-Grenzen:** Offline-first, Firebase Firestore, E-Mail/Passwort, Registrierung gesperrt. Abgeglichen: Bohnen, Bezüge, Geräte, gemeinsame Einstellungen. **(neu: Sicherung einlesen mit Abgleich holt Gelöschtes nicht zurück.)** `[Doku: Paket 3]`
+- **Harte Invarianten:** Röstdatum und Zeitpunkt eines Bezugs nicht in der Zukunft; Tage seit Röstung ≥ 0; Vorrat nie unter 0 g (Überbezug = Packung leer, Abweichung erlaubt); Mahlgrad 1–60; Temperatur −4 bis +4; jeder Bezug gehört zu einer Röstung seiner Bohne; Note 1–5 oder leer; **(neu) Notiz höchstens 500 Zeichen, Name/Rösterei/Herkunft/Sorte höchstens 80, Ränder getrimmt.** `[Doku: Paket 1, 5]`
+- **Zeitgesteuertes & Hintergrund:** Sicherung im Handy etwa täglich (7 bleiben), Datei «Documents/Barista» wöchentlich (4 bleiben), Löschen endgültig nach 5 s oder beim Wechsel in den Hintergrund (**neu: dann verschwindet «Rückgängig»**), «Heute» rechnet beim Zurückkommen und um Mitternacht neu **(neu)**. Keine Mitteilungen, kein Widget. `[Doku: Paket 3]`
+- **Tagesgrenze:** Mitternacht der Handy-Uhr (Schweizer Zeit), überall über `days.js` **(neu: auch «Wann nachbestellen»)**. `[Doku: Paket 2]`
+- **Sicherungsdatei (neu):** enthält zusätzlich Sprache, Hell/Dunkel, Vibration und «Wer bist du?»; diese werden beim Einlesen übernommen, aber nicht abgeglichen. Mit Konto gewinnt das Konto bei der Person. `[Doku: Paket 5]`
+- **Kauf/Abo:** N/A. **Hardware:** N/A (keine Waage), Vibration. **Konfliktregel:** pro Eintrag gewinnt die neuere Änderung ganz (Handy-Uhr), Löschmarker nach Zeitstempel. `[Doku]`
+- **Sprachen:** de-CH («ss», «CHF 0.54», Kommazahlen mit Punkt auch im Wissen, **neu**) und Englisch (britisch). CSV: Verhältnis mit Komma. Nur Hochformat. `[Doku: Paket 2, 4, 8]`
+<!-- ENDE STECKBRIEF FÜR GEMINI -->
+
 ---
 
 ## Pass 0
@@ -13,6 +32,7 @@ Kleiner Folgeaudit nach `docs/vorlagen/functional-audit-playbook.md`, Guide 2. B
 - Gelöscht (Commit `5cca902`): nur `docs/func-audit-claude.md`, `docs/func-audit-gemini.md`, `docs/func-audit-master.md`. Die Berichte des UX-Audits (`docs/audit-*.md`) bleiben.
 
 ### 0.2 Umfang: was seit dem letzten Audit geändert hat
+- Startpunkt: Build 51 (Tag `v51` = `81decb8`), geprüft bis Build 59 (Tag `v59` = `c18dbf7`).
 - `git tag -l "audit-*"` ergibt **keinen Tag** (auch auf GitHub keiner; es gibt nur die Release-Tags `v…`). Als Ersatz gilt der Abschluss des letzten Funktions-Audits: **`81decb8`** (Merge PR 49, 2026-12-30 20:36). Der Code dort ist gleich wie der damals geprüfte Stand `8443732` (`git diff 8443732 81decb8 -- . ':!docs'` ist leer).
 - Geprüft wird `git diff 81decb8 c18dbf7 -- . ':!docs'`: **65 Dateien, +2093 / −619 Zeilen**, aus 9 Code-Commits:
 
@@ -37,7 +57,7 @@ Gelesen: CLAUDE.md-Vorlage (Projektdatei, nicht im Repo), `docs/entscheidungen.m
 - Zeit ist Yannics Hebel, der Ertrag der Messwert; die App meldet keine Zeit ausserhalb 21–29 s.
 - Nicht bauen: Stoppuhr, Android-Shortcuts, Wartung, Spiele, Testfragen. 006 und 070 bleiben, wie sie sind.
 
-### 0.4 Domänen-Steckbrief (Entwurf, zur Bestätigung)
+### 0.4 Domänen-Steckbrief (Entwurf; bestätigte Fassung steht zuoberst)
 Grundlage ist der am 2026-12-30 bestätigte Steckbrief. Geändert ist nur, was seither entschieden wurde; neue oder geänderte Zeilen sind mit **(neu)** markiert, jede mit Quelle.
 - **Haupt-Entitäten:** Bohne (mit Röstungen/Packungen), Bezug (auch «Nur Verbrauch»), Gerät (Mühle, Maschine, Sieb; aktiv oder ausgemustert), Standardrezept, Person (Yannic, Paloma), Sicherung im Handy und als Datei. `[Doku: entscheidungen.md]`
 - **Kennzahlen:** Note in fünf Wörtern (1–5), Regler sauer–bitter, Ratio, Fluss, Tage seit Röstung, Vorrat in g und Bezügen, Kosten pro Bezug = Preis der Packung × Dosis **(neu: eine Rechnung `shotCost`; Bohnenliste «ca. CHF … pro 18 g»)**, Tassen pro Tag, Anteil «Sehr gut/Top», Prozent-Anteile ergeben 100. `[Doku: entscheidungen.md 2026-12-31 Paket 2]`
