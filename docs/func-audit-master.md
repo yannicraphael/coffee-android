@@ -4,7 +4,14 @@
 
 Stand 2027-01-01, Branch `audit/func-2027-q1-2`, App auf Build 59 (`c18dbf7`). Kein App-Code geändert.
 
-**Pass 5A:** Zusammengeführt, noch keine Urteile. Nur eine Quelle, darum ein Master-Punkt pro Fund. ID-Prüfung per Skript: 67 IDs im Anhang «Rohfunde» (FC-001 bis FC-067), 67 Zeilen im Backlog, keine fehlt, kein «FORTSETZUNG AB».
+## Stand der Prüfung
+
+| Status | P0 | P1 | P2 | P3 | Total |
+|---|---|---|---|---|---|
+| [VERIFIZIERT] | 0 | 4 | 9 | 1 | 14 |
+| [OFFEN – Entscheid] | 0 | 1 | 0 | 0 | 1 |
+| ungeprüft | 0 | 1 | 36 | 15 | 52 |
+| Total | 0 | 6 | 45 | 16 | 67 |
 
 ## Master-Backlog
 
@@ -12,22 +19,21 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 
 | ID | Quellen | Prio | Status | Kategorie | Wo | Heute | Soll | Aufwand |
 |---|---|---|---|---|---|---|---|---|
-| FM-27Q1-2-001 | FC-009 | P0 | – | Daten | Bezug bearbeiten · ShotScreen.jsx | «Änderung speichern» schreibt den Stand beim Öffnen zurück und löscht eine inzwischen gegebene Note samt Notiz, auch auf dem anderen Handy. | Nur Geändertes übernehmen, der Rest kommt aus dem aktuellen Bezug. | Mittel |
-| FM-27Q1-2-002 | FC-010 | P0 | – | Sync | Abgleich · useSync.js, firebase.js, firestore.rules | Ein älterer Offline-Stand überschreibt den neueren auf dem Server; die Handys bleiben verschieden. Mit nachgebildetem Server nachgerechnet, nicht gegen Firebase. | Der ältere Stand darf den neueren nicht überschreiben; der neuere wird nochmals gesendet. | Gross |
-| FM-27Q1-2-003 | FC-028 | P0 | – | Daten | Bohne bearbeiten · data/updates.js, BeansScreen.jsx | «Bohne speichern» wirft eine inzwischen abgeglichene Röstung weg; ihre Bezüge wandern auf die alte Packung. | Nur im Formular geänderte oder entfernte Röstungen übernehmen. | Mittel |
-| FM-27Q1-2-004 | FC-001 | P1 | – | Verdrahtung | Bewerten-Fenster · RateSheet.jsx, CheckPanel.jsx | Zurücktaste tut nichts, solange die Prüffrage steht. | Erst die Frage, dann das Fenster schliessen. | Klein |
-| FM-27Q1-2-005 | FC-002 | P1 | – | Verdrahtung | Fenster auf Bohnen, Verlauf, Mehr · useDiscard.js | «Rückgängig» nach «Verworfen» tut nach einem Bildschirmwechsel nichts; das Getippte ist weg. | Meldung mit dem Bildschirm entfernen oder zurückführen und Fenster öffnen. | Mittel |
-| FM-27Q1-2-006 | FC-008 | P1 | – | Daten | Bezug bearbeiten · App.jsx | Ein angefangenes Bearbeiten geht ohne Meldung verloren (neuer Bezug von der Bohne aus, anderer Bezug bearbeiten). | «Verworfen» mit «Rückgängig» wie bei «Abbrechen». | Klein |
-| FM-27Q1-2-007 | FC-011 | P1 | – | Zahlen | Bezug · ShotScreen.jsx, useQuickEntry.js | «Nur 18 g» lässt «Für Paloma» stehen; der nächste Bezug zählt bei ihr. | Danach wieder «für mich». | Klein |
-| FM-27Q1-2-008 | FC-012 | P1 | – | Zahlen | Bohnen-Seite, Bezug · data/coffee.js | Neue Röstung mit älterem Röstdatum wird nicht aktuell; Vorrat, Kosten, Frische laufen auf der alten Packung. | Die neu angefangene Packung gilt, oder die App fragt (Frage 3). | Mittel |
-| FM-27Q1-2-009 | FC-019 | P1 | – | Zahlen | Bezug · ShotScreen.jsx, data/plan.js | Nach Ristretto oder Lungo steht der Espresso mit dessen Mahlgrad (teils auch Ertrag, Zeit) da. | Vorlage, Mahlgrad und Plan pro Getränke-Gruppe (Frage 2). | Mittel |
-| FM-27Q1-2-010 | FC-020 | P1 | – | Zahlen | Bezug, «Wie konstant» · data/coffee.js | Ein Wert im angezeigten Zielfenster gilt als «ausserhalb». | Angezeigte Ränder nach innen runden. | Klein |
-| FM-27Q1-2-011 | FC-023 | P1 | – | Zahlen | Auswertung Verbrauch · AnalysisScreen.jsx, data/insights.js | «Pro Tasse» ohne Stern, obwohl Preise fehlen. | Gleicher Stern und gleiche Fussnote wie bei den Ausgaben. | Klein |
-| FM-27Q1-2-012 | FC-025 | P1 | – | Zahlen | Packungsfelder · BatchExtras.jsx | Preis über 200 und Packung über 2000 g werden still gekappt. | Meldung unter dem Feld statt kappen. | Klein |
-| FM-27Q1-2-013 | FC-029 | P1 | – | Daten | Mehr, doppelte Namen · data/names.js | Herkünfte mit Klammer oder Schrägstrich gelten als doppelt; «Zusammenführen» löscht die Region. | Alles hinter dem Land zählt beim Vergleich mit. | Klein |
-| FM-27Q1-2-014 | FC-032 | P1 | – | Zahlen | Verlauf · HistoryScreen.jsx | Tageszähler zählt unter «Ich» auch Palomas Tassen; die Auswertung nicht. | Nur getrunkene zählen oder «Bezüge» schreiben. | Klein |
-| FM-27Q1-2-015 | FC-037 | P1 | – | Daten | Bezug bearbeiten · ShotScreen.jsx, DateField.jsx | Ungültiges Datum wird still ignoriert; der Fehlertext spricht vom Röstdatum. | Speichern sperren, eigener Text. | Klein |
+| FM-27Q1-2-001 | FC-009 | P1 (vorher P0) | [VERIFIZIERT] | Daten | Bezug bearbeiten · ShotScreen.jsx | «Änderung speichern» schreibt den Stand beim Öffnen zurück und löscht eine inzwischen gegebene Note samt Notiz, auch auf dem anderen Handy. | Nur Geändertes übernehmen, der Rest kommt aus dem aktuellen Bezug. | Mittel |
+| FM-27Q1-2-002 | FC-010 | P1 (vorher P0) | [VERIFIZIERT] | Sync | Abgleich · useSync.js, firebase.js, firestore.rules | Ein älterer Offline-Stand überschreibt den neueren auf dem Server; die Handys bleiben verschieden. Mit nachgebildetem Server nachgerechnet, nicht gegen Firebase. | Der ältere Stand darf den neueren nicht überschreiben; der neuere wird nochmals gesendet. | Gross |
+| FM-27Q1-2-007 | FC-011 | P1 | [VERIFIZIERT] | Zahlen | Bezug · ShotScreen.jsx, useQuickEntry.js | «Nur 18 g» lässt «Für Paloma» stehen; der nächste Bezug zählt bei ihr. | Danach wieder «für mich». | Klein |
+| FM-27Q1-2-008 | FC-012 | P1 | [OFFEN – Entscheid] | Zahlen | Bohnen-Seite, Bezug · data/coffee.js | Neue Röstung mit älterem Röstdatum wird nicht aktuell; Vorrat, Kosten, Frische laufen auf der alten Packung. | Die neu angefangene Packung gilt, oder die App fragt (Frage 3). | Mittel |
+| FM-27Q1-2-009 | FC-019 | P1 | [VERIFIZIERT] | Zahlen | Bezug · ShotScreen.jsx, data/plan.js | Nach Ristretto oder Lungo steht der Espresso mit dessen Mahlgrad (teils auch Ertrag, Zeit) da. | Vorlage, Mahlgrad und Plan pro Getränke-Gruppe (Frage 2). | Mittel |
 | FM-27Q1-2-016 | FC-046 | P1 | – | Wording | Sicherung einlesen · MoreScreen.jsx, more.importSummary | Der Text verschweigt, dass Sprache, Aussehen, Vibration und «Wer bist du?» ersetzt werden. | Im Satz vor «Daten ersetzen» nennen. | Klein |
+| FM-27Q1-2-003 | FC-028 | P2 (vorher P0) | [VERIFIZIERT] | Daten | Bohne bearbeiten · data/updates.js, BeansScreen.jsx | «Bohne speichern» wirft eine inzwischen abgeglichene Röstung weg; ihre Bezüge wandern auf die alte Packung. | Nur im Formular geänderte oder entfernte Röstungen übernehmen. | Mittel |
+| FM-27Q1-2-004 | FC-001 | P2 (vorher P1) | [VERIFIZIERT] | Verdrahtung | Bewerten-Fenster · RateSheet.jsx, CheckPanel.jsx | Zurücktaste tut nichts, solange die Prüffrage steht. | Erst die Frage, dann das Fenster schliessen. | Klein |
+| FM-27Q1-2-005 | FC-002 | P2 (vorher P1) | [VERIFIZIERT] | Verdrahtung | Fenster auf Bohnen, Verlauf, Mehr · useDiscard.js | «Rückgängig» nach «Verworfen» tut nach einem Bildschirmwechsel nichts; das Getippte ist weg. | Meldung mit dem Bildschirm entfernen oder zurückführen und Fenster öffnen. | Mittel |
+| FM-27Q1-2-006 | FC-008 | P2 (vorher P1) | [VERIFIZIERT] | Daten | Bezug bearbeiten · App.jsx | Ein angefangenes Bearbeiten geht ohne Meldung verloren (neuer Bezug von der Bohne aus, anderer Bezug bearbeiten). | «Verworfen» mit «Rückgängig» wie bei «Abbrechen». | Klein |
+| FM-27Q1-2-010 | FC-020 | P2 (vorher P1) | [VERIFIZIERT] | Zahlen | Bezug, «Wie konstant» · data/coffee.js | Ein Wert im angezeigten Zielfenster gilt als «ausserhalb». | Angezeigte Ränder nach innen runden. | Klein |
+| FM-27Q1-2-011 | FC-023 | P2 (vorher P1) | [VERIFIZIERT] | Zahlen | Auswertung Verbrauch · AnalysisScreen.jsx, data/insights.js | «Pro Tasse» ohne Stern, obwohl Preise fehlen. | Gleicher Stern und gleiche Fussnote wie bei den Ausgaben. | Klein |
+| FM-27Q1-2-013 | FC-029 | P2 (vorher P1) | [VERIFIZIERT] | Daten | Mehr, doppelte Namen · data/names.js | Herkünfte mit Klammer oder Schrägstrich gelten als doppelt; «Zusammenführen» löscht die Region. | Alles hinter dem Land zählt beim Vergleich mit. | Klein |
+| FM-27Q1-2-014 | FC-032 | P2 (vorher P1) | [VERIFIZIERT] | Zahlen | Verlauf · HistoryScreen.jsx | Tageszähler zählt unter «Ich» auch Palomas Tassen; die Auswertung nicht. | Nur getrunkene zählen oder «Bezüge» schreiben. | Klein |
+| FM-27Q1-2-015 | FC-037 | P2 (vorher P1) | [VERIFIZIERT] | Daten | Bezug bearbeiten · ShotScreen.jsx, DateField.jsx | Ungültiges Datum wird still ignoriert; der Fehlertext spricht vom Röstdatum. | Speichern sperren, eigener Text. | Klein |
 | FM-27Q1-2-017 | FC-003 | P2 | – | Listen | Verlauf, Auswertung · HistoryScreen.jsx, AnalysisScreen.jsx | Ein Sprung von der Bohnen-Seite überschreibt den gemerkten Filter und die Person. | Sprung-Filter nicht merken (Frage 1). | Klein |
 | FM-27Q1-2-018 | FC-005 | P2 | – | Verdrahtung | Wissen und zurück · App.jsx | Die Scroll-Stelle geht verloren. | An die gemerkte Stelle zurück. | Klein |
 | FM-27Q1-2-019 | FC-007 | P2 | – | Zahlen | Bohnen, Bohnen-Seite, Auswertung | Tage seit Röstung bleiben nach Mitternacht bis zum nächsten Tipp alt. | Auch hier useToday verwenden. | Klein |
@@ -64,6 +70,7 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 | FM-27Q1-2-050 | FC-062 | P2 | – | Wording | Bohnen, Geräte · beans.reactivate | «Wieder aktivieren» und «Reaktivieren». | Überall «Reaktivieren». | Klein |
 | FM-27Q1-2-051 | FC-063 | P2 | – | Wording | Wissen · knowledge/de.js, en.js | «Brühzeit» und «Doppelshot». | Wörter der App. | Klein |
 | FM-27Q1-2-052 | FC-065 | P2 | – | Wording | Wissen, Die Getränke · knowledge/* | Satz zum Lernen ist unverständlich und ungenau. | «Ristretto und Lungo lernen getrennt.» | Klein |
+| FM-27Q1-2-012 | FC-025 | P3 (vorher P1) | [VERIFIZIERT] | Zahlen | Packungsfelder · BatchExtras.jsx | Preis über 200 und Packung über 2000 g werden still gekappt. | Meldung unter dem Feld statt kappen. | Klein |
 | FM-27Q1-2-053 | FC-004 | P3 | – | Verdrahtung | Bohnenliste · App.jsx, BeansScreen.jsx | Liste steht nach Tab-Wechsel an der Scroll-Stelle der Bohnen-Seite. | Eigene Stelle der Liste. | Klein |
 | FM-27Q1-2-054 | FC-006 | P3 | – | Verdrahtung | Neue Bohne, «Warum?» · BeansScreen.jsx | Danach führt die Zurücktaste in die Bohnenliste. | viaShot mit merken. | Klein |
 | FM-27Q1-2-055 | FC-026 | P3 | – | Zahlen | Stufenlose Mühle · data/analysis.js, memory.js, exportImport.js | Mahlgrad wird auf ganze Zahlen gerundet (heute ohne Wirkung). | Auf den Schritt der Mühle runden. | Mittel |
@@ -79,6 +86,28 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 | FM-27Q1-2-065 | FC-064 | P3 | – | Wording | Wissen · knowledge/de.js | «lange Nachhall». | «langer Nachhall». | Klein |
 | FM-27Q1-2-066 | FC-066 | P3 | – | Wording | Wissen, Die Bohne · knowledge/* | Rät zu Notizen statt zu den Feldern. | Auf «Details zur Bohne» verweisen. | Klein |
 | FM-27Q1-2-067 | FC-067 | P3 | – | Wording | i18n/de.js, en.js, BeanProfile.jsx | Texte, die nie angezeigt werden; der Test übersieht sie. | Löschen, Test strenger. | Klein |
+
+## Prüfnachweise (Pass 5B)
+
+- **FM-27Q1-2-001** (FC-009) [VERIFIZIERT]: Im Browser nachgestellt: Bezug «Bearbeiten», im Verlauf mit «Sehr gut» und Notiz bewertet, dann «Änderung speichern»: Note, Regler und Notiz leer. `src/screens/ShotScreen.jsx:160` (Formular wird einmal kopiert) und `:347-357` (`doSave` schreibt das ganze Formular). Gegenprobe: Kein Effekt gleicht das offene Bearbeiten mit `data` ab. **Nicht P0:** Es braucht ein offenes Bearbeiten und währenddessen eine Bewertung desselben Bezugs. Bei zwei Personen möglich (Paloma bewertet ihren Kaffee, während Yannic den Ertrag nachträgt, das Bearbeiten bleibt beim Tab-Wechsel beliebig lange offen), aber nicht alltäglich. Still und unwiederbringlich, darum P1 und im ersten Paket.
+- **FM-27Q1-2-002** (FC-010) [VERIFIZIERT]: `src/sync/firebase.js:46` (`setDoc` ohne Vergleich), `firestore.rules:6` (keine Zeitstempel-Regel), `src/sync/useSync.js:58,99` (Senden gleich nach der Anmeldung), `src/sync/merge.js:72-82` und `syncState.js` (`noteRemote` hält `pushed` hoch, B sendet nie nochmals). Simulation mit den echten Funktionen: «Server von A · A von A · B von B (neuer), B sendet nochmals: 0». Firestore selbst nicht nachgestellt (Gerätetest G1). **Nicht P0:** Beide müssen denselben Eintrag ändern und einer dabei ohne Netz sein. Zu Hause mit WLAN selten. Die Folge bleibt aber dauerhaft und unsichtbar, darum P1.
+- **FM-27Q1-2-003** (FC-028) [VERIFIZIERT]: Mit `applySaveBean` nachgerechnet: Formularstand mit einer Röstung, inzwischen zweite Röstung mit Bezug: danach nur noch die erste, der Bezug hat 61 statt 12 Tage (`src/data/updates.js:9,14-22`, `BeansScreen.jsx` `openEdit`). **Nicht P0:** Die neue Packung vom anderen Handy müsste genau in den Minuten eintreffen, in denen dieselbe Bohne im Formular offen ist. Bei zwei Personen sehr selten. Gleiche Bauart wie FM-27Q1-2-001, darum im selben Paket.
+- **FM-27Q1-2-004** (FC-001) [VERIFIZIERT]: Im Browser: dreimal Zurücktaste, jedes Mal «behandelt», Fenster und Frage bleiben. `src/components/RateSheet.jsx:103` gibt kein `onClose` mit, `CheckPanel.jsx:23` meldet trotzdem eine Ebene an. Tritt nur bei widersprüchlicher Bewertung auf, die Knöpfe der Frage gehen weiter.
+- **FM-27Q1-2-005** (FC-002) [VERIFIZIERT]: Im Browser: «Neue Bohne», Name getippt, zweimal Zurück, «Rückgängig»: nichts öffnet sich, auch später auf «Bohnen» nicht. `src/components/useDiscard.js:16-18`, `BeansScreen.jsx` `dismiss`. Nur innert 5 s nach Verlassen des Bildschirms.
+- **FM-27Q1-2-006** (FC-008) [VERIFIZIERT]: Im Browser beide Wege: Mahlgrad 13 → 14 geändert, «Bezug erfassen» auf der Bohnen-Seite bzw. anderen Bezug bearbeiten: wieder 13, keine Meldung. `src/App.jsx:162,171`. Dass der Sprung das Bearbeiten beendet, ist gewollt (Entscheid 2026-12-16); die fehlende Meldung «Verworfen» ist die Lücke. Braucht ein offenes Bearbeiten und einen Sprung, selten.
+- **FM-27Q1-2-007** (FC-011) [VERIFIZIERT]: Im Browser: «Für Paloma», «Nur 18 g», «Bezug speichern»: beide Einträge mit `drinker p_pg`. `src/screens/ShotScreen.jsx:533` (Knopf ändert das Formular nicht), `:389-390` (Zurückspringen nur in `doSave`). Widerspricht Entscheid 2026-12-27 «Nach dem Speichern gilt wieder für mich». Alltäglicher Weg, darum P1 bestätigt.
+- **FM-27Q1-2-008** (FC-012) [OFFEN – Entscheid]: Verhalten nachgewiesen: Bohne «Datum unbekannt», neue Röstung mit Datum vor 10 Tagen: die alte bleibt «aktuell» (Browser; `src/data/coffee.js:21-24`). Aber «aktuell ist die jüngste Röstung, ohne Datum zählt der Erfassungstag» ist so beschrieben und entschieden (2026-12-16). Offen ist, ob eine neu angefangene Packung mit älterem Datum gelten soll (Frage 3). Kommt mit Datum auf beiden Packungen nur vor, wenn die neue älter geröstet ist.
+- **FM-27Q1-2-009** (FC-019) [VERIFIZIERT]: Im Browser: Lungo für Paloma mit Mahlgrad 18 gespeichert. Danach steht **Espresso** mit Mahlgrad 18 und Ertrag 63 g da; nach Neustart Ertrag 42 g, Mahlgrad weiter 18. `src/screens/ShotScreen.jsx:77-79` (Mahlgrad ohne Getränke-Gruppe), `:388-390`. Gegenargument «die Mühle steht ja auf 18» erklärt den Mahlgrad, nicht den Ertrag 63 g beim Espresso (Mahlgrad: Frage 2).
+- **FM-27Q1-2-010** (FC-020) [VERIFIZIERT]: Nachgerechnet: Dosis 18,1: Anzeige 36–45.5, aber 36 gilt als «zu wenig» und 45,5 als «zu viel»; bei 28 von 41 Dosen zwischen 16 und 20 g widerspricht ein Rand (`src/data/coffee.js:162-175`). Trifft nur Werte genau am Rand (höchstens 0,25 g), darum P2 statt P1.
+- **FM-27Q1-2-011** (FC-023) [VERIFIZIERT]: `src/data/insights.js:22-23` liefert `costPartial`, `src/screens/AnalysisScreen.jsx:192` zeigt «Pro Tasse» ohne Stern; Zeile 228 zeigt die Fussnote nur wegen anderer Zahlen. Die Zahl ist ein richtiger Schnitt der bekannten Preise, es fehlt nur der Hinweis: P2.
+- **FM-27Q1-2-012** (FC-025) [VERIFIZIERT]: Im Browser: «3000» und «240» werden zu 2000 und 200; nach dem Verlassen des Felds steht der gekappte Wert sichtbar da (`src/components/BatchExtras.jsx:15`). Nicht ganz still, und 3-kg-Säcke oder Packungen über CHF 200 sind privat unwahrscheinlich: P3.
+- **FM-27Q1-2-013** (FC-029) [VERIFIZIERT]: Im Browser: «Äthiopien (Guji)» und «Äthiopien (Sidama)» erscheinen unter «Doppelte Namen» mit «Alle als …» (`src/data/names.js:52-55`). Schaden nur, wenn man den Vorschlag annimmt; die App schlägt die Schreibweise mit Komma vor. P2.
+- **FM-27Q1-2-014** (FC-032) [VERIFIZIERT]: Im Browser unter «Ich»: «3 Tassen», eine davon für Paloma (`src/screens/HistoryScreen.jsx:146`). Die Liste zeigt bewusst gemacht oder getrunken; falsch ist nur das Wort. P2.
+- **FM-27Q1-2-015** (FC-037) [VERIFIZIERT]: Im Browser: «31.02.2026» und ein Datum 2031: rote Meldung steht da, «Änderung speichern» bleibt offen und speichert mit dem alten Datum (`src/screens/ShotScreen.jsx:477-478`). Die Meldung ist sichtbar, darum P2; der Text spricht vom Röstdatum.
+
+## Explizit entkräftet
+
+Bisher nichts.
 
 ## Klartext-Formel-Spiegel
 
