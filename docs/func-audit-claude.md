@@ -415,3 +415,153 @@ Tage seit Röstung (Monats-, Jahres-, Schaltjahr- und Sommerzeitgrenze), Frische
 - 3: «zu frisch» in «Packungen und Frische» enthält die «Ruhephase», die sonst «ruht noch» heisst. «hat das Alter den Mahlgrad bisher kaum verändert» erscheint auch, wenn nur die Kurven-Grenze (7 Tage) keine Änderung ergibt.
 
 Geprüfte Dateien: `src/data/` (`coffee`, `analysis`, `trends`, `insights`, `beanStats`, `extras`, `coach`, `compare`, `days`, `batchInfo`, `format`, `memory`, `plan`, `profile`, `shotTime`, `quick`, `who`, `historyPages`, `updates`, `model`, `exportImport`, `useBarista`), alle Bildschirme ausser Wissen, `components/` mit Zahlen (`AnalysisCharts`, `MonthBars`, `GrindChart`, `ShareBar`, `BeanProfile`, `Stepper`, `BatchExtras`, `BatchSheet`, `DateField`, `dateText`, `when`, `ShotDetailSheet`, `CompareSheet`, `ShotRow`, `ChangeLine`, `RateSheet`, `startText`, `FreshnessBadge`, `PrepSummary`).
+
+---
+
+## Pass 2B
+
+**Vorgehen:** Ganze App, Stand Build 59. Listen, Sortierungen, Filter, Anlegen/Bearbeiten/Löschen/Rückgängig, Eingaben, Sicherung und Einlesen am Code verfolgt. Verdachtsfälle zu reinen Funktionen mit den echten Funktionen in Node nachgerechnet (`/tmp/p2b/t.mjs`, nicht im Repo). Oberfläche nicht im Browser nachgestellt: Funde zu Bildschirmen sind am Code verfolgt. Ohne Zweitprüfung.
+
+### Klartext-Regeln der Haupt-Listen
+
+| Liste | Was der Code buchstäblich filtert und sortiert |
+|---|---|
+| Verlauf | Bezüge, die die Person gemacht **oder** getrunken hat, optional eine Bohne; neueste zuerst (nur nach Zeitpunkt); eine Karte pro Handy-Tag; Etappen von 30 Tagen, mindestens 20 Bezüge; «Nur Verbrauch» je Tag gebündelt unter den Bezügen |
+| Band «warten auf Bewertung» | Kein «Nur Verbrauch», weder Note noch Regler noch «sauer und bitter», du bist Trinker (ohne Abgleich auch Erfasser), nicht von heute; Bohnenfilter gilt, Personenfilter nicht |
+| Bohnenliste «Zuletzt» und Bohnenauswahl | Letzter Bezug absteigend, dann Röstdatum der aktuellen Packung, dann Anlagedatum; Archiv getrennt und eingeklappt |
+| Rangliste | Ab 3 Noten (beim Trinker), Mittel der besten 3, dann Anzahl Noten, dann Reihenfolge im Speicher; Archivierte zählen mit; darunter «zu wenig Noten» nach Anzahl, dann Anlagedatum |
+| Beste Bezüge | Höchste Note, dann neuer; höchstens 3; Person = getrunken |
+| Röstungen | Röstdatum (ohne: Erfassungstag) absteigend, dann Erfassungszeit; die erste ist «aktuell» |
+| Vergleichsauswahl | Gleiche Bohne, kein «Nur Verbrauch», neueste zuerst |
+| Auswertung | Nachbestellen: Leer-Datum aufsteigend. Lohnt sich: Anteil, dann Preis, höchstens 5. Getränke: Anzahl. Wofür: zuletzt benutzt, höchstens 3. Zu zweit: zuletzt benutzt, höchstens 6 |
+| Namensvorschläge, frühere Stände | Vorschläge: häufigste, dann zuletzt geändert, höchstens 4. Stände: neueste zuerst, höchstens 7 |
+
+### Funde
+
+#### FC-028 · «Bohne speichern» wirft eine inzwischen vom anderen Handy gekommene Röstung weg, ihre Bezüge wandern auf die alte Packung · [Belegt] · P2
+- **Wo:** Bohne bearbeiten, `src/data/updates.js` (`applySaveBean`), `src/screens/BeansScreen.jsx` (`openEdit`).
+- **Zitat:** `const batches = (bean.batches || prev?.batches || []).map((b) => ({ createdAt: now, ...b }));`
+- **Testfall:** Formular mit Röstung b1 geöffnet, dann kommt über den Abgleich b2 mit einem Bezug (Tag 12). Speichern: Röstungen `[b1]`, der Bezug hängt an b1 mit 61 Tagen.
+- **Heute:** Die Röstungsliste des Formulars (Stand beim Öffnen) ersetzt die aktuelle, mit neuem Zeitstempel für beide Handys.
+- **Soll:** Nur die im Formular geänderten oder entfernten Röstungen übernehmen, unbekannte behalten.
+- **Auswirkung:** Neue Packung samt Preis und Grösse weg; Vorrat, Kosten und Tage seit Röstung der Bezüge falsch. Selten (beide gleichzeitig), aber still. Nicht dasselbe wie FC-009 (Bezug) und FC-010 (Server).
+
+#### FC-029 · Herkunft mit Klammer oder Schrägstrich gilt als doppelt, «Zusammenführen» löscht die Region · [Belegt] · P2
+- **Wo:** Mehr → doppelte Namen, `src/data/names.js` (`countryKey`, `nameKey`).
+- **Zitat:** `const head = fold(String(origin || '').split(/[,/(]/)[0]);`
+- **Testfall:** «Äthiopien (Guji)», «Äthiopien (Sidama)», «Äthiopien/Kenia» → eine Dubletten-Gruppe; Zusammenführen macht aus allen «Äthiopien (Guji)».
+- **Heute:** `nameKey` trennt den Rest nur am Komma, `countryKey` schneidet auch an `(` und `/` ab: Der Rest fällt weg.
+- **Soll:** Alles hinter dem Land zählt beim Vergleich mit, egal mit welchem Trennzeichen.
+- **Auswirkung:** Falsche Herkünfte, sobald man den Vorschlag annimmt (Rückgängig nur kurz in der Meldung); sonst bleibt die falsche Zeile unter «Mehr» stehen.
+
+#### FC-030 · «Kenia AA» und «Kenia AB» werden als Tippfehler zum Zusammenführen angeboten · [Belegt] · P3
+- **Wo:** `src/data/names.js` (`sameName`).
+- **Zitat:** `return ka.length >= 6 && kb.length >= 6 && distance(ka, kb) <= 1;`
+- **Testfall:** zwei Bohnen mit diesen Herkünften → Gruppe, Vorschlag «Kenia AA».
+- **Heute:** Zwei verschiedene Sortierstufen gelten als gleich. Auch die Vorschläge beim Tippen zeigen nur eine davon.
+- **Soll:** Bei Herkunft keinen Ein-Zeichen-Abstand in kurzen Zusätzen (wie schon die Ausnahme für Ziffern).
+- **Auswirkung:** Nur Angebot, man muss bestätigen.
+
+#### FC-031 · Nach Wechsel von «Wer bist du?» filtert «Ich» unsichtbar weiter auf die vorige Person · [Belegt] · P3
+- **Wo:** Verlauf, Auswertung, Rangliste (ohne Konto), `src/components/FilterBar.jsx`, `keep` in `src/App.jsx`.
+- **Zitat:** `<Segmented label={t('filter.person')} value={person === me ? me : 'all'} onChange={onPerson}`
+- **Testfall:** Im Verlauf «Ich» (Yannic) wählen → Mehr → «Wer bist du?» Paloma → Verlauf: Umschalter zeigt «Beide», Liste zeigt nur Yannics Bezüge.
+- **Heute:** Der gemerkte Filter ist eine Personen-ID und bleibt nach dem Wechsel (auch nach Einlesen einer Sicherung mit anderer Person).
+- **Soll:** «Ich» als «ich» merken, oder beim Wechsel auf «Beide» setzen.
+- **Auswirkung:** Geister-Filter bis zum nächsten Tipp oder Neustart.
+
+#### FC-032 · Tageszähler im Verlauf zählt unter «Ich» auch Tassen, die die andere Person getrunken hat · [Belegt] · P3
+- **Wo:** `src/screens/HistoryScreen.jsx` (`day-head`).
+- **Zitat:** `<span>{t('month.count', { n: g.full.length + g.quick.length })}</span>`
+- **Testfall:** Yannic macht heute 1 Espresso für sich und 1 für Paloma, Filter «Ich»: «2 Tassen»; die Auswertung zählt ihm 1.
+- **Heute:** Die Liste filtert «gemacht oder getrunken», die Beschriftung sagt «Tassen» (die laut Entscheid beim Trinker zählen).
+- **Soll:** Nur getrunkene zählen, oder das Wort «Bezüge» verwenden.
+- **Auswirkung:** Zwei verschiedene Tassenzahlen für denselben Tag.
+
+#### FC-033 · Rangliste ohne letzten Gleichstand-Schlüssel: Die Plätze können auf den zwei Handys verschieden sein · [Belegt] · P3
+- **Wo:** `src/data/extras.js` (`beanRanking`).
+- **Zitat:** `const ranked = rows.filter((r) => r.n >= RANK_MIN).sort((a, b) => b.score - a.score || b.n - a.n);`
+- **Testfall:** zwei Bohnen mit je 3 × «Sehr gut»: Speicherfolge A,B → Platz 1 = A; B,A → Platz 1 = B.
+- **Heute:** Bei Gleichstand entscheidet die Reihenfolge im Speicher, die je Handy anders ist (abgeglichene Einträge kommen hinten an). Bei fünf Notenstufen ist Gleichstand häufig.
+- **Soll:** Dritter Schlüssel (zuletzt benutzt, dann Name).
+- **Auswirkung:** Gering.
+
+#### FC-034 · «Archivieren» oder «Reaktivieren» im Bohnen-Formular verwirft Getipptes ohne Meldung · [Belegt] · P3
+- **Wo:** `src/screens/BeansScreen.jsx` (Zeile «Archivieren»).
+- **Zitat:** `onClick={() => { actions.setBeanArchived(editing.id, !editing.archived); close(); toast(`
+- **Testfall:** Preis oder Notiz ändern, dann «Archivieren»: Meldung «Bohne archiviert», die Änderung ist weg.
+- **Heute:** `close()` statt Speichern oder «Verworfen». Bei Geräten speichert «Ausmustern» dagegen alles mit.
+- **Soll:** Änderungen mitspeichern (oder «Verworfen» mit «Rückgängig»).
+- **Auswirkung:** Genau beim Abschliessen einer Packung korrigiert man oft noch etwas.
+
+#### FC-035 · «Röstung zu … hinzufügen» lässt die übrigen Angaben still fallen · [Belegt] · P3
+- **Wo:** Neue Bohne, `src/screens/BeansScreen.jsx` (`addToDupe`).
+- **Zitat:** `const { roastDate, price, grams } = cleanBatch(editing.batches[0]);`
+- **Testfall:** Name eintippen, Notiz, Herkunft, Röstgrad und Shop-Link ausfüllen, dann den Knopf der Dublette: nur Datum, Preis und Grösse kommen an.
+- **Soll:** Ausgefüllte Angaben auf die Bohne übernehmen (nur wo dort nichts steht) oder sagen, dass sie nicht übernommen werden.
+- **Auswirkung:** Getipptes verloren.
+
+#### FC-036 · Zwei Packungen mit gleichem oder unbekanntem Röstdatum sind nicht unterscheidbar · [Belegt] · P3
+- **Wo:** Bezug bearbeiten, Auswahl «Röstung» (`src/screens/ShotScreen.jsx`); Röstungsliste der Bohnen-Seite.
+- **Zitat:** `options={batches.map((b) => ({ id: b.id, label: b.roastDate ? new Date(`
+- **Testfall:** zwei neue Röstungen «Datum unbekannt» (je eigene Packung): zwei Chips «Röstdatum unbekannt».
+- **Soll:** Bei gleicher Beschriftung das Erfassungsdatum («angefangen am …») dazuschreiben.
+- **Auswirkung:** Zuordnung eines Bezugs wird geraten.
+
+#### FC-037 · Ungültiges Datum beim Nachdatieren wird still ignoriert, der Fehlertext spricht vom Röstdatum · [Belegt] · P3
+- **Wo:** Bezug bearbeiten, «Zeitpunkt», `src/screens/ShotScreen.jsx`, `src/components/DateField.jsx`.
+- **Zitat:** `onChange={(iso) => iso && set('createdAt')(withDay(form.createdAt, iso))} />`
+- **Testfall:** ein Datum in der Zukunft oder «31.02.2026» tippen, «Änderung speichern»: gespeichert mit dem alten Datum. Bei Zukunft steht darunter «Das Röstdatum liegt in der Zukunft».
+- **Heute:** Anders als im Bohnen-Formular bleibt Speichern offen.
+- **Soll:** Speichern sperren, solange das Feld ungültig ist; eigener Text für den Bezug.
+- **Auswirkung:** Man glaubt, das Datum sei geändert.
+
+#### FC-038 · Plus/Minus bei noch offener Tastatur-Eingabe wird vom Getippten überschrieben · [Belegt] · P3
+- **Wo:** alle Zahlenfelder, `src/components/Stepper.jsx`.
+- **Zitat:** `onPointerDown: (e) => { if (e.button > 0) return; e.preventDefault(); p.down(e.clientX, e.clientY); },`
+- **Testfall:** Ertrag 36, Feld antippen, «40» tippen, «+»: Anzeige bleibt «40»; beim Verlassen gilt 40, das Plus (auf 36 gerechnet) ist weg.
+- **Soll:** Vor dem Zählen die Eingabe übernehmen.
+- **Auswirkung:** «+» wirkt tot. War in Pass 1 nur vorgemerkt.
+
+#### FC-039 · Neue Mühle mit kleiner Skala startet mit Mahlgrad 15 ausserhalb der Skala · [Belegt] · P3
+- **Wo:** Bezug, `src/screens/ShotScreen.jsx` (`templateFor`, `FALLBACK_GRIND`).
+- **Zitat:** `grind: plan?.grind ?? grindFrom?.grind ?? FALLBACK_GRIND,`
+- **Testfall:** Mühle 0–10 anlegen (wird sofort aktiv), noch kein Bezug damit: Feld zeigt 15, «+» gesperrt, Speichern nimmt 15.
+- **Soll:** Startwert in die Grenzen der Mühle legen. Nicht dasselbe wie FC-017 (alter Plan).
+- **Auswirkung:** Falscher erster Wert; heute nicht betroffen (1–60).
+
+#### FC-040 · «Ausmustern» speichert auch einen leeren Gerätenamen · [Belegt] · P3
+- **Wo:** Mehr → Geräte, `src/screens/MoreScreen.jsx`.
+- **Zitat:** `onClick={() => { actions.saveDevice({ ...device, retired: !device.retired });`
+- **Testfall:** Namen löschen (Hauptknopf gesperrt), «Ausmustern»: Gerät ohne Namen unter «Ausgemustert».
+- **Soll:** Gleiche Prüfung und Trimmen wie beim Speichern.
+- **Auswirkung:** Leere Zeile, auch in Verlauf-Details und CSV.
+
+#### FC-041 · Ein echter Bezug auf einer Beispielbohne kommt beim anderen Handy ohne Bohne an · [Belegt] · P3
+- **Wo:** Abgleich, `src/sync/merge.js` (`pendingPushes`); Bezug mit vorgewählter Beispielbohne.
+- **Zitat:** `if (e.demo) continue;`
+- **Testfall:** Beispielbohne `demo: true`, Bezug ohne `demo`: gesendet wird nur `shots/real`.
+- **Heute:** Bis «Beispiele entfernen» gedrückt ist, steht dort «Gelöschte Bohne» (ausser das andere Handy hat selbst Beispiele).
+- **Soll:** Beim ersten echten Bezug die Beispielbohne zur eigenen machen.
+- **Auswirkung:** Nur in der Anfangszeit.
+
+#### FC-042 · Bohne löschen, während das andere Handy einen neuen Bezug dafür hat: Bezug bleibt ohne Bohne · [Belegt] · P3
+- **Wo:** `src/sync/merge.js` (`mergeRemote`).
+- **Zitat:** `const tomb = tombs[doc.id];`
+- **Testfall:** am Code: Löschmarker gibt es nur pro Eintrag; der neue Bezug kennt keinen und wird auf beiden Handys eingefügt, ohne Blick auf die Bohne.
+- **Heute:** «Gelöschte Bohne» im Verlauf; zählt in Tassen und Gramm, steht in keinem Bohnenfilter.
+- **Soll:** Bohne dann behalten, oder den Bezug als verwaist anbieten (löschen oder zuordnen).
+- **Auswirkung:** Selten; der Bezug lässt sich von Hand löschen oder beim Bearbeiten neu zuordnen.
+
+#### FC-043 · «Daten ersetzen» und «Alle Daten löschen» legen vorher keinen Stand an · [Belegt] · P3
+- **Wo:** Mehr → Sicherung, `src/data/useBarista.js` (`replaceAll`, `resetAll`).
+- **Zitat:** `replaceAll(newData) {`
+- **Testfall:** am Code: kein Aufruf von `addSnapshot`; vorhanden sind nur die Stände vom letzten Kaltstart (FC-018).
+- **Heute:** Wer eine alte Datei einliest, verliert ohne Abgleich alles seit dem letzten Stand.
+- **Soll:** Unmittelbar davor einen Stand ablegen.
+- **Auswirkung:** Nur nach Fehlgriff, trotz Rückfrage.
+
+### Geprüft: kein Fund
+Sicherung und Einlesen (alle Felder von Bohnen, Röstungen, Bezügen, Geräten, Rezept, Währung, Personen und Löschmarkern bleiben; ältere Noten, Getränkenamen, Röstgrade und Bohnen ohne Röstungen werden umgerechnet; neuere Version und kaputtes JSON werden abgelehnt), CSV (Anführungszeichen, Strichpunkt, Zeilenumbruch, Dezimalkomma), Zahleneingabe für Preis und Gramm (`1'000`, `1’000`, Komma und Punkt), Längengrenzen, Bewertung wieder abwählen, Löschen mit Rückgängig samt Bezügen, Löschen mit Bezügen erst im Archiv, Röstung entfernen nur ohne Bezüge, Namen zusammenführen mit Rückgängig, «Nur 18 g» mit Rückgängig, «Zum Bezug ergänzen», «Für wen?» beim Bearbeiten, Vorzeichen bei Regler und Temperatur, Leerzustände «kein Treffer» gegen «keine Daten», Etappen im Verlauf.
+
+Geprüfte Dateien: `src/data/` (`model`, `exportImport`, `updates`, `useBarista`, `pendingDelete`, `extras`, `beanStats`, `names`, `who`, `quick`, `historyPages`, `compare`, `insights`, `analysis`, `trends`, `coach`, `plan`, `memory`, `profile`, `coffee`, `format`, `shotTime`, `batchInfo`), `src/sync/` (`merge`, `syncState`, `useSync`, `firebase`), `src/storage/storage.js`, `src/platform/files.js`, alle Bildschirme ausser Wissen, `src/App.jsx`, `components/` mit Listen und Eingaben.
