@@ -8,10 +8,10 @@ Stand 2027-01-01, Branch `audit/func-2027-q1-2`, App auf Build 59 (`c18dbf7`). K
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---|---|---|---|---|
-| [VERIFIZIERT] | 0 | 4 | 14 | 10 | 28 |
-| [OFFEN – Entscheid] | 0 | 1 | 1 | 0 | 2 |
-| ungeprüft | 0 | 0 | 22 | 15 | 37 |
-| Total | 0 | 5 | 37 | 25 | 67 |
+| [VERIFIZIERT] | 0 | 4 | 16 | 22 | 42 |
+| [OFFEN – Entscheid] | 0 | 1 | 1 | 1 | 3 |
+| ungeprüft | 0 | 0 | 7 | 15 | 22 |
+| Total | 0 | 5 | 24 | 38 | 67 |
 
 ## Master-Backlog
 
@@ -39,21 +39,8 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 | FM-27Q1-2-026 | FC-021 | P2 | [VERIFIZIERT] | Zahlen | Bezug, Bezug-Fenster · ShotScreen.jsx, ShotDetailSheet.jsx | Espresso wird mit Lungo oder Ristretto verglichen. | Nur innerhalb der Getränke-Gruppe. | Klein |
 | FM-27Q1-2-028 | FC-024 | P2 | [VERIFIZIERT] | Daten | Bohne bearbeiten · BeansScreen.jsx | Preis und Grösse älterer Packungen nicht korrigierbar. | Bei jeder Röstung bearbeitbar. | Mittel |
 | FM-27Q1-2-030 | FC-034 | P2 | [VERIFIZIERT] | Daten | Bohnen-Formular · BeansScreen.jsx | «Archivieren» oder «Reaktivieren» verwirft Getipptes ohne Meldung. | Mitspeichern oder «Verworfen» mit «Rückgängig». | Klein |
-| FM-27Q1-2-031 | FC-035 | P2 | – | Daten | Neue Bohne · BeansScreen.jsx | «Röstung zu … hinzufügen» lässt die übrigen Angaben fallen. | Auf leere Felder der Bohne übernehmen. | Klein |
-| FM-27Q1-2-032 | FC-036 | P2 | – | Listen | Bezug bearbeiten, Bohnen-Seite | Zwei Packungen ohne oder mit gleichem Röstdatum sehen gleich aus. | Erfassungsdatum dazuschreiben. | Klein |
-| FM-27Q1-2-033 | FC-038 | P2 | – | Verdrahtung | Zahlenfelder · Stepper.jsx | Plus/Minus bei offener Eingabe wird überschrieben. | Eingabe zuerst übernehmen. | Klein |
-| FM-27Q1-2-034 | FC-042 | P2 | – | Sync | Abgleich · sync/merge.js | Bohne gelöscht, während das andere Handy einen Bezug erfasst: Bezug ohne Bohne. | Bohne behalten oder Bezug zum Zuordnen anbieten. | Mittel |
-| FM-27Q1-2-035 | FC-043 | P2 | – | Daten | Mehr, Sicherung · data/useBarista.js | «Daten ersetzen» und «Alle Daten löschen» legen vorher keinen Stand an. | Unmittelbar davor einen Stand ablegen. | Klein |
-| FM-27Q1-2-036 | FC-044 | P2 | – | Wording | Hinweis bei Milch · advice.yield*, data/coffee.js | «Ausgewogen» und «Geschmack passt» ohne erfassten Geschmack. | Nichts über den Geschmack sagen. | Klein |
-| FM-27Q1-2-037 | FC-045 | P2 | – | Wording | Hinweis · advice.bitterOkTime | «Bitter bei normalem Ertrag» auch bei zu viel Ertrag. | Nur nennen, was stimmt. | Klein |
-| FM-27Q1-2-038 | FC-047 | P2 | – | Wording | Alle Daten löschen · more.deleteAllText | «Nicht rückgängig», obwohl Stände und Dateien bleiben. | Sagen, dass Kopien bleiben (Frage 4). | Klein |
-| FM-27Q1-2-039 | FC-048 | P2 | – | Wording | Bohnen-Seite · bean.chartNoDate, profile.none | Nennt fehlendes Röstdatum oder «kein guter Bezug», obwohl es an Mühle oder Getränk liegt. | Richtigen Grund nennen. | Klein |
-| FM-27Q1-2-040 | FC-049 | P2 | – | Wording | Bohnen-Seite · profile.noTendency | «Keine Tendenz», obwohl nur der Mahlgrad ausgeblendet ist. | Nur über Zeit und Temperatur sprechen. | Klein |
-| FM-27Q1-2-041 | FC-050 | P2 | – | Wording | Auswertung Verbrauch · freshShare.* | «zu frisch» und «zu alt» zählen auch «ruht noch» und «wird älter». | «davor» und «danach». | Klein |
-| FM-27Q1-2-042 | FC-051 | P2 | – | Wording | Startvorschlag · start.age.flat | Behauptet etwas über die Bohne, obwohl nur gerundet oder gekappt wurde. | Nur die Folge nennen. | Klein |
-| FM-27Q1-2-043 | FC-052 | P2 | – | Wording | Auswertung Einstellen · ana.tuneEmpty | Die genannte Bedingung reicht nicht. | Bedingung «dieselbe Packung» nennen. | Klein |
-| FM-27Q1-2-044 | FC-053 | P2 | – | Wording | Bohnenauswahl · stock.line, data/batchInfo.js | «reicht für ca. 0 Bezüge». | «leer» oder «bald leer». | Klein |
-| FM-27Q1-2-045 | FC-054 | P2 | – | Wording | Bohnen-Seite · pack.title | «Packung leer», obwohl noch bis zu 3 Bezüge drin sind. | Als Frage: «Packung leer?». | Klein |
+| FM-27Q1-2-036 | FC-044 | P2 | [VERIFIZIERT] | Wording | Hinweis bei Milch · advice.yield*, data/coffee.js | «Ausgewogen» und «Geschmack passt» ohne erfassten Geschmack. | Nichts über den Geschmack sagen. | Klein |
+| FM-27Q1-2-039 | FC-048 | P2 | [VERIFIZIERT] | Wording | Bohnen-Seite · bean.chartNoDate, profile.none | Nennt fehlendes Röstdatum oder «kein guter Bezug», obwohl es an Mühle oder Getränk liegt. | Richtigen Grund nennen. | Klein |
 | FM-27Q1-2-046 | FC-055 | P2 | – | Wording | Bezug, Sicherungs-Hinweis · backup.synced.* | «Alles ist abgeglichen», sobald man angemeldet ist. | Stand nicht behaupten. | Klein |
 | FM-27Q1-2-047 | FC-056 | P2 | – | Wording | Mehr, Konto · sync.attentionHint | «zuletzt: Noch nicht abgeglichen» mit «Seit über 24 Stunden». | Eigener Satz ohne Zeitpunkt. | Klein |
 | FM-27Q1-2-048 | FC-059 | P2 | – | Wording | Englisch · i18n/en.js | Ertrag heisst mal «yield», mal «output». | Überall «yield». | Klein |
@@ -71,6 +58,19 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 | FM-27Q1-2-025 | FC-018 | P3 (vorher P2) | [VERIFIZIERT] | Daten | Mehr, Sicherung · data/useBarista.js | «Frühere Stände» entstehen nur beim Kaltstart. | Auch beim Zurückkommen, etwa täglich. | Klein |
 | FM-27Q1-2-027 | FC-022 | P3 (vorher P2) | [VERIFIZIERT] | Listen | Auswertung «Wann nachbestellen?» · data/analysis.js | Bohne mit weniger als einer Dosis fehlt. | Als «leer» oder «bald leer» stehen lassen. | Klein |
 | FM-27Q1-2-029 | FC-031 | P3 (vorher P2) | [VERIFIZIERT] | Listen | Verlauf, Auswertung, Rangliste · FilterBar.jsx, App.jsx | Nach Wechsel von «Wer bist du?» filtert «Ich» unsichtbar auf die vorige Person. | «Ich» als «ich» merken. | Klein |
+| FM-27Q1-2-031 | FC-035 | P3 (vorher P2) | [VERIFIZIERT] | Daten | Neue Bohne · BeansScreen.jsx | «Röstung zu … hinzufügen» lässt die übrigen Angaben fallen. | Auf leere Felder der Bohne übernehmen. | Klein |
+| FM-27Q1-2-032 | FC-036 | P3 (vorher P2) | [VERIFIZIERT] | Listen | Bezug bearbeiten, Bohnen-Seite | Zwei Packungen ohne oder mit gleichem Röstdatum sehen gleich aus. | Erfassungsdatum dazuschreiben. | Klein |
+| FM-27Q1-2-033 | FC-038 | P3 (vorher P2) | [VERIFIZIERT] | Verdrahtung | Zahlenfelder · Stepper.jsx | Plus/Minus bei offener Eingabe wird überschrieben. | Eingabe zuerst übernehmen. | Klein |
+| FM-27Q1-2-034 | FC-042 | P3 (vorher P2) | [VERIFIZIERT] | Sync | Abgleich · sync/merge.js | Bohne gelöscht, während das andere Handy einen Bezug erfasst: Bezug ohne Bohne. | Bohne behalten oder Bezug zum Zuordnen anbieten. | Mittel |
+| FM-27Q1-2-035 | FC-043 | P3 (vorher P2) | [VERIFIZIERT] | Daten | Mehr, Sicherung · data/useBarista.js | «Daten ersetzen» und «Alle Daten löschen» legen vorher keinen Stand an. | Unmittelbar davor einen Stand ablegen. | Klein |
+| FM-27Q1-2-037 | FC-045 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Hinweis · advice.bitterOkTime | «Bitter bei normalem Ertrag» auch bei zu viel Ertrag. | Nur nennen, was stimmt. | Klein |
+| FM-27Q1-2-038 | FC-047 | P3 (vorher P2) | [OFFEN – Entscheid] | Wording | Alle Daten löschen · more.deleteAllText | «Nicht rückgängig», obwohl Stände und Dateien bleiben. | Sagen, dass Kopien bleiben (Frage 4). | Klein |
+| FM-27Q1-2-040 | FC-049 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Bohnen-Seite · profile.noTendency | «Keine Tendenz», obwohl nur der Mahlgrad ausgeblendet ist. | Nur über Zeit und Temperatur sprechen. | Klein |
+| FM-27Q1-2-041 | FC-050 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Auswertung Verbrauch · freshShare.* | «zu frisch» und «zu alt» zählen auch «ruht noch» und «wird älter». | «davor» und «danach». | Klein |
+| FM-27Q1-2-042 | FC-051 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Startvorschlag · start.age.flat | Behauptet etwas über die Bohne, obwohl nur gerundet oder gekappt wurde. | Nur die Folge nennen. | Klein |
+| FM-27Q1-2-043 | FC-052 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Auswertung Einstellen · ana.tuneEmpty | Die genannte Bedingung reicht nicht. | Bedingung «dieselbe Packung» nennen. | Klein |
+| FM-27Q1-2-044 | FC-053 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Bohnenauswahl · stock.line, data/batchInfo.js | «reicht für ca. 0 Bezüge». | «leer» oder «bald leer». | Klein |
+| FM-27Q1-2-045 | FC-054 | P3 (vorher P2) | [VERIFIZIERT] | Wording | Bohnen-Seite · pack.title | «Packung leer», obwohl noch bis zu 3 Bezüge drin sind. | Als Frage: «Packung leer?». | Klein |
 | FM-27Q1-2-053 | FC-004 | P3 | – | Verdrahtung | Bohnenliste · App.jsx, BeansScreen.jsx | Liste steht nach Tab-Wechsel an der Scroll-Stelle der Bohnen-Seite. | Eigene Stelle der Liste. | Klein |
 | FM-27Q1-2-054 | FC-006 | P3 | – | Verdrahtung | Neue Bohne, «Warum?» · BeansScreen.jsx | Danach führt die Zurücktaste in die Bohnenliste. | viaShot mit merken. | Klein |
 | FM-27Q1-2-055 | FC-026 | P3 | – | Zahlen | Stufenlose Mühle · data/analysis.js, memory.js, exportImport.js | Mahlgrad wird auf ganze Zahlen gerundet (heute ohne Wirkung). | Auf den Schritt der Mühle runden. | Mittel |
@@ -119,6 +119,21 @@ Ausführliche Code-Spur je Fund steht im Anhang von `docs/func-audit-claude.md` 
 - **FM-27Q1-2-028** (FC-024) [VERIFIZIERT]: `src/screens/BeansScreen.jsx` zeigt `BatchExtras` nur bei `i === 0`; es gibt keine andere Stelle, um Preis oder Grösse zu ändern. Die aktuelle Packung bleibt korrigierbar, ältere nicht.
 - **FM-27Q1-2-029** (FC-031) [VERIFIZIERT]: Im Browser ohne Konto: «Ich», dann «Wer bist du?» Paloma: «Beide» markiert, Liste weiter nur die 8 von Yannic (`FilterBar.jsx`, `value={person === me ? me : 'all'}`). Mit Konto wechselt die Person nicht: P3.
 - **FM-27Q1-2-030** (FC-034) [VERIFIZIERT]: Im Browser: Notiz getippt, «Archivieren»: Meldung «Bohne archiviert», Notiz nicht gespeichert, kein «Rückgängig» (`BeansScreen.jsx`, Zeile «Archivieren»).
+- **FM-27Q1-2-031** (FC-035) [VERIFIZIERT]: `src/screens/BeansScreen.jsx` `addToDupe` übernimmt nur Datum, Preis und Grösse. Nur wenn man eine vorhandene Bohne neu anlegt und dabei viel ausfüllt: P3.
+- **FM-27Q1-2-032** (FC-036) [VERIFIZIERT]: `src/screens/ShotScreen.jsx:490` beschriftet nur mit dem Röstdatum. Nur beim Bearbeiten und nur bei zwei Packungen mit gleichem oder ohne Datum: P3.
+- **FM-27Q1-2-033** (FC-038) [VERIFIZIERT]: Im Browser: Ertrag «40» getippt, «+» angetippt, Feld verlassen: 40.0, das «+» ist weg (`src/components/Stepper.jsx`, `preventDefault` in `onPointerDown` behält den Fokus, `commit` überschreibt). Seltene Bedienfolge: P3.
+- **FM-27Q1-2-034** (FC-042) [VERIFIZIERT]: Nachgerechnet: Löschmarker für die Bohne, neuer Bezug vom anderen Handy: Bezug wird eingefügt, Bohne fehlt (`src/sync/merge.js:67-75`). Bohnen mit Bezügen lassen sich nur aus dem Archiv löschen, darum sehr selten: P3.
+- **FM-27Q1-2-035** (FC-043) [VERIFIZIERT]: `src/data/useBarista.js:200-208`: `replaceAll` und `resetAll` ohne `addSnapshot`. Beide mit Rückfrage; daneben bestehen die Stände vom letzten Start und die Wochendatei: P3.
+- **FM-27Q1-2-036** (FC-044) [VERIFIZIERT]: Nachgerechnet: Flat White ohne «pur probiert», 50 g aus 18 g: `advice.yieldHigh` = «Ausgewogen, aber …» (`src/data/coffee.js:195-198`, `src/i18n/de.js:278`). Trifft jeden Milchkaffee mit Ertrag ausserhalb des Ziels, also Alltag: P2 bleibt.
+- **FM-27Q1-2-037** (FC-045) [VERIFIZIERT]: Nachgerechnet: bitter, Ertrag 50 g, Temperatur −4: «Bitter bei normalem Ertrag …» (`src/data/coffee.js:210-211`). Nur am Temperatur-Anschlag: P3.
+- **FM-27Q1-2-038** (FC-047) [OFFEN – Entscheid]: Der Satz stimmt nicht: `resetAll` leert nur den Datenstand (`useBarista.js:207`), Stände und Dateien bleiben. **Aber:** Bei eingeschaltetem Abgleich ist der Knopf ausgeblendet (Entscheid 2026-12-16), ihr seht ihn im Alltag nicht: P3. Ob Kopien bleiben sollen, ist offen (Frage 4).
+- **FM-27Q1-2-039** (FC-048) [VERIFIZIERT]: `src/screens/BeanDetailScreen.jsx` `charted`: nur Espresso-Gruppe, aktive Mühle, mit Datum; Text `bean.chartNoDate`, sobald 2 Noten da sind. Trifft sicher beim geplanten Mühlenwechsel: P2.
+- **FM-27Q1-2-040** (FC-049) [VERIFIZIERT]: `src/components/BeanProfile.jsx:18,36` mit `showGrind={false}`: Mahlgrad-Tendenz wird ausgefiltert, dann «keine auffällige Tendenz». Zugeklappte Zeile: P3.
+- **FM-27Q1-2-041** (FC-050) [VERIFIZIERT]: `src/data/trends.js` `freshShare` legt `young` und `resting` zu «zu frisch», `aging` und `old` zu «zu alt» (`de.js:563-565`). Nur Beschriftung: P3.
+- **FM-27Q1-2-042** (FC-051) [VERIFIZIERT]: Nachgerechnet: Kurve mit Steigung, beide Alter ausserhalb der Messung: 0 Stufen, Quelle «curve» (`src/data/profile.js:107-111`), Text sagt «hat das Alter kaum verändert». Nur hinter «Wie kommt das?»: P3.
+- **FM-27Q1-2-043** (FC-052) [VERIFIZIERT]: `src/data/analysis.js:46-52,63-67`: Einstellweg braucht 3 bewertete Espresso-Bezüge derselben Packung, Rezept 3 ab «Sehr gut». Text `de.js:524` sagt «einer Bohne». Nur in der Anfangszeit: P3.
+- **FM-27Q1-2-044** (FC-053) [VERIFIZIERT]: `src/data/batchInfo.js`: `stock.shots` 0 ist nicht `null`, also «reicht für ca. 0 Bezüge» (`de.js:370`). Nur in der Auswahl bei fast leerer Packung: P3.
+- **FM-27Q1-2-045** (FC-054) [VERIFIZIERT]: `src/i18n/de.js:418`, `en.js:418`, Zeile und Fenstertitel. Der Entscheid 2026-12-23 nennt sie «Packung leer?», spätere Einträge beides. Ein Fragezeichen: P3.
 
 ## Explizit entkräftet
 
