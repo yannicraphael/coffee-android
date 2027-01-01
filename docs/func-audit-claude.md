@@ -1,6 +1,6 @@
 # Funktions-, Logik- und Wording-Audit (Claude) · 2027-q1-2 (Folgeaudit)
 
-Kleiner Folgeaudit nach `docs/vorlagen/functional-audit-playbook.md`, Guide 2. Branch `audit/func-2027-q1-2` ab `origin/main` `c18dbf7`. Kein App-Code geändert.
+Folgeaudit (ganze App) nach `docs/vorlagen/functional-audit-playbook.md`, Guide 2. Branch `audit/func-2027-q1-2` ab `origin/main` `c18dbf7`. Kein App-Code geändert.
 
 **Ohne Zweitprüfung:** Es gibt keinen Gemini-Bericht. Jeder Fund wird im Master (Pass 5) nur noch einmal kritisch am Code geprüft, nicht von einem zweiten Modell.
 
@@ -31,26 +31,13 @@ Bestätigt von Yannic am 2027-01-01. Massstab für alle Passes. Gemini prüft di
 - `docs/func-audit-master.md` war vorhanden. Übertragen (Commit `e7dfcea`): offene Gerätetests FM-27Q1-063, 064 und der Prüfschritt zu 004 nach `docs/backlog.md` Abschnitt I; «Explizit entkräftet» 058 und 060 sowie die bewusst nicht gebauten 006 und 070 nach `docs/entscheidungen.md` (2027-01-01). Alle übrigen FM-27Q1-Funde sind in den Paketen 1 bis 8 gebaut (PR 50 bis 57). Die Entscheide zu den Challenge-Fragen standen schon in `docs/entscheidungen.md` (2026-12-30).
 - Gelöscht (Commit `5cca902`): nur `docs/func-audit-claude.md`, `docs/func-audit-gemini.md`, `docs/func-audit-master.md`. Die Berichte des UX-Audits (`docs/audit-*.md`) bleiben.
 
-### 0.2 Umfang: was seit dem letzten Audit geändert hat
-- Startpunkt: Build 51 (Tag `v51` = `81decb8`), geprüft bis Build 59 (Tag `v59` = `c18dbf7`).
-- `git tag -l "audit-*"` ergibt **keinen Tag** (auch auf GitHub keiner; es gibt nur die Release-Tags `v…`). Als Ersatz gilt der Abschluss des letzten Funktions-Audits: **`81decb8`** (Merge PR 49, 2026-12-30 20:36). Der Code dort ist gleich wie der damals geprüfte Stand `8443732` (`git diff 8443732 81decb8 -- . ':!docs'` ist leer).
-- Geprüft wird `git diff 81decb8 c18dbf7 -- . ':!docs'`: **65 Dateien, +2093 / −619 Zeilen**, aus 9 Code-Commits:
+### 0.2 Umfang
+- **Ganze App auf dem aktuellen Stand, Build 59** (`c18dbf7`). Entscheid Yannic 2027-01-01: «prüfe nicht was geändert wurde, mach auf dem aktuellen stand das audit». Die frühere Eingrenzung auf die Änderungen seit dem letzten Audit gilt nicht mehr.
+- Die Änderungen seit Build 51 (65 Dateien, PR 50 bis 57 und 59) sind das grösste Risiko, aber auch unveränderter Code wird geprüft. Das Inventar in 0.6 nennt nur die geänderten Teile; Screens, Datenquellen und Nutzerreisen der ganzen App stehen im Inventar des letzten Audits (`git show c18dbf7:docs/func-audit-claude.md`, Abschnitt 0.5) und gelten weiter.
+- Nicht im Umfang: Layout, Kontrast, grosse Schrift und Vorlesen (Guide 1 bzw. Entscheid 2026-12-31), Sicherheit und Leistung (Guide 3).
+- `git tag -l "audit-*"` ist leer. Nach dem Audit kommt der Tag `audit-func-2027-q1-2` auf Build 59.
 
-| Commit | PR | Was |
-|---|---|---|
-| `c43a92b`, `a01caf7` | 50 | Funktions-Paket 1: Doppeltipp-Schutz, Röstdatum-Abgleich, Zahlen lesen, Beispieldaten |
-| `cf6f607` | 51 | Paket 2: eine Rechnung pro Zahl (`stockLow.level`, `beanRating`, `shotCost`, `days.js`, Prozente, CSV) |
-| `5d3fa0f` | 52 | Paket 3: Zurück, Rückgängig, Sicherung, Wissen als Abstecher, Geräte |
-| `efa07ae` | 53 | Paket 4: Texte, Frische 7–28 Tage |
-| `716eb6f` | 54 | Paket 5: Bezug nachträglich datieren, Sicherung mit Handy-Einstellungen, Längengrenzen |
-| `042e9d3` | 55 | Paket 6: Bohnen und Auswertung (gleichnamige Bohnen, Temperatur runden, Geld, Monatsbalken) |
-| `4a32429` | 56 | Paket 7: «Verworfen» mit «Rückgängig», Zurück-Knopf nach Sprung |
-| `dfe23c7` | 57 | Paket 8: Texte und Englisch, 40 Texte entfernt |
-| `e82bb44` | 59 | UX-Pakete A und B: Meldungen in der Kopfzeile, Stand merken, Tastatur, Prüffrage, Beispiele entfernen, Diagramme |
-
-- **Nicht im Umfang:** unveränderter Code (ausser wo ein geänderter Aufruf hineinführt), Layout, Kontrast und grosse Schrift (Guide 1; grosse Schrift und Vorlesen sind laut Entscheid 2026-12-31 entkräftet), Sicherheit und Leistung (Guide 3).
-
-### 0.3 Verbindliche Regeln aus der Doku (nur was für die Änderungen zählt)
+### 0.3 Verbindliche Regeln aus der Doku 
 Gelesen: CLAUDE.md-Vorlage (Projektdatei, nicht im Repo), `docs/entscheidungen.md`, `docs/backlog.md`, `README.md`. `docs/ui-standards.md` gibt es im Repo nicht.
 - Wenig Hinweistexte; nie abkürzen, sonst Aufbau ändern; Schweizer «ss»; jede Textänderung Deutsch **und** Englisch (D3).
 - Rückgängig statt Löschbestätigung (C1); «Verworfen» mit «Rückgängig» statt Rückfrage beim Schliessen (FM-27Q1-023, UM-27Q1-027).
@@ -79,7 +66,7 @@ Grundlage ist der am 2026-12-30 bestätigte Steckbrief. Geändert ist nur, was s
 - Playwright (`npm run build`, dann `playwright test`, hell und dunkel): **42 Tests, alle grün** (vorher 12).
 - Testlücken bei den Änderungen (Vormerkung für Pass 1 bis 2B, noch keine Funde): `App.jsx` (Stand merken, Tastatur, Zurück-Knopf) nur über e2e; `useToday`, `toastQueue` und `exportFile` ohne eigenen Unit-Test; `useBarista` nur teilweise über `updates.js`; e2e ohne Sicherung einlesen und ohne Login.
 
-### 0.6 Inventar der Änderungen (nur betroffene Teile)
+### 0.6 Inventar der Änderungen seit Build 51 (Schwerpunkt, nicht Grenze)
 | Bereich | Dateien | Neu oder geändert |
 |---|---|---|
 | Rahmen und Navigation | `App.jsx`, `platform/native.js`, `components/Toast.jsx`, `toastQueue.js`, `useToday.js` | Meldungen in der Kopfzeile und als Warteschlange (`toast()` liefert ID, `toast.dismiss`), Zurück-Knopf `.trail-back`, Stand pro Tab merken (`beansStash`, Filter, Scroll), Tab-Leiste weg bei Tastatur, Wissen als Abstecher |
@@ -98,7 +85,7 @@ Neue IDs beginnen bei `FC-001`. Alte Funde heissen `FM-27Q1-…`; taucht einer w
 
 ---
 
-## Pass 1
+## Pass 1, Teil A (geänderter Code)
 
 **Vorgehen:** Geprüft wurde nur, was sich zwischen `81decb8` und `c18dbf7` geändert hat (`git diff 81decb8 c18dbf7 -- . ':!docs'`), plus unveränderter Code, in den ein geänderter Aufruf direkt führt (`platform/backStack.js`, `components/Sheet.jsx`, `data/pendingDelete.js`, `data/useBarista.js` `saveShot`, `components/InfoLink.jsx`, `FreshnessBadge.jsx`). Jede Interaktion vom Knopf über den Handler bis zu `actions.*` und zurück verfolgt. Ohne Gemini: Jeder Verdacht wurde im gebauten Browser-Stand (`npm run build`, Playwright 360 × 740, de-CH, Zürich) mit eigenen Klicktests nachgestellt (Skripte in `/tmp/fa-e2e`, nicht im Repo); die Zurücktaste über `window.__baristaBack()`, Mitternacht über `page.clock`. Grosse Schrift, TalkBack und externe Tastatur sind laut Entscheid 2026-12-31 entkräftet und nicht geprüft; Layout und Kontrast gehören Guide 1.
 
