@@ -302,3 +302,116 @@ Keiner der Funde ist ein wieder aufgetauchter FM-27Q1-Punkt.
 
 ### Geprüfte Dateien (Teil B)
 `src/main.jsx`, `src/App.jsx`, `src/storage/*`, `src/sync/*`, `src/platform/*`, `src/data/*`, `src/i18n/i18n.jsx`, alle sechs `src/screens/*`, `src/components/*` (ohne reine Zeichnungen und Symbole), `firestore.rules`, `AndroidManifest.xml`, `MainActivity.java`, `ThemePlugin.java`, `capacitor.config.json`, `variables.gradle`, `file_paths.xml`. Texte (`i18n/de.js`, `knowledge/*`) nur, soweit für eine Interaktion nötig (Pass 3).
+
+---
+
+## Pass 2A
+
+**Vorgehen:** Ganze App, Stand Build 59. Alle Rechnungen in `src/data/` und die Stellen gelesen, die ihre Zahlen zeigen. Testfälle mit den echten Funktionen in Node gerechnet (`/tmp/p2a/t.mjs`, Zeitzone Zürich, nicht im Repo). Oberfläche nicht im Browser nachgestellt: Funde zu Bildschirmen sind am Code verfolgt. Ohne Zweitprüfung.
+
+### Klartext-Formeln (was der Code buchstäblich rechnet)
+
+| Kennzahl | Formel |
+|---|---|
+| Tage seit Röstung | Kalendertage vom Röstdatum bis zum Zeitpunkt, gerundet (Sommerzeit); am Bezug nie unter 0 |
+| Frische | Tage gegen feste Grenzen je Röstgrad; mittel: bis 4 sehr frisch, bis 6 Ruhephase, bis 28 Sweet Spot, bis 42 wird älter, danach alt |
+| Ertragsfenster | Espresso: (Rezept-Ertrag von/bis ÷ Rezept-Dosis) × Dosis; Ristretto 1,0–1,7 ×; Lungo 3,0–4,0 ×. Verglichen ungerundet, angezeigt auf 0,5 g gerundet |
+| Vorrat | Packungsgrösse − Summe aller Dosen dieser Packung, auf ganze Gramm, nie unter 0; Bezüge = abgerundet(Rest ÷ Rezept-Dosis) |
+| Kosten pro Bezug | Preis ÷ Packungsgrösse × Dosis; Bohnenliste mit der Rezept-Dosis |
+| Pro Tasse | Summe der bekannten Kosten ÷ Anzahl Tassen mit bekannten Kosten |
+| Dieses Jahr / aufs Jahr | Summe seit 1. Januar / Summe der letzten höchstens 90 Kalendertage ÷ Tage × 365, ab 28 Tagen |
+| Tassen pro Tag | Tassen der letzten höchstens 30 Kalendertage (mit heute) ÷ Tage, ab 7 Tagen |
+| Wann nachbestellen | Gramm pro Tag (höchstens 30 Tage) × Anteil der Bohne an den letzten 14 Tagen; leer = heute + abgerundet(Rest ÷ Tagesverbrauch) |
+| Note einer Bohne | Mittel aller Noten, einmal gerundet; Rangliste: Mittel der besten 3 |
+| Anteil «Sehr gut/Top» | Noten ab 4 ÷ alle Noten × 100, gerundet |
+| Dein Rezept | Median von Mahlgrad, Zeit, Temperatur, Dosis, Ertrag der Bezüge ab Note 4 (ab 3 Stück) |
+
+### Vier-Fälle-Stresstest
+
+| Kennzahl | A leer/null | B normal | C über Grenze | D Gegenbewegung/Grenze |
+|---|---|---|---|---|
+| Vorrat (250 g, 18 g) | 250 g, 13 Bezüge | 1 Bezug: 232 g, 12 | 30 Bezüge (540 g): 0 g, «leer» | Löschen rechnet neu aus den Bezügen: richtig |
+| Ertragsfenster | Dosis 0: Fenster der Rezept-Dosis | 18 g: 36–45 | Dosis 30 g, Lungo 90–120: im Eingabefeld möglich | Dosis 18,1: FC-020 |
+| Kosten (16 CHF, 250 g) | keine Daten: keine Zeile | 3 Bezüge: CHF 3.46 | Preis über 200: FC-025 | 31.12. 23:59 und 1.1. 00:00: je eigener Monat, «Dieses Jahr» 1.15: richtig |
+| Tassen pro Tag | «–» | 30 Tassen in 10 Tagen: 3.0 | – | Kalendertage, Schaltjahr und Sommerzeit richtig |
+| Prozente | 0/0/0 ergibt 0/0/0 | 1/1/1 ergibt 34/33/33 | 999999/1/0 ergibt 100/0/0 | – |
+| Wann nachbestellen | keine Karte | Datum in der Zukunft | Rest unter einer Dosis: FC-022 | 14- und 30-Tage-Rand in Kalendertagen: richtig |
+
+### Funde
+
+#### FC-019 · Nach Ristretto oder Lungo (z. B. für die andere Person) steht der Espresso mit dessen Werten da · [Belegt] · P2
+- **Wo:** Bezug, `src/screens/ShotScreen.jsx` (`doSave`, `templateFor`), `src/data/plan.js` (`buildPlan`).
+- **Code-Spur:** (a) Nach dem Speichern springen nur Person und Getränk zurück, Mahlgrad, Dosis, Zeit, Temperatur und Ertrag bleiben vom anderen Getränk. (b) `templateFor` nimmt Zeit, Dosis und Ertrag aus der Getränke-Gruppe, den Mahlgrad aber aus dem letzten selbst gemachten Bezug jeder Gruppe. (c) Der Plan aus einer Bewertung kennt kein Getränk und überschreibt die Vorlage des nächsten Getränks.
+- **Zitat:** `...(f.maker !== me || f.drinker !== me ? { maker: me, drinker: me, ...usualDrink(data.shots, me, f.beanId) } : {}) }));` und `const grindFrom = lastShotOf(sameGrinder(mine, g), beanId) || lastShotOf(sameGrinder(data.shots, g), beanId)`
+- **Testfall:** Lungo für Paloma mit Mahlgrad 18, 75 g, Regler «leicht sauer» → Plan `{ grind: 17 }`. Yannics nächstes Getränk ist Espresso: vorbelegt Mahlgrad 17 (aus dem Lungo) statt seines Espresso-Werts.
+- **Heute:** Das Espresso-Formular zeigt Mahlgrad (und direkt nach dem Speichern auch Ertrag und Zeit) eines Lungos.
+- **Soll:** Entscheid 2026-12-27: Gelernt wird nur aus derselben Getränke-Gruppe. Beim Zurückspringen die Werte neu aus der Vorlage holen; Mahlgrad und Plan pro Gruppe. Falls der Mahlgrad bewusst der «Stand der Mühle» sein soll: Entscheid festhalten.
+- **Auswirkung:** Ein verpatzter Bezug, wenn man den Werten traut. Bei Getränken der Espresso-Gruppe (Flat White usw.) passiert nichts.
+
+#### FC-020 · Das angezeigte Zielfenster widerspricht der Bewertung «ausserhalb» · [Belegt] · P3
+- **Wo:** Bezug (Zeile unter «Ertrag») und «Wie konstant bist du?», `src/data/coffee.js` (`yieldWindow`).
+- **Zitat:** `return { min: round(lo), max: round(hi), lo: Math.round(lo * 1000) / 1000, hi: Math.round(hi * 1000) / 1000 };`
+- **Testfall:** Dosis 18,1 g, Rezept 36–45 bei 18 g: Anzeige «36–45.5 g», verglichen wird mit 36,2 und 45,25. Ertrag 36,0 und 45,5 sind als «ausserhalb» markiert. Dosis 18,3: Anzeige 36,5–46, beide Ränder «ausserhalb».
+- **Heute:** Ein Wert, der im angezeigten Fenster liegt, ist rot und löst den Ertrags-Hinweis aus.
+- **Soll:** Bei «verglichen wird ungerundet» (Entscheid) nach innen runden: unten auf-, oben abrunden (36,5–45).
+- **Auswirkung:** Wirkt wie ein Fehler, sobald die Dosis nicht genau 18,0 ist.
+
+#### FC-021 · «Gegenüber dem letzten Bezug» vergleicht Espresso mit Lungo oder Ristretto · [Belegt] · P3
+- **Wo:** Bezug (`src/screens/ShotScreen.jsx`, `previous`) und Bezug-Fenster (`src/components/ShotDetailSheet.jsx`, `prev`).
+- **Zitat:** `const previous = lastShotOf(sameGrinder(learn.shots.filter((s) => s.id !== editShot?.id), grinder?.id), form.beanId);`
+- **Testfall:** Gestern Lungo Mahlgrad 20, 35 s; heute Espresso Mahlgrad 12, 27 s → «2 Änderungen auf einmal» und Rückfrage «Der Mahlgrad springt von 20 auf 12», obwohl der letzte Espresso genau so war.
+- **Heute:** Falsche Warnungen nach einem anderen Getränk.
+- **Soll:** Nur innerhalb derselben Getränke-Gruppe vergleichen (wie Einstellweg und «Ertrag wandert»). Nicht dasselbe wie FC-013 (Zeitrichtung).
+- **Auswirkung:** Verunsichert beim Einstellen; keine Daten betroffen.
+
+#### FC-022 · «Wann nachbestellen?» lässt die Bohne weg, sobald weniger als eine Dosis übrig ist · [Belegt] · P3
+- **Wo:** Auswertung → Verbrauch, `src/data/analysis.js` (`reorder`).
+- **Zitat:** `.filter((x) => x.batch && x.used > 0 && (x.left == null || x.left >= dose));`
+- **Testfall:** 250 g, 13 × 18 g in 13 Tagen: Rest 16 g → Ergebnis `null`, die Karte ist weg.
+- **Heute:** Genau die dringendste Bohne verschwindet.
+- **Soll:** Mit «leer» bzw. «bald leer» stehen lassen.
+- **Auswirkung:** Gering, Bohnenliste und Bohnen-Seite zeigen es noch.
+
+#### FC-023 · «Pro Tasse» sagt nicht, wenn für einen Teil der Tassen der Preis fehlt · [Belegt] · P3
+- **Wo:** Auswertung → Verbrauch, `src/screens/AnalysisScreen.jsx`, `src/data/insights.js`.
+- **Zitat:** `{totals.avgCost != null && <div><dt>{t('ins.perShot')}</dt><dd>{money2(totals.avgCost)}</dd></div>}`
+- **Testfall:** 10 Tassen, nur 1 mit Preis: «Pro Tasse CHF 1.15» ohne Stern. `totals.costPartial` ist `true`, wird aber nirgends gelesen; Monate und Jahr zeigen den Stern.
+- **Soll:** Gleiches Zeichen und gleiche Fussnote wie bei den Ausgaben.
+- **Auswirkung:** Eine einzige Packung mit Preis wirkt wie der Schnitt aller.
+
+#### FC-024 · Preis und Grösse einer älteren Packung lassen sich nicht mehr korrigieren · [Belegt] · P3
+- **Wo:** Bohne bearbeiten, `src/screens/BeansScreen.jsx`; die Felder gibt es nur bei der ersten (aktuellen) Röstung.
+- **Zitat:** `<BatchExtras id={`bean-extra-${b.id}`} price={b.price} grams={b.grams} currency={data.currency} onChange={setBatchExtra(b.id)} />` (davor `{i === 0 && (`)
+- **Testfall:** Packung 1 ohne Preis, dann neue Röstung: Alle Bezüge der Packung 1 bleiben ohne Kosten, «Ausgaben» behält den Stern; ein Tippfehler im Preis (2.40 statt 24) bleibt für immer in den Summen.
+- **Soll:** Preis und Grösse bei jeder Röstung bearbeitbar.
+- **Auswirkung:** Kosten und Monatsausgaben dauerhaft falsch oder unvollständig.
+
+#### FC-025 · Preis über 200 und Packung über 2000 g werden still gekappt · [Belegt] · P3
+- **Wo:** Preis- und Grössenfeld, `src/components/BatchExtras.jsx`.
+- **Zitat:** `onChange(Math.min(max, Math.max(0, decimal ? Math.round(n * 100) / 100 : Math.round(n))));`
+- **Testfall:** «3000» bei Packungsgrösse wird als 2000 gespeichert; das Feld zeigt beim Tippen weiter 3000, ohne Meldung. Preis «240» wird 200.
+- **Soll:** Meldung unter dem Feld (wie «keine Zahl») statt kappen.
+- **Auswirkung:** Selten (3-kg-Sack, Tippfehler); dann stimmen Vorrat und Kosten nicht.
+
+#### FC-026 · Stufenlose Mühle: «Dein Rezept» rundet den Mahlgrad auf ganze Zahlen · [Belegt] · P3
+- **Wo:** `src/data/analysis.js` (`recipeOf`, `yieldReaction`), `src/data/memory.js` (`leverOf`), `src/data/exportImport.js` (`toShotsCsv`). Unter Mehr → Geräte lässt sich eine Mühle mit Schritt 0,05 bis 1 anlegen.
+- **Zitat:** `return { n: list.length, grind: Math.round(mid('grind')), time: Math.round(mid('time')), temperature: roundTemp(mid('temperature')),`
+- **Testfall:** Drei gute Bezüge mit Mahlgrad 2,4 → Rezept «Stufe 2». «1 Stufe feiner» rechnet pro 1,0 statt pro Schritt; der CSV-Export kürzt 2,05 auf eine Stelle; das Hinweis-Gedächtnis sucht Werte im Abstand 1 statt im Schritt.
+- **Soll:** Auf den Schritt der Mühle runden und in Schritten rechnen.
+- **Auswirkung:** Heute keine (Smart Grinder Pro hat ganze Stufen); erst bei einer neuen, stufenlosen Mühle.
+
+#### FC-027 · Minus-Temperatur wird je nach Stelle anders geschrieben · [Belegt] · P3
+- **Wo:** `src/components/AnalysisCharts.jsx` (`signed`: «-1») gegen `ChangeLine.jsx`, `startText.js`, `BeanProfile.jsx` («−1»); vier eigene Kopien derselben Formatierung, `TempRows` ersetzt das Zeichen nachträglich.
+- **Zitat:** `const signed = (n) => (Number(n) > 0 ? `+${Number(n)}` : `${Number(n)}`);`
+- **Testfall:** Temperatur −1: Bezug-Fenster «−1», «Dein Rezept» und Einstellweg «-1».
+- **Soll:** Eine gemeinsame Funktion.
+- **Auswirkung:** Nur Schreibweise.
+
+### Geprüft: kein Fund
+Tage seit Röstung (Monats-, Jahres-, Schaltjahr- und Sommerzeitgrenze), Frische-Grenzen und Sweet-Spot-Daten, Vorrat und «leer/bald leer/knapp», Kosten pro Bezug (eine Regel), Monatsbalken und Obergrenze, Tassen pro Tag, Jahres-Hochrechnung, Prozent-Anteile, Note der Bohne und Rangliste, Beste Bezüge, Verlauf-Etappen, «Wann eine Packung am besten ist», Temperatur-Mitte, Geschmack nach Verhältnis, «Wie konstant», Packungsdauer, Alterungskurve und Anpassung ans Bohnenalter, Zahlen lesen (Komma, Tausender), Sicherung (JSON mit Zahlen, keine Geräte-Sprache), CSV (Dezimalkomma bewusst).
+
+### Für spätere Passes vorgemerkt (ohne ID)
+- 2B: Rangliste und weitere Sortierungen ohne dritten Gleichstand-Schlüssel. Tageszähler im Verlauf zählt unter «Ich» auch Tassen, die man für die andere Person gemacht hat (Auswertung zählt sie beim Trinker).
+- 3: «zu frisch» in «Packungen und Frische» enthält die «Ruhephase», die sonst «ruht noch» heisst. «hat das Alter den Mahlgrad bisher kaum verändert» erscheint auch, wenn nur die Kurven-Grenze (7 Tage) keine Änderung ergibt.
+
+Geprüfte Dateien: `src/data/` (`coffee`, `analysis`, `trends`, `insights`, `beanStats`, `extras`, `coach`, `compare`, `days`, `batchInfo`, `format`, `memory`, `plan`, `profile`, `shotTime`, `quick`, `who`, `historyPages`, `updates`, `model`, `exportImport`, `useBarista`), alle Bildschirme ausser Wissen, `components/` mit Zahlen (`AnalysisCharts`, `MonthBars`, `GrindChart`, `ShareBar`, `BeanProfile`, `Stepper`, `BatchExtras`, `BatchSheet`, `DateField`, `dateText`, `when`, `ShotDetailSheet`, `CompareSheet`, `ShotRow`, `ChangeLine`, `RateSheet`, `startText`, `FreshnessBadge`, `PrepSummary`).
