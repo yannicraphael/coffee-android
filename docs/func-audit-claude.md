@@ -25,6 +25,202 @@ Bestätigt von Yannic am 2027-01-01. Massstab für alle Passes. Gemini prüft di
 
 ---
 
+## Pass 4: Konsolidierter Bericht
+
+Stand 2027-01-01, Branch `audit/func-2027-q1-2`, geprüft ist die ganze App auf Build 59 (`c18dbf7`). Grundlage: Pass 0 bis Pass 3 (Rohfunde im Anhang, ungekürzt), bestätigter Steckbrief, `docs/entscheidungen.md`, `docs/backlog.md`. Kein App-Code verändert.
+
+**Keine Zweitprüfung:** Es gibt keinen Gemini-Bericht. Alle Funde stammen von Claude. In Pass 4 habe ich die drei P0-Funde nochmals im Code nachgelesen (`ShotScreen.jsx` `firstForm`, `updates.js` `applySaveBean`, `firebase.js` `push` mit `firestore.rules`) und per Skript geprüft, dass zu jedem Fund ein Code-Zitat in `src/` steht. Die übrigen Funde sind nicht nochmals geprüft. Das ist keine unabhängige Gegenprüfung.
+
+**Kurz:** 67 Funde (FC-001 bis FC-067), keiner entkräftet. **3 × P0, 13 × P1, 36 × P2, 15 × P3.** Die wichtigsten: Eine Bewertung kann beim Bearbeiten verschwinden (FC-009), eine neue Packung vom anderen Handy kann verloren gehen (FC-028), und nach Arbeit ohne Netz können die Handys verschieden bleiben (FC-010).
+
+**Zu den Prioritäten:** Die Passes haben vorsichtiger eingestuft. Hier gelten die Definitionen aus dem Playbook (z. B. Datenverlust = P0, Zahlen verschieden zwischen Bildschirmen = P1). Wo sich die Stufe ändert, steht «war P…». Im Anhang bleibt die ursprüngliche Angabe.
+
+### Pflicht-Output 1: Funktions- und Prüfmatrix
+
+#### Abdeckung
+- **Bildschirme:** Bezug (neu und bearbeiten), Verlauf, Bohnen, Bohnen-Seite, Auswertung, Mehr mit Unterseiten, Wissen. Dazu Ladefehler, Absturz-Schirm, Anmelden, «Wer bist du?», Einstieg.
+- **Fenster:** Bohne wählen, Zubereitung, Neue Röstung, Bewerten, Bezug-Fenster, Vergleich, Nur Verbrauch, Packung leer?, Bohne anlegen und bearbeiten, Gerät, Frühere Stände, Alle Daten löschen, Sicherung einlesen.
+- **Zustand, Rechnen, Listen:** `src/data/` (alle Dateien), `src/storage/`, `src/platform/`, `src/components/` (reine Zeichnungen und Symbole nicht einzeln).
+- **Abgleich:** `useSync.js`, `firebase.js`, `merge.js`, `syncState.js`, `firestore.rules`.
+- **Texte:** `i18n/de.js`, `i18n/en.js`, `knowledge/de.js`, `knowledge/en.js`, CSV-Köpfe.
+- **Tests:** Vitest 354 und Playwright 42 grün (Pass 0 und 1). Nachweis-Klicktests und Node-Skripte liegen ausserhalb des Repos unter `/tmp`.
+- **Wie geprüft:** Pass 1 mit Klicktests im Browser (soweit beim Fund genannt), Pass 2A bis 3 am Code und mit Node-Rechnungen, ohne Browser.
+
+#### Core-Journey-Matrix
+| Journey | Start → Schritte → Ziel | Ergebnis | Fund-IDs |
+|---|---|---|---|
+| 1 Bezug erfassen | Bezug-Tab → Bohne → Werte → «Bezug speichern» → Verlauf, Vorrat, Hinweise | Teilweise | FC-011, FC-012, FC-016, FC-017, FC-019, FC-020, FC-021, FC-038, FC-039, FC-044, FC-045, FC-051, FC-053, FC-055, FC-061 |
+| 2 Später bewerten | «Noch bewerten» oder Verlauf → Note, Regler, Notiz → Hinweis | Teilweise | FC-001, FC-009, FC-044 |
+| 3 Neue Bohne / neue Packung | Bohnen → Neue Bohne → erster Bezug; «Packung leer?» → neue Packung oder Archiv | Fehlerhaft | FC-002, FC-006, FC-012, FC-014, FC-024, FC-025, FC-028, FC-034, FC-035, FC-036, FC-054 |
+| 4 Nur Verbrauch | «Nur 18 g» → Meldung → Zeile im Verlauf → ergänzen oder löschen | Teilweise | FC-011, FC-015, FC-032 |
+| 5 Korrigieren und löschen | Verlauf → Bezug → Bearbeiten → zurück; Löschen mit Rückgängig | Fehlerhaft | FC-008, FC-009, FC-013, FC-016, FC-037 |
+| 6 Zwei Handys | Anmelden → Bezug auf A → erscheint auf B → ohne Netz erfassen → abgleichen | Fehlerhaft | FC-009, FC-010, FC-028, FC-033, FC-041, FC-042, FC-055, FC-056 |
+| 7 Auswerten | Bohnen-Seite → Verlauf oder Auswertung → zurück; Tab Auswertung | Teilweise | FC-003, FC-004, FC-005, FC-007, FC-015, FC-022, FC-023, FC-026, FC-027, FC-031, FC-032, FC-033, FC-048, FC-049, FC-050, FC-052 |
+| 8 Sichern und zurückholen | Mehr → Sicherung speichern, einlesen, Frühere Stände, CSV, alles löschen | Teilweise | FC-018, FC-043, FC-046, FC-047, FC-057, FC-061 |
+| 9 Einrichten | Mehr → Geräte, Standardrezept, Sprache, Hell/Dunkel, Doppelte Namen | Teilweise | FC-017, FC-026, FC-029, FC-030, FC-031, FC-039, FC-040, FC-057, FC-062, FC-067 |
+| Nebenweg Wissen und Englisch | Buch oben → lesen → zurück; Sprache Englisch; Absturz-Schirm | Teilweise | FC-005, FC-006, FC-058, FC-059, FC-060, FC-063, FC-064, FC-065, FC-066 |
+
+#### Explizit entkräftet / Sauber gelöst
+**Keine Fund-ID ist entkräftet.** Alle 67 stehen im Backlog. Im Code aktiv geprüft und in Ordnung:
+- **Vorrat:** nie unter 0 g (so gewollt), Löschen und Rückgängig rechnen sofort neu.
+- **Kosten:** eine Regel pro Bezug (Packung × Dosis); Monate und «Dieses Jahr» stimmen an der Jahresgrenze.
+- **Datum:** Tage seit Röstung sind an Monats-, Jahres-, Schaltjahr- und Sommerzeitgrenzen richtig; kein Zeitpunkt in der Zukunft speicherbar.
+- **Prozente** ergeben 100; Tassen pro Tag und Jahres-Hochrechnung richtig.
+- **Doppeltipps** auf «Bezug speichern», «Nur 18 g» und die Prüffrage sind abgesichert.
+- **Sicherung:** Export und Einlesen behalten alle Felder; ältere Stände werden umgerechnet, neuere und kaputte abgelehnt. CSV korrekt maskiert.
+- **Zahleneingabe:** Komma, Punkt, `1'000` und `1’000` werden richtig gelesen.
+- **Leerzustände:** «keine Treffer» und «keine Daten» sind getrennt.
+- **Abgleich:** Senden mit fester ID, keine Doppelten; Anmeldefehler ohne technischen Code.
+- **Texte:** kein «ß», durchgehend «du», gleiche Schlüssel Deutsch und Englisch.
+- **Frühere FM-27Q1-Punkte:** in der Stichprobe wirken sie; keiner ist wieder aufgetaucht.
+
+#### Blinde Flecken
+- Zwei Handys im echten Betrieb und Firestore selbst (Gerätetest T1). FC-010 und FC-028 sind aus dem Code und Nachrechnungen abgeleitet.
+- Ob die Firebase-Regel im Projekt der Datei `firestore.rules` entspricht (T2).
+- Abgelaufene Anmeldung (FM-27Q1-063) und Beenden durch Android (FM-27Q1-064): weiter offene Gerätetests in `docs/backlog.md` I.
+- Ob «Abgleich unterbrochen» nach der Rückkehr ins Netz stehen bleibt (Vormerkung Pass 1).
+- Echtes Handy: Zurück-Geste, Tastatur, Dateien in «Documents/Barista», Vibration.
+- Nicht im Umfang: Layout, Kontrast (Guide 1), grosse Schrift und Vorlesen (Entscheid 2026-12-31), Sicherheit und Leistung (Guide 3). Nebenbei gesehen: Die Meldung «Bohne angelegt · Beispiele entfernen» liegt 8 Sekunden über dem Stift der Bohnen-Seite (für Guide 1, ohne ID).
+
+### Pflicht-Output 2: Zahlen-, Listen- und Formel-Spiegel
+Fälle: A = leer, B = normal, C = Extremwert, D = Gegenbewegung oder Grenze.
+
+| Kennzahl / Liste | Klartext-Formel (was der Code rechnet oder filtert) | 4-Fälle-Check | Konsistenz über Screens | Fund-IDs |
+|---|---|---|---|---|
+| Vorrat | Packungsgrösse minus alle Dosen der Packung, ganze Gramm, nie unter 0; Bezüge = abgerundet (Rest ÷ Rezept-Dosis) | A 250 g, 13 · B 232 g, 12 · C 540 g bezogen: «leer» · D Löschen rechnet neu | Bohnenauswahl schreibt «ca. 0 Bezüge», Liste «bald leer» | FC-012, FC-022, FC-053, FC-054 |
+| Kosten pro Bezug | Preis ÷ Grösse × Dosis; Bohnenliste mit Rezept-Dosis | A ohne Preis keine Zeile · B 3 Bezüge CHF 3.46 · C Preis über 200 gekappt · D Jahresgrenze richtig | eine Regel | FC-024, FC-025 |
+| Pro Tasse | bekannte Kosten ÷ Tassen mit bekannten Kosten | A nichts · B richtig · C 1 von 10 mit Preis wirkt wie alle · D – | Monate und Jahr mit Stern, diese Zahl ohne | FC-023 |
+| Dieses Jahr / aufs Jahr | seit 1. Januar / letzte höchstens 90 Tage ÷ Tage × 365, ab 28 Tagen | A nichts · B richtig · C richtig · D 31.12./1.1. richtig | – | – |
+| Tage seit Röstung | Kalendertage Röstdatum bis Zeitpunkt; am Bezug nie unter 0 | A unbekannt nichts · B richtig · C richtig · D Schaltjahr, Sommerzeit richtig | Bohnen und Auswertung rechnen nach Mitternacht nicht neu | FC-007, FC-028 |
+| Frische | feste Grenzen je Röstgrad; mittel: 4 / 6 / 28 / 42 | A ohne Datum nichts · B richtig · C alt · D Grenztage richtig | Anteile heissen «zu frisch»/«zu alt» | FC-050 |
+| Ertragsfenster | Espresso: Rezept-Ertrag ÷ Rezept-Dosis × Dosis; Ristretto 1,0–1,7; Lungo 3,0–4,0; Vergleich ungerundet, Anzeige auf 0,5 g | A Dosis 0: Rezept-Dosis · B 18 g: 36–45 · C 30 g Lungo 90–120 · D 18,1 g: Rand widerspricht | Bezug und «Wie konstant» gleich | FC-020, FC-045 |
+| Tassen pro Tag | letzte höchstens 30 Tage ÷ Tage, ab 7 Tagen | A «–» · B 3.0 · C – · D richtig | Tageszähler im Verlauf zählt anders | FC-032 |
+| Wann nachbestellen | Gramm pro Tag × Anteil der Bohne (14 Tage); leer = heute + abgerundet (Rest ÷ Verbrauch) | A keine Karte · B Datum · C Rest unter Dosis: Bohne fehlt · D richtig | Liste zeigt die Bohne noch | FC-022 |
+| Note einer Bohne | Mittel aller Noten, einmal gerundet; Rangliste Mittel der besten 3 | A keine · B richtig · C – · D Gleichstand je Handy verschieden | eine Regel | FC-033 |
+| Anteil «Sehr gut/Top», Prozente | Noten ab 4 ÷ alle × 100; Teile ergeben 100 | A 0/0/0 · B 34/33/33 · C 100/0/0 · D – | gleich | – |
+| Dein Rezept | Median der Bezüge ab Note 4 (ab 3 Stück); Mahlgrad ganze Zahl | A nichts · B richtig · C stufenlos gerundet · D – | Profil und Diagramme nur Espresso, aktive Mühle | FC-026, FC-048, FC-049, FC-052 |
+| Vorbelegung Bezug | Zeit, Dosis, Ertrag aus der Getränke-Gruppe; Mahlgrad aus dem letzten Bezug jeder Gruppe; Plan ohne Getränk und Mühle | A 15 / Fenstermitte · B richtig · C Mühle 0–10: 15 ausserhalb · D nach Lungo falsche Werte | – | FC-017, FC-019, FC-039 |
+| Verlauf | gemacht oder getrunken, optional Bohne; neueste zuerst; Tageskarte; Etappen 30 Tage, mindestens 20 | A Leerzustand · B richtig · C Etappen · D Mitternacht richtig | Filter bleibt nach Sprung oder Personenwechsel hängen | FC-003, FC-031, FC-032 |
+| Band «warten auf Bewertung» | ohne «Nur Verbrauch», ohne Note und Regler, du bist Trinker, nicht von heute | – | Bohnenfilter gilt, Personenfilter nicht | – |
+| Bohnenliste «Zuletzt» und Auswahl | letzter Bezug, dann Röstdatum, dann Anlage; Archiv getrennt | – | Liste und Auswahl gleich | FC-004 |
+| Rangliste und Beste Bezüge | ab 3 Noten, beste 3, dann Anzahl; Beste Bezüge: Note, dann neuer, höchstens 3; Person = getrunken | – | ohne letzten Gleichstand-Schlüssel | FC-033 |
+| Röstungen | Röstdatum (ohne: Erfassungstag) absteigend; die erste ist «aktuell» | A «unbekannt» · B richtig · D älteres Datum wird nicht aktuell | Auswahl nicht unterscheidbar | FC-012, FC-036 |
+| Vergleich mit dem letzten Bezug | neuester anderer Bezug der Bohne mit gleicher Mühle, ohne Blick auf Getränk und (beim Bearbeiten) Zeit | – | Bezug-Fenster nimmt den Bezug davor | FC-013, FC-021 |
+| Vorzeichen Temperatur und Regler | + / Minus, Dreieck sauer, Quadrat bitter | – | Minuszeichen uneinheitlich | FC-027 |
+
+### Pflicht-Output 3: Priorisiertes Backlog
+Kein Fund steht schon mit alter ID in `docs/backlog.md`. Ausführliche Code-Spur und Nachweis je Fund im Anhang.
+
+| ID | Prio | Nachweis | Kategorie | Wo (Screen & Datei) | Heute | Soll | Aufwand |
+|---|---|---|---|---|---|---|---|
+| FC-009 | P0 (war P2) | [Belegt] | Daten | Bezug bearbeiten · ShotScreen.jsx | «Änderung speichern» schreibt den Stand beim Öffnen zurück und löscht eine inzwischen gegebene Note samt Notiz, auch auf dem anderen Handy. | Nur Geändertes übernehmen, der Rest kommt aus dem aktuellen Bezug. | Mittel |
+| FC-010 | P0 (war P1) | [Belegt] | Sync | Abgleich · useSync.js, firebase.js, firestore.rules | Ein älterer Offline-Stand überschreibt den neueren auf dem Server; die Handys bleiben verschieden. Mit nachgebildetem Server nachgerechnet, nicht gegen Firebase. | Der ältere Stand darf den neueren nicht überschreiben; der neuere wird nochmals gesendet. | Gross |
+| FC-028 | P0 (war P2) | [Belegt] | Daten | Bohne bearbeiten · data/updates.js, BeansScreen.jsx | «Bohne speichern» wirft eine inzwischen abgeglichene Röstung weg; ihre Bezüge wandern auf die alte Packung. | Nur im Formular geänderte oder entfernte Röstungen übernehmen. | Mittel |
+| FC-001 | P1 (war P2) | [Belegt] | Verdrahtung | Bewerten-Fenster · RateSheet.jsx, CheckPanel.jsx | Zurücktaste tut nichts, solange die Prüffrage steht. | Erst die Frage, dann das Fenster schliessen. | Klein |
+| FC-002 | P1 (war P2) | [Belegt] | Verdrahtung | Fenster auf Bohnen, Verlauf, Mehr · useDiscard.js | «Rückgängig» nach «Verworfen» tut nach einem Bildschirmwechsel nichts; das Getippte ist weg. | Meldung mit dem Bildschirm entfernen oder zurückführen und Fenster öffnen. | Mittel |
+| FC-008 | P1 (war P2) | [Belegt] | Daten | Bezug bearbeiten · App.jsx | Ein angefangenes Bearbeiten geht ohne Meldung verloren (neuer Bezug von der Bohne aus, anderer Bezug bearbeiten). | «Verworfen» mit «Rückgängig» wie bei «Abbrechen». | Klein |
+| FC-011 | P1 (war P2) | [Belegt] | Zahlen | Bezug · ShotScreen.jsx, useQuickEntry.js | «Nur 18 g» lässt «Für Paloma» stehen; der nächste Bezug zählt bei ihr. | Danach wieder «für mich». | Klein |
+| FC-012 | P1 (war P2) | [Belegt] | Zahlen | Bohnen-Seite, Bezug · data/coffee.js | Neue Röstung mit älterem Röstdatum wird nicht aktuell; Vorrat, Kosten, Frische laufen auf der alten Packung. | Die neu angefangene Packung gilt, oder die App fragt (Frage 3). | Mittel |
+| FC-019 | P1 (war P2) | [Belegt] | Zahlen | Bezug · ShotScreen.jsx, data/plan.js | Nach Ristretto oder Lungo steht der Espresso mit dessen Mahlgrad (teils auch Ertrag, Zeit) da. | Vorlage, Mahlgrad und Plan pro Getränke-Gruppe (Frage 2). | Mittel |
+| FC-020 | P1 (war P3) | [Belegt] | Zahlen | Bezug, «Wie konstant» · data/coffee.js | Ein Wert im angezeigten Zielfenster gilt als «ausserhalb». | Angezeigte Ränder nach innen runden. | Klein |
+| FC-023 | P1 (war P3) | [Belegt] | Zahlen | Auswertung Verbrauch · AnalysisScreen.jsx, data/insights.js | «Pro Tasse» ohne Stern, obwohl Preise fehlen. | Gleicher Stern und gleiche Fussnote wie bei den Ausgaben. | Klein |
+| FC-025 | P1 (war P3) | [Belegt] | Zahlen | Packungsfelder · BatchExtras.jsx | Preis über 200 und Packung über 2000 g werden still gekappt. | Meldung unter dem Feld statt kappen. | Klein |
+| FC-029 | P1 (war P2) | [Belegt] | Daten | Mehr, doppelte Namen · data/names.js | Herkünfte mit Klammer oder Schrägstrich gelten als doppelt; «Zusammenführen» löscht die Region. | Alles hinter dem Land zählt beim Vergleich mit. | Klein |
+| FC-032 | P1 (war P3) | [Belegt] | Zahlen | Verlauf · HistoryScreen.jsx | Tageszähler zählt unter «Ich» auch Palomas Tassen; die Auswertung nicht. | Nur getrunkene zählen oder «Bezüge» schreiben. | Klein |
+| FC-037 | P1 (war P3) | [Belegt] | Daten | Bezug bearbeiten · ShotScreen.jsx, DateField.jsx | Ungültiges Datum wird still ignoriert; der Fehlertext spricht vom Röstdatum. | Speichern sperren, eigener Text. | Klein |
+| FC-046 | P1 (war P2) | [Belegt] | Wording | Sicherung einlesen · MoreScreen.jsx, more.importSummary | Der Text verschweigt, dass Sprache, Aussehen, Vibration und «Wer bist du?» ersetzt werden. | Im Satz vor «Daten ersetzen» nennen. | Klein |
+| FC-003 | P2 | [Belegt] | Listen | Verlauf, Auswertung · HistoryScreen.jsx, AnalysisScreen.jsx | Ein Sprung von der Bohnen-Seite überschreibt den gemerkten Filter und die Person. | Sprung-Filter nicht merken (Frage 1). | Klein |
+| FC-005 | P2 (war P3) | [Belegt] | Verdrahtung | Wissen und zurück · App.jsx | Die Scroll-Stelle geht verloren. | An die gemerkte Stelle zurück. | Klein |
+| FC-007 | P2 (war P3) | [Belegt] | Zahlen | Bohnen, Bohnen-Seite, Auswertung | Tage seit Röstung bleiben nach Mitternacht bis zum nächsten Tipp alt. | Auch hier useToday verwenden. | Klein |
+| FC-013 | P2 | [Belegt] | Zahlen | Bezug bearbeiten · ShotScreen.jsx | Ein älterer Bezug wird mit neueren verglichen; Warnung vor Sprüngen, die es nicht gab. | Mit dem Bezug davor vergleichen. | Klein |
+| FC-014 | P2 (war P3) | [Belegt] | Verdrahtung | Neue Bohne · BeansScreen.jsx | Archivierte Bohne «nochmals anlegen» landet auf einer fremden Bohne. | Reaktivieren und laden. | Klein |
+| FC-015 | P2 (war P3) | [Belegt] | Verdrahtung | Bohnen-Seite zur Auswertung · AnalysisScreen.jsx | Bohne nur mit «Nur Verbrauch» zeigt das Diagramm einer anderen Bohne. | Zeile erst ab vollem Bezug oder Leerzustand. | Klein |
+| FC-016 | P2 (war P3) | [Belegt] | Daten | Bezug · data/useBarista.js | Einen alten Bezug korrigieren ändert die vorgewählte Bohne. | Nur beim Erfassen setzen. | Klein |
+| FC-017 | P2 (war P3) | [Belegt] | Zahlen | Bezug · ShotScreen.jsx, data/plan.js | Nach Mühlenwechsel belegt ein offener Hinweis den alten Mahlgrad vor. | Plan einer fremden Mühle ohne Mahlgrad. | Klein |
+| FC-018 | P2 (war P3) | [Belegt] | Daten | Mehr, Sicherung · data/useBarista.js | «Frühere Stände» entstehen nur beim Kaltstart. | Auch beim Zurückkommen, etwa täglich. | Klein |
+| FC-021 | P2 (war P3) | [Belegt] | Zahlen | Bezug, Bezug-Fenster · ShotScreen.jsx, ShotDetailSheet.jsx | Espresso wird mit Lungo oder Ristretto verglichen. | Nur innerhalb der Getränke-Gruppe. | Klein |
+| FC-022 | P2 (war P3) | [Belegt] | Listen | Auswertung «Wann nachbestellen?» · data/analysis.js | Bohne mit weniger als einer Dosis fehlt. | Als «leer» oder «bald leer» stehen lassen. | Klein |
+| FC-024 | P2 (war P3) | [Belegt] | Daten | Bohne bearbeiten · BeansScreen.jsx | Preis und Grösse älterer Packungen nicht korrigierbar. | Bei jeder Röstung bearbeitbar. | Mittel |
+| FC-031 | P2 (war P3) | [Belegt] | Listen | Verlauf, Auswertung, Rangliste · FilterBar.jsx, App.jsx | Nach Wechsel von «Wer bist du?» filtert «Ich» unsichtbar auf die vorige Person. | «Ich» als «ich» merken. | Klein |
+| FC-034 | P2 (war P3) | [Belegt] | Daten | Bohnen-Formular · BeansScreen.jsx | «Archivieren» oder «Reaktivieren» verwirft Getipptes ohne Meldung. | Mitspeichern oder «Verworfen» mit «Rückgängig». | Klein |
+| FC-035 | P2 (war P3) | [Belegt] | Daten | Neue Bohne · BeansScreen.jsx | «Röstung zu … hinzufügen» lässt die übrigen Angaben fallen. | Auf leere Felder der Bohne übernehmen. | Klein |
+| FC-036 | P2 (war P3) | [Belegt] | Listen | Bezug bearbeiten, Bohnen-Seite | Zwei Packungen ohne oder mit gleichem Röstdatum sehen gleich aus. | Erfassungsdatum dazuschreiben. | Klein |
+| FC-038 | P2 (war P3) | [Belegt] | Verdrahtung | Zahlenfelder · Stepper.jsx | Plus/Minus bei offener Eingabe wird überschrieben. | Eingabe zuerst übernehmen. | Klein |
+| FC-042 | P2 (war P3) | [Belegt] | Sync | Abgleich · sync/merge.js | Bohne gelöscht, während das andere Handy einen Bezug erfasst: Bezug ohne Bohne. | Bohne behalten oder Bezug zum Zuordnen anbieten. | Mittel |
+| FC-043 | P2 (war P3) | [Belegt] | Daten | Mehr, Sicherung · data/useBarista.js | «Daten ersetzen» und «Alle Daten löschen» legen vorher keinen Stand an. | Unmittelbar davor einen Stand ablegen. | Klein |
+| FC-044 | P2 | [Belegt] | Wording | Hinweis bei Milch · advice.yield*, data/coffee.js | «Ausgewogen» und «Geschmack passt» ohne erfassten Geschmack. | Nichts über den Geschmack sagen. | Klein |
+| FC-045 | P2 (war P3) | [Belegt] | Wording | Hinweis · advice.bitterOkTime | «Bitter bei normalem Ertrag» auch bei zu viel Ertrag. | Nur nennen, was stimmt. | Klein |
+| FC-047 | P2 | [Belegt] | Wording | Alle Daten löschen · more.deleteAllText | «Nicht rückgängig», obwohl Stände und Dateien bleiben. | Sagen, dass Kopien bleiben (Frage 4). | Klein |
+| FC-048 | P2 | [Belegt] | Wording | Bohnen-Seite · bean.chartNoDate, profile.none | Nennt fehlendes Röstdatum oder «kein guter Bezug», obwohl es an Mühle oder Getränk liegt. | Richtigen Grund nennen. | Klein |
+| FC-049 | P2 (war P3) | [Belegt] | Wording | Bohnen-Seite · profile.noTendency | «Keine Tendenz», obwohl nur der Mahlgrad ausgeblendet ist. | Nur über Zeit und Temperatur sprechen. | Klein |
+| FC-050 | P2 (war P3) | [Belegt] | Wording | Auswertung Verbrauch · freshShare.* | «zu frisch» und «zu alt» zählen auch «ruht noch» und «wird älter». | «davor» und «danach». | Klein |
+| FC-051 | P2 (war P3) | [Belegt] | Wording | Startvorschlag · start.age.flat | Behauptet etwas über die Bohne, obwohl nur gerundet oder gekappt wurde. | Nur die Folge nennen. | Klein |
+| FC-052 | P2 (war P3) | [Belegt] | Wording | Auswertung Einstellen · ana.tuneEmpty | Die genannte Bedingung reicht nicht. | Bedingung «dieselbe Packung» nennen. | Klein |
+| FC-053 | P2 (war P3) | [Belegt] | Wording | Bohnenauswahl · stock.line, data/batchInfo.js | «reicht für ca. 0 Bezüge». | «leer» oder «bald leer». | Klein |
+| FC-054 | P2 (war P3) | [Belegt] | Wording | Bohnen-Seite · pack.title | «Packung leer», obwohl noch bis zu 3 Bezüge drin sind. | Als Frage: «Packung leer?». | Klein |
+| FC-055 | P2 (war P3) | [Belegt] | Wording | Bezug, Sicherungs-Hinweis · backup.synced.* | «Alles ist abgeglichen», sobald man angemeldet ist. | Stand nicht behaupten. | Klein |
+| FC-056 | P2 (war P3) | [Belegt] | Wording | Mehr, Konto · sync.attentionHint | «zuletzt: Noch nicht abgeglichen» mit «Seit über 24 Stunden». | Eigener Satz ohne Zeitpunkt. | Klein |
+| FC-059 | P2 (war P3) | [Belegt] | Wording | Englisch · i18n/en.js | Ertrag heisst mal «yield», mal «output». | Überall «yield». | Klein |
+| FC-061 | P2 (war P3) | [Belegt] | Wording | Bezug · dosing.time, csv.grindTime | «Mahlzeit» liest sich als Essen. | «Mahldauer». | Klein |
+| FC-062 | P2 (war P3) | [Belegt] | Wording | Bohnen, Geräte · beans.reactivate | «Wieder aktivieren» und «Reaktivieren». | Überall «Reaktivieren». | Klein |
+| FC-063 | P2 (war P3) | [Belegt] | Wording | Wissen · knowledge/de.js, en.js | «Brühzeit» und «Doppelshot». | Wörter der App. | Klein |
+| FC-065 | P2 (war P3) | [Belegt] | Wording | Wissen, Die Getränke · knowledge/* | Satz zum Lernen ist unverständlich und ungenau. | «Ristretto und Lungo lernen getrennt.» | Klein |
+| FC-004 | P3 | [Belegt] | Verdrahtung | Bohnenliste · App.jsx, BeansScreen.jsx | Liste steht nach Tab-Wechsel an der Scroll-Stelle der Bohnen-Seite. | Eigene Stelle der Liste. | Klein |
+| FC-006 | P3 | [Belegt] | Verdrahtung | Neue Bohne, «Warum?» · BeansScreen.jsx | Danach führt die Zurücktaste in die Bohnenliste. | viaShot mit merken. | Klein |
+| FC-026 | P3 | [Belegt] | Zahlen | Stufenlose Mühle · data/analysis.js, memory.js, exportImport.js | Mahlgrad wird auf ganze Zahlen gerundet (heute ohne Wirkung). | Auf den Schritt der Mühle runden. | Mittel |
+| FC-027 | P3 | [Belegt] | Semantik | Diagramme, Bezug · AnalysisCharts.jsx u. a. | Minus wird «-1» oder «−1» geschrieben; vier Kopien der Formatierung. | Eine Funktion. | Klein |
+| FC-030 | P3 | [Belegt] | Listen | Doppelte Namen · data/names.js | «Kenia AA» und «Kenia AB» als Tippfehler angeboten. | Kurze Zusätze nicht angleichen. | Klein |
+| FC-033 | P3 | [Belegt] | Listen | Rangliste · data/extras.js | Bei Gleichstand können die Plätze je Handy anders sein. | Dritter Sortierschlüssel. | Klein |
+| FC-039 | P3 | [Belegt] | Zahlen | Bezug · ShotScreen.jsx | Neue Mühle mit kleiner Skala startet mit 15 ausserhalb (heute ohne Wirkung). | Startwert in die Grenzen legen. | Klein |
+| FC-040 | P3 | [Belegt] | Daten | Mehr, Geräte · MoreScreen.jsx | «Ausmustern» speichert auch einen leeren Namen. | Gleiche Prüfung wie beim Speichern. | Klein |
+| FC-041 | P3 | [Belegt] | Sync | Beispielbohne · sync/merge.js | Echter Bezug kommt beim anderen Handy ohne Bohne an (nur Anfangszeit). | Beispielbohne zur eigenen machen. | Klein |
+| FC-057 | P3 | [Belegt] | Wording | Sicherung einlesen · MoreScreen.jsx | Meldung in der alten Sprache. | Neue Sprache verwenden. | Klein |
+| FC-058 | P3 | [Belegt] | Wording | Absturz-Schirm · ErrorBoundary.jsx | Sprache des Handys statt der App. | Gewählte Sprache. | Klein |
+| FC-060 | P3 | [Belegt] | Wording | Englisch · i18n/en.js, knowledge/en.js | Amerikanische neben britischer Schreibweise. | Britisch. | Klein |
+| FC-064 | P3 | [Belegt] | Wording | Wissen · knowledge/de.js | «lange Nachhall». | «langer Nachhall». | Klein |
+| FC-066 | P3 | [Belegt] | Wording | Wissen, Die Bohne · knowledge/* | Rät zu Notizen statt zu den Feldern. | Auf «Details zur Bohne» verweisen. | Klein |
+| FC-067 | P3 | [Belegt] | Wording | i18n/de.js, en.js, BeanProfile.jsx | Texte, die nie angezeigt werden; der Test übersieht sie. | Löschen, Test strenger. | Klein |
+
+### Pflicht-Output 4: Wording-Korrekturtabelle
+| ID | Wo (Screen & Datei/Key) | Aktuelles Wording | Problem / Abweichung zum Code | Textvorschlag DE | Textvorschlag EN |
+|---|---|---|---|---|---|
+| FC-044 | `advice.yieldHigh`, `advice.yieldLow`, `why.advice.yieldHigh`, `why.advice.yieldLow`; `src/data/coffee.js` (`dialInAdvice`, `yieldOnly`). | «Ausgewogen, aber mehr Ertrag als das Ziel …» (ebenso yieldLow und «Warum?») | Bei Milch ohne «Espresso pur probiert» kommt der Hinweis nur aus dem Ertrag. Er steht auch bei der Note «Schlecht» da und sagt «Ausgewogen» bzw. «Geschmack passt». | `advice.yieldHigh`: «Mehr Ertrag als das Ziel: Zeit um 2 s kürzen.»; `advice.yieldLow`: «Weniger Ertrag als das Ziel: Zeit um 2 s verlängern.»; `why.advice.yieldHigh`: «Es läuft mehr Wasser durch als geplant. Weil …» (Rest wie heute); `why.advice.yieldLow`: «Es kommt weniger heraus als geplant. Etwas …» (Rest wie heute) | “More yield than the target: make the time 2 s shorter.”; “Less yield than the target: make the time 2 s longer.”; “More water runs through than planned. Since …”; “Less comes out than planned. A little …” |
+| FC-045 | `advice.bitterOkTime`; `src/data/coffee.js` (`dialInAdvice`). | «Bitter bei normalem Ertrag und tiefster Temperatur» | Ist der Ertrag zu hoch und die Temperatur schon am Tiefpunkt, erscheint «Bitter bei normalem Ertrag und tiefster Temperatur», während das Ertragsfeld rot ist. | «Bitter bei tiefster Temperatur: Zeit um 2 s kürzen.» | “Bitter at the lowest temperature: make the time 2 s shorter.” |
+| FC-046 | `more.importSummary`; `src/screens/MoreScreen.jsx` (Knopf «Daten ersetzen»). | «… Sie ersetzt alle Daten auf diesem Handy …» | Sprache, Hell/Dunkel, Vibration und «Wer bist du?» kommen aus der Datei. Ohne Konto macht eine Sicherung vom anderen Handy dich zur anderen Person. | «Die Sicherung enthält {beans} und {shots}. Sie ersetzt alle Daten auf diesem Handy ({curBeans}, {curShots}), auch Sprache, Aussehen, Vibration und «Wer bist du?».» | “The backup contains {beans} and {shots}. It replaces all data on this phone ({curBeans}, {curShots}), including language, appearance, vibration and “Who are you?”.” |
+| FC-047 | `more.deleteAllText`; `src/data/useBarista.js` (`resetAll`). | «… Das lässt sich nicht rückgängig machen.» | `resetAll` leert nur den Datenstand. «Frühere Stände» und die Dateien in «Documents/Barista» bleiben; über «Zurückholen» kommt alles wieder. | «{beans} und {shots} werden gelöscht. Kopien bleiben unter «Frühere Stände» und in «Documents/Barista».» | “{beans} and {shots} will be deleted. Copies stay under “Earlier versions” and in “Documents/Barista”.” |
+| FC-048 | Bohnen-Seite, `bean.chartNoDate`, `profile.none`; `src/screens/BeanDetailScreen.jsx` (`charted`). | «Die Kurve braucht ein Röstdatum», «Noch kein guter Bezug» | Die Kurve zählt nur Espresso-Bezüge der aktiven Mühle mit Röstdatum. Fehlen sie, steht immer «Die Kurve braucht ein Röstdatum», etwa nach einem Mühlenwechsel oder bei Lungo. Ebenso sagt `profile.none` dann «Noch kein guter Bezug», obwohl «Beste Bezüge» darüber welche zeigt. | `bean.needTwo`: «Ab 2 bewerteten Espresso-Bezügen mit dieser Mühle erscheint hier die Kurve.»; `profile.none`: «Noch kein guter Espresso (ab «Gut») mit dieser Mühle.» | “The curve appears once there are 2 rated espresso shots with this grinder.”; “No good espresso (“Good” or better) with this grinder yet.” |
+| FC-049 | Bohnen-Seite, `profile.noTendency`; `src/components/BeanProfile.jsx` (Aufruf mit `showGrind={false}`). | «… keine auffällige Tendenz.» | Hat die Bohne nur beim Mahlgrad eine Tendenz, steht «Die guten Bezüge liegen nah am Standardrezept: keine auffällige Tendenz.» | «Bei Zeit und Temperatur keine auffällige Tendenz.» | “No noticeable tendency in time or temperature.” |
+| FC-050 | Auswertung → Verbrauch, `freshShare.before`, `freshShare.after`, `freshShare.early`; `src/data/trends.js` (`freshShare`). | «zu frisch», «zu alt» | «zu frisch» enthält die Ruhephase («Oft schon gut trinkbar»), «zu alt» enthält «wird älter», das die App sonst nicht «alt» nennt. | `before`: «davor», `after`: «danach»; `freshShare.early`: «Viele Kaffees kommen aus Bohnen vor dem Sweet Spot. …» (Rest wie heute) | “before”, “after”; “Many coffees use beans that have not reached the sweet spot. …” |
+| FC-051 | Startvorschlag «Wie kommt das?», `start.age.flat`; `src/data/profile.js` (`ageShift`). | «Das Alter hat den Mahlgrad kaum verändert» | Liegen beide Alter weiter als 7 Tage ausserhalb der gemessenen Spanne oder ist die Änderung kleiner als eine halbe Stufe, behauptet der Text etwas über die Bohne, auch wenn die Kurve eine Steigung hat. | «Damals Tag {d} nach der Röstung, jetzt Tag {n}. Die Stufe bleibt gleich.» | “Back then day {d} after roasting, now day {n}. The step stays the same.” |
+| FC-052 | Auswertung → Einstellen, `ana.tuneEmpty`; `src/data/analysis.js` (`MIN`, `packPath`, `recipeOf`, `tasteByRatio`). | «Ab 3 bewerteten Bezügen einer Bohne …» | Der Einstellweg braucht 3 bewertete Bezüge derselben Packung, «Dein Rezept» 3 ab «Sehr gut», «Wann kippt der Geschmack» 5 mit Regler. Drei schwache Noten aus drei Packungen ergeben nichts. | «Ab 3 bewerteten Bezügen derselben Packung erscheinen hier Diagramme.» | “Charts appear here once a bag has 3 rated shots.” |
+| FC-053 | Bezug → Bohne wählen, `stock.line`; `src/data/batchInfo.js`. | «reicht für ca. 0 Bezüge» | Unter einer Dosis steht «Noch ca. 10 g, reicht für ca. 0 Bezüge», bei 0 g «Noch ca. 0 g, …», während Liste und Bohnen-Seite «bald leer» und «leer» sagen. | «leer» bzw. «bald leer» (keine neuen Texte) | “empty” / “almost empty” |
+| FC-054 | Bohnen-Seite und Fenster, `pack.title`; `src/screens/BeanDetailScreen.jsx`. | «Packung leer» | Darüber steht «Reicht noch für ca. 3 Bezüge», die Zeile darunter «Packung leer». | «Packung leer?» | “Bag empty?” |
+| FC-055 | Bezug, Sicherungs-Hinweis, `backup.synced.never`, `backup.synced.ago`; `src/screens/ShotScreen.jsx` (`synced`). | «Alles ist abgeglichen» | Auch bei «Abgleich unterbrochen» oder «Abgleich gestört» steht «Alles ist abgeglichen». Selten, weil der Hinweis mit Abgleich nur nach 60 Tagen ohne Datei kommt. | `backup.synced.never`: «Eine zusätzliche Sicherung schadet nicht.»; `backup.synced.ago`: «Letzte zusätzliche Sicherung vor {n} Tagen.» | “An extra backup does no harm.”; “Last extra backup {n} days ago.” |
+| FC-056 | Mehr → Konto, `sync.attentionHint`; `src/components/SyncSection.jsx`. | «(zuletzt: Noch nicht abgeglichen)» | Wurde noch nie abgeglichen: «Seit über 24 Stunden nicht abgeglichen (zuletzt: Noch nicht abgeglichen)», auch gleich nach dem Anmelden. | Ohne `lastSync`: «Noch nicht abgeglichen. Prüfe Internet und Anmeldung.» | “Not synced yet. Check internet and sign-in.” |
+| FC-057 | Mehr → Sicherung einlesen, `toast.imported`; `src/screens/MoreScreen.jsx`. | «Sicherung eingelesen» in der alten Sprache | Wechselt die Datei die Sprache, ist die Meldung noch in der vorherigen. | «Sicherung eingelesen» (Text bleibt) | “Backup restored” (unchanged) |
+| FC-058 | `crash.*`; `src/components/ErrorBoundary.jsx`. | crash.* in der Handy-Sprache | Wer die App auf Englisch nutzt und ein deutsches Handy hat, sieht den Notausgang auf Deutsch (und umgekehrt). | Texte bleiben | unchanged |
+| FC-059 | `src/i18n/en.js`: `advice.sourHigh`, `sourLow`, `sourOk*`, `bitterLow`, `bitterOk*`, `why.advice.*`, `change.res.yield`. | «output» | Das Feld heisst «Yield», die Hinweise sprechen von «output». | (Deutsch unverändert: «Ertrag») | “output” → “yield”, z. B. “Yield {a} → {b} g”, “Sour with a high yield in the same time: …”, “Bitter with a low yield: …” |
+| FC-060 | `src/i18n/en.js` (`fresh.aging.short`, `aging.need`, `advice.sourLow`), `src/knowledge/en.js`. | «aging», «flavor», «channeling» u. a. | «aging», «flavor», «odors», «recognize», «emphasizes», «stabilize», «center», «channeling» neben «dialled», «analysed», «millimetres». | (Deutsch unverändert) | ageing, Ageing, flavour(s), odours, recognise, emphasises, stabilise, centre, channelling |
+| FC-061 | Bezug und Bezug-Fenster, `dosing.time`, `detail.grindTime`, `csv.grindTime`. | «Mahlzeit» | Das Feld für die Dauer des Mahlens heisst «Mahlzeit». | «Mahldauer», CSV «Mahldauer (s)» | “Grind time” (unchanged) |
+| FC-062 | `beans.reactivate` (Bohne), `more.reactivate` (Gerät). | «Wieder aktivieren» / «Reaktivieren» | Zwei Wörter für dasselbe. | Beide «Reaktivieren» | “Reactivate” (unchanged) |
+| FC-063 | `src/knowledge/de.js`: Kapitel `pressure` und `troubleshooting` (Kasten «Deine Geräte»), Glossar «Flat White». | «Brühzeit», «Doppelshot» | Entscheid Paket 4: «Zeit» statt «Brühzeit», «Bezug» statt «Shot». In der App heisst das Feld «Zeit». | «… und Zeit einstellen», «… Brühtemperatur (−4 bis +4) und Zeit zur Verfügung»; Glossar: «Doppelter Espresso mit feinem Milchschaum, meist kleiner als ein Latte.» | “… and time”, “… and time available …”; “Double espresso with fine milk foam, usually smaller than a latte.” |
+| FC-064 | Wissen → Extraktion verstehen, Tabelle; `src/knowledge/de.js`. | «lange Nachhall» | Falsches Geschlecht. | «Süss, ausgewogen, langer Nachhall» | “Sweet, balanced, long finish” (unchanged) |
+| FC-065 | Wissen → Die Getränke, Kasten «So lernt die App»; `src/data/analysis.js` (`espresso`). | «… haben denselben Bezug …» | «Haben denselben Bezug» ist unverständlich; «Dein Rezept», Einstellweg, Geschmack-Diagramm und «Wie konstant» zeigen nur die Espresso-Gruppe. | «… haben denselben Espresso und lernen voneinander. Ristretto und Lungo lernen getrennt.» | “… share the same espresso and learn from each other. Ristretto and lungo learn separately.” |
+| FC-066 | Wissen → Die Bohne, Praxis-Tipp; `src/knowledge/de.js`. | «Notiere es in den Notizen der Bohne …» | Dafür gibt es die Felder «Herkunft», «Sorte» und «Aufbereitung»; nur aus ihnen findet der Startvorschlag ähnliche Bohnen. | «… Trage es bei der Bohne unter «Details zur Bohne» ein, dann erkennst du deinen Geschmack wieder.» | “… Add it to the bean under “Bean details”, and you will recognise your taste.” |
+| FC-067 | `src/i18n/de.js` und `en.js`. | check.balanceTag, csv.tags, profile.best, start.* u. a. | `check.balanceTag`, `csv.tags`, `profile.best`, `start.title.*`, `start.how`, `start.how.own`, `start.how.similar`, `start.sim.suggestion`; `aging.*` nur bei `showAging`, das niemand mehr setzt. | löschen | delete |
+| FC-037 | Bezug bearbeiten, «Zeitpunkt» · DateField.jsx | «Das Röstdatum liegt in der Zukunft» | Das Feld ist das Datum des Bezugs. | «Der Zeitpunkt liegt in der Zukunft» | “The time is in the future” |
+
+### Pflicht-Output 5: Fragen an dich (noch kein Code)
+1. **Sprung von der Bohnen-Seite (FC-003):** Soll der Filter aus dem Sprung nur für diesen Besuch gelten, und der Verlauf danach wieder deinen eigenen Stand zeigen? Empfehlung: ja.
+2. **Mahlgrad nach Ristretto oder Lungo (FC-019):** Soll der Espresso seinen eigenen letzten Mahlgrad bekommen, oder gilt der Mahlgrad als «Stand der Mühle»? Empfehlung: eigener pro Getränke-Gruppe.
+3. **Neue Packung mit älterem Röstdatum (FC-012):** Gilt immer die zuletzt angefangene Packung als aktuell, oder soll die App fragen? Empfehlung: die zuletzt angefangene.
+4. **«Alle Daten löschen» (FC-047):** Sollen die Kopien bleiben (dann sagt es der Text), oder sollen die früheren Stände mitgelöscht werden? Empfehlung: Kopien bleiben.
+5. **Abgleich nach Arbeit ohne Netz (FC-010):** Bauen wir die Absicherung jetzt (neue Regel, die du in der Firebase-Konsole einfügen müsstest), oder zuerst den Zwei-Handy-Test T1? Empfehlung: jetzt bauen und mit T1 prüfen.
+
+---
+
+## Anhang: Rohfunde Pass 0–3
+
 ## Pass 0
 
 ### 0.1 Aufräumen
@@ -768,3 +964,17 @@ Geprüfte Dateien: `src/data/` (`model`, `exportImport`, `updates`, `useBarista`
 
 ### Geprüft: kein Fund
 Schweizer Schreibweise (kein «ß»), Anrede durchgehend «du», Einzahl-Formen (ausser FC-053), gleiche Schlüssel DE und EN, Lösch- und Rückgängig-Meldungen, Fehlertexte beim Einlesen und Anmelden (kein technischer Code), Ladefehler-Schirm, CSV-Köpfe (ausser FC-061), Geld-, Datums- und Zahlenformate (Minuszeichen: bekannt FC-027), Wissen zu Frische-Grenzen, Standardrezept, Getränke-Mengen und Temperaturstufen gegen den Code.
+
+---
+
+## ID-Prüfung (Skript)
+
+```
+IDs im Anhang (Rohfunde): 67 FC-001 bis FC-067
+Zeilen im Backlog: 67 · verschiedene IDs: 67
+IDs unter «Explizit entkräftet»: 0
+Im Anhang, aber weder im Backlog noch entkräftet: keine
+Im Backlog, aber nicht im Anhang: keine
+Lücken in FC-001 bis FC-067: keine
+Pro Prio: P0 3 · P1 13 · P2 36 · P3 15 · Total 67
+```
