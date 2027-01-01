@@ -176,6 +176,13 @@ Aus `docs/audit-master.md`, bestätigt, aber Feinschliff. Gebaut ist alles mit P
 
 **Test am Handy:** Bildschirmtastatur (UM-27Q1-003): Ins Notizfeld tippen, dann in «Ertrag», dann «Bezug speichern» ohne Wägen und «Korrigieren». Erwartet: Tab-Leiste weg, Speichern-Leiste direkt über der Tastatur, Feld frei sichtbar.
 
+## I. Funktions-Audit 2027-q1: offene Gerätetests
+
+Aus `docs/func-audit-master.md` (übertragen 2027-01-01). Alle anderen Funde FM-27Q1-001 bis 084 sind gebaut (Pakete 1 bis 8), entkräftet (058, 060) oder bewusst so gelassen (006, 070), siehe `docs/entscheidungen.md`.
+- **FM-27Q1-063** · Abgelaufene Anmeldung: Bezug halb ausfüllen, nicht speichern. In der Firebase-Konsole das Konto kurz deaktivieren (oder auf einem zweiten Gerät das Passwort ändern), zurück in die App, 1 Minute warten. Laut Code: Die App wechselt zum Anmelde-Bildschirm, der halbe Bezug ist weg. Kommt das nie vor, ist der Fund erledigt.
+- **FM-27Q1-064** · Android beendet die App: Bezug halb ausfüllen, dann Kamera, Browser und zwei grosse Apps 5 Minuten benutzen, zurück zu Barista. Laut Code: Startet die App neu, ist das Formular leer. Bleibt sie offen, ist der Fund im Alltag selten.
+- **Zu T1 (Zwei-Handy-Test), FM-27Q1-004:** Röstdatum auf Handy A korrigieren, auf Handy B die Tage seit Röstung eines alten Bezugs ansehen. Seit Paket 1 erwartet: neuer Wert.
+
 ## D. Geparkt (kommt später von selbst wieder)
 
 - **F1 Bluetooth-Waage:** warten, bis eine unterstützbare Waage da ist (z. B. Decent, Bookoo, Acaia, Felicita; die Mahlkönig-Waage geht nicht, sie läuft über WLAN und Cloud). Dann als Einstellung unter Mehr → Geräte, eigener `[BRIEF]`.

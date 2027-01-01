@@ -2,6 +2,12 @@
 
 Ein Eintrag pro Entscheid: Datum, was, warum. Neueste oben. Ältere Einträge sind aus den Projektnotizen nachgetragen.
 
+## 2027-01-01 (Funktions-Audit 2027-q1: Abschluss übertragen)
+Übertragen aus `docs/func-audit-master.md` (Pass 0 des Folgeaudits 2027-q1-2). Die Entscheide zu den Challenge-Fragen stehen schon unter 2026-12-30, die gebauten Pakete unter 2026-12-31.
+- **Explizit entkräftet FM-27Q1-058 (FG-018) «Fehlermeldung beim Einlesen nennt keine Ursache»:** Es gibt fünf eigene Meldungen (`src/data/exportImport.js`, `src/data/model.js`, `de.js`). «Beschädigt» bleibt nur für den Rest. Geprüft 2026-12-30.
+- **Explizit entkräftet FM-27Q1-060 (FG-029) «Rat zu WDT und Leveler widerspricht dem Entscheid»:** WDT und Leveler werden nur nicht mehr erfasst, der Leveler ist immer im Einsatz (Entscheid 2026-12-27). Der Rat bei Kanalbildung bleibt richtig. Geprüft 2026-12-30.
+- **Bewusst nicht gebaut:** FM-27Q1-006 (Rückgängig bei «Nur 18 g» bleibt sofort) und FM-27Q1-070 («Geht so» bleibt grau), siehe 2026-12-30.
+
 ## 2026-12-31 (UX/UI-Audit 2027-q1: Antworten und Pakete A und B gebaut)
 Antwort von Yannic auf die Fragen in `docs/audit-master.md`: «Alles andere gemäss deinen Empfehlungen umsetzen.»
 - **Keine Hilfen fürs Vorlesen und keine grosse Schrift:** Ihr nutzt weder TalkBack noch eine externe Tastatur, Sprachsteuerung oder Vorlesen, und die Schriftgrösse am Handy bleibt normal. Alle Funde, die nur dabei auftreten, sind damit entkräftet und werden in künftigen Audits nicht mehr geprüft. Die Bildschirmtastatur gilt weiter.
